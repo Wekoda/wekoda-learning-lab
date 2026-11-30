@@ -1,0 +1,237 @@
+/**
+ * Schemas do conteúdo publicado em content/ (ver docs/DATA_MODEL.md).
+ * Todo arquivo em content/ deve passar por estes schemas antes de entrar no app.
+ */
+import { z } from "zod";
+
+export const Id = z
+  .string()
+  .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "id em kebab-case: letras minúsculas, números e hífens");
+
+export const Discipline = z.enum(["physics", "german"]);
+export const Cefr = z.enum(["A1", "A2", "B1", "B2", "C1", "C2"]);
+export const ValidationStatus = z.enum(["draft", "in_review", "validated", "deprecated"]);
+export const UsageMode = z.enum(["embed", "quote", "link-only"]);
+
+/** Ficha pública de uma fonte (o texto integral fica só no knowledge.db). */
+export const Source = z.object({
+  id: Id,
+  url: z.url(),
+  title: z.string().min(1),
+  author: z.string().optional(),
+  platform: z.enum(["youtube", "podcast", "book", "article", "course", "document", "user", "other"]),
+  language: z.string().min(2),
+  discipline: z.enum(["physics", "german", "general"]),
+  level: z.string().optional(),
+  license: z.string().min(1),
+  usageMode: UsageMode,
+  reliability: z.enum(["academic", "institutional", "creator", "unknown"]),
+  rightsCheckedAt: z.iso.date(),
+  validation: ValidationStatus,
+});
+export type Source = z.infer<typeof Source>;
+
+/** Referência a um trecho de fonte: tempo (vídeo/áudio) ou página (documento). */
+export const SourceRef = z
+  .object({
+    sourceId: Id,
+    startS: z.number().nonnegative().optional(),
+    endS: z.number().nonnegative().optional(),
+    page: z.number().int().positive().optional(),
+    summary: z.string().min(1),
+    quote: z.string().max(300).optional(),
+  })
+  .refine((r) => r.startS !== undefined || r.page !== undefined, {
+    message: "SourceRef precisa de startS (tempo) ou page (página)",
+  })
+  .refine((r) => r.startS === undefined || r.endS === undefined || r.endS >= r.startS, {
+    message: "endS deve ser >= startS",
+  });
+
+/** Conceito: a unidade de medida de domínio (docs/LEARNING_DESIGN.md §3). */
+export const Concept = z.object({
+  id: Id,
+  discipline: Discipline,
+  name: z.string().min(1),
+  description: z.string().min(1),
+  prerequisites: z.array(Id).default([]),
+});
+export type Concept = z.infer<typeof Concept>;
+
+/** Dimensão SI como expoentes de M, L, T, I, Θ, N, J. */
+export const Dimension = z.object({
+  M: z.number().default(0),
+  L: z.number().default(0),
+  T: z.number().default(0),
+  I: z.number().default(0),
+  Th: z.number().default(0),
+  N: z.number().default(0),
+  J: z.number().default(0),
+});
+export type Dimension = z.infer<typeof Dimension>;
+
+export const Variable = z.object({
+  symbol: z.string().min(1),
+  name: z.string().min(1),
+  unit: z.string().min(1), // unidade SI, ex.: "m/s"
+  dimension: Dimension,
+});
+
+/** Equação testável: dimensão e caso numérico verificados por testes. */
+export const Equation = z.object({
+  id: Id,
+  latex: z.string().min(1),
+  /** Expressão do lado esquerdo e direito em termos dos símbolos (para teste numérico). */
+  lhs: z.string().min(1),
+  rhs: z.string().min(1),
+  variables: z.array(Variable).min(1),
+  assumptions: z.array(z.string().min(1)).min(1),
+  testCases: z
+    .array(z.object({ inputs: z.record(z.string(), z.number()), expected: z.number(), tolerance: z.number().positive() }))
+    .min(1),
+});
+export type Equation = z.infer<typeof Equation>;
+
+const ChoiceOption = z.object({
+  id: z.string().min(1),
+  text: z.string().min(1),
+  correct: z.boolean(),
+  /** Explicação específica desta alternativa (P8: feedback explicativo). */
+  feedback: z.string().min(1),
+  misconception: z.string().optional(),
+});
+
+export const Exercise = z.discriminatedUnion("type", [
+  z.object({
+    type: z.literal("multiple_choice"),
+    id: Id,
+    conceptIds: z.array(Id).min(1),
+    level: z.enum(["recognition", "guided", "open", "transfer"]),
+    prompt: z.string().min(1),
+    options: z
+      .array(ChoiceOption)
+      .min(2)
+      .refine((o) => o.filter((x) => x.correct).length === 1, { message: "exatamente uma alternativa correta" }),
+  }),
+  z.object({
+    type: z.literal("numeric"),
+    id: Id,
+    conceptIds: z.array(Id).min(1),
+    level: z.enum(["recognition", "guided", "open", "transfer"]),
+    prompt: z.string().min(1),
+    answer: z.number(),
+    unit: z.string().min(1),
+    relativeTolerance: z.number().positive().max(0.1),
+    solution: z.string().min(1),
+  }),
+  z.object({
+    type: z.literal("cloze"),
+    id: Id,
+    conceptIds: z.array(Id).min(1),
+    level: z.enum(["recognition", "guided", "open", "transfer"]),
+    /** Texto com lacunas marcadas como {{1}}, {{2}}... */
+    text: z.string().regex(/\{\{\d+\}\}/, "precisa ter ao menos uma lacuna {{n}}"),
+    answers: z.record(z.string(), z.array(z.string().min(1)).min(1)),
+    explanation: z.string().min(1),
+  }),
+]);
+export type Exercise = z.infer<typeof Exercise>;
+
+export const Card = z.object({
+  id: Id,
+  conceptIds: z.array(Id).min(1),
+  front: z.string().min(1),
+  back: z.string().min(1),
+  context: z.string().min(1), // frase ou situação; cartões sem contexto não são aceitos
+  sourceRef: SourceRef.optional(),
+});
+export type Card = z.infer<typeof Card>;
+
+/** Vocabulário alemão: substantivo sempre com gênero e plural. */
+export const Vocab = z.discriminatedUnion("pos", [
+  z.object({
+    pos: z.literal("noun"),
+    lemma: z.string().min(1),
+    gender: z.enum(["der", "die", "das"]),
+    plural: z.string().min(1).nullable(), // null = sem plural (ex.: incontáveis)
+    level: Cefr,
+    translation: z.string().min(1),
+    example: z.string().min(1),
+    sourceRef: SourceRef.optional(),
+  }),
+  z.object({
+    pos: z.literal("verb"),
+    lemma: z.string().min(1),
+    separable: z.boolean(),
+    irregular: z.boolean(),
+    perfektAux: z.enum(["haben", "sein"]),
+    partizip2: z.string().min(1),
+    level: Cefr,
+    translation: z.string().min(1),
+    example: z.string().min(1),
+    sourceRef: SourceRef.optional(),
+  }),
+  z.object({
+    pos: z.enum(["adjective", "adverb", "preposition", "pronoun", "conjunction", "phrase", "other"]),
+    lemma: z.string().min(1),
+    level: Cefr,
+    translation: z.string().min(1),
+    example: z.string().min(1),
+    sourceRef: SourceRef.optional(),
+  }),
+]);
+export type Vocab = z.infer<typeof Vocab>;
+
+export const Section = z.object({
+  id: Id,
+  title: z.string().min(1),
+  /** UM conceito novo por seção (P6). */
+  newConceptId: Id,
+  body: z.string().min(1), // Markdown; equações via referência a Equation.id
+  equationIds: z.array(Id).default([]),
+  quickCheck: z.array(Exercise).min(1).max(3),
+});
+
+export const Lesson = z
+  .object({
+    id: Id,
+    discipline: Discipline,
+    trackId: Id,
+    moduleId: Id,
+    order: z.number().int().positive(),
+    title: z.string().min(1),
+    version: z.number().int().positive(),
+    status: ValidationStatus,
+    level: z.union([Cefr, z.enum(["intro", "intermediate", "advanced"])]),
+    estimatedMinutes: z.number().int().min(5).max(60),
+    whyItMatters: z.string().min(1),
+    objectives: z.array(z.string().min(1)).min(1).max(4),
+    prerequisiteConceptIds: z.array(Id).default([]),
+    activation: z.array(Exercise).max(3).default([]),
+    sections: z.array(Section).min(1),
+    equations: z.array(Equation).default([]),
+    practice: z.array(Exercise).min(1),
+    assessment: z.array(Exercise).min(1),
+    cards: z.array(Card).default([]),
+    vocab: z.array(Vocab).default([]),
+    sourceRefs: z.array(SourceRef).min(1),
+    simulationId: Id.optional(),
+  })
+  .superRefine((lesson, ctx) => {
+    const eqIds = new Set(lesson.equations.map((e) => e.id));
+    for (const s of lesson.sections) {
+      for (const id of s.equationIds) {
+        if (!eqIds.has(id)) ctx.addIssue({ code: "custom", message: `seção ${s.id} usa equação inexistente ${id}` });
+      }
+    }
+    const practiceIds = new Set(lesson.practice.map((e) => e.id));
+    for (const a of lesson.assessment) {
+      if (practiceIds.has(a.id)) {
+        ctx.addIssue({ code: "custom", message: `item de avaliação ${a.id} repete item de prática (deve ser novo)` });
+      }
+    }
+    if (lesson.discipline === "physics" && lesson.equations.length === 0 && lesson.sections.some((s) => s.equationIds.length)) {
+      ctx.addIssue({ code: "custom", message: "lição de física referencia equações sem defini-las" });
+    }
+  });
+export type Lesson = z.infer<typeof Lesson>;

@@ -1,0 +1,68 @@
+# Modelo de dados
+
+> Status: **implementado como schema, sem dados** (Fase 2). Fonte da verdade: `src/content/schemas.ts` (conteúdo) e `db/migrations/*/` (bancos). Este documento explica o porquê; se divergir do código, o código vale e este arquivo deve ser corrigido.
+
+## Três lugares, três propósitos
+
+| Onde | Formato | Quem escreve | Propósito |
+|---|---|---|---|
+| `content/` (Git) | JSON validado por Zod | Agentes + revisão | O que o app ensina |
+| `knowledge.db` (local) | SQLite + FTS5 | Pipeline de ingestão | Memória de evidências das fontes (`docs/CONTENT_POLICY.md`) |
+| `progress.db` (local) | SQLite | O app | Histórico e domínio do aluno |
+
+## Conteúdo (`src/content/schemas.ts`)
+
+```
+Concept ◄─── prerequisites (grafo)
+   ▲
+   │ conceptIds / newConceptId
+   │
+Lesson ── sections[] ── quickCheck[]: Exercise
+  │ ├── equations[]: Equation ── variables[] (unidade SI + dimensão), assumptions[], testCases[]
+  │ ├── activation[] / practice[] / assessment[]: Exercise (multiple_choice | numeric | cloze)
+  │ ├── cards[]: Card (sempre com contexto)
+  │ ├── vocab[]: Vocab (noun: der/die/das + plural; verb: separável, irregular, haben/sein, Partizip II)
+  │ └── sourceRefs[]: SourceRef ──► Source (ficha pública)
+```
+
+Regras garantidas pelo schema (com testes em `tests/schemas.test.ts`):
+
+- No máximo 4 objetivos por lição; 1 a 3 itens de verificação por seção; UM conceito novo por seção.
+- Múltipla escolha com exatamente uma correta e feedback em **cada** alternativa.
+- Itens de avaliação não podem repetir itens de prática.
+- Seções só referenciam equações definidas na lição.
+- `SourceRef` exige tempo ou página; trecho citado ≤ 300 caracteres.
+- Substantivos alemães exigem gênero e plural; verbos exigem auxiliar do Perfekt e Partizip II.
+
+Equações são verificadas por `src/content/dimensions.ts`: os dois lados precisam ter a mesma dimensão (M, L, T, I, Θ, N, J), somas só entre grandezas de mesma dimensão, argumentos de seno/cosseno adimensionais, e cada caso numérico dentro da tolerância.
+
+## knowledge.db (`db/migrations/knowledge/`)
+
+| Tabela | Papel |
+|---|---|
+| `source` | Metadados, licença, modo de uso (`embed`/`quote`/`link-only`), confiabilidade, data de checagem de direitos |
+| `segment` | Evidência com tempo ou página: legenda, ASR, documento, nota visual, texto do usuário; com proveniência |
+| `segment_fts` | Índice FTS5 (sem acentos) mantido por gatilhos |
+| `curation_note` | Resumos, conceitos identificados, dúvidas, conflitos entre fontes |
+| `injection_flag` | Instruções suspeitas encontradas em conteúdo externo |
+| `ingestion_run` | Auditoria de cada execução do pipeline |
+
+## progress.db (`db/migrations/progress/`)
+
+| Tabela | Papel | Conta para domínio? |
+|---|---|---|
+| `study_session` | Tempo de estudo | Não |
+| `lesson_view` | Exposição (abriu/leu) | **Não** |
+| `lesson_progress` | Onde parou, status da lição | Não |
+| `attempt` | Cada resposta, contexto (verificação/prática/avaliação/intercalada), confiança declarada | Sim |
+| `card_state` | Estado FSRS do cartão | — |
+| `review_log` | Cada revisão com estado anterior (permite recalcular e otimizar FSRS) | Sim |
+| `concept_mastery` | Estimativa derivada, recalculável | Resultado |
+| `word_status` | Leitor do Deutsch Lab (nova/aprendendo/conhecida) | Não |
+| `goal`, `note` | Metas e anotações | Não |
+
+`content_version` é gravado nas tentativas para que uma correção de lição não invalide o histórico.
+
+## Migrações
+
+`npm run db:migrate` aplica em `WEKODA_DATA_DIR` cada arquivo `.sql` uma única vez (tabela `_migration`), dentro de transação. Nunca editar uma migração já aplicada: criar `0002_…sql`.

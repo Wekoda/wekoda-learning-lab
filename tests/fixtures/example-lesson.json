@@ -1,0 +1,81 @@
+{
+  "id": "exemplo-mruv",
+  "discipline": "physics",
+  "trackId": "mecanica-classica",
+  "moduleId": "cinematica",
+  "order": 2,
+  "title": "EXEMPLO DE FORMATO (não é conteúdo validado): movimento uniformemente variado",
+  "version": 1,
+  "status": "draft",
+  "level": "intro",
+  "estimatedMinutes": 30,
+  "whyItMatters": "Fixture de teste para os schemas. Não publicar.",
+  "objectives": ["Calcular a posição de um corpo com aceleração constante"],
+  "prerequisiteConceptIds": ["velocidade-media"],
+  "sections": [
+    {
+      "id": "posicao-mruv",
+      "title": "Posição com aceleração constante",
+      "newConceptId": "mruv-posicao",
+      "body": "Texto de exemplo.",
+      "equationIds": ["eq-mruv-posicao"],
+      "quickCheck": [
+        {
+          "type": "multiple_choice",
+          "id": "qc-mruv-1",
+          "conceptIds": ["mruv-posicao"],
+          "level": "recognition",
+          "prompt": "Qual termo depende do quadrado do tempo?",
+          "options": [
+            { "id": "a", "text": "a t²/2", "correct": true, "feedback": "Correto: o termo da aceleração." },
+            { "id": "b", "text": "v0 t", "correct": false, "feedback": "Esse termo é linear em t." }
+          ]
+        }
+      ]
+    }
+  ],
+  "equations": [
+    {
+      "id": "eq-mruv-posicao",
+      "latex": "s = s_0 + v_0 t + \\tfrac{1}{2} a t^2",
+      "lhs": "s",
+      "rhs": "s0 + v0*t + a*t^2/2",
+      "variables": [
+        { "symbol": "s", "name": "posição", "unit": "m", "dimension": { "L": 1 } },
+        { "symbol": "s0", "name": "posição inicial", "unit": "m", "dimension": { "L": 1 } },
+        { "symbol": "v0", "name": "velocidade inicial", "unit": "m/s", "dimension": { "L": 1, "T": -1 } },
+        { "symbol": "a", "name": "aceleração", "unit": "m/s²", "dimension": { "L": 1, "T": -2 } },
+        { "symbol": "t", "name": "tempo", "unit": "s", "dimension": { "T": 1 } }
+      ],
+      "assumptions": ["aceleração constante", "movimento em uma dimensão"],
+      "testCases": [{ "inputs": { "s0": 0, "v0": 2, "a": 1, "t": 3 }, "expected": 10.5, "tolerance": 1e-9 }]
+    }
+  ],
+  "practice": [
+    {
+      "type": "numeric",
+      "id": "pr-mruv-1",
+      "conceptIds": ["mruv-posicao"],
+      "level": "guided",
+      "prompt": "Parte do repouso com a = 2 m/s². Posição após 4 s?",
+      "answer": 16,
+      "unit": "m",
+      "relativeTolerance": 0.01,
+      "solution": "s = 0 + 0 + 2·4²/2 = 16 m"
+    }
+  ],
+  "assessment": [
+    {
+      "type": "numeric",
+      "id": "av-mruv-1",
+      "conceptIds": ["mruv-posicao"],
+      "level": "open",
+      "prompt": "v0 = 3 m/s, a = -1 m/s², t = 2 s, s0 = 1 m. s?",
+      "answer": 5,
+      "unit": "m",
+      "relativeTolerance": 0.01,
+      "solution": "s = 1 + 6 - 2 = 5 m"
+    }
+  ],
+  "sourceRefs": [{ "sourceId": "exemplo-fonte", "page": 1, "summary": "Referência fictícia de fixture." }]
+}

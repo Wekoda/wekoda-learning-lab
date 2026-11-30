@@ -1,0 +1,19 @@
+node_modules/
+data/
+*.db
+*.db-wal
+*.db-shm
+.env
+.env.*
+!.env.example
+coverage/
+.next/
+test-results/
+playwright-report/
+# Evidência bruta de curadoria nunca entra no Git (docs/CONTENT_POLICY.md)
+runs/
+*.mp4
+*.webm
+*.m4a
+*.mp3
+*.wav
