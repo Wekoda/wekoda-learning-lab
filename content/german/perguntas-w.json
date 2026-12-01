@@ -449,27 +449,26 @@
             "w-fragen"
           ],
           "level": "transfer",
-          "prompt": "Pergunta: „Wo ist Jonas jetzt?“ Qual resposta combina?",
+          "prompt": "Pergunta: „Wer ist das?“ Qual resposta combina?",
           "options": [
             {
               "id": "a",
-              "text": "In Köln.",
+              "text": "Das ist Jonas.",
               "correct": true,
-              "feedback": "Isso: wo pergunta o lugar onde alguém está, e „in Köln“ (em Colônia) é um lugar."
+              "feedback": "Isso: wer pergunta por uma pessoa, e a resposta dá o nome dela: Jonas."
             },
             {
               "id": "b",
-              "text": "Aus Köln.",
+              "text": "In Köln.",
               "correct": false,
-              "feedback": "Não: „aus Köln“ (de Colônia) é uma origem, resposta para woher. Wo pede o lugar onde a pessoa está: in Köln.",
-              "misconception": "confundir wo (onde) e woher (de onde)"
+              "feedback": "Não: „in Köln“ (em Colônia) é um lugar. Wer parece o where do inglês, mas pergunta por uma pessoa: Das ist Jonas.",
+              "misconception": "falso amigo wer/where"
             },
             {
               "id": "c",
-              "text": "Nach Hause.",
+              "text": "Um neun.",
               "correct": false,
-              "feedback": "Não: „nach Hause“ (para casa) é um destino, não o lugar onde a pessoa está. Wo pede o lugar: in Köln.",
-              "misconception": "wo para destino, como o \"onde\" do português"
+              "feedback": "Não: „um neun“ (às nove) é um horário, resposta para wann. Wer pergunta por uma pessoa: Das ist Jonas."
             }
           ]
         },
@@ -529,16 +528,16 @@
             "w-fragen"
           ],
           "level": "open",
-          "text": "Você quer saber o que a Ana faz em Köln. Complete a pergunta: {{1}} {{2}} Ana in Köln? (machen)",
+          "text": "Você quer saber onde a Lena mora. Complete a pergunta: {{1}} {{2}} Lena? (wohnen)",
           "answers": {
             "1": [
-              "Was"
+              "Wo"
             ],
             "2": [
-              "macht"
+              "wohnt"
             ]
           },
-          "explanation": "Uma coisa ou atividade pede was (o quê), na 1ª posição; depois vem o verbo na forma de er/sie: mach + t = macht. Was macht Ana in Köln?"
+          "explanation": "Lugar onde alguém está ou mora pede wo (onde), na 1ª posição; wohin seria destino (para onde). Depois vem o verbo na forma de er/sie: wohn + t = wohnt. Wo wohnt Lena?"
         }
       ]
     },
@@ -1008,7 +1007,7 @@
     },
     {
       "sourceId": "de-wiktionary",
-      "locator": "Verbetes: Kurs, Montag, Schule, Haus, Frage, Antwort, Deutsch, heißen, kommen, wohnen, lernen, machen, beginnen, gehen, fragen, arbeiten (conferência no site pendente: o Wiktionary não abriu neste ambiente)",
+      "locator": "Verbetes conferidos no site em 2026-12-01: Kurs, Schule, Haus, Frage, Deutsch. Conferência no site pendente: Montag, Antwort, Bus, Bruder, Vater, heißen, kommen, wohnen, lernen, machen, beginnen, gehen, fragen, arbeiten, kochen, spielen, trinken",
       "summary": "Referência de gênero, plural e conjugação dos itens do vocabulário"
     }
   ]
