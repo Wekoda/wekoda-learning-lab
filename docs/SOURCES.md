@@ -1,6 +1,6 @@
 # Fontes
 
-> Nenhuma fonte pode ser usada em conteúdo `in_review` ou `validated` sem a coluna "Verificado em" preenchida (`wekoda-ingest check` confere).
+> Nenhuma fonte pode ser usada em conteúdo `in_review` ou `validated` sem a coluna "Verificado em" preenchida (`python -m wekoda_ingest check` confere).
 > "Verificado" significa: licença ou titular dos direitos lidos na página oficial na data indicada. Fonte só com titular conhecido e "todos os direitos reservados" pode ser usada **só como link** (com tempo `&t=` ou localizador), nunca citada nem incorporada.
 
 ## Conferidas em 2026-12-01 (Fase 5)

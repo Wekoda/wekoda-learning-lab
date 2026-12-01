@@ -35,7 +35,19 @@ def parse_cues(text: str) -> list[tuple[float, float, str]]:
         body = re.sub(r"\s+", " ", body).strip()
         if body:
             cues.append((start, max(end, start), body))
-    return _dedupe_rolling(cues)
+    return _dedupe_rolling(cues) if _is_rolling(cues) else cues
+
+
+def _is_rolling(cues) -> bool:
+    """Legenda "rolante" (automática do YouTube): a maioria das deixas repete o fim da anterior.
+    Legendas normais podem ter uma ou outra repetição de propósito; nelas nada é cortado."""
+    if len(cues) < 3:
+        return False
+    hits = 0
+    for (_, _, a), (_, _, b) in zip(cues, cues[1:]):
+        if b == a or b.startswith(a) or any(a.endswith(b[:k]) for k in range(min(len(a), len(b)), 10, -1)):
+            hits += 1
+    return hits / (len(cues) - 1) >= 0.5
 
 
 def _dedupe_rolling(cues):

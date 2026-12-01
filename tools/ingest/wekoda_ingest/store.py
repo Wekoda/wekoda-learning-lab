@@ -96,6 +96,9 @@ def upsert_source(db: sqlite3.Connection, s: Source) -> None:
 
 def replace_segments(db: sqlite3.Connection, source_id: str, segments: list[Segment], *, provenance_prefix: str | None = None) -> dict:
     """Grava os segmentos de uma passada. Reingerir a mesma proveniência substitui a anterior (idempotente)."""
+    if not segments:
+        # nada novo: não apaga a evidência que já existe
+        raise ValueError("nenhum segmento produzido; a evidência anterior foi mantida")
     for s in segments:
         s.validate()
     if not db.execute("SELECT 1 FROM source WHERE id = ?", (source_id,)).fetchone():
@@ -105,6 +108,8 @@ def replace_segments(db: sqlite3.Connection, source_id: str, segments: list[Segm
     try:
         provs = {provenance_prefix} if provenance_prefix else {s.provenance for s in segments}
         for p in provs:
+            # os avisos de injeção dos segmentos substituídos saem junto (senão ficam órfãos no check)
+            db.execute("DELETE FROM injection_flag WHERE segment_id IN (SELECT id FROM segment WHERE source_id = ? AND provenance = ?)", (source_id, p))
             db.execute("DELETE FROM segment WHERE source_id = ? AND provenance = ?", (source_id, p))
         for s in segments:
             cur = db.execute(
@@ -150,6 +155,7 @@ def _fts_query(query: str) -> str:
 
 
 def search(db: sqlite3.Connection, query: str, limit: int = 20, source_id: str | None = None) -> list[dict]:
+    # Só trechos fixos são concatenados; a consulta e o filtro vão como parâmetros.
     sql = """SELECT s.id, s.source_id, s.kind, s.start_s, s.end_s, s.page, snippet(segment_fts, 0, '[', ']', '…', 16) AS snip
              FROM segment_fts JOIN segment s ON s.id = segment_fts.rowid
              WHERE segment_fts MATCH ?""" + (" AND s.source_id = ?" if source_id else "") + " ORDER BY rank LIMIT ?"

@@ -1,7 +1,7 @@
 """YouTube: por padrão só metadados públicos via oEmbed (o endpoint oficial de incorporação), sem baixar nada.
 
 A fonte fica registrada como `embed`/`link-only`, com links `&t=` nas lições. Legendas e áudio
-só com liberação explícita do Paulo (WEKODA_ALLOW_YOUTUBE_DOWNLOAD=1), por causa dos Termos do YouTube.
+nunca: a Watch só recebe arquivo local (Termos do YouTube, ADR-0013).
 """
 from __future__ import annotations
 
