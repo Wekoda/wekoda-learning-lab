@@ -4,7 +4,8 @@ version = "0.1.0"
 description = "Adaptadores de ingestão do Wekoda Learning Lab: fontes autorizadas → knowledge.db"
 requires-python = ">=3.12"
 # Sem dependências de terceiros, nem de build: só biblioteca padrão.
-# Ferramentas externas (já instaladas no PC do Paulo, chamadas como processo): watch, ffmpeg.
+# Ferramentas externas (já instaladas no PC do Paulo, chamadas como processo): watch, ffmpeg, Poppler
+# (pdfinfo/pdftotext/pdftoppm/pdfimages). PyMuPDF é opcional: usado só se já estiver instalado.
 dependencies = []
 
 [tool.uv]
