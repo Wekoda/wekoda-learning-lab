@@ -430,7 +430,22 @@
       "answer": 62.8066,
       "unit": "m",
       "relativeTolerance": 0.02,
-      "solution": "R = v₀² sen 2θ / g = 625 · sen 80° / 9,8 = 625 · 0,9848 / 9,8 ≈ 62,81 m."
+      "solution": "R = v₀² sen 2θ / g = 625 · sen 80° / 9,8 = 625 · 0,9848 / 9,8 ≈ 62,81 m.",
+      "variants": [
+        {
+          "type": "numeric",
+          "id": "av-alcance-40-v2",
+          "conceptIds": [
+            "alcance-lancamento"
+          ],
+          "level": "open",
+          "prompt": "Num treino, um goleiro chuta a bola parada no gramado a 22 m/s, com 35° acima da horizontal. Em campo plano, a que distância do ponto de chute ela toca o gramado pela primeira vez? Use g = 9,8 m/s² e despreze o ar.",
+          "answer": 46.4093,
+          "unit": "m",
+          "relativeTolerance": 0.02,
+          "solution": "R = v₀² sen 2θ / g = 484 · sen 70° / 9,8 = 484 · 0,9397 / 9,8 ≈ 46,41 m."
+        }
+      ]
     },
     {
       "type": "numeric",
@@ -443,7 +458,22 @@
       "answer": 2.814,
       "unit": "s",
       "relativeTolerance": 0.02,
-      "solution": "T = 2 v₀ sen θ / g = 36 · 0,7660 / 9,8 ≈ 2,81 s."
+      "solution": "T = 2 v₀ sen θ / g = 36 · 0,7660 / 9,8 ≈ 2,81 s.",
+      "variants": [
+        {
+          "type": "numeric",
+          "id": "av-tempo-50-v2",
+          "conceptIds": [
+            "alcance-lancamento"
+          ],
+          "level": "open",
+          "prompt": "Uma bola de golfe sai do gramado a 30 m/s com 25° acima da horizontal. Quanto tempo ela fica no ar até voltar ao nível do gramado? Use g = 9,8 m/s² e despreze o ar.",
+          "answer": 2.5875,
+          "unit": "s",
+          "relativeTolerance": 0.02,
+          "solution": "T = 2 v₀ sen θ / g = 60 · 0,4226 / 9,8 ≈ 2,59 s."
+        }
+      ]
     },
     {
       "type": "numeric",
@@ -456,7 +486,35 @@
       "answer": 11.5702,
       "unit": "m/s",
       "relativeTolerance": 0.02,
-      "solution": "Ficar embaixo da bola é ter a mesma posição horizontal em todo instante, então a câmera precisa da mesma velocidade horizontal da bola. Sem ar não há aceleração horizontal, logo vₓ fica constante e igual a v₀ cos θ = 18 · cos 50° = 18 · 0,6428 ≈ 11,57 m/s. Usar 18 m/s ignora que parte da velocidade é vertical; usar o seno (≈ 13,79 m/s) dá a componente vertical, que além disso muda durante o voo."
+      "solution": "Ficar embaixo da bola é ter a mesma posição horizontal em todo instante, então a câmera precisa da mesma velocidade horizontal da bola. Sem ar não há aceleração horizontal, logo vₓ fica constante e igual a v₀ cos θ = 18 · cos 50° = 18 · 0,6428 ≈ 11,57 m/s. Usar 18 m/s ignora que parte da velocidade é vertical; usar o seno (≈ 13,79 m/s) dá a componente vertical, que além disso muda durante o voo.",
+      "variants": [
+        {
+          "type": "numeric",
+          "id": "av-componente-x-v2",
+          "conceptIds": [
+            "componentes-velocidade"
+          ],
+          "level": "transfer",
+          "prompt": "Um drone voa em linha reta e na horizontal, a 20 m de altura, e precisa ficar o tempo todo exatamente acima de uma pedra lançada do chão a 20 m/s com 35° acima da horizontal (sem resistência do ar). Com que velocidade constante o drone deve voar?",
+          "answer": 16.383,
+          "unit": "m/s",
+          "relativeTolerance": 0.02,
+          "solution": "Ficar acima da pedra é ter a mesma posição horizontal em todo instante, então o drone precisa da mesma velocidade horizontal da pedra. Sem ar não há aceleração horizontal, logo vₓ fica constante e igual a v₀ cos θ = 20 · cos 35° = 20 · 0,8192 ≈ 16,38 m/s. (A pedra sobe no máximo (20 · sen 35°)²/19,6 ≈ 6,7 m, abaixo do drone.) Usar 20 m/s ignora que parte da velocidade é vertical; usar o seno (≈ 11,47 m/s) dá a componente vertical, que além disso muda durante o voo."
+        },
+        {
+          "type": "numeric",
+          "id": "av-componente-x-v3",
+          "conceptIds": [
+            "componentes-velocidade"
+          ],
+          "level": "transfer",
+          "prompt": "Ao meio-dia, com os raios de sol chegando na vertical, uma bola é chutada do chão plano a 24 m/s com 30° acima da horizontal (sem resistência do ar). A sombra da bola anda pelo chão enquanto ela voa. Com que velocidade a sombra se move?",
+          "answer": 20.7846,
+          "unit": "m/s",
+          "relativeTolerance": 0.02,
+          "solution": "Com luz vertical, a sombra fica sempre exatamente embaixo da bola: tem a mesma posição horizontal em todo instante. Logo a sombra anda com a velocidade horizontal da bola, que é constante sem ar: vₓ = v₀ cos θ = 24 · cos 30° = 24 · 0,8660 ≈ 20,78 m/s. Usar 24 m/s ignora a parte vertical da velocidade; usar o seno (12 m/s) dá a componente vertical, que além disso muda durante o voo."
+        }
+      ]
     },
     {
       "type": "multiple_choice",
@@ -484,6 +542,38 @@
           "text": "Igual a v₀",
           "correct": false,
           "feedback": "Parte da velocidade era vertical e foi perdida para a gravidade até o topo."
+        }
+      ],
+      "variants": [
+        {
+          "type": "multiple_choice",
+          "id": "av-topo-v2",
+          "conceptIds": [
+            "componentes-velocidade"
+          ],
+          "level": "recognition",
+          "prompt": "Uma pedra é lançada obliquamente, sem resistência do ar. Qual afirmação sobre a velocidade dela no ponto mais alto da trajetória está correta?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Aponta na horizontal e tem o mesmo valor da componente horizontal do lançamento",
+              "correct": true,
+              "feedback": "Isso: no topo v_y = 0, e a componente horizontal, v₀ cos θ, não mudou desde o lançamento."
+            },
+            {
+              "id": "b",
+              "text": "É zero por um instante, como numa pedra lançada na vertical",
+              "correct": false,
+              "feedback": "No lançamento vertical não há componente horizontal; aqui há. Só a componente vertical zera no topo; a horizontal continua v₀ cos θ.",
+              "misconception": "no ponto mais alto o corpo para"
+            },
+            {
+              "id": "c",
+              "text": "É igual à velocidade de lançamento, porque sem ar a pedra não perde velocidade",
+              "correct": false,
+              "feedback": "Sem ar a componente horizontal se conserva, mas a vertical não: a gravidade a reduz até zero no topo. Por isso a velocidade no topo é menor que v₀."
+            }
+          ]
         }
       ]
     },
@@ -514,6 +604,80 @@
           "correct": false,
           "feedback": "O ângulo define a forma da curva; a velocidade define o tamanho."
         }
+      ],
+      "variants": [
+        {
+          "type": "multiple_choice",
+          "id": "av-dobro-velocidade-v2",
+          "conceptIds": [
+            "alcance-lancamento"
+          ],
+          "level": "transfer",
+          "prompt": "Um canhão de brinquedo lança uma bolinha a 30° e ela cai a 2 m de distância, em solo plano. Com uma mola mais forte, a bolinha sai com o triplo da velocidade, no mesmo ângulo. Desprezando o ar, qual é o novo alcance?",
+          "options": [
+            {
+              "id": "a",
+              "text": "18 m",
+              "correct": true,
+              "feedback": "R é proporcional a v₀²: (3v₀)² = 9v₀², então o alcance fica 9 · 2 = 18 m. O tempo no ar e a velocidade horizontal triplicam juntos."
+            },
+            {
+              "id": "b",
+              "text": "6 m",
+              "correct": false,
+              "feedback": "O alcance não cresce na mesma proporção da velocidade: triplicar v₀ triplica a velocidade horizontal e também o tempo no ar, e o efeito se multiplica (3 · 3 = 9).",
+              "misconception": "achar que o alcance é proporcional à velocidade"
+            },
+            {
+              "id": "c",
+              "text": "12 m",
+              "correct": false,
+              "feedback": "Aqui o 3² virou 3 · 2 = 6. O fator certo é 3² = 3 · 3 = 9, e o alcance fica 9 · 2 = 18 m."
+            },
+            {
+              "id": "d",
+              "text": "2 m, porque o ângulo não mudou",
+              "correct": false,
+              "feedback": "O ângulo define a forma da curva; a velocidade define o tamanho."
+            }
+          ]
+        },
+        {
+          "type": "multiple_choice",
+          "id": "av-dobro-velocidade-v3",
+          "conceptIds": [
+            "alcance-lancamento"
+          ],
+          "level": "transfer",
+          "prompt": "Um irrigador com o bico rente ao chão joga água a 12 m de distância, em terreno plano. Para alcançar 48 m (4 vezes mais longe) sem mudar o ângulo do bico, a água precisa sair (despreze o ar):",
+          "options": [
+            {
+              "id": "a",
+              "text": "Com o dobro da velocidade",
+              "correct": true,
+              "feedback": "R é proporcional a v₀²: para R ficar 4 vezes maior, v₀² precisa ficar 4 vezes maior, ou seja, v₀ dobra (2² = 4)."
+            },
+            {
+              "id": "b",
+              "text": "Com 4 vezes a velocidade",
+              "correct": false,
+              "feedback": "Com 4 vezes a velocidade, o alcance ficaria 4² = 16 vezes maior (192 m). O alcance depende do quadrado da velocidade.",
+              "misconception": "achar que o alcance é proporcional à velocidade"
+            },
+            {
+              "id": "c",
+              "text": "Com 16 vezes a velocidade",
+              "correct": false,
+              "feedback": "A conta foi invertida: é o alcance que vai com o quadrado da velocidade, não o contrário. Para 4 vezes o alcance, basta √4 = 2 vezes a velocidade."
+            },
+            {
+              "id": "d",
+              "text": "Não é possível: com o mesmo ângulo, o alcance não muda",
+              "correct": false,
+              "feedback": "O ângulo define a forma da curva; a velocidade define o tamanho. Com o mesmo ângulo, mais velocidade dá mais alcance."
+            }
+          ]
+        }
       ]
     },
     {
@@ -527,7 +691,22 @@
       "answer": 9.668,
       "unit": "m/s",
       "relativeTolerance": 0.02,
-      "solution": "A altura máxima depende só da componente vertical: H = v₀ᵧ²/(2g), então v₀ᵧ = √(2gH) = √(2 · 9,8 · 3,2) = √62,72 ≈ 7,92 m/s. Como v₀ᵧ = v₀ sen θ: v₀ = 7,92 / sen 55° = 7,92 / 0,8192 ≈ 9,67 m/s. Conferência: H = 9,67² · sen² 55° / 19,6 = 93,5 · 0,671 / 19,6 ≈ 3,2 m."
+      "solution": "A altura máxima depende só da componente vertical: H = v₀ᵧ²/(2g), então v₀ᵧ = √(2gH) = √(2 · 9,8 · 3,2) = √62,72 ≈ 7,92 m/s. Como v₀ᵧ = v₀ sen θ: v₀ = 7,92 / sen 55° = 7,92 / 0,8192 ≈ 9,67 m/s. Conferência: H = 9,67² · sen² 55° / 19,6 = 93,5 · 0,671 / 19,6 ≈ 3,2 m.",
+      "variants": [
+        {
+          "type": "numeric",
+          "id": "av-velocidade-para-altura-v2",
+          "conceptIds": [
+            "alcance-lancamento"
+          ],
+          "level": "open",
+          "prompt": "Num salto, um golfinho sai da água com 70° acima da horizontal e precisa subir 2,5 m acima da superfície para tocar uma bola pendurada. Com que velocidade mínima ele deve sair da água? Trate o golfinho como um ponto, use g = 9,8 m/s² e despreze o ar.",
+          "answer": 7.4492,
+          "unit": "m/s",
+          "relativeTolerance": 0.02,
+          "solution": "A altura máxima depende só da componente vertical: H = v₀ᵧ²/(2g), então v₀ᵧ = √(2gH) = √(2 · 9,8 · 2,5) = √49 = 7 m/s. Como v₀ᵧ = v₀ sen θ: v₀ = 7 / sen 70° = 7 / 0,9397 ≈ 7,45 m/s. Conferência: H = 7,45² · sen² 70° / 19,6 = 55,49 · 0,8830 / 19,6 ≈ 2,5 m."
+        }
+      ]
     },
     {
       "type": "multiple_choice",
@@ -562,6 +741,81 @@
           "text": "Em 45° as componentes horizontal e vertical são iguais, e por isso a bola sobe e avança o máximo ao mesmo tempo",
           "correct": false,
           "feedback": "As componentes são iguais em 45°, mas isso só importa porque o alcance depende do produto sen θ cos θ. Para a altura máxima, por exemplo, o melhor ângulo é 90°, não 45°."
+        }
+      ],
+      "variants": [
+        {
+          "type": "multiple_choice",
+          "id": "av-por-que-45-v2",
+          "conceptIds": [
+            "alcance-lancamento"
+          ],
+          "level": "transfer",
+          "prompt": "Uma bola lançada a 80° fica muito tempo no ar, mas cai perto de quem a lançou. Sem resistência do ar e em solo plano, por que o alcance é pequeno?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Porque a componente horizontal v₀ cos 80° é pequena: muito tempo no ar vezes pouca velocidade horizontal dá pouco alcance",
+              "correct": true,
+              "feedback": "Isso: o alcance é vₓ vezes o tempo no ar. A 80° o tempo (∝ sen θ) é grande, mas vₓ (∝ cos θ) é só cerca de 17% de v₀, e o produto sai pequeno."
+            },
+            {
+              "id": "b",
+              "text": "Porque a bola perde velocidade horizontal enquanto sobe",
+              "correct": false,
+              "feedback": "Sem ar, nada age na horizontal: vₓ = v₀ cos θ fica constante o voo todo. A gravidade só muda a componente vertical.",
+              "misconception": "achar que a gravidade também freia o movimento horizontal"
+            },
+            {
+              "id": "c",
+              "text": "Porque, quanto mais alto a bola sobe, mais forte a gravidade a puxa de volta",
+              "correct": false,
+              "feedback": "Nessas alturas g é praticamente a mesma, 9,8 m/s², em todo o voo. O que limita o alcance é a pequena velocidade horizontal."
+            },
+            {
+              "id": "d",
+              "text": "Porque a 80° a bola fica menos tempo no ar do que a 45°",
+              "correct": false,
+              "feedback": "É o contrário: o tempo no ar, 2v₀ sen θ/g, é maior a 80° do que a 45°. Mesmo assim o alcance é menor, porque a componente horizontal caiu muito.",
+              "misconception": "subir mais é ir mais longe"
+            }
+          ]
+        },
+        {
+          "type": "multiple_choice",
+          "id": "av-por-que-45-v3",
+          "conceptIds": [
+            "alcance-lancamento"
+          ],
+          "level": "transfer",
+          "prompt": "Um amigo diz: \"para ir mais longe, basta lançar quase na horizontal, porque assim quase toda a velocidade vai para a frente\". Com a mesma velocidade, sem resistência do ar e em solo plano, por que um lançamento a 10° vai menos longe que um a 45°?",
+          "options": [
+            {
+              "id": "a",
+              "text": "A 10° a velocidade horizontal é grande, mas o tempo no ar (∝ sen θ) é muito curto, e o produto dos dois é menor que a 45°",
+              "correct": true,
+              "feedback": "Isso: o alcance é vₓ vezes o tempo no ar. A 10°, vₓ ≈ 0,98 v₀, mas o tempo no ar é só cerca de um quarto do tempo a 45°; o produto, proporcional a sen 2θ, cai para cerca de 34% do máximo."
+            },
+            {
+              "id": "b",
+              "text": "Porque a 10° a componente horizontal da velocidade é menor que a 45°",
+              "correct": false,
+              "feedback": "É o contrário: v₀ cos θ é maior a 10° (≈ 0,98 v₀) do que a 45° (≈ 0,71 v₀). O que falta a 10° é tempo no ar."
+            },
+            {
+              "id": "c",
+              "text": "Porque a gravidade age mais sobre a bola quando ela é lançada quase na horizontal",
+              "correct": false,
+              "feedback": "A aceleração da gravidade é a mesma, 9,8 m/s² para baixo, qualquer que seja o ângulo. Muda só quanto tempo a bola demora para voltar ao chão."
+            },
+            {
+              "id": "d",
+              "text": "Não vai: a 10° a bola vai mais longe, como diz o amigo",
+              "correct": false,
+              "feedback": "Ter quase toda a velocidade na horizontal não basta: com pouca velocidade vertical a bola volta ao chão quase imediatamente. O alcance depende do produto vₓ · tempo, máximo em 45°.",
+              "misconception": "achar que o alcance depende só da componente horizontal"
+            }
+          ]
         }
       ]
     }
