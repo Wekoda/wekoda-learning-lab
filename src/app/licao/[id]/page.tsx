@@ -24,7 +24,7 @@ import { Reader, type WordInfo } from "../../../components/Reader";
 import { ArticleGame } from "../../../components/ArticleGame";
 import { wordStatuses } from "../../../db/progress";
 
-type Props = { params: Promise<{ id: string }> };
+type Props = { params: Promise<{ id: string }>; searchParams?: Promise<Record<string, string | string[] | undefined>> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const l = lessonById((await params).id);
@@ -79,7 +79,27 @@ function LessonSummary({ lesson }: { lesson: Lesson }) {
   );
 }
 
-export default async function LessonPage({ params }: Props) {
+/**
+ * Prévia: lista as versões de um item com variantes, como links `?versao=<id>` (só em modo prévia; nada é gravado).
+ * Sem isso o Paulo só veria a base dos rascunhos. A avaliação continua oculta na prévia, então isto só aparece em
+ * verificação rápida, aquecimento e prática.
+ */
+function PreviewVersions({ e, current }: { e: Exercise; current: string | null }) {
+  const all = [{ id: e.id, label: "base", param: null as string | null }, ...(e.variants ?? []).map((v, i) => ({ id: v.id, label: `variante ${i + 2}`, param: v.id }))];
+  return (
+    <nav className="preview-versions" aria-label={`Versões do exercício ${e.id} (prévia)`}>
+      <span className="muted">Prévia, versões:</span>{" "}
+      {all.map((v, i) => (
+        <span key={v.id}>
+          {i > 0 && " · "}
+          <a href={`${v.param ? `?versao=${encodeURIComponent(v.param)}` : "?"}#ex-${e.id}`} aria-current={(v.param ?? null) === current ? "true" : undefined}>{v.label}</a>
+        </span>
+      ))}
+    </nav>
+  );
+}
+
+export default async function LessonPage({ params, searchParams }: Props) {
   const lesson = lessonById((await params).id);
   if (!lesson) notFound();
   const mode = lessonMode(lesson);
@@ -98,13 +118,19 @@ export default async function LessonPage({ params }: Props) {
   // a base. Item TRAVADO (avaliação respondida hoje) mostra a versão da última tentativa: a da reavaliação só aparece
   // quando o item libera (senão o aluno leria o enunciado novo um dia antes). O servidor aceita a mesma versão.
   const lastVersion = preview ? new Map<string, string | null>() : lastVariants(db(), allExercises(lesson).filter((e) => e.variants?.length).map((e) => e.id));
+  // Prévia: ?versao=<id da variante> mostra aquela variante no item dela (o servidor corrige sem gravar).
+  const asked = preview ? (await searchParams)?.versao : undefined;
+  const previewVariant = typeof asked === "string" ? asked : null;
   const ex = (e: Exercise, context: "quick_check" | "practice" | "assessment", title?: string) => {
     const lockedUntil = context === "assessment" && !preview ? locks[e.id] : undefined;
-    const { version, variantId } = shownVersion(e, lastVersion.get(e.id), today, !!lockedUntil);
-    return (
-      <ExerciseCard key={e.id} lessonId={lesson.id} context={context} ex={toPublicVersion(e.id, version, variantId, context === "assessment" ? today : "")} lang={lang} conceptNames={names} title={title}
+    const picked = preview && previewVariant ? e.variants?.find((v) => v.id === previewVariant) : undefined;
+    const { version, variantId } = picked ? { version: picked, variantId: picked.id } : shownVersion(e, lastVersion.get(e.id), today, !!lockedUntil);
+    const card = (
+      <ExerciseCard key={preview ? `${e.id}:${variantId ?? ""}` : e.id} lessonId={lesson.id} context={context} ex={toPublicVersion(e.id, version, variantId, context === "assessment" ? today : "")} lang={lang} conceptNames={names} title={title}
         lockedUntil={lockedUntil} />
     );
+    if (!preview || !e.variants?.length) return card;
+    return <div key={e.id}><PreviewVersions e={e} current={variantId} />{card}</div>;
   };
 
   // Alemão: léxico do leitor (forma → lema) e verbetes.

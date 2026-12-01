@@ -132,5 +132,7 @@ table.data tbody th { font-weight: 600; }
 .status-filter a[aria-current="page"] { background: var(--ink); color: var(--sheet); border-color: var(--ink); font-weight: 600; }
 .preview-banner { margin: 0 0 16px; padding: 10px 14px; border: 2px dashed var(--warn); border-radius: var(--r-s); background: var(--sheet); }
 .preview-banner p { margin: 4px 0 0; color: var(--ink-2); font-size: var(--step--1); }
+.preview-versions { margin: 8px 0 -4px; font-size: var(--step--1); }
+.preview-versions a[aria-current] { font-weight: 600; }
 .dev-flag { color: var(--warn); font-weight: 600; }
 .lesson-summary { max-width: 72ch; display: flex; flex-direction: column; gap: 20px; }
