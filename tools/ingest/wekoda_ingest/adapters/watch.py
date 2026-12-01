@@ -5,8 +5,9 @@ Sempre: `--engine local` (nada vai para APIs), `--out-dir` na pasta descartável
 (feed RSS, arquivo oferecido pelo autor) acontece antes, fora dela (ADR-0013). URLs, inclusive do YouTube,
 são recusadas.
 
-O formato exato da saída da Watch 0.3.2 ainda não foi verificado no PC: o leitor abaixo aceita
-.vtt/.srt, JSON de segmentos (start/end/text, como o WhisperX) e Markdown com marcas [hh:mm:ss].
+O leitor abaixo aceita .vtt/.srt, JSON de segmentos (start/end/text, como o WhisperX) e Markdown com marcas
+[hh:mm:ss]. Modelo, device e compute type vão pelas variáveis WATCH_WHISPERX_* (ver transcribe.py); o que sai
+daqui é sempre transcrição gerada (kind='asr'), nunca legenda oficial nem evidência validada.
 """
 from __future__ import annotations
 
@@ -21,6 +22,7 @@ import urllib.parse
 from pathlib import Path
 
 from ..model import Segment
+from ..transcribe import GENERATED_KIND, AsrConfig
 from . import subtitle
 
 YOUTUBE_HOSTS = ("youtube.com", "youtu.be", "youtube-nocookie.com", "googlevideo.com")
@@ -81,15 +83,26 @@ def new_run_dir(prefix: str = "run") -> Path:
     return Path(tempfile.mkdtemp(prefix=f"{prefix}-", dir=root))
 
 
-def run(target: str, *, lang: str, **kw) -> tuple[Path, str]:
+def default_executor(args: list[str], env: dict[str, str], timeout: float):
+    """Roda o processo sem shell e devolve algo com returncode/stdout/stderr (subprocess.CompletedProcess)."""
+    return subprocess.run(args, capture_output=True, text=True, encoding="utf-8", errors="replace", env=env, timeout=timeout)  # noqa: S603
+
+
+def watch_env(lang: str, asr: AsrConfig | None = None) -> dict[str, str]:
+    """Ambiente do processo da Watch: motor local, idioma sempre explícito e modelo/device/compute type.
+    HF_HOME, TORCH_HOME, REQUESTS_CA_BUNDLE e SSL_CERT_FILE do processo atual seguem junto (só neste processo)."""
+    return {**os.environ, "WATCH_ENGINE": "local", **(asr or AsrConfig()).validate().watch_env(lang)}
+
+
+def run(target: str, *, lang: str, asr: AsrConfig | None = None, executor=None, **kw) -> tuple[Path, str]:
     """Executa a Watch numa pasta própria e devolve (pasta da execução, saída de texto).
-    Em erro ou tempo esgotado, apaga a pasta antes de propagar a exceção."""
+    Em erro ou tempo esgotado, apaga a pasta antes de propagar a exceção.
+    `executor(args, env, timeout)` permite medir (benchmark) ou simular (testes) a execução."""
     run_dir = new_run_dir("watch")
     try:
         # A lista de argumentos vai direto ao processo (sem shell); o alvo é um arquivo local já conferido.
         args = build_args(target, lang=lang, out_dir=run_dir, **kw)
-        env = {**os.environ, "WATCH_ENGINE": "local", "WATCH_WHISPERX_LANGUAGE": lang}
-        res = subprocess.run(args, capture_output=True, text=True, encoding="utf-8", errors="replace", env=env, timeout=TIMEOUT_S)  # noqa: S603
+        res = (executor or default_executor)(args, watch_env(lang, asr), TIMEOUT_S)
         if res.returncode != 0:
             raise RuntimeError(f"watch saiu com código {res.returncode}: {res.stderr[-1500:]}")
     except subprocess.TimeoutExpired as e:
@@ -101,30 +114,35 @@ def run(target: str, *, lang: str, **kw) -> tuple[Path, str]:
     return run_dir, res.stdout
 
 
-def parse_output(run_dir: Path | None, stdout: str, provenance: str) -> list[Segment]:
-    """Procura a transcrição na pasta da execução (ou na saída de texto)."""
+def output_cues(run_dir: Path | None, stdout: str) -> list[tuple[float, float, str]]:
+    """Deixas brutas (início, fim, texto) da transcrição, sem juntar em janelas (o benchmark mede o tempo delas)."""
     candidates = sorted(run_dir.rglob("*"), key=lambda p: p.suffix) if run_dir else []
     for p in candidates:
         if p.suffix.lower() in {".vtt", ".srt"}:
-            return subtitle.segments_from_file(p, provenance, kind=_kind(provenance))
+            cues = subtitle.parse_cues(p.read_text(encoding="utf-8", errors="replace"))
+            if cues:
+                return cues
     for p in candidates:
         if p.suffix.lower() == ".json":
-            segs = _json_segments(p, provenance)
-            if segs:
-                return segs
+            cues = _json_cues(p)
+            if cues:
+                return cues
     texts = [p.read_text(encoding="utf-8", errors="replace") for p in candidates if p.suffix.lower() in {".md", ".txt"}]
     for t in texts + [stdout]:
-        segs = _marked_segments(t, provenance)
-        if segs:
-            return segs
+        cues = _marked_cues(t)
+        if cues:
+            return cues
     raise RuntimeError("não achei transcrição na saída da Watch (formato não reconhecido; conferir a versão instalada)")
 
 
-def _kind(provenance: str) -> str:
-    return "asr" if "whisper" in provenance.lower() else "caption"
+def parse_output(run_dir: Path | None, stdout: str, provenance: str) -> list[Segment]:
+    """Procura a transcrição na pasta da execução (ou na saída de texto) e junta em janelas de ~30 s.
+    O que a Watch local produz é transcrição gerada (WhisperX): sempre kind='asr', qualquer que seja o modelo."""
+    return [Segment(kind=GENERATED_KIND, start_s=round(s, 3), end_s=round(max(e, s), 3), text=t, provenance=provenance).validate()
+            for s, e, t in subtitle.merge(output_cues(run_dir, stdout))]
 
 
-def _json_segments(path: Path, provenance: str) -> list[Segment]:
+def _json_cues(path: Path) -> list[tuple[float, float, str]]:
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
     except (json.JSONDecodeError, UnicodeDecodeError):
@@ -135,11 +153,13 @@ def _json_segments(path: Path, provenance: str) -> list[Segment]:
     cues = []
     for it in items:
         if isinstance(it, dict) and "text" in it and "start" in it:
-            s = float(it["start"])
-            cues.append((s, float(it.get("end", s)), str(it["text"]).strip()))
-    cues = [c for c in cues if c[2]]
-    return [Segment(kind=_kind(provenance), start_s=round(s, 3), end_s=round(e, 3), text=t, provenance=provenance).validate()
-            for s, e, t in subtitle.merge(cues)]
+            try:
+                s = float(it["start"])
+                e = float(it.get("end", s))
+            except (TypeError, ValueError):
+                continue
+            cues.append((s, max(e, s), str(it["text"]).strip()))
+    return [c for c in cues if c[2]]
 
 
 MARK = re.compile(r"^\s*[-*]?\s*\[?((?:\d{1,2}:)?\d{1,2}:\d{2}(?:\.\d+)?)\]?\s*[-–:]?\s*(.+)$")
@@ -153,7 +173,7 @@ def _secs(t: str) -> float:
     return s
 
 
-def _marked_segments(text: str, provenance: str) -> list[Segment]:
+def _marked_cues(text: str) -> list[tuple[float, float, str]]:
     cues = []
     for line in text.splitlines():
         m = MARK.match(line)
@@ -162,9 +182,8 @@ def _marked_segments(text: str, provenance: str) -> list[Segment]:
     if len(cues) < 2:
         return []
     for i, c in enumerate(cues):
-        c[1] = cues[i + 1][0] if i + 1 < len(cues) else c[0]
-    return [Segment(kind=_kind(provenance), start_s=round(s, 3), end_s=round(max(e, s), 3), text=t, provenance=provenance).validate()
-            for s, e, t in subtitle.merge([tuple(c) for c in cues])]
+        c[1] = max(cues[i + 1][0] if i + 1 < len(cues) else c[0], c[0])
+    return [tuple(c) for c in cues]
 
 
 def cleanup(run_dir: Path | None) -> int:

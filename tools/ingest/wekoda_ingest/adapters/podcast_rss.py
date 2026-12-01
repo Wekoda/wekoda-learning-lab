@@ -48,6 +48,46 @@ def _duration(v: str | None) -> int | None:
     return secs or None
 
 
+# Transcrição oficial publicada no feed (Podcasting 2.0): com tempo primeiro, depois texto corrido.
+TRANSCRIPT_PREF = ("text/vtt", "application/x-subrip", "application/srt", "application/json", "text/html", "text/plain")
+
+
+def _ttype(t: str | None) -> str:
+    return (t or "").split(";")[0].strip().lower()
+
+
+def best_transcript(elements):
+    """Entre vários <podcast:transcript>, o de formato mais útil (com tempo). None se nenhum é suportado."""
+    ok = [e for e in elements if e.get("url") and _ttype(e.get("type")) in TRANSCRIPT_PREF]
+    return min(ok, key=lambda e: TRANSCRIPT_PREF.index(_ttype(e.get("type")))) if ok else None
+
+
+def transcript_segments(raw: bytes, mime: str | None, provenance: str):
+    """Transcrição oficial do feed → segmentos kind='caption' (é do autor, não gerada por modelo)."""
+    from ..model import Segment
+    from . import document, subtitle
+    text = raw.decode("utf-8", errors="replace")
+    t = _ttype(mime)
+    if t in ("text/vtt", "application/x-subrip", "application/srt"):
+        return subtitle.segments_from_text(text, provenance, kind="caption")
+    if t == "application/json":
+        import json
+        data = json.loads(text)
+        cues = []
+        for it in data.get("segments", []) if isinstance(data, dict) else []:
+            body = str(it.get("body", "")).strip()
+            if body and "startTime" in it:
+                s = float(it["startTime"])
+                cues.append((s, max(float(it.get("endTime", s)), s), body))
+        return [Segment(kind="caption", start_s=round(s, 3), end_s=round(e, 3), text=b, provenance=provenance).validate()
+                for s, e, b in subtitle.merge(cues)]
+    if t == "text/html":
+        return [Segment(kind="caption", text=s.text, provenance=provenance).validate() for s in document.html_segments(text, provenance)]
+    if t == "text/plain":
+        return document.text_segments(text, provenance, kind="caption")
+    raise ValueError(f"formato de transcrição não suportado: {mime}")
+
+
 def parse_feed(xml_bytes: bytes) -> tuple[dict, list[Episode]]:
     if b"<!ENTITY" in xml_bytes.upper() or b"<!DOCTYPE" in xml_bytes.upper():  # feed RSS não precisa de DTD
         raise ValueError("feed com declaração de entidade: recusado por segurança")
@@ -67,7 +107,7 @@ def parse_feed(xml_bytes: bytes) -> tuple[dict, list[Episode]]:
         enc = it.find("enclosure")
         if enc is None:
             enc = it.find("media:content", NS)
-        tr = it.find("podcast:transcript", NS)
+        tr = best_transcript(it.findall("podcast:transcript", NS))
         pub = it.findtext("pubDate")
         try:
             pub_iso = parsedate_to_datetime(pub).date().isoformat() if pub else None
