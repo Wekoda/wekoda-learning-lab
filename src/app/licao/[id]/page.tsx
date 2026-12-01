@@ -9,7 +9,7 @@ import { buildLexicon, presentLine } from "../../../german/forms";
 import { catalog, db, LAB, learnableLessons, lessonById } from "../../../lib/data";
 import { LESSON_STATUS_HELP, lessonMode } from "../../../content/lifecycle";
 import { LessonStatusBadge } from "../../../components/LessonStatusBadge";
-import { assessmentLocks, lastVariants, masteryStates, viewedSections } from "../../../db/progress";
+import { assessmentLocks, lastVariants, masteryStates, seenVariants, viewedSections } from "../../../db/progress";
 import { allExercises } from "../../../content/load";
 import { articleGameNouns } from "../../../content/load";
 import { lessonGate } from "../../../lib/plan";
@@ -117,14 +117,16 @@ export default async function LessonPage({ params, searchParams }: Props) {
   // Reavaliação: item já tentado e liberado mostra uma versão diferente da última (semente = id + data); primeira vez,
   // a base. Item TRAVADO (avaliação respondida hoje) mostra a versão da última tentativa: a da reavaliação só aparece
   // quando o item libera (senão o aluno leria o enunciado novo um dia antes). O servidor aceita a mesma versão.
-  const lastVersion = preview ? new Map<string, string | null>() : lastVariants(db(), allExercises(lesson).filter((e) => e.variants?.length).map((e) => e.id));
+  const withVariants = allExercises(lesson).filter((e) => e.variants?.length).map((e) => e.id);
+  const lastVersion = preview ? new Map<string, string | null>() : lastVariants(db(), withVariants);
+  const seenVersions = preview ? new Map<string, (string | null)[]>() : seenVariants(db(), withVariants);
   // Prévia: ?versao=<id da variante> mostra aquela variante no item dela (o servidor corrige sem gravar).
   const asked = preview ? (await searchParams)?.versao : undefined;
   const previewVariant = typeof asked === "string" ? asked : null;
   const ex = (e: Exercise, context: "quick_check" | "practice" | "assessment", title?: string) => {
     const lockedUntil = context === "assessment" && !preview ? locks[e.id] : undefined;
     const picked = preview && previewVariant ? e.variants?.find((v) => v.id === previewVariant) : undefined;
-    const { version, variantId } = picked ? { version: picked, variantId: picked.id } : shownVersion(e, lastVersion.get(e.id), today, !!lockedUntil);
+    const { version, variantId } = picked ? { version: picked, variantId: picked.id } : shownVersion(e, lastVersion.get(e.id), today, !!lockedUntil, seenVersions.get(e.id));
     const card = (
       <ExerciseCard key={preview ? `${e.id}:${variantId ?? ""}` : e.id} lessonId={lesson.id} context={context} ex={toPublicVersion(e.id, version, variantId, context === "assessment" ? today : "")} lang={lang} conceptNames={names} title={title}
         lockedUntil={lockedUntil} />

@@ -4,7 +4,7 @@ import { toPublicVersion } from "../../learning/grade";
 import { shownVersion, versionDay } from "../../learning/variants";
 import { catalog, db, LAB } from "../../lib/data";
 import { coach } from "../../lib/coach";
-import { dashboard, lastVariants } from "../../db/progress";
+import { dashboard, lastVariants, seenVariants } from "../../db/progress";
 import { InterleavedSet } from "../../components/InterleavedSet";
 import { Recommendations } from "../../components/Recommendations";
 export const metadata: Metadata = { title: "Hoje" };
@@ -18,6 +18,7 @@ export default function Hoje() {
   const left = Math.min(queue.cards.length, queue.dueTotal);
   const today = versionDay(now);
   const lastVersion = lastVariants(db(), interleaved.map((x) => x.exercise.id));
+  const seenVersions = seenVariants(db(), interleaved.map((x) => x.exercise.id));
   return (
     <div className="page today-page">
       <div className="page-head">
@@ -50,7 +51,7 @@ export default function Hoje() {
             <InterleavedSet conceptNames={names} items={interleaved.map(({ lessonId, discipline, exercise }) => ({
               lessonId, discipline, title: LAB[discipline].name, // sem o nome do conceito: escolher o método faz parte do exercício (P4)
               // só prática e verificação (nunca avaliação, ADR-0014 §4): sem trava diária, a mesma regra da lição e do servidor
-              ex: (() => { const v = shownVersion(exercise, lastVersion.get(exercise.id), today, false); return toPublicVersion(exercise.id, v.version, v.variantId); })(),
+              ex: (() => { const v = shownVersion(exercise, lastVersion.get(exercise.id), today, false, seenVersions.get(exercise.id)); return toPublicVersion(exercise.id, v.version, v.variantId); })(),
             }))} />
           </>
         ) : (

@@ -19,7 +19,7 @@ import { acceptsVersion, versionById, versionDay } from "../learning/variants";
 import type { MasteryState } from "../learning/mastery";
 import { preview } from "../learning/scheduler";
 import {
-  assessmentLocks, assessmentResult, completeLesson, dailyQueue, getSettings, idempotent, lastVariants, noReceipt, recordAttempt, recordView,
+  assessmentLocks, assessmentResult, completeLesson, dailyQueue, getSettings, idempotent, lastVariants, noReceipt, seenVariants, recordAttempt, recordView,
   reviewCard, saveReflection, saveSettings, setWordStatus, StaleCardError,
 } from "../db/progress";
 import { RETENTION_RANGE } from "../learning/scheduler";
@@ -108,7 +108,8 @@ export async function submitAttempt(raw: z.input<typeof AttemptInput>): Promise<
     // que a tela devia mostrar (última tentativa + dia de hoje). Outra versão (a base já corrigida ontem, uma página
     // aberta antes da meia-noite, outra aba) é "stale". Na avaliação a versão da última tentativa nunca vale.
     const last = lastVariants(d, [ex.id]).get(ex.id);
-    if (!acceptsVersion(ex, variantId, last, versionDay(now), { assessment: context === "assessment" })) return noReceipt<AttemptResponse>({ ok: false, stale: true });
+    const seen = seenVariants(d, [ex.id]).get(ex.id);
+    if (!acceptsVersion(ex, variantId, last, versionDay(now), { assessment: context === "assessment" }, seen)) return noReceipt<AttemptResponse>({ ok: false, stale: true });
     const g = grade(version, input.answer);
     const m = recordAttempt(d, {
       exerciseId: ex.id, conceptIds: activation ? [] : ex.conceptIds, context, answer: input.answer, variantId,

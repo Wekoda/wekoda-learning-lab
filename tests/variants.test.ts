@@ -86,6 +86,24 @@ describe("seleção da versão", () => {
     expect([...seen].sort()).toEqual(["t-av-aberto-v2", "t-av-aberto-v3"]);
   });
 
+  it("com o histórico, a reavaliação mostra primeiro uma versão ainda não vista; todas vistas, a vista há mais tempo", () => {
+    // base → v2: a terceira tentativa só pode ser v3 (a base já foi vista com gabarito), em qualquer dia
+    for (const day of ["2026-12-01", "2026-12-02", "2026-12-03", "2026-12-04", "2026-12-05"]) {
+      expect(selectVersion(aberto, "t-av-aberto-v2", day, ["t-av-aberto-v2", null]).variantId).toBe("t-av-aberto-v3");
+      expect(selectVersion(aberto, "t-av-aberto-v3", day, ["t-av-aberto-v3", null]).variantId).toBe("t-av-aberto-v2");
+      // todas vistas (mais recente primeiro: v3, v2, base): volta à vista há mais tempo, a base
+      expect(selectVersion(aberto, "t-av-aberto-v3", day, ["t-av-aberto-v3", "t-av-aberto-v2", null]).variantId).toBeNull();
+      expect(selectVersion(aberto, null, day, [null, "t-av-aberto-v3", "t-av-aberto-v2"]).variantId).toBe("t-av-aberto-v2");
+    }
+    // variante que saiu do conteúdo no histórico é ignorada; nunca repete a da última tentativa
+    expect(selectVersion(aberto, "t-av-aberto-v3", "x", ["t-av-aberto-v3", "sumiu", "t-av-aberto-v2", null]).variantId).toBeNull();
+    // shownVersion e acceptsVersion usam o mesmo histórico
+    const seen = ["t-av-aberto-v2", null];
+    expect(shownVersion(aberto, "t-av-aberto-v2", "2026-12-09", false, seen).variantId).toBe("t-av-aberto-v3");
+    expect(acceptsVersion(aberto, "t-av-aberto-v3", "t-av-aberto-v2", "2026-12-09", { assessment: true }, seen)).toBe(true);
+    expect(acceptsVersion(aberto, null, "t-av-aberto-v2", "2026-12-09", { assessment: true }, seen)).toBe(false);
+  });
+
   it("item sem variantes: sempre a base", () => {
     const plain = item("t-pr-guiado");
     expect(selectVersion(plain, null, "x")).toMatchObject({ variantId: null, version: { id: "t-pr-guiado" } });
@@ -241,24 +259,25 @@ describe("Server Action com variante", () => {
   it("reavaliação nunca aceita a versão da última tentativa", async () => {
     at(4);
     expect(await send("t-av-aberto", "t-av-aberto-v2", { value: "30" })).toEqual(stale);
-    expect(selectVersion(aberto, "t-av-aberto-v2", "2026-12-04").variantId).toBeNull(); // pré-condição da fixture
-    expect(await send("t-av-aberto", null, { value: "20" })).toMatchObject({ ok: true, result: { correct: true } });
+    // histórico: base (dia 1) e v2 (dia 3); a reavaliação vai para a versão ainda não vista, v3 — nunca de volta à base
+    expect(await send("t-av-aberto", null, { value: "20" })).toEqual(stale);
+    expect(await send("t-av-aberto", "t-av-aberto-v3", { value: "12" })).toMatchObject({ ok: true, result: { correct: true } });
   });
 
   it("grava variant_id no item base; trava diária e domínio continuam por item base", async () => {
     at(4, 12);
-    expect(await send("t-av-aberto", null, { value: "20" })).toMatchObject({ ok: false, lockedUntil: expect.any(String) });
+    expect(await send("t-av-aberto", "t-av-aberto-v3", { value: "12" })).toMatchObject({ ok: false, lockedUntil: expect.any(String) });
     expect(rows()).toEqual([
       { exercise_id: "t-av-aberto", variant_id: null, correct: 1 },
       { exercise_id: "t-av-transfer", variant_id: null, correct: 1 },
       { exercise_id: "t-pr-guiado", variant_id: null, correct: 1 },
       { exercise_id: "t-av-transfer", variant_id: "t-av-transfer-v2", correct: 0 },
       { exercise_id: "t-av-aberto", variant_id: "t-av-aberto-v2", correct: 1 },
-      { exercise_id: "t-av-aberto", variant_id: null, correct: 1 },
+      { exercise_id: "t-av-aberto", variant_id: "t-av-aberto-v3", correct: 1 },
     ]);
     const { lastVariants, assessmentResult } = await import("../src/db/progress");
     expect(lastVariants(data.db(), ["t-av-aberto", "t-av-transfer", "t-pr-guiado", "t-av-sem-transfer"])).toEqual(
-      new Map([["t-av-aberto", null], ["t-av-transfer", "t-av-transfer-v2"], ["t-pr-guiado", null]]),
+      new Map([["t-av-aberto", "t-av-aberto-v3"], ["t-av-transfer", "t-av-transfer-v2"], ["t-pr-guiado", null]]),
     );
     expect(assessmentResult(data.db(), data.lessonById("licao-teste")!)).toMatchObject({ answered: 2, correct: 1 });
   });

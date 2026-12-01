@@ -221,6 +221,23 @@ export function lastVariants(db: DatabaseSync, exerciseIds: string[]): Map<strin
   return out;
 }
 
+/**
+ * Versões já usadas de cada item (só itens do escopo), da mais recente para a mais antiga, sem repetição
+ * (null = base). Serve para a reavaliação preferir uma versão ainda não vista (selectVersion).
+ */
+export function seenVariants(db: DatabaseSync, exerciseIds: string[]): Map<string, (string | null)[]> {
+  ensureScope(db);
+  const out = new Map<string, (string | null)[]>();
+  const st = db.prepare(
+    `SELECT variant_id, MAX(attempted_at) AS t, MAX(id) AS i FROM attempt WHERE exercise_id = ? AND ${IN_EX()} GROUP BY variant_id ORDER BY t DESC, i DESC`,
+  );
+  for (const id of new Set(exerciseIds)) {
+    const rows = st.all(id) as { variant_id: string | null }[];
+    if (rows.length) out.set(id, rows.map((r) => r.variant_id));
+  }
+  return out;
+}
+
 function assessmentAttempts(db: DatabaseSync, exerciseId: string) {
   return all<{ correct: number; attempted_at: string }>(
     db, `SELECT correct, attempted_at FROM attempt WHERE exercise_id = ? AND context = 'assessment' AND ${IN_EX()} ORDER BY attempted_at, id`, exerciseId,
