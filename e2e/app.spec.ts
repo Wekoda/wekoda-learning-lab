@@ -32,7 +32,7 @@ test("Painel novo: tudo zerado, sem progresso inventado", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1 })).toContainText(/Bom dia|Boa tarde|Boa noite/);
   await expect(page.locator(".today .big")).toHaveText("0");
   await expect(page.getByText("0 de 9 conceitos dominados")).toBeVisible();
-  await expect(page.getByRole("link", { name: "Abrir a lição" })).toHaveAttribute("href", "/licao/lancamento-obliquo");
+  await expect(page.getByRole("link", { name: "Abrir a lição" })).toHaveAttribute("href", "/licao/movimento-uniformemente-variado"); // primeira lição da trilha
   await expect(page.getByRole("link", { name: "Painel" })).toHaveAttribute("aria-current", "page");
 });
 
@@ -133,7 +133,7 @@ for (const width of [360, 1440]) {
     test(`acessibilidade e layout a ${width}px, tema ${scheme}`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
       await page.emulateMedia({ colorScheme: scheme });
-      for (const path of ["/", "/fisica", "/alemao", "/licao/lancamento-obliquo", "/licao/sich-vorstellen", "/revisoes"]) {
+      for (const path of ["/", "/fisica", "/alemao", "/licao/lancamento-obliquo", "/licao/movimento-uniformemente-variado", "/licao/queda-livre", "/licao/sich-vorstellen", "/licao/perguntas-w", "/licao/numeros-e-plural", "/revisoes"]) {
         await page.goto(path);
         expect(await axe(page), `${path}`).toEqual([]);
         expect(await overflow(page), `${path}: rolagem horizontal`).toBe(0);

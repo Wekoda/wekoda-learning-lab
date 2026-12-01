@@ -20,8 +20,8 @@
 
 | Fonte | Tipo | Uso pretendido | Licença (a confirmar) | Verificado em |
 |---|---|---|---|---|
-| OpenStax University Physics (vol. 1–3) | Livro-texto aberto | Fonte primária, citação com página | CC BY 4.0 (a confirmar) | — |
-| MIT OpenCourseWare (8.01, 8.02…) | Curso | Referência e notas | CC BY-NC-SA (a confirmar) | — |
+| OpenStax University Physics (vol. 1–3) | Livro-texto aberto | Referência por seção, só link (ver tabela acima) | CC BY-NC-SA 4.0 | 2026-12-01 |
+| MIT OpenCourseWare (8.01, 8.02…) | Curso | Evidência (download do próprio site) | CC BY-NC-SA 4.0, uso com IA permitido | 2026-12-01 |
 | PhET Colorado | Simulações | Link/embed conforme termos | A confirmar | — |
 | Khan Academy | Vídeos/exercícios | Link | A confirmar | — |
 | 3Blue1Brown | Vídeos | Embed YouTube + link `&t=` | A confirmar | — |
