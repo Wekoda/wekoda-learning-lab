@@ -5,7 +5,8 @@
 import type { DatabaseSync } from "node:sqlite";
 import type { Card as ContentCard, Lesson } from "../content/schemas";
 import type { Catalog } from "../content/load";
-import { isPublished, learningScope, wordCardId } from "../content/lifecycle";
+import { isPublished, learningScope, scopeItems, wordCardId } from "../content/lifecycle";
+import { computeDimensions, type ConceptDimensions, type ExerciseLevel } from "../learning/dimensions";
 import { assessmentLockedUntil, computeMastery, countedAssessment, type ConceptEvidence, type Mastery, type MasteryState } from "../learning/mastery";
 import { DEFAULT_RETENTION, newCardRow, RETENTION_RANGE, review, type CardRow } from "../learning/scheduler";
 import { migrate, openDb } from "./migrate";
@@ -38,7 +39,8 @@ export function ensureScope(db: DatabaseSync) {
     CREATE TEMP TABLE IF NOT EXISTS scope_lesson (id TEXT PRIMARY KEY);
     CREATE TEMP TABLE IF NOT EXISTS scope_exercise (id TEXT PRIMARY KEY);
     CREATE TEMP TABLE IF NOT EXISTS scope_card (id TEXT PRIMARY KEY);
-    CREATE TEMP TABLE IF NOT EXISTS scope_concept (id TEXT PRIMARY KEY);`);
+    CREATE TEMP TABLE IF NOT EXISTS scope_concept (id TEXT PRIMARY KEY);
+    CREATE TEMP TABLE IF NOT EXISTS scope_item (id TEXT PRIMARY KEY, level TEXT NOT NULL, assessment INTEGER NOT NULL, concept_ids TEXT NOT NULL);`);
 }
 
 const IN_EX = (col = "exercise_id") => `${col} IN (SELECT id FROM scope_exercise)`;
@@ -349,7 +351,38 @@ function evidenceFor(db: DatabaseSync, conceptId: string): ConceptEvidence {
   const reviews = all<{ rating: number; elapsed_days: number; reviewed_at: string }>(
     db, `SELECT r.rating, r.elapsed_days, r.reviewed_at FROM review_log r JOIN card c USING(card_id) WHERE c.concept_ids LIKE ? AND ${IN_CARD()}`, like,
   ).map((r) => ({ rating: r.rating, elapsedDays: r.elapsed_days, at: r.reviewed_at }));
-  return { viewed, attempts, reviews };
+  const transferItems = all<{ id: string }>(
+    db, "SELECT id FROM scope_item WHERE assessment = 1 AND level = 'transfer' AND concept_ids LIKE ?", like,
+  ).map((r) => r.id);
+  return { viewed, attempts, reviews, transferItems };
+}
+
+/**
+ * Memorização, compreensão e aplicação de cada conceito (src/learning/dimensions.ts), só com evidência de
+ * lições publicadas: tentativas de exercícios do escopo (nível vem de scope_item) e revisões de cartões do escopo.
+ * Sem `conceptIds`, calcula para todos os conceitos do escopo.
+ */
+export function conceptDimensions(db: DatabaseSync, conceptIds?: string[]): Record<string, ConceptDimensions> {
+  ensureScope(db);
+  const ids = conceptIds ?? all<{ id: string }>(db, "SELECT id FROM scope_concept").map((r) => r.id);
+  const out: Record<string, ConceptDimensions> = {};
+  for (const id of ids) {
+    const like = `%"${id}"%`;
+    const attempts = all<{ exercise_id: string; level: ExerciseLevel; correct: number; attempted_at: string }>(
+      db, `SELECT a.exercise_id, i.level, a.correct, a.attempted_at FROM attempt a JOIN scope_item i ON i.id = a.exercise_id WHERE a.concept_ids LIKE ?`, like,
+    ).map((a) => ({ exerciseId: a.exercise_id, level: a.level, correct: !!a.correct, at: a.attempted_at }));
+    const cardRows = all<{ card_id: string; stability: number }>(
+      db, `SELECT c.card_id, s.stability FROM card c JOIN card_state s USING(card_id) WHERE c.concept_ids LIKE ? AND ${IN_CARD("c.card_id")}`, like,
+    );
+    const cards = cardRows.map((c) => ({
+      cardId: c.card_id, stability: c.stability,
+      reviews: all<{ rating: number; elapsed_days: number; reviewed_at: string }>(db, "SELECT rating, elapsed_days, reviewed_at FROM review_log WHERE card_id = ?", c.card_id)
+        .map((r) => ({ rating: r.rating, elapsedDays: r.elapsed_days, at: r.reviewed_at })),
+    }));
+    const avail = (where: string) => one<{ n: number }>(db, `SELECT COUNT(*) n FROM scope_item WHERE concept_ids LIKE ? AND ${where}`, like)!.n;
+    out[id] = computeDimensions({ attempts, cards, available: { comprehension: avail("level <> 'transfer'"), application: avail("level = 'transfer'") } });
+  }
+  return out;
 }
 
 /**
@@ -362,7 +395,7 @@ export function registerCatalog(db: DatabaseSync, catalog: Catalog, now = new Da
   ensureScope(db);
   const scope = learningScope(catalog);
   tx(db, () => {
-    for (const t of ["concept_section", "scope_lesson", "scope_exercise", "scope_card", "scope_concept"]) db.exec(`DELETE FROM ${t}`);
+    for (const t of ["concept_section", "scope_lesson", "scope_exercise", "scope_card", "scope_concept", "scope_item"]) db.exec(`DELETE FROM ${t}`);
     const ins = db.prepare("INSERT INTO concept_section(lesson_id, concept_id) VALUES (?, ?)");
     for (const l of catalog.lessons.filter(isPublished)) for (const s of l.sections) ins.run(l.id, s.newConceptId);
     const fill = (table: string, ids: string[]) => {
@@ -373,6 +406,8 @@ export function registerCatalog(db: DatabaseSync, catalog: Catalog, now = new Da
     fill("scope_exercise", scope.exercises);
     fill("scope_card", scope.cards);
     fill("scope_concept", scope.concepts);
+    const item = db.prepare("INSERT OR IGNORE INTO scope_item(id, level, assessment, concept_ids) VALUES (?,?,?,?)");
+    for (const i of scopeItems(catalog)) item.run(i.id, i.level, i.assessment ? 1 : 0, JSON.stringify(i.conceptIds));
     const cached = all<{ concept_id: string }>(db, "SELECT concept_id FROM concept_mastery").map((r) => r.concept_id);
     refreshMastery(db, cached, now, { log: false });
   });

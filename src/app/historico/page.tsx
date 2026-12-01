@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { catalog, conceptById, db, lessonById } from "../../lib/data";
 import { discOf } from "../../lib/coach";
-import { conceptStats, designCriteria, getSettings, history, masteryStates, reflections } from "../../db/progress";
+import { conceptDimensions, conceptStats, designCriteria, getSettings, history, masteryStates, reflections } from "../../db/progress";
+import { DIMENSION_LABEL, DIMENSIONS, dimensionCell, describeDimension } from "../../learning/dimensions";
 import { STATE_LABEL, type MasteryState } from "../../learning/mastery";
 import { RetentionChart } from "../../components/RetentionChart";
 import { CalibrationBars, DayBars } from "../../components/DayBars";
@@ -22,6 +23,7 @@ export default function Historico() {
   const crit = designCriteria(d, mastered, now);
   const stats = conceptStats(d, now);
   const refl = reflections(d);
+  const dims = conceptDimensions(d);
   const concepts = catalog().tracks.flatMap((t) => t.concepts.map((c) => ({ ...c, discipline: t.discipline })));
   const touched = concepts.filter((c) => stats.has(c.id) || (states[c.id] && states[c.id] !== "unseen"));
   const weekRows = h.weeks.filter((w) => w.physics.n + w.german.n > 0);
@@ -123,17 +125,25 @@ export default function Historico() {
 
       <section className="panel" aria-labelledby="h-conc">
         <h2 id="h-conc" className="h-card">Conceitos</h2>
+        <p id="dim-help" className="muted" style={{ fontSize: "var(--step--1)" }}>
+          Memorização: cartões lembrados na última revisão. Compreensão: itens de reconhecimento, guiados e abertos. Aplicação: itens de transferência (contexto novo).
+          Em cada item vale a última resposta dada pelo menos um dia depois da anterior. Sólido: 80% ou mais com evidência suficiente.
+        </p>
         {touched.length ? (
-          <div className="table-wrap" tabIndex={0} role="region" aria-label="Conceitos, tabela">
+          <div className="table-wrap" tabIndex={0} role="region" aria-label="Conceitos, tabela" aria-describedby="dim-help">
             <table className="data">
-              <thead><tr><th scope="col">Conceito</th><th scope="col">Estado</th><th scope="col">Acerto</th><th scope="col">Revisões</th><th scope="col">Esquecidas</th></tr></thead>
+              <thead><tr><th scope="col">Conceito</th><th scope="col">Estado</th>{DIMENSIONS.map((k) => <th scope="col" key={k}>{DIMENSION_LABEL[k]}</th>)}<th scope="col">Acerto</th><th scope="col">Revisões</th><th scope="col">Esquecidas</th></tr></thead>
               <tbody>
                 {touched.map((c) => {
                   const s = stats.get(c.id);
+                  const dm = dims[c.id];
                   return (
                     <tr key={c.id}>
                       <th scope="row">{c.name} <span className="muted">({c.discipline === "german" ? "Alemão" : "Física"})</span></th>
                       <td>{STATE_LABEL[(states[c.id] ?? "unseen") as MasteryState]}</td>
+                      {DIMENSIONS.map((k) => (
+                        <td key={k} className="num" title={dm ? describeDimension(k, dm[k]) : undefined}>{dm ? dimensionCell(dm[k]) : "sem evidência"}</td>
+                      ))}
                       <td className="num">{s?.attempts ? `${pct(s.correct / s.attempts)} (${s.correct}/${s.attempts})` : "—"}</td>
                       <td className="num">{s?.reviews ?? 0}</td>
                       <td className="num">{s?.lapses ?? 0}</td>

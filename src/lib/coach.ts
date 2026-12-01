@@ -2,7 +2,7 @@
  * Junta a evidência do progress.db com o catálogo para as telas do Painel e de Hoje.
  * Toda recomendação nasce de tentativas e revisões reais (P8: exposição ≠ domínio).
  */
-import { assessmentResult, conceptStats, dailyQueue, exerciseHistory, lessonStatuses, masteryDetails, masteryStates, minutesByDiscipline7 } from "../db/progress";
+import { assessmentResult, conceptDimensions, conceptStats, dailyQueue, exerciseHistory, lessonStatuses, masteryDetails, masteryStates, minutesByDiscipline7 } from "../db/progress";
 import { pickInterleaved, recommend } from "../learning/recommend";
 import { conceptById, db, learnableLessons } from "./data";
 import { lessonGate } from "./plan";
@@ -27,6 +27,7 @@ export function coach(now = new Date()) {
     gate: (l) => lessonGate(l, lessons, states),
     minutes7: minutesByDiscipline7(d, discOf, now),
     hasInterleaving: interleaved.length >= 2,
+    dimensions: conceptDimensions(d),
   });
   return { recs, queue, interleaved, states, statuses };
 }

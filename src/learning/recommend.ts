@@ -6,6 +6,7 @@
 import type { Exercise, Lesson } from "../content/schemas";
 import type { Mastery, MasteryState } from "./mastery";
 import { THRESHOLDS } from "./mastery";
+import { DIMENSION_LABEL, dimensionSentence, weakestDimension, type ConceptDimensions } from "./dimensions";
 
 export type ConceptEvidenceStat = {
   attempts: number; correct: number;
@@ -36,6 +37,8 @@ export type RecommendInput = {
   gate: (l: Lesson) => { locked: boolean; blocking: string[] };
   minutes7: { physics: number; german: number };
   hasInterleaving: boolean;
+  /** Memorização, compreensão e aplicação por conceito (src/learning/dimensions.ts). */
+  dimensions?: Record<string, ConceptDimensions>;
 };
 
 const pct = (x: number) => `${Math.round(x * 100)}%`;
@@ -86,13 +89,38 @@ export function recommend(i: RecommendInput): Recommendation[] {
     if (w.s.recentAttempts >= 3 && w.s.recentErrors) parts.push(`${w.s.recentErrors} erros em ${w.s.recentAttempts} tentativas nos últimos 14 dias`);
     if (w.s.recentLapses) parts.push(`${w.s.recentLapses} ${w.s.recentLapses === 1 ? "revisão esquecida" : "revisões esquecidas"} ("De novo")`);
     const conf = w.s.overconfidentErrors ? ` ${w.s.overconfidentErrors} ${w.s.overconfidentErrors === 1 ? "erro veio" : "erros vieram"} com confiança alta: releia a explicação antes de praticar de novo.` : "";
+    const dims = i.dimensions?.[w.c];
+    const weakDim = dims && weakestDimension(dims);
     out.push({
       id: `reforcar-${w.c}`, kind: "reinforce", discipline: where?.lesson.discipline,
       title: `Reforçar: ${i.conceptName(w.c)}`,
-      reason: `${parts.join(" e ")}.${conf}`,
+      reason: `${parts.join(" e ")}.${conf}${dims && weakDim ? ` ${DIMENSION_LABEL[weakDim]} é o ponto fraco: ${dimensionSentence(dims, weakDim).replace(/^./, (c) => c.toLowerCase())}` : ""}`,
       href: where ? `/licao/${where.lesson.id}#${where.section.id}` : undefined,
       cta: where ? `Rever "${where.section.title}"` : undefined,
     });
+  }
+
+  // 2b. Dimensão fraca (memorização × compreensão × aplicação) em conceito ainda não dominado, com os números.
+  if (i.dimensions) {
+    const covered = new Set(weak.map((w) => w.c));
+    const gaps = Object.entries(i.dimensions)
+      .filter(([c]) => !covered.has(c) && !isMastered(i.states[c]))
+      .map(([c, dims]) => ({ c, dims, d: weakestDimension(dims) }))
+      .filter((x): x is { c: string; dims: ConceptDimensions; d: NonNullable<typeof x.d> } => x.d !== null)
+      // primeiro as taxas mais baixas; dimensão sem resposta (n = 0) depois das que têm erro
+      .sort((a, b) => (a.dims[a.d].n ? a.dims[a.d].rate ?? 0 : 0.99) - (b.dims[b.d].n ? b.dims[b.d].rate ?? 0 : 0.99) || a.c.localeCompare(b.c))
+      .slice(0, 2);
+    for (const g of gaps) {
+      const where = whereTaught(i.lessons, g.c);
+      const memo = g.d === "memorization";
+      out.push({
+        id: `dimensao-${g.c}`, kind: "reinforce", discipline: where?.lesson.discipline,
+        title: `Reforçar ${DIMENSION_LABEL[g.d].toLowerCase()}: ${i.conceptName(g.c)}`,
+        reason: dimensionSentence(g.dims, g.d) + (memo ? " Revise os cartões no dia em que vencem." : g.d === "application" ? " Pratique itens em contexto novo antes de refazer a avaliação." : " Releia a explicação e refaça a prática."),
+        href: memo ? "/revisoes" : where ? `/licao/${where.lesson.id}#pratica` : undefined,
+        cta: memo ? "Revisar cartões" : where ? "Praticar na lição" : undefined,
+      });
+    }
   }
 
   // 3. Avaliação começada e não terminada.
@@ -136,10 +164,11 @@ export function recommend(i: RecommendInput): Recommendation[] {
       const missing: string[] = [];
       if (!d || d.assessed === 0) missing.push("fazer a avaliação da lição");
       else if (d.assessmentScore < THRESHOLDS.assessment) missing.push(`subir a avaliação de ${pct(d.assessmentScore)} para ${pct(THRESHOLDS.assessment)} (refazer itens a partir do dia seguinte)`);
+      if (d && d.transferItems > 0 && d.transferCorrect === 0) missing.push(`acertar pelo menos 1 dos ${d.transferItems} ${d.transferItems === 1 ? "item" : "itens"} de aplicação (transferência) da avaliação`);
       if (!d || d.spacedReviews < THRESHOLDS.spacedReviews) missing.push(`${THRESHOLDS.spacedReviews - (d?.spacedReviews ?? 0)} ${THRESHOLDS.spacedReviews - (d?.spacedReviews ?? 0) === 1 ? "revisão espaçada" : "revisões espaçadas"} em dias diferentes`);
       const where = whereTaught(i.lessons, c);
       out.push({
-        id: `liberar-${next.id}`, kind: d && d.assessmentScore >= THRESHOLDS.assessment && d.assessed > 0 ? "wait" : "next", discipline: disc,
+        id: `liberar-${next.id}`, kind: d && d.assessmentScore >= THRESHOLDS.assessment && d.assessed > 0 && !(d.transferItems > 0 && d.transferCorrect === 0) ? "wait" : "next", discipline: disc,
         href: where ? `/licao/${where.lesson.id}` : undefined, cta: where ? "Abrir a lição do pré-requisito" : undefined,
         title: `Para abrir "${next.title}", domine ${i.conceptName(c)}`,
         reason: `Falta: ${missing.join(" e ")}.`,

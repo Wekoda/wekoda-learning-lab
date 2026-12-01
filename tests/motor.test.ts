@@ -155,7 +155,7 @@ describe("recomendações", () => {
   it("lição bloqueada diz o que falta para liberar", () => {
     const r = recommend({
       ...base(), gate: (l) => (l.discipline === "physics" ? { locked: true, blocking: ["mruv"] } : { locked: false, blocking: [] }),
-      details: { mruv: { state: "practicing", score: 0.9, evidence: 5, detail: { assessed: 4, assessmentScore: 1, spacedReviews: 1, lapsedRecently: false } } },
+      details: { mruv: { state: "practicing", score: 0.9, evidence: 5, detail: { assessed: 4, assessmentScore: 1, spacedReviews: 1, lapsedRecently: false, transferItems: 0, transferCorrect: 0 } } },
     });
     const l = r.find((x) => x.id.startsWith("liberar-"))!;
     expect(l.reason).toBe("Falta: 1 revisão espaçada em dias diferentes.");
