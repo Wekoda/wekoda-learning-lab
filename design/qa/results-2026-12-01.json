@@ -1,0 +1,210 @@
+{
+ "results": [
+  {
+   "view": "painel",
+   "w": 360,
+   "scheme": "light",
+   "overflow": 0,
+   "mathml": true,
+   "errs": [],
+   "ax": []
+  },
+  {
+   "view": "fisica",
+   "w": 360,
+   "scheme": "light",
+   "overflow": 0,
+   "mathml": true,
+   "errs": [],
+   "ax": []
+  },
+  {
+   "view": "alemao",
+   "w": 360,
+   "scheme": "light",
+   "overflow": 0,
+   "mathml": true,
+   "errs": [],
+   "ax": []
+  },
+  {
+   "view": "painel",
+   "w": 768,
+   "scheme": "light",
+   "overflow": 0,
+   "mathml": true,
+   "errs": [],
+   "ax": []
+  },
+  {
+   "view": "fisica",
+   "w": 768,
+   "scheme": "light",
+   "overflow": 0,
+   "mathml": true,
+   "errs": [],
+   "ax": []
+  },
+  {
+   "view": "alemao",
+   "w": 768,
+   "scheme": "light",
+   "overflow": 0,
+   "mathml": true,
+   "errs": [],
+   "ax": []
+  },
+  {
+   "view": "painel",
+   "w": 1440,
+   "scheme": "light",
+   "overflow": 0,
+   "mathml": true,
+   "errs": [],
+   "ax": []
+  },
+  {
+   "view": "fisica",
+   "w": 1440,
+   "scheme": "light",
+   "overflow": 0,
+   "mathml": true,
+   "errs": [],
+   "ax": []
+  },
+  {
+   "view": "alemao",
+   "w": 1440,
+   "scheme": "light",
+   "overflow": 0,
+   "mathml": true,
+   "errs": [],
+   "ax": []
+  },
+  {
+   "view": "painel",
+   "w": 360,
+   "scheme": "dark",
+   "overflow": 0,
+   "mathml": true,
+   "errs": [],
+   "ax": []
+  },
+  {
+   "view": "fisica",
+   "w": 360,
+   "scheme": "dark",
+   "overflow": 0,
+   "mathml": true,
+   "errs": [],
+   "ax": []
+  },
+  {
+   "view": "alemao",
+   "w": 360,
+   "scheme": "dark",
+   "overflow": 0,
+   "mathml": true,
+   "errs": [],
+   "ax": []
+  },
+  {
+   "view": "painel",
+   "w": 768,
+   "scheme": "dark",
+   "overflow": 0,
+   "mathml": true,
+   "errs": [],
+   "ax": []
+  },
+  {
+   "view": "fisica",
+   "w": 768,
+   "scheme": "dark",
+   "overflow": 0,
+   "mathml": true,
+   "errs": [],
+   "ax": []
+  },
+  {
+   "view": "alemao",
+   "w": 768,
+   "scheme": "dark",
+   "overflow": 0,
+   "mathml": true,
+   "errs": [],
+   "ax": []
+  },
+  {
+   "view": "painel",
+   "w": 1440,
+   "scheme": "dark",
+   "overflow": 0,
+   "mathml": true,
+   "errs": [],
+   "ax": []
+  },
+  {
+   "view": "fisica",
+   "w": 1440,
+   "scheme": "dark",
+   "overflow": 0,
+   "mathml": true,
+   "errs": [],
+   "ax": []
+  },
+  {
+   "view": "alemao",
+   "w": 1440,
+   "scheme": "dark",
+   "overflow": 0,
+   "mathml": true,
+   "errs": [],
+   "ax": []
+  }
+ ],
+ "navigation": {
+  "fragment": {
+   "fisicaVisible": true,
+   "toc": "#s3"
+  },
+  "skipKeepsView": true
+ },
+ "interactions": {
+  "needsPrediction": true,
+  "launched": {
+   "fb": "✓ Boa previsão.Você errou por 0,8 m (2%)",
+   "range": "40,77 m",
+   "score": "Previsões a menos de 10%: 1 de 1"
+  },
+  "mastery": "Lançamento oblíquo: em prática",
+  "wrongBack": "Tisch",
+  "placed": "der Tisch",
+  "artScore": "1 de 8 no lugar · 0 de primeira",
+  "errsI": []
+ },
+ "keyboard": {
+  "order": [
+   "Pular para o conteúdo | outline=solid 3px",
+   "Painel | outline=solid 3px",
+   "Física | outline=solid 3px",
+   "Alemão | outline=solid 3px",
+   "Tema: automático | outline=solid 3px",
+   "Hallo | outline=solid 3px",
+   "Ich | outline=solid 3px",
+   "heiße | outline=solid 3px",
+   "Ich | outline=solid 3px",
+   "komme | outline=solid 3px",
+   "aus | outline=solid 3px",
+   "Brasilien | outline=solid 3px",
+   "und | outline=solid 3px",
+   "wohne | outline=solid 3px"
+  ],
+  "revealed": true,
+  "graded": "Cartão 2 de 5",
+  "firstCard": "das Buch",
+  "nextCard": "heißen"
+ },
+ "failures": [],
+ "command": "QA_PROXY=$HTTPS_PROXY node design/qa/validate.cjs design/prototype/index.html <saida>"
+}

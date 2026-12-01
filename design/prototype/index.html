@@ -1,0 +1,1029 @@
+<title>Wekoda Learning Lab</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,650;12..96,750&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap">
+<!-- Arquivo-fragmento: publicado como Artifact (que adiciona doctype, lang e viewport) ou envolvido por design/qa/validate.cjs.
+     Aberto sozinho, o script abaixo completa lang e viewport. Na Fase 4 fontes e KaTeX vêm empacotados, sem CDN. -->
+<script defer id="katex-js" src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script>
+<style>
+/* Layout: caderno de laboratório — trilho lateral (desktop) / barra inferior (celular);
+   coluna de leitura de ~68ch; o "trilho de conceitos" é o único elemento ousado. */
+:root {
+  --paper: #f6f7f9;          /* fundo, cinza frio levemente azulado */
+  --sheet: #ffffff;          /* superfícies de leitura */
+  --ink: #17202e;            /* texto principal */
+  --ink-2: #4a5568;          /* texto secundário (7,4:1 sobre --paper) */
+  --rule: #d9dee7;           /* linhas e bordas */
+  --grid: #e9edf3;           /* papel milimetrado */
+  --phys: #1d4fd7;           /* Physics Lab: azul */
+  --phys-soft: #e6edfd;
+  --deu: #6a35c9;            /* Deutsch Lab: roxo */
+  --deu-soft: #efe8fb;
+  --ok: #17703c;  --ok-soft: #e3f3e8;
+  --bad: #b3261e; --bad-soft: #fbe7e5;
+  --warn: #8a5a00;
+  --focus: #0b57d0;
+  --der: #1d4fd7; --die: #b3261e; --das: #17703c;   /* cores de gênero, sempre com o artigo escrito */
+  --font-ui: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --font-read: "Source Serif 4", "Iowan Old Style", Georgia, serif;
+  --step--1: .8125rem; --step-0: 1rem; --step-1: 1.1875rem; --step-2: 1.5rem; --step-3: 2rem;
+  --r-s: 6px; --r-m: 10px;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --paper: #0f1521; --sheet: #151d2c; --ink: #e8ecf3; --ink-2: #a9b4c6; --rule: #2a3549; --grid: #1a2334;
+  --phys: #8fb0ff; --phys-soft: #1c2a4d; --deu: #c3a6ff; --deu-soft: #2a2145;
+  --ok: #7fd69c; --ok-soft: #173326; --bad: #ff9c94; --bad-soft: #3d1c1c; --warn: #f2c46b; --focus: #8fb0ff;
+  --der: #8fb0ff; --die: #ff9c94; --das: #7fd69c; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --paper: #0f1521; --sheet: #151d2c; --ink: #e8ecf3; --ink-2: #a9b4c6; --rule: #2a3549; --grid: #1a2334;
+  --phys: #8fb0ff; --phys-soft: #1c2a4d; --deu: #c3a6ff; --deu-soft: #2a2145;
+  --ok: #7fd69c; --ok-soft: #173326; --bad: #ff9c94; --bad-soft: #3d1c1c; --warn: #f2c46b; --focus: #8fb0ff;
+  --der: #8fb0ff; --die: #ff9c94; --das: #7fd69c; color-scheme: dark; }
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { height: 100%; }
+body { background: var(--paper); color: var(--ink); font: 400 var(--step-0)/1.5 var(--font-ui); margin: 0; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 4px; }
+.skip { position: absolute; left: -999px; top: 8px; background: var(--sheet); padding: 8px 12px; z-index: 50; }
+.skip:focus { left: max(16px, env(safe-area-inset-left, 0px)); }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+h1, h2, h3 { text-wrap: balance; line-height: 1.15; margin: 0; }
+h1 { font-size: var(--step-3); font-weight: 750; letter-spacing: -.01em; }
+h2 { font-size: var(--step-2); font-weight: 650; }
+h3 { font-size: var(--step-1); font-weight: 650; }
+p { margin: 0; }
+button { font: inherit; color: inherit; cursor: pointer; }
+.num { font-variant-numeric: tabular-nums; }
+
+/* ---------- Shell ---------- */
+.shell { display: grid; grid-template-columns: 232px minmax(0, 1fr); min-height: 100%; }
+.rail { position: sticky; top: 0; height: 100vh; border-right: 1px solid var(--rule); padding: 20px 14px; display: flex; flex-direction: column; gap: 22px; background: var(--paper); }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 750; font-size: var(--step-1); padding: 0 8px; }
+.brand svg { flex: none; }
+.nav { display: flex; flex-direction: column; gap: 2px; list-style: none; margin: 0; padding: 0; }
+.nav a { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: var(--r-s); text-decoration: none; color: var(--ink-2); font-weight: 500; }
+.nav a:hover { background: var(--grid); color: var(--ink); }
+.nav a[aria-current="page"] { background: var(--sheet); color: var(--ink); box-shadow: inset 0 0 0 1px var(--rule); }
+.nav a[data-lab="phys"][aria-current="page"] .dot { background: var(--phys); }
+.nav a[data-lab="deu"][aria-current="page"] .dot { background: var(--deu); }
+.nav .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--rule); flex: none; }
+.nav .soon { margin-left: auto; font-size: var(--step--1); color: var(--ink-2); }
+.nav a[aria-disabled="true"] { opacity: .75; cursor: default; }
+.rail-foot { margin-top: auto; display: flex; flex-direction: column; gap: 8px; font-size: var(--step--1); color: var(--ink-2); padding: 0 8px; }
+.theme-btn { border: 1px solid var(--rule); background: var(--sheet); border-radius: var(--r-s); padding: 7px 10px; text-align: left; min-height: 44px; }
+
+main { min-width: 0; padding-block: 28px 96px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.page { max-width: 1080px; margin: 0 auto; display: flex; flex-direction: column; gap: 28px; }
+.page-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px; }
+.page-head p { color: var(--ink-2); }
+.sample { font-size: var(--step--1); color: var(--warn); border: 1px dashed currentColor; border-radius: 999px; padding: 2px 10px; white-space: nowrap; }
+
+.panel { background: var(--sheet); border: 1px solid var(--rule); border-radius: var(--r-m); padding: 20px; min-width: 0; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 16px; border-radius: var(--r-s); border: 1px solid transparent; font-weight: 600; text-decoration: none; }
+.btn-phys { background: var(--phys); color: var(--sheet); }
+.btn-deu { background: var(--deu); color: var(--sheet); }
+.btn-quiet { background: transparent; border-color: var(--rule); }
+
+/* ---------- Trilho de conceitos (elemento-assinatura) ---------- */
+.track { display: flex; flex-direction: column; gap: 10px; }
+.track-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.track-line { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(88px, 1fr); gap: 0; overflow-x: auto; padding: 6px 2px 4px; list-style: none; margin: 0; scrollbar-width: thin; }
+.track-line li { position: relative; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; font-size: var(--step--1); color: var(--ink-2); padding: 0 4px; }
+.track-line li::before { content: ""; position: absolute; top: 13px; left: -50%; width: 100%; height: 2px; background: var(--rule); z-index: 0; }
+.track-line li:first-child::before { display: none; }
+.track-line li.done::before { background: var(--lab); }
+.node { position: relative; z-index: 1; width: 28px; height: 28px; flex: none; }
+.node circle { fill: var(--sheet); stroke: var(--lab); stroke-width: 2; }
+.node path { fill: var(--lab); }
+.node .ring { fill: none; stroke: var(--lab); stroke-width: 1.5; }
+.track-line li[aria-current="step"] { color: var(--ink); font-weight: 600; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: var(--step--1); color: var(--ink-2); list-style: none; margin: 0; padding: 0; }
+.legend li { display: flex; align-items: center; gap: 6px; }
+.legend .node { width: 18px; height: 18px; }
+.lab-phys { --lab: var(--phys); --lab-soft: var(--phys-soft); }
+.lab-deu { --lab: var(--deu); --lab-soft: var(--deu-soft); }
+
+/* ---------- Painel ---------- */
+.today { display: grid; grid-template-columns: 1.1fr 1.4fr 1fr; gap: 16px; }
+.today .panel { display: flex; flex-direction: column; gap: 10px; }
+.big { font-size: 2.5rem; font-weight: 750; line-height: 1; }
+.muted { color: var(--ink-2); }
+.meter { height: 10px; border-radius: 999px; background: var(--grid); overflow: hidden; }
+.meter span { display: block; height: 100%; background: var(--ink); border-radius: inherit; }
+.split { display: flex; gap: 12px; flex-wrap: wrap; font-size: var(--step--1); color: var(--ink-2); }
+.split b { color: var(--ink); font-weight: 600; }
+.labs { display: grid; grid-template-columns: 1fr; gap: 16px; }
+.lab-card { border-top: 4px solid var(--lab); }
+.insight { display: grid; grid-template-columns: 1.6fr 1fr; gap: 16px; }
+.chart svg { width: 100%; height: auto; display: block; }
+.chart text { fill: var(--ink-2); font-size: 11px; font-family: var(--font-ui); }
+.weak { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.weak li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; padding: 10px 0; border-bottom: 1px solid var(--rule); }
+.weak li:last-child { border-bottom: 0; }
+.tag { font-size: var(--step--1); padding: 1px 8px; border-radius: 999px; background: var(--lab-soft); color: var(--lab); font-weight: 600; white-space: nowrap; align-self: start; }
+
+/* ---------- Lição ---------- */
+.lesson { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 32px; align-items: start; }
+.toc { position: sticky; top: 20px; display: flex; flex-direction: column; gap: 12px; }
+.toc ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; counter-reset: s; }
+.toc li a { display: grid; grid-template-columns: 22px 1fr; align-items: center; gap: 8px; min-height: 44px; padding: 7px 8px; border-radius: var(--r-s); text-decoration: none; color: var(--ink-2); font-size: .9375rem; }
+.toc li a::before { counter-increment: s; content: counter(s); font-variant-numeric: tabular-nums; color: var(--ink-2); }
+.toc li a[aria-current="true"] { background: var(--lab-soft); color: var(--ink); font-weight: 600; }
+.toc li.seen a::before { content: "✓"; color: var(--lab); }
+.reading { display: flex; flex-direction: column; gap: 26px; min-width: 0; }
+.prose { font-family: var(--font-read); font-size: 1.0625rem; line-height: 1.65; max-width: 68ch; display: flex; flex-direction: column; gap: 14px; }
+.crumbs { font-size: var(--step--1); color: var(--ink-2); display: flex; gap: 6px; flex-wrap: wrap; }
+.objectives { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: 4px; }
+.prereq { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: var(--step--1); }
+.chip { border: 1px solid var(--rule); border-radius: 999px; padding: 3px 10px; background: var(--sheet); display: inline-flex; align-items: center; gap: 6px; }
+.chip .node { width: 14px; height: 14px; }
+
+.eq { border-left: 3px solid var(--lab); background: var(--sheet); border-radius: 0 var(--r-m) var(--r-m) 0; padding: 16px 18px; display: flex; flex-direction: column; gap: 14px; }
+.eq-main { font-size: 1.35rem; overflow-x: auto; padding: 4px 0; }
+.eq-main math { font-size: 1.35rem; }
+.vars { overflow-x: auto; }
+.vars table { border-collapse: collapse; width: 100%; font-size: .9375rem; min-width: 420px; }
+.vars th, .vars td { text-align: left; padding: 6px 10px 6px 0; border-bottom: 1px solid var(--rule); }
+.vars th { font-weight: 600; color: var(--ink-2); font-size: var(--step--1); }
+.assume { display: flex; flex-wrap: wrap; gap: 6px; font-size: var(--step--1); }
+
+.sim { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 18px; }
+.sim canvas { width: 100%; height: auto; aspect-ratio: 16 / 9; max-width: 100%; background-color: var(--sheet); background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px); background-size: 24px 24px; border: 1px solid var(--rule); border-radius: var(--r-m); display: block; }
+.controls { display: flex; flex-direction: column; gap: 14px; }
+.controls label { display: flex; justify-content: space-between; font-weight: 600; font-size: .9375rem; }
+.controls input[type=range] { width: 100%; accent-color: var(--lab); min-height: 44px; }
+.readout { display: grid; grid-template-columns: auto auto; gap: 4px 12px; font-size: .9375rem; padding: 12px; border-radius: var(--r-s); background: var(--lab-soft); }
+.readout dt { color: var(--ink-2); }
+.readout dd { margin: 0; text-align: right; font-weight: 600; }
+
+.check fieldset { border: 0; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; }
+.check legend { font-weight: 600; margin-bottom: 10px; font-size: var(--step-1); }
+.opt { display: flex; gap: 10px; align-items: flex-start; border: 1px solid var(--rule); border-radius: var(--r-s); padding: 12px; background: var(--sheet); cursor: pointer; }
+.opt:has(input:checked) { border-color: var(--lab); box-shadow: inset 0 0 0 1px var(--lab); }
+.opt input { margin-top: 4px; accent-color: var(--lab); width: 18px; height: 18px; }
+.feedback { border-radius: var(--r-s); padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; }
+.feedback.ok { background: var(--ok-soft); color: var(--ok); }
+.feedback.bad { background: var(--bad-soft); color: var(--bad); }
+.feedback p { color: var(--ink); }
+.confidence { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: var(--step--1); color: var(--ink-2); }
+.confidence button { border: 1px solid var(--rule); background: var(--sheet); border-radius: 999px; padding: 4px 14px; min-height: 44px; }
+.confidence button[aria-pressed="true"] { border-color: var(--lab); color: var(--lab); font-weight: 600; }
+
+/* ---------- Deutsch Lab ---------- */
+.deu-grid { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 24px; align-items: start; }
+.reader { font-family: var(--font-read); font-size: 1.25rem; line-height: 1.9; max-width: 62ch; }
+.reader p + p { margin-top: 12px; }
+.w { border: 0; background: none; padding: 0 1px; border-radius: 3px; font: inherit; color: inherit; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
+.w[data-s="new"] { text-decoration-color: var(--deu); text-decoration-style: dotted; }
+.w[data-s="learning"] { background: var(--deu-soft); text-decoration-color: var(--deu); }
+.w[data-s="known"], .w[data-s="none"] { text-decoration: none; }
+.w[aria-expanded="true"] { outline: 2px solid var(--deu); outline-offset: 1px; }
+.word-panel { position: sticky; top: 20px; display: flex; flex-direction: column; gap: 12px; }
+.lemma { font-family: var(--font-read); font-size: 1.75rem; font-weight: 600; }
+.art { font-weight: 700; }
+.art-der { color: var(--der); } .art-die { color: var(--die); } .art-das { color: var(--das); }
+.kv { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 0; font-size: .9375rem; }
+.kv dt { color: var(--ink-2); }
+.kv dd { margin: 0; }
+.state-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+.state-btns button { flex: 1 1 auto; border: 1px solid var(--rule); background: var(--sheet); border-radius: var(--r-s); min-height: 44px; padding: 0 10px; font-size: .875rem; }
+.state-btns button[aria-pressed="true"] { border-color: var(--deu); background: var(--deu-soft); font-weight: 600; }
+.coverage { font-size: var(--step--1); color: var(--ink-2); }
+.cloze-line { font-family: var(--font-read); font-size: 1.1875rem; line-height: 2; }
+.cloze-line input { font: inherit; width: 8ch; border: 0; border-bottom: 2px solid var(--deu); background: var(--deu-soft); padding: 0 6px; border-radius: 4px 4px 0 0; color: var(--ink); }
+.card-wrap { display: flex; flex-direction: column; gap: 14px; }
+.flash { border: 1px solid var(--rule); border-radius: var(--r-m); background: var(--sheet); padding: 24px; min-height: 180px; display: flex; flex-direction: column; justify-content: center; gap: 10px; text-align: center; }
+.flash .front { font-family: var(--font-read); font-size: 1.5rem; }
+.flash .ctx { font-family: var(--font-read); font-style: italic; color: var(--ink-2); }
+.grades { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.grades button { border: 1px solid var(--rule); background: var(--sheet); border-radius: var(--r-s); min-height: 52px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: 600; }
+.grades small { font-weight: 400; color: var(--ink-2); }
+kbd { font-family: var(--font-ui); font-size: .75rem; border: 1px solid var(--rule); border-bottom-width: 2px; border-radius: 4px; padding: 0 5px; color: var(--ink-2); }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+/* ---------- Rodada 2: interação e motivação ---------- */
+/* Meta do dia (anel) e semana de estudo */
+.goal { display: flex; align-items: center; gap: 16px; }
+.ring { width: 92px; height: 92px; flex: none; transform: rotate(-90deg); }
+.ring circle { fill: none; stroke-width: 9; }
+.ring .bg { stroke: var(--grid); }
+.ring .fg { stroke: var(--ok); stroke-linecap: round; }
+.goal-num { font-size: 1.75rem; font-weight: 750; line-height: 1; }
+.week { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; text-align: center; font-size: var(--step--1); color: var(--ink-2); }
+.week li { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.week i { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--rule); display: grid; place-items: center; font-style: normal; font-size: .75rem; color: var(--sheet); }
+.week .on i { background: var(--ok); border-color: var(--ok); }
+.week .today i { border-color: var(--ok); border-style: dashed; color: var(--ok); }
+.week .today { color: var(--ink); font-weight: 600; }
+.next-unlock { font-size: var(--step--1); color: var(--ink-2); display: flex; gap: 8px; align-items: center; }
+.next-unlock svg { flex: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .track-line li[aria-current="step"] .node { animation: here 1.6s ease-out 3; border-radius: 50%; }
+  @keyframes here { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--lab) 45%, transparent); } 100% { box-shadow: 0 0 0 12px transparent; } }
+}
+
+/* Simulação: prever e lançar */
+.sim-stage { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.sim canvas { touch-action: none; cursor: crosshair; }
+.sim-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.sim-score { font-size: var(--step--1); color: var(--ink-2); }
+.state-pill { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--rule); background: var(--sheet); border-radius: 999px; padding: 4px 12px 4px 6px; font-size: var(--step--1); }
+.state-pill .node { width: 20px; height: 20px; }
+.state-pill.bump .node { animation: bump .6s ease-out; }
+@keyframes bump { 40% { transform: scale(1.45); } }
+.calib { font-size: .9375rem; color: var(--ink); margin-top: 6px; }
+
+/* Jogo der/die/das */
+.art-game { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.art-pile { display: flex; flex-wrap: wrap; gap: 8px; min-height: 52px; align-items: center; }
+.noun { font-family: var(--font-read); font-size: 1.125rem; min-height: 44px; padding: 0 16px; border: 1px solid var(--rule); border-radius: 999px; background: var(--sheet); cursor: grab; }
+.noun[aria-pressed="true"] { border-color: var(--deu); box-shadow: inset 0 0 0 2px var(--deu); background: var(--deu-soft); }
+.art-bins { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.bin { border: 2px dashed var(--rule); border-radius: var(--r-m); padding: 8px; display: flex; flex-direction: column; gap: 8px; min-height: 140px; background: var(--paper); }
+.bin.over { border-style: solid; background: var(--sheet); }
+.bin-der { --g: var(--der); } .bin-die { --g: var(--die); } .bin-das { --g: var(--das); }
+.bin-btn { border: 0; border-radius: var(--r-s); min-height: 48px; background: var(--sheet); box-shadow: inset 0 -3px 0 var(--g); font-weight: 750; font-size: 1.25rem; color: var(--g); display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.1; }
+.bin-btn small { font-size: .75rem; font-weight: 500; color: var(--ink-2); }
+.bin ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; font-family: var(--font-read); }
+.bin li { padding: 4px 8px; border-radius: var(--r-s); background: var(--sheet); }
+@media (prefers-reduced-motion: no-preference) {
+  .noun.shake { animation: shake .4s; }
+  @keyframes shake { 20%, 60% { transform: translateX(-5px); } 40%, 80% { transform: translateX(5px); } }
+  .bin li.new { animation: drop .35s ease-out; }
+  @keyframes drop { from { transform: translateY(-8px); opacity: 0; } }
+  .flash.turn { animation: turn .35s ease-out; }
+  @keyframes turn { from { transform: perspective(600px) rotateY(80deg); } }
+}
+.speak { border: 1px solid var(--rule); background: var(--sheet); border-radius: 999px; min-height: 44px; padding: 0 14px; display: inline-flex; align-items: center; gap: 6px; font-size: .875rem; align-self: flex-start; }
+.no-speech .speak { display: none; }
+.session-bar { height: 6px; border-radius: 999px; background: var(--grid); overflow: hidden; }
+.session-bar span { display: block; height: 100%; background: var(--deu); border-radius: inherit; }
+@media (prefers-reduced-motion: no-preference) { .session-bar span, .ring .fg { transition: width .4s ease, stroke-dashoffset .6s ease; } }
+
+/* ---------- Responsivo ---------- */
+@media (max-width: 1100px) {
+  .today { grid-template-columns: 1fr 1fr; }
+  .today .panel:last-child { grid-column: 1 / -1; }
+  .lesson { grid-template-columns: minmax(0, 1fr); }
+  .toc { position: static; }
+  .toc ol { flex-direction: row; overflow-x: auto; }
+  .toc li a { white-space: nowrap; }
+  .sim { grid-template-columns: minmax(0, 1fr); }
+  .deu-grid { grid-template-columns: minmax(0, 1fr); }
+  .word-panel { position: static; }
+}
+@media (max-width: 760px) {
+  .shell { grid-template-columns: minmax(0, 1fr); }
+  .rail { position: fixed; top: auto; bottom: 0; left: 0; right: 0; height: auto; z-index: 20; border-right: 0; border-top: 1px solid var(--rule); padding: 6px max(8px, env(safe-area-inset-right, 0px)) calc(6px + env(safe-area-inset-bottom, 0px)) max(8px, env(safe-area-inset-left, 0px)); flex-direction: row; background: var(--sheet); }
+  .brand, .rail-foot { display: none; }
+  .nav { flex-direction: row; width: 100%; justify-content: space-around; }
+  .nav li { flex: 1; }
+  .nav a { flex-direction: column; gap: 3px; font-size: .75rem; padding: 6px 2px; min-height: 52px; justify-content: center; }
+  .nav .soon { display: none; }
+  .mobile-top { display: flex !important; }
+  .today, .insight, .two { grid-template-columns: minmax(0, 1fr); }
+  .today .panel:last-child { grid-column: auto; }
+  h1 { font-size: 1.625rem; }
+  .reader { font-size: 1.125rem; }
+  .grades small { display: none; }
+  .art-bins { gap: 6px; }
+  .bin-btn { font-size: 1.0625rem; }
+  .goal { gap: 12px; }
+}
+.mobile-top { display: none; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+@media (prefers-reduced-motion: no-preference) {
+  .meter span { transition: width .6s ease; }
+  .w { transition: background-color .15s; }
+}
+</style>
+
+<a class="skip" href="#main">Pular para o conteúdo</a>
+<div class="shell">
+  <nav class="rail" aria-label="Principal">
+    <div class="brand">
+      <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><circle cx="7" cy="13" r="5" fill="none" stroke="var(--phys)" stroke-width="2.5"/><circle cx="19" cy="13" r="5" fill="var(--deu)"/><path d="M12 13h2" stroke="var(--ink)" stroke-width="2"/></svg>
+      Wekoda Lab
+    </div>
+    <ul class="nav">
+      <li><a href="#painel" data-route="painel"><span class="dot" aria-hidden="true"></span>Painel</a></li>
+      <li><a href="#fisica" data-route="fisica" data-lab="phys"><span class="dot" aria-hidden="true"></span>Física</a></li>
+      <li><a href="#alemao" data-route="alemao" data-lab="deu"><span class="dot" aria-hidden="true"></span>Alemão</a></li>
+      <li><a aria-disabled="true" role="link" tabindex="-1"><span class="dot" aria-hidden="true"></span>Revisões<span class="soon">Fase 6</span></a></li>
+      <li><a aria-disabled="true" role="link" tabindex="-1"><span class="dot" aria-hidden="true"></span>Biblioteca<span class="soon">Fase 5</span></a></li>
+    </ul>
+    <div class="rail-foot">
+      <button class="theme-btn" id="theme-toggle" type="button">Tema: automático</button>
+      <span>Protótipo da Fase 3 com dados de exemplo</span>
+    </div>
+  </nav>
+
+  <main id="main" tabindex="-1">
+    <div class="mobile-top"><strong>Wekoda Lab</strong><button class="theme-btn" id="theme-toggle-m" type="button">Tema: automático</button></div>
+
+    <!-- ================= PAINEL ================= -->
+    <section class="page" id="view-painel" data-view="painel" aria-labelledby="h-painel">
+      <div class="page-head">
+        <div>
+          <h1 id="h-painel">Boa noite, Paulo</h1>
+          <p>Segunda-feira, 1º de dezembro. Comece pelas revisões, depois continue a lição.</p>
+        </div>
+        <span class="sample">Dados de exemplo</span>
+      </div>
+
+      <div class="today">
+        <div class="panel">
+          <h2 class="h3" style="font-size:var(--step-1)">Revisões de hoje</h2>
+          <p class="big num">23</p>
+          <p class="split"><span><b class="num">14</b> de física</span><span><b class="num">9</b> de alemão</span><span>cerca de 12 min</span></p>
+          <a class="btn btn-quiet" href="#alemao" style="margin-top:auto">Revisar agora</a>
+        </div>
+        <div class="panel lab-phys">
+          <h2 style="font-size:var(--step-1)">Continuar de onde parou</h2>
+          <p class="muted">Física · Cinemática · Lição 3 de 6</p>
+          <p style="font-weight:650;font-size:var(--step-1)">Lançamento oblíquo</p>
+          <p class="muted">Seção 2: alcance e altura máxima. Faltam cerca de 18 min.</p>
+          <a class="btn btn-phys" href="#fisica" style="margin-top:auto">Continuar a lição</a>
+        </div>
+        <div class="panel">
+          <h2 style="font-size:var(--step-1)">Meta do dia</h2>
+          <div class="goal">
+            <svg class="ring" viewBox="0 0 92 92" role="meter" aria-valuemin="0" aria-valuemax="45" aria-valuenow="32" aria-label="Minutos de prática hoje: 32 de 45"><circle class="bg" cx="46" cy="46" r="38"/><circle class="fg" cx="46" cy="46" r="38" stroke-dasharray="238.8" stroke-dashoffset="69.2"/></svg>
+            <p><span class="goal-num num">32</span> <span class="muted">de 45 min de prática</span><br><span class="muted" style="font-size:var(--step--1)">Faltam 13 min: as revisões de hoje fecham a meta.</span></p>
+          </div>
+          <ol class="week" aria-label="Últimos 7 dias: estudou em 5. Meta da semana: 5 dias.">
+            <li class="on"><i aria-hidden="true">✓</i>T</li><li class="on"><i aria-hidden="true">✓</i>Q</li><li><i></i>Q</li><li class="on"><i aria-hidden="true">✓</i>S</li><li class="on"><i aria-hidden="true">✓</i>S</li><li><i></i>D</li><li class="today on"><i aria-hidden="true">●</i>Hoje</li>
+          </ol>
+          <p class="split"><span><b class="num">5</b> de 7 dias · meta da semana cumprida</span></p>
+        </div>
+      </div>
+
+      <div class="labs">
+        <article class="panel lab-card lab-phys track" aria-labelledby="h-trk-phys">
+          <div class="track-head">
+            <h2 id="h-trk-phys" style="font-size:var(--step-1)">Física: mecânica clássica</h2>
+            <span class="muted num">5 de 18 conceitos dominados</span>
+          </div>
+          <ol class="track-line" tabindex="0" data-track="phys" aria-label="Conceitos da trilha de física, em ordem de pré-requisito"></ol>
+          <p class="next-unlock"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>Domine Lançamento oblíquo para abrir Movimento circular.</p>
+        </article>
+        <article class="panel lab-card lab-deu track" aria-labelledby="h-trk-deu">
+          <div class="track-head">
+            <h2 id="h-trk-deu" style="font-size:var(--step-1)">Alemão: A1</h2>
+            <span class="muted num">7 de 22 conceitos dominados · 184 palavras conhecidas</span>
+          </div>
+          <ol class="track-line" tabindex="0" data-track="deu" aria-label="Conceitos da trilha de alemão A1, em ordem"></ol>
+        </article>
+        <ul class="legend" aria-label="Legenda dos estados de domínio"></ul>
+      </div>
+
+      <div class="insight">
+        <section class="panel chart" aria-labelledby="h-ret">
+          <div class="track-head"><h2 id="h-ret" style="font-size:var(--step-1)">Retenção nas revisões</h2><span class="muted">últimas 8 semanas · meta 90%</span></div>
+          <svg viewBox="0 0 560 200" role="img" aria-labelledby="ret-desc"><desc id="ret-desc">Taxa de acerto nas revisões por semana: 78, 81, 84, 83, 87, 88, 90 e 91 por cento. A linha cruza a meta de 90% na semana 7.</desc></svg>
+        </section>
+        <section class="panel" aria-labelledby="h-weak">
+          <h2 id="h-weak" style="font-size:var(--step-1)">Precisa de reforço</h2>
+          <p class="muted" style="font-size:var(--step--1);margin-top:4px">Conceitos com mais erros ou esquecimentos nas últimas 2 semanas</p>
+          <ul class="weak">
+            <li class="lab-phys"><span>Decomposição de vetores<br><span class="muted" style="font-size:var(--step--1)">4 erros em 9 tentativas</span></span><span class="tag">Física</span></li>
+            <li class="lab-deu"><span>Akkusativ: den / einen<br><span class="muted" style="font-size:var(--step--1)">3 esquecimentos na revisão</span></span><span class="tag">Alemão</span></li>
+            <li class="lab-deu"><span>Plural com trema (Buch → Bücher)<br><span class="muted" style="font-size:var(--step--1)">2 erros em 5 tentativas</span></span><span class="tag">Alemão</span></li>
+          </ul>
+        </section>
+      </div>
+    </section>
+
+    <!-- ================= FÍSICA ================= -->
+    <section class="page lab-phys" id="view-fisica" data-view="fisica" aria-labelledby="h-fis" hidden>
+      <div class="lesson">
+        <nav class="toc" aria-label="Seções da lição">
+          <span class="muted" style="font-size:var(--step--1)">Lição 3 · 35 min</span>
+          <ol>
+            <li class="seen"><a href="#s1">Por que importa</a></li>
+            <li class="seen"><a href="#s1b">Movimento em duas direções</a></li>
+            <li><a href="#s2">Alcance e altura máxima</a></li>
+            <li><a href="#s3">Simulação</a></li>
+            <li><a href="#s4">Verificação</a></li>
+            <li><a href="#s5">Prática e avaliação</a></li>
+          </ol>
+        </nav>
+
+        <article class="reading">
+          <div class="page-head">
+            <div style="display:flex;flex-direction:column;gap:6px">
+              <p class="crumbs"><span>Física</span><span aria-hidden="true">/</span><span>Cinemática</span></p>
+              <h1 id="h-fis">Lançamento oblíquo</h1>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:8px;align-items:flex-end">
+              <span class="state-pill" id="lesson-state" aria-live="polite"></span>
+              <span class="sample">Conteúdo de exemplo, não validado</span>
+            </div>
+          </div>
+
+          <div class="prose" id="s1">
+            <p>Uma bola chutada, um jato de água, um salto em distância: todos seguem a mesma curva quando a resistência do ar é pequena. Nesta lição você vai prever onde o objeto cai e quão alto ele sobe, só com a velocidade inicial e o ângulo.</p>
+            <h2 style="font-family:var(--font-ui);font-size:var(--step-1)">Ao final, você consegue</h2>
+            <ol class="objectives">
+              <li>Decompor a velocidade inicial em componentes horizontal e vertical.</li>
+              <li>Calcular o alcance e a altura máxima de um lançamento.</li>
+              <li>Explicar por que 45° dá o maior alcance em solo plano.</li>
+            </ol>
+            <div class="prereq" aria-label="Pré-requisitos"><span class="muted">Pré-requisitos:</span>
+              <span class="chip" data-state="mastered">MRUV</span>
+              <span class="chip" data-state="practicing">Vetores 2D</span>
+              <span class="chip" data-state="retained">Seno e cosseno</span>
+            </div>
+          </div>
+
+          <div class="prose" id="s1b">
+            <h2 style="font-family:var(--font-ui)">Movimento em duas direções</h2>
+            <p>Decomponha a velocidade inicial: a parte horizontal é v₀·cos θ e a vertical é v₀·sen θ. Cada parte segue sua própria regra, e o tempo é o mesmo para as duas.</p>
+          </div>
+
+          <div class="prose" id="s2">
+            <h2 style="font-family:var(--font-ui)">Alcance e altura máxima</h2>
+            <p>Os movimentos horizontal e vertical são independentes. Na horizontal a velocidade é constante; na vertical a gravidade desacelera o objeto até ele parar no ponto mais alto. Juntando os dois, o alcance em solo plano é:</p>
+          </div>
+
+          <figure class="eq" aria-labelledby="eq-cap" style="margin:0">
+            <div class="eq-main" data-tex="R = \dfrac{v_0^{2}\,\sin(2\theta)}{g}" aria-hidden="true"></div>
+            <figcaption id="eq-cap" class="visually-hidden">Alcance R é igual a v zero ao quadrado vezes seno de dois theta, dividido por g.</figcaption>
+            <div class="vars" tabindex="0" role="region" aria-label="Tabela de variáveis">
+              <table>
+                <caption class="visually-hidden">Variáveis da equação do alcance</caption>
+                <thead><tr><th scope="col">Símbolo</th><th scope="col">Grandeza</th><th scope="col">Unidade SI</th><th scope="col">Dimensão</th></tr></thead>
+                <tbody>
+                  <tr><td data-tex="R"></td><td>alcance horizontal</td><td>m</td><td>L</td></tr>
+                  <tr><td data-tex="v_0"></td><td>velocidade inicial</td><td>m/s</td><td>L T⁻¹</td></tr>
+                  <tr><td data-tex="\theta"></td><td>ângulo de lançamento</td><td>rad</td><td>adimensional</td></tr>
+                  <tr><td data-tex="g"></td><td>aceleração da gravidade</td><td>m/s²</td><td>L T⁻²</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="assume"><span class="muted">Hipóteses:</span><span class="chip">sem resistência do ar</span><span class="chip">solo plano</span><span class="chip">g = 9,81 m/s²</span></div>
+          </figure>
+
+          <section class="panel sim" id="s3" aria-labelledby="h-sim">
+            <div class="sim-stage">
+              <h2 id="h-sim" style="font-size:var(--step-1)">Simulação: preveja, depois lance</h2>
+              <p class="muted" style="font-size:.9375rem">Arraste a ponta da seta para mudar ângulo e velocidade. Toque no chão onde você acha que a bola vai cair.</p>
+              <canvas id="sim" width="640" height="360" role="img" aria-label="Lançador com a seta da velocidade inicial, sua previsão marcada no chão e, depois do lançamento, a trajetória. Os mesmos valores estão nos controles."></canvas>
+              <div class="sim-actions"><button class="btn btn-phys" id="launch" type="button">Lançar</button><span class="sim-score num" id="sim-score"></span></div>
+              <div id="sim-fb" aria-live="polite"></div>
+            </div>
+            <div class="controls">
+              <div><label for="ang">Ângulo <span class="num" id="ang-v">45°</span></label><input id="ang" type="range" min="5" max="85" value="45" step="1"></div>
+              <div><label for="vel">Velocidade inicial <span class="num" id="vel-v">20 m/s</span></label><input id="vel" type="range" min="5" max="30" value="20" step="1"></div>
+              <div><label for="pred">Sua previsão <span class="num" id="pred-v">não marcada</span></label><input id="pred" type="range" min="0" max="92" value="0" step="0.5" aria-describedby="pred-help"><span id="pred-help" class="visually-hidden">Distância em metros onde você acha que a bola cai</span></div>
+              <dl class="readout num" aria-live="polite">
+                <dt>Alcance (fórmula)</dt><dd id="r-an">—</dd>
+                <dt>Alcance (simulado)</dt><dd id="r-sim">—</dd>
+                <dt>Altura máxima</dt><dd id="h-an">—</dd>
+                <dt>Tempo de voo</dt><dd id="t-an">—</dd>
+              </dl>
+              <p class="muted" style="font-size:var(--step--1)">Os valores aparecem depois do lançamento, para não entregar a resposta. A simulação integra o movimento passo a passo (Δt = 1 ms); a diferença para a fórmula mostra o erro numérico.</p>
+            </div>
+          </section>
+
+          <section class="panel check" id="s4" aria-labelledby="h-chk">
+            <h2 id="h-chk" class="visually-hidden">Verificação rápida</h2>
+            <form id="mc" novalidate>
+              <fieldset>
+                <legend>Com a mesma velocidade, qual ângulo leva a bola mais longe?</legend>
+                <label class="opt"><input type="radio" name="mc" value="a"> <span>30°, porque a bola fica menos tempo no ar e perde menos velocidade</span></label>
+                <label class="opt"><input type="radio" name="mc" value="b"> <span>45°, porque sen(2θ) é máximo quando 2θ = 90°</span></label>
+                <label class="opt"><input type="radio" name="mc" value="c"> <span>60°, porque a bola sobe mais e por isso vai mais longe</span></label>
+              </fieldset>
+              <div class="confidence" role="group" aria-label="Quão confiante você está?" style="margin-top:14px">
+                <span>Antes de conferir, quão confiante você está?</span>
+                <button type="button" aria-pressed="false">Chutei</button><button type="button" aria-pressed="false">Pouco</button><button type="button" aria-pressed="false">Bastante</button><button type="button" aria-pressed="false">Certeza</button>
+              </div>
+              <div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap"><button class="btn btn-phys" type="submit">Conferir resposta</button></div>
+              <div id="mc-fb" aria-live="polite" style="margin-top:12px"></div>
+            </form>
+          </section>
+
+          <section class="panel" id="s5" aria-labelledby="h-prat">
+            <h2 id="h-prat" style="font-size:var(--step-1)">Prática e avaliação</h2>
+            <p class="muted" style="margin-top:6px">Aqui entram exercícios mistos (com conceitos anteriores intercalados) e a avaliação de domínio, que exige 80% ou mais. No protótipo esta seção é só o lugar reservado.</p>
+          </section>
+        </article>
+      </div>
+    </section>
+
+    <!-- ================= ALEMÃO ================= -->
+    <section class="page lab-deu" id="view-alemao" data-view="alemao" aria-labelledby="h-deu" hidden>
+      <div class="page-head">
+        <div style="display:flex;flex-direction:column;gap:6px">
+          <p class="crumbs"><span>Alemão</span><span aria-hidden="true">/</span><span>A1</span><span aria-hidden="true">/</span><span>Sich vorstellen</span></p>
+          <h1 id="h-deu">Ich heiße Paulo</h1>
+          <p class="muted">Objetivo (CEFR A1): consigo me apresentar e dizer de onde venho e onde moro.</p>
+        </div>
+        <span class="sample">Texto criado para o protótipo</span>
+      </div>
+
+      <div class="deu-grid">
+        <section class="panel" aria-labelledby="h-read">
+          <div class="track-head" style="margin-bottom:14px"><h2 id="h-read" style="font-size:var(--step-1)">Leia e toque nas palavras que não conhece</h2><span class="coverage num" id="coverage"></span></div>
+          <div class="reader" id="reader" lang="de"></div>
+        </section>
+        <section class="panel word-panel" aria-labelledby="h-word" aria-live="polite">
+          <h2 id="h-word" class="visually-hidden">Palavra selecionada</h2>
+          <div id="word-detail"><p class="muted">Selecione uma palavra no texto para ver artigo, plural, tradução e marcá-la para revisão.</p></div>
+        </section>
+      </div>
+
+      <section class="panel" aria-labelledby="h-art">
+        <div class="track-head" style="margin-bottom:6px"><h2 id="h-art" style="font-size:var(--step-1)">der, die ou das?</h2><span class="muted num" id="art-score"></span></div>
+        <p class="muted" style="font-size:.9375rem;margin-bottom:14px">Toque numa palavra e depois no artigo. No computador, também dá para arrastar.</p>
+        <div class="art-game">
+          <div class="art-pile" id="art-pile" lang="de" aria-label="Palavras para classificar" role="group"></div>
+          <div class="art-bins">
+            <div class="bin bin-der" data-a="der"><button type="button" class="bin-btn" data-a="der" lang="de">der<small lang="pt-BR">masculino</small></button><ul lang="de" aria-label="Palavras com der"></ul></div>
+            <div class="bin bin-die" data-a="die"><button type="button" class="bin-btn" data-a="die" lang="de">die<small lang="pt-BR">feminino</small></button><ul lang="de" aria-label="Palavras com die"></ul></div>
+            <div class="bin bin-das" data-a="das"><button type="button" class="bin-btn" data-a="das" lang="de">das<small lang="pt-BR">neutro</small></button><ul lang="de" aria-label="Palavras com das"></ul></div>
+          </div>
+          <div id="art-fb" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <div class="two">
+        <section class="panel" aria-labelledby="h-cloze">
+          <h2 id="h-cloze" style="font-size:var(--step-1);margin-bottom:12px">Complete com o verbo conjugado</h2>
+          <form id="cloze" novalidate>
+            <p class="cloze-line" lang="de">Ich <label class="visually-hidden" for="cz1">Lacuna 1, verbo kommen</label><input id="cz1" autocomplete="off" spellcheck="false"> aus Brasilien. Wir <label class="visually-hidden" for="cz2">Lacuna 2, verbo wohnen</label><input id="cz2" autocomplete="off" spellcheck="false"> in São Paulo.</p>
+            <p class="muted" style="font-size:var(--step--1)">Verbos: kommen, wohnen</p>
+            <div style="margin-top:12px"><button class="btn btn-deu" type="submit">Conferir</button></div>
+            <div id="cloze-fb" aria-live="polite" style="margin-top:12px"></div>
+          </form>
+        </section>
+
+        <section class="panel card-wrap" aria-labelledby="h-flash">
+          <div class="track-head"><h2 id="h-flash" style="font-size:var(--step-1)">Revisão</h2><span class="muted num" id="flash-count"></span></div>
+          <div class="session-bar" role="progressbar" aria-label="Progresso da sessão de revisão" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="session-bar"><span style="width:0%"></span></div>
+          <div class="flash" id="flash" aria-live="polite">
+            <p class="front" lang="de" id="flash-front"></p>
+            <p class="ctx" lang="de" id="flash-ctx"></p>
+            <p class="back" id="flash-back" hidden></p>
+            <button class="speak" type="button" id="flash-speak" style="align-self:center"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6h3l4-3v10l-4-3H2z" fill="currentColor"/><path d="M11 5.5a3.5 3.5 0 0 1 0 5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>Ouvir</button>
+          </div>
+          <button class="btn btn-quiet" id="reveal" type="button">Mostrar resposta <kbd>Espaço</kbd></button>
+          <div class="grades" role="group" aria-label="Como foi lembrar?" id="grades" hidden>
+            <button type="button" data-g="1">De novo<small><kbd>1</kbd> &lt; 10 min</small></button>
+            <button type="button" data-g="2">Difícil<small><kbd>2</kbd> 1 dia</small></button>
+            <button type="button" data-g="3">Bom<small><kbd>3</kbd> 3 dias</small></button>
+            <button type="button" data-g="4">Fácil<small><kbd>4</kbd> 8 dias</small></button>
+          </div>
+          <p class="muted" style="font-size:var(--step--1)">Os intervalos são ilustrativos; no app eles vêm do FSRS.</p>
+        </section>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+(() => {
+  // ---------- Tema ----------
+  const root = document.documentElement;
+  if (!root.lang) root.lang = "pt-BR";
+  if (!document.querySelector('meta[name="viewport"]')) {
+    const m = document.createElement("meta"); m.name = "viewport"; m.content = "width=device-width, initial-scale=1, viewport-fit=cover"; document.head.appendChild(m);
+  }
+  const order = ["auto", "light", "dark"], label = { auto: "automático", light: "claro", dark: "escuro" };
+  let theme = "auto";
+  try { theme = localStorage.getItem("wk-theme") || "auto"; } catch (e) {}
+  const applyTheme = () => {
+    if (theme === "auto") root.removeAttribute("data-theme"); else root.setAttribute("data-theme", theme);
+    document.querySelectorAll(".theme-btn").forEach(b => b.textContent = "Tema: " + label[theme]);
+    if (typeof drawSim === "function") drawSim();
+    if (typeof drawChart === "function") drawChart();
+  };
+  document.querySelectorAll(".theme-btn").forEach(b => b.addEventListener("click", () => {
+    theme = order[(order.indexOf(theme) + 1) % 3];
+    try { localStorage.setItem("wk-theme", theme); } catch (e) {}
+    applyTheme();
+  }));
+  window.addEventListener("storage", e => { if (e.key === "wk-theme") { theme = e.newValue || "auto"; applyTheme(); } });
+
+  // ---------- Rotas ----------
+  const views = ["painel", "fisica", "alemao"];
+  const titles = { painel: "Painel", fisica: "Física: lançamento oblíquo", alemao: "Alemão A1: Ich heiße Paulo" };
+  // O hash pode ser uma tela (#fisica) ou um trecho dentro dela (#s3, #main). Um trecho abre a tela que o contém
+  // e rola até ele; "Pular para o conteúdo" (#main) mantém a tela atual.
+  let first = true, current = null;
+  const tocLinks = [...document.querySelectorAll(".toc a")];
+  function markToc(id) {
+    if (!tocLinks.some(a => a.hash === "#" + id)) return;
+    tocLinks.forEach(a => a.hash === "#" + id ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current"));
+  }
+  function route() {
+    const h = decodeURIComponent(location.hash.slice(1));
+    let v = views.includes(h) ? h : null, target = null;
+    if (!v && h) {
+      target = document.getElementById(h);
+      const owner = target && target.closest("[data-view]");
+      if (owner) v = owner.dataset.view;
+    }
+    v = v || current || "painel";
+    const changed = v !== current;
+    current = v;
+    document.querySelectorAll("[data-view]").forEach(s => s.hidden = s.dataset.view !== v);
+    document.querySelectorAll(".nav a[data-route]").forEach(a => a.dataset.route === v ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
+    document.title = titles[v] + " · Wekoda Learning Lab";
+    if (v === "fisica") { drawSim(); if (!target) markToc("s2"); }
+    if (target) {
+      target.scrollIntoView();
+      markToc(h);
+    } else if (changed) {
+      if (!first) document.getElementById("main").focus({ preventScroll: true });
+      window.scrollTo(0, 0);
+    }
+    first = false;
+  }
+  window.addEventListener("hashchange", route);
+
+  // ---------- Estados de domínio (ícones) ----------
+  const STATES = {
+    unseen: { label: "não visto", path: "" },
+    exposed: { label: "exposto (leu, sem prática)", path: "M14 14 L14 4 A10 10 0 0 1 24 14 Z" },
+    practicing: { label: "em prática", path: "M14 4 A10 10 0 0 1 14 24 Z" },
+    mastered: { label: "dominado", path: "M14 4 A10 10 0 1 1 13.99 4 Z" },
+    retained: { label: "retido (revisão após 21+ dias)", path: "M14 4 A10 10 0 1 1 13.99 4 Z", ring: true },
+  };
+  const nodeSvg = s => `<svg class="node" viewBox="0 0 28 28" aria-hidden="true">${STATES[s].ring ? '<circle class="ring" cx="14" cy="14" r="13"/>' : ""}<circle cx="14" cy="14" r="10"/>${STATES[s].path ? `<path d="${STATES[s].path}"/>` : ""}</svg>`;
+  const tracks = {
+    phys: [["Unidades SI", "retained"], ["Vetores 2D", "practicing"], ["MRU", "retained"], ["MRUV", "mastered"], ["Queda livre", "mastered"], ["Lançamento oblíquo", "exposed", true], ["Movimento circular", "unseen"], ["1ª lei de Newton", "unseen"], ["2ª lei de Newton", "unseen"]],
+    deu: [["Alfabeto e sons", "retained"], ["sein: ich bin…", "mastered"], ["heißen, kommen, wohnen", "practicing", true], ["der, die, das", "practicing"], ["Plural", "exposed"], ["Verbos regulares", "unseen"], ["W-Fragen", "unseen"], ["Akkusativ", "unseen"], ["Números 0–100", "unseen"]],
+  };
+  document.querySelectorAll("[data-track]").forEach(ol => {
+    ol.innerHTML = tracks[ol.dataset.track].map(([n, s, cur], i, arr) => {
+      const done = i > 0 && ["mastered", "retained"].includes(arr[i - 1][1]) && s !== "unseen";
+      return `<li class="${done ? "done" : ""}" ${cur ? 'aria-current="step"' : ""}>${nodeSvg(s)}<span>${n}<span class="visually-hidden">: ${STATES[s].label}${cur ? ", lição atual" : ""}</span></span></li>`;
+    }).join("");
+  });
+  document.querySelector(".legend").innerHTML = Object.keys(STATES).map(s => `<li class="lab-phys">${nodeSvg(s)}${STATES[s].label}</li>`).join("");
+  document.querySelectorAll(".chip[data-state]").forEach(c => { c.insertAdjacentHTML("afterbegin", nodeSvg(c.dataset.state)); c.insertAdjacentHTML("beforeend", `<span class="visually-hidden">: ${STATES[c.dataset.state].label}</span>`); });
+
+  // Estado de domínio do conceito da lição: sobe de "exposto" para "em prática" só com uma tentativa correta.
+  let lessonState = "exposed";
+  function setLessonState(st, bump) {
+    lessonState = st;
+    const el = document.getElementById("lesson-state");
+    el.innerHTML = `${nodeSvg(st)}<span>Lançamento oblíquo: ${STATES[st].label}</span>`;
+    el.classList.toggle("lab-phys", true);
+    if (bump) { el.classList.remove("bump"); void el.offsetWidth; el.classList.add("bump"); }
+  }
+  setLessonState("exposed");
+
+  // ---------- Gráfico de retenção ----------
+  const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  window.drawChart = function () {
+    const svg = document.querySelector(".chart svg"); const desc = svg.querySelector("desc").outerHTML;
+    const data = [78, 81, 84, 83, 87, 88, 90, 91], W = 560, H = 200, L = 40, R = 16, T = 14, B = 28;
+    const x = i => L + i * (W - L - R) / (data.length - 1), y = v => T + (100 - v) * (H - T - B) / 30;
+    const ticks = [70, 80, 90, 100];
+    let s = desc;
+    ticks.forEach(t => { s += `<line x1="${L}" x2="${W - R}" y1="${y(t)}" y2="${y(t)}" stroke="${css("--grid")}" stroke-width="1"/><text x="${L - 8}" y="${y(t) + 4}" text-anchor="end">${t}%</text>`; });
+    s += `<line x1="${L}" x2="${W - R}" y1="${y(90)}" y2="${y(90)}" stroke="${css("--ink-2")}" stroke-dasharray="4 4"/>`;
+    const pts = data.map((v, i) => `${x(i)},${y(v)}`).join(" ");
+    s += `<polygon points="${x(0)},${y(70)} ${pts} ${x(data.length - 1)},${y(70)}" fill="${css("--phys-soft")}"/>`;
+    s += `<polyline points="${pts}" fill="none" stroke="${css("--phys")}" stroke-width="2.5"/>`;
+    data.forEach((v, i) => { s += `<text x="${x(i)}" y="${H - 8}" text-anchor="middle">S${i + 1}</text>`; });
+    const li = data.length - 1;
+    s += `<circle cx="${x(li)}" cy="${y(data[li])}" r="5" fill="${css("--phys")}"/><text x="${x(li) - 8}" y="${y(data[li]) - 10}" text-anchor="end" style="fill:${css("--ink")};font-weight:600">91%</text>`;
+    s += `<text x="${W - R}" y="${y(90) + 14}" text-anchor="end">meta</text>`;
+    svg.innerHTML = s;
+  };
+
+  // ---------- Simulação: prever, lançar, comparar ----------
+  // A previsão é obrigatória antes do lançamento (prever → observar → explicar). Os valores só aparecem depois.
+  const g = 9.81, cv = document.getElementById("sim"), ctx = cv.getContext("2d");
+  const ang = document.getElementById("ang"), vel = document.getElementById("vel"), predIn = document.getElementById("pred");
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+  const fmt = (n, u, d = 2) => n.toLocaleString("pt-BR", { minimumFractionDigits: d, maximumFractionDigits: d }) + " " + u;
+  function simulate(v0, th) {
+    let x = 0, y = 0, vx = v0 * Math.cos(th), vy = v0 * Math.sin(th), t = 0, step = 0; const dt = 0.001, pts = [[0, 0, 0]];
+    while (true) {
+      const ny = y + vy * dt - 0.5 * g * dt * dt; vy -= g * dt; const nx = x + vx * dt; t += dt;
+      if (ny < 0) { const f = y / (y - ny); x = x + (nx - x) * f; pts.push([x, 0, t]); break; }
+      x = nx; y = ny; if (++step % 20 === 0) pts.push([x, y, t]);
+    }
+    return { R: x, pts };
+  }
+  const sim = { pred: null, phase: "aim", prog: 0, tries: 0, good: 0, raf: 0 };
+  const W = cv.width, H = cv.height, pad = 36, maxX = 30 * 30 / g, maxY = 30 * 30 / (2 * g) * 0.62;
+  const k = Math.min((W - 2 * pad) / maxX, (H - 2 * pad) / maxY);
+  const X = x => pad + x * k, Y = y => H - pad - y * k, ARROW = 7; // px por m/s
+  const phys = () => { const th = ang.value * Math.PI / 180, v0 = +vel.value; return { th, v0, R: v0 * v0 * Math.sin(2 * th) / g, Hm: (v0 * Math.sin(th)) ** 2 / (2 * g), T: 2 * v0 * Math.sin(th) / g }; };
+  function arrowHead() { const { th, v0 } = phys(); return [X(0) + Math.cos(th) * v0 * ARROW, Y(0) - Math.sin(th) * v0 * ARROW]; }
+  function setReadout(show) {
+    const { R, Hm, T, th, v0 } = phys(), s = show ? simulate(v0, th) : null;
+    document.getElementById("r-an").textContent = show ? fmt(R, "m") : "—";
+    document.getElementById("r-sim").textContent = show ? fmt(s.R, "m") : "—";
+    document.getElementById("h-an").textContent = show ? fmt(Hm, "m") : "—";
+    document.getElementById("t-an").textContent = show ? fmt(T, "s") : "—";
+  }
+  window.drawSim = function () {
+    const { th, v0, R, Hm } = phys(), s = simulate(v0, th);
+    document.getElementById("ang-v").textContent = ang.value + "°";
+    document.getElementById("vel-v").textContent = v0 + " m/s";
+    document.getElementById("pred-v").textContent = sim.pred == null ? "não marcada" : fmt(sim.pred, "m", 1);
+    ctx.clearRect(0, 0, W, H);
+    ctx.strokeStyle = css("--ink-2"); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(pad, Y(0)); ctx.lineTo(W - 12, Y(0)); ctx.stroke();
+    ctx.fillStyle = css("--ink-2"); ctx.font = "13px " + css("--font-ui");
+    for (let m = 0; m <= maxX; m += 10) { ctx.fillRect(X(m) - .5, Y(0), 1, 5); ctx.fillText(m + " m", X(m) - 10, Y(0) + 20); }
+    // previsão: bandeira no chão
+    if (sim.pred != null) {
+      const px = X(sim.pred); ctx.strokeStyle = css("--warn"); ctx.fillStyle = css("--warn"); ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(px, Y(0)); ctx.lineTo(px, Y(0) - 34); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(px, Y(0) - 34); ctx.lineTo(px + 16, Y(0) - 28); ctx.lineTo(px, Y(0) - 22); ctx.fill();
+      ctx.fillText("previsão", px + 4, Y(0) - 40);
+    }
+    // trajetória até o ponto atual da animação
+    if (sim.phase !== "aim") {
+      const tEnd = s.pts[s.pts.length - 1][2] * sim.prog, shown = s.pts.filter(p => p[2] <= tEnd);
+      ctx.strokeStyle = css("--phys"); ctx.lineWidth = 3; ctx.beginPath();
+      shown.forEach(([x, y], i) => i ? ctx.lineTo(X(x), Y(y)) : ctx.moveTo(X(x), Y(y))); ctx.stroke();
+      const [bx, by] = shown[shown.length - 1] || [0, 0];
+      ctx.fillStyle = css("--phys"); ctx.beginPath(); ctx.arc(X(bx), Y(by), 7, 0, 7); ctx.fill();
+      if (sim.phase === "done") {
+        ctx.setLineDash([5, 5]); ctx.strokeStyle = css("--ink-2"); ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(X(R / 2), Y(0)); ctx.lineTo(X(R / 2), Y(Hm)); ctx.stroke(); ctx.setLineDash([]);
+        ctx.fillStyle = css("--ink"); ctx.fillText("H = " + fmt(Hm, "m", 1), X(R / 2) + 6, Y(Hm) - 6);
+        if (sim.pred != null) { // distância entre previsão e queda
+          ctx.strokeStyle = css("--warn"); ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(X(sim.pred), Y(0) + 8); ctx.lineTo(X(s.R), Y(0) + 8); ctx.stroke();
+        }
+      }
+    }
+    // seta da velocidade inicial (arrastável)
+    if (sim.phase !== "flying") {
+      const [hx, hy] = arrowHead(); ctx.strokeStyle = css("--ink"); ctx.fillStyle = css("--ink"); ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.moveTo(X(0), Y(0)); ctx.lineTo(hx, hy); ctx.stroke();
+      const a = Math.atan2(hy - Y(0), hx - X(0));
+      ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(hx - 12 * Math.cos(a - .4), hy - 12 * Math.sin(a - .4)); ctx.lineTo(hx - 12 * Math.cos(a + .4), hy - 12 * Math.sin(a + .4)); ctx.fill();
+      ctx.beginPath(); ctx.arc(hx, hy, 11, 0, 7); ctx.lineWidth = 1.5; ctx.strokeStyle = css("--phys"); ctx.stroke();
+      ctx.beginPath(); ctx.arc(X(0), Y(0), 6, 0, 7); ctx.fill();
+    }
+  };
+  function aimChanged() { cancelAnimationFrame(sim.raf); sim.phase = "aim"; sim.prog = 0; setReadout(false); document.getElementById("sim-fb").innerHTML = ""; drawSim(); }
+  const toCanvas = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; };
+  let dragging = false;
+  cv.addEventListener("pointerdown", e => {
+    const [x, y] = toCanvas(e), [hx, hy] = arrowHead();
+    if (Math.hypot(x - hx, y - hy) < 26 && sim.phase !== "flying") { dragging = true; cv.setPointerCapture(e.pointerId); return; }
+    if (sim.phase === "flying") return;
+    sim.pred = Math.max(0, Math.min(92, Math.round((x - pad) / k * 2) / 2)); predIn.value = sim.pred; aimChanged();
+  });
+  cv.addEventListener("pointermove", e => {
+    if (!dragging) return;
+    const [x, y] = toCanvas(e), dx = x - X(0), dy = Y(0) - y;
+    ang.value = Math.round(Math.max(5, Math.min(85, Math.atan2(dy, dx) * 180 / Math.PI)));
+    vel.value = Math.round(Math.max(5, Math.min(30, Math.hypot(dx, dy) / ARROW)));
+    aimChanged();
+  });
+  cv.addEventListener("pointerup", () => dragging = false);
+  ang.addEventListener("input", aimChanged); vel.addEventListener("input", aimChanged);
+  predIn.addEventListener("input", () => { sim.pred = +predIn.value; aimChanged(); });
+  function finishLaunch() {
+    sim.phase = "done"; sim.prog = 1; drawSim(); setReadout(true);
+    const { R } = phys(), err = Math.abs(sim.pred - R), rel = R ? err / R : 1, good = rel <= 0.1;
+    sim.tries++; if (good) sim.good++;
+    const hint = sim.pred < R ? "A bola foi mais longe do que você previu." : "A bola caiu antes do que você previu.";
+    document.getElementById("sim-fb").innerHTML = good
+      ? `<div class="feedback ok"><strong>✓ Boa previsão.</strong><p>Você errou por ${fmt(err, "m", 1)} (${Math.round(rel * 100)}%). Tente outro ângulo: qual outro dá o mesmo alcance?</p></div>`
+      : `<div class="feedback bad"><strong>✗ Diferença de ${fmt(err, "m", 1)}.</strong><p>${hint} Use R = v₀² sen(2θ)/g para estimar antes do próximo lançamento.</p></div>`;
+    document.getElementById("sim-score").textContent = `Previsões a menos de 10%: ${sim.good} de ${sim.tries}`;
+  }
+  document.getElementById("launch").addEventListener("click", () => {
+    if (sim.pred == null) { document.getElementById("sim-fb").innerHTML = `<div class="feedback bad"><strong>Marque primeiro onde acha que a bola cai.</strong><p>Toque no chão da simulação ou use o controle "Sua previsão".</p></div>`; return; }
+    if (sim.phase === "flying") return;
+    sim.phase = "flying"; sim.prog = 0;
+    if (reduce.matches) return finishLaunch();
+    const dur = Math.max(900, phys().T * 450), t0 = performance.now();
+    const tick = now => { sim.prog = Math.min(1, (now - t0) / dur); drawSim(); if (sim.prog < 1) sim.raf = requestAnimationFrame(tick); else finishLaunch(); };
+    sim.raf = requestAnimationFrame(tick);
+  });
+
+  // ---------- Verificação (feedback por alternativa) ----------
+  const fbText = {
+    a: ["bad", "Ainda não.", "Com 30° a bola vai rápido na horizontal, mas sobe pouco e cai cedo. O alcance depende do produto das duas componentes, que é máximo em 45°."],
+    b: ["ok", "Isso.", "R = v₀² sen(2θ)/g, e sen(2θ) vale 1 (o máximo) quando 2θ = 90°, ou seja, θ = 45°. Isso vale só sem resistência do ar e em solo plano."],
+    c: ["bad", "Ainda não.", "Subir mais aumenta o tempo no ar, mas a componente horizontal cai. 60° e 30° dão o mesmo alcance, porque sen(120°) = sen(60°)."],
+  };
+  document.querySelectorAll(".confidence button").forEach(b => b.addEventListener("click", () => {
+    b.parentElement.querySelectorAll("button").forEach(o => o.setAttribute("aria-pressed", String(o === b)));
+  }));
+  document.getElementById("mc").addEventListener("submit", e => {
+    e.preventDefault();
+    const v = new FormData(e.target).get("mc"), out = document.getElementById("mc-fb");
+    const conf = e.target.querySelector('.confidence [aria-pressed="true"]');
+    if (!v) { out.innerHTML = `<div class="feedback bad"><strong>Escolha uma alternativa.</strong></div>`; return; }
+    // P10: a confiança é declarada antes do feedback, para comparar certeza e acerto depois.
+    if (!conf) { out.innerHTML = `<div class="feedback bad"><strong>Antes de conferir, diga quão confiante você está.</strong></div>`; return; }
+    const [k, t, p] = fbText[v], sure = ["Bastante", "Certeza"].includes(conf.textContent);
+    // Calibração: comparar a confiança declarada com o resultado é o que dá sentido à pergunta de confiança.
+    const calib = k === "ok"
+      ? (sure ? "Você tinha certeza e acertou: conhecimento firme." : "Você acertou com pouca confiança. Uma revisão em breve ajuda a fixar.")
+      : (sure ? "Você tinha certeza e errou. Esse é o erro que mais vale corrigir: a questão volta amanhã na revisão." : "Você estava em dúvida e errou. A questão volta amanhã, depois de rever a seção 2.");
+    out.innerHTML = `<div class="feedback ${k}"><strong>${k === "ok" ? "✓" : "✗"} ${t}</strong><p>${p}</p></div><p class="calib">${calib}</p>`;
+    if (k === "ok" && lessonState === "exposed") setLessonState("practicing", true);
+  });
+
+  // ---------- Pronúncia (voz do próprio navegador, sem serviço externo) ----------
+  const canSpeak = "speechSynthesis" in window;
+  if (!canSpeak) document.documentElement.classList.add("no-speech");
+  const speak = t => { if (!canSpeak) return; speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = "de-DE"; u.rate = 0.9; speechSynthesis.speak(u); };
+  const speakBtn = `<button class="speak" type="button" data-speak><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6h3l4-3v10l-4-3H2z" fill="currentColor"/><path d="M11 5.5a3.5 3.5 0 0 1 0 5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>Ouvir</button>`;
+
+  // ---------- Leitor ----------
+  const LEX = {
+    hallo: { lemma: "hallo", pos: "interjeição", tr: "olá" },
+    ich: { lemma: "ich", pos: "pronome", tr: "eu" },
+    heiße: { lemma: "heißen", pos: "verbo", tr: "chamar-se", forms: "ich heiße · du heißt · er heißt", perf: "hat geheißen" },
+    komme: { lemma: "kommen", pos: "verbo", tr: "vir", forms: "ich komme · du kommst · er kommt", perf: "ist gekommen" },
+    aus: { lemma: "aus", pos: "preposição (+ Dativ)", tr: "de (origem)" },
+    und: { lemma: "und", pos: "conjunção", tr: "e" },
+    wohne: { lemma: "wohnen", pos: "verbo", tr: "morar", forms: "ich wohne · du wohnst · er wohnt", perf: "hat gewohnt" },
+    in: { lemma: "in", pos: "preposição", tr: "em" },
+    lerne: { lemma: "lernen", pos: "verbo", tr: "aprender, estudar", forms: "ich lerne · du lernst · er lernt", perf: "hat gelernt" },
+    deutsch: { lemma: "Deutsch", art: "das", pl: "—", tr: "alemão (a língua)" },
+    weil: { lemma: "weil", pos: "conjunção (verbo no fim)", tr: "porque" },
+    deutschland: { lemma: "Deutschland", art: "—", pos: "nome de país (sem artigo)", tr: "Alemanha" },
+    arbeiten: { lemma: "arbeiten", pos: "verbo", tr: "trabalhar", forms: "ich arbeite · du arbeitest · er arbeitet", perf: "hat gearbeitet" },
+    möchte: { lemma: "möchten", pos: "verbo modal", tr: "gostaria de", forms: "ich möchte · du möchtest · er möchte" },
+    mein: { lemma: "mein", pos: "possessivo", tr: "meu" },
+    meine: { lemma: "mein", pos: "possessivo (feminino)", tr: "minha" },
+    tisch: { lemma: "Tisch", art: "der", pl: "die Tische", tr: "mesa" },
+    ist: { lemma: "sein", pos: "verbo", tr: "ser, estar", forms: "ich bin · du bist · er ist", perf: "ist gewesen" },
+    klein: { lemma: "klein", pos: "adjetivo", tr: "pequeno" },
+    aber: { lemma: "aber", pos: "conjunção", tr: "mas" },
+    lampe: { lemma: "Lampe", art: "die", pl: "die Lampen", tr: "luminária, lâmpada" },
+    groß: { lemma: "groß", pos: "adjetivo", tr: "grande" },
+    buch: { lemma: "Buch", art: "das", pl: "die Bücher", tr: "livro" },
+    das: { lemma: "das", pos: "artigo definido (neutro)", tr: "o / a" },
+    liegt: { lemma: "liegen", pos: "verbo", tr: "estar deitado, estar (sobre)", forms: "ich liege · du liegst · er liegt", perf: "hat gelegen" },
+    auf: { lemma: "auf", pos: "preposição", tr: "sobre, em cima de" },
+    dem: { lemma: "der", pos: "artigo (Dativ)", tr: "o" },
+    brasilien: { lemma: "Brasilien", art: "—", pos: "nome de país (sem artigo)", tr: "Brasil" },
+  };
+  const NAMES = new Set(["paulo", "são"]); // nomes próprios ficam como texto
+  const status = { hallo: "known", ich: "known", und: "known", in: "known", ist: "known", aus: "known", mein: "known", meine: "known", das: "known", heiße: "learning", komme: "learning", wohne: "learning", tisch: "learning" };
+  const text = [
+    "Hallo! Ich heiße Paulo. Ich komme aus Brasilien und wohne in São Paulo.",
+    "Ich lerne Deutsch, weil ich in Deutschland arbeiten möchte.",
+    "Mein Tisch ist klein, aber meine Lampe ist groß. Das Buch liegt auf dem Tisch.",
+  ];
+  const reader = document.getElementById("reader");
+  // Toda palavra (menos nomes próprios) é um botão; sem verbete, o painel diz isso em vez de ignorar o toque.
+  reader.innerHTML = text.map(p => "<p>" + p.replace(/\p{L}+/gu, w => {
+    const k = w.toLowerCase();
+    if (NAMES.has(k)) return w;
+    return `<button type="button" class="w" data-k="${k}" data-s="${status[k] || "new"}" aria-expanded="false">${w}</button>`;
+  }) + "</p>").join("");
+  const coverage = () => {
+    const ws = [...reader.querySelectorAll(".w")], known = ws.filter(b => b.dataset.s === "known").length;
+    document.getElementById("coverage").textContent = `${Math.round(100 * known / ws.length)}% das palavras já conhecidas`;
+  };
+  coverage();
+  const detail = document.getElementById("word-detail");
+  function showWord(btn) {
+    reader.querySelectorAll(".w").forEach(b => b.setAttribute("aria-expanded", String(b === btn)));
+    const k = btn.dataset.k, e = LEX[k] || { lemma: btn.textContent, pos: "sem verbete no protótipo", tr: "— (no app virá do dicionário local)" }, s = btn.dataset.s;
+    const head = e.art && e.art !== "—" ? `<span class="art art-${e.art}">${e.art}</span> ${e.lemma}` : e.lemma;
+    const rows = [
+      ["Tradução", e.tr],
+      e.pos ? ["Classe", e.pos] : ["Classe", "substantivo"],
+      e.art && e.art !== "—" ? ["Gênero", { der: "masculino", die: "feminino", das: "neutro" }[e.art]] : null,
+      e.pl ? ["Plural", `<span lang="de">${e.pl}</span>`] : null,
+      e.forms ? ["Presente", `<span lang="de">${e.forms}</span>`] : null,
+      e.perf ? ["Perfekt", `<span lang="de">${e.perf}</span>`] : null,
+    ].filter(Boolean);
+    detail.innerHTML = `<p class="lemma" lang="de">${head}</p>${speakBtn}
+      <dl class="kv">${rows.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join("")}</dl>
+      <div class="state-btns" role="group" aria-label="Estado desta palavra">
+        ${[["new", "Nova"], ["learning", "Aprendendo"], ["known", "Conhecida"]].map(([v, l]) => `<button type="button" data-v="${v}" aria-pressed="${s === v}">${l}</button>`).join("")}
+      </div>
+      <p class="muted" style="font-size:var(--step--1)">Marcar como "Aprendendo" cria um cartão de revisão com esta frase como contexto.</p>`;
+    detail.querySelectorAll(".state-btns button").forEach(b => b.addEventListener("click", () => {
+      reader.querySelectorAll(`.w[data-k="${k}"]`).forEach(w => w.dataset.s = b.dataset.v);
+      detail.querySelectorAll(".state-btns button").forEach(o => o.setAttribute("aria-pressed", String(o === b)));
+      if (b.dataset.v === "learning") addCard(k); else removeCard(k);
+      coverage();
+    }));
+    detail.querySelector("[data-speak]").addEventListener("click", () => speak((e.art && e.art !== "—" ? e.art + " " : "") + e.lemma));
+  }
+  reader.addEventListener("click", e => { const b = e.target.closest(".w"); if (b) showWord(b); });
+
+  // ---------- Lacunas ----------
+  document.getElementById("cloze").addEventListener("submit", e => {
+    e.preventDefault();
+    const a = document.getElementById("cz1").value.trim().toLowerCase(), b = document.getElementById("cz2").value.trim().toLowerCase();
+    const ok1 = a === "komme", ok2 = b === "wohnen", out = document.getElementById("cloze-fb");
+    document.getElementById("cz1").setAttribute("aria-invalid", String(!ok1));
+    document.getElementById("cz2").setAttribute("aria-invalid", String(!ok2));
+    out.innerHTML = ok1 && ok2
+      ? `<div class="feedback ok"><strong>✓ Certo.</strong><p><span lang="de">ich komme</span> (1ª pessoa do singular, -e) e <span lang="de">wir wohnen</span> (1ª do plural = infinitivo).</p></div>`
+      : `<div class="feedback bad"><strong>✗ Confira a terminação.</strong><p>Com <span lang="de">ich</span> o verbo termina em -e; com <span lang="de">wir</span> ele fica igual ao infinitivo.${!ok1 ? " Lacuna 1 precisa de ajuste." : ""}${!ok2 ? " Lacuna 2 precisa de ajuste." : ""}</p></div>`;
+  });
+
+  // ---------- Flashcard ----------
+  // Fila de exemplo: as palavras em "Aprendendo" viram cartões, com a frase do texto como contexto.
+  // "De novo" (1) devolve o cartão ao fim da fila; os demais o tiram da sessão.
+  const back = document.getElementById("flash-back"), grades = document.getElementById("grades"), reveal = document.getElementById("reveal");
+  const front = document.getElementById("flash-front"), ctxEl = document.getElementById("flash-ctx"), count = document.getElementById("flash-count");
+  const sentences = text.flatMap(p => p.match(/[^.!?]+[.!?]/g)).map(x => x.trim());
+  const ctxFor = k => sentences.find(x => x.toLowerCase().split(/[^\p{L}]+/u).includes(k)) || "";
+  const cardFor = k => {
+    const e = LEX[k]; if (!e) return null;
+    const head = e.art && e.art !== "—" ? `${e.art} ${e.lemma}` : e.lemma;
+    return { k, front: head, ctx: ctxFor(k), back: e.tr + (e.pl && e.pl !== "—" ? ` · plural: <span lang="de">${e.pl}</span>` : "") + (e.perf ? ` · Perfekt: <span lang="de">${e.perf}</span>` : "") };
+  };
+  let queue = ["buch", ...Object.keys(status).filter(k => status[k] === "learning")].map(cardFor).filter(Boolean), done = 0, firstTry = 0;
+  const missed = new Set();
+  function showCard() {
+    back.hidden = true; grades.hidden = true;
+    const c = queue[0];
+    count.textContent = c ? `Cartão ${done + 1} de ${done + queue.length}` : `${done} cartões revisados`;
+    const pct = Math.round(100 * done / Math.max(1, done + queue.length)), bar = document.getElementById("session-bar");
+    bar.setAttribute("aria-valuenow", pct); bar.firstElementChild.style.width = pct + "%";
+    document.getElementById("flash-speak").hidden = !c;
+    if (!c) { front.textContent = "Revisão concluída"; ctxEl.textContent = `${firstTry} de ${done} lembrados de primeira. As que voltaram com "De novo" aparecem de novo amanhã.`; reveal.hidden = true; return; }
+    front.textContent = c.front; ctxEl.textContent = c.ctx ? `„${c.ctx}“` : ""; back.innerHTML = c.back; reveal.hidden = false;
+  }
+  const updateCount = () => { if (queue.length) count.textContent = `Cartão ${done + 1} de ${done + queue.length}`; };
+  function addCard(k) {
+    const c = !queue.some(q => q.k === k) && cardFor(k);
+    if (!c) return;
+    queue.push(c);
+    if (queue.length === 1) showCard(); else updateCount();
+  }
+  // O cartão na tela (posição 0) fica até ser avaliado; os da fila podem sair.
+  function removeCard(k) { const i = queue.findIndex(q => q.k === k); if (i > 0) { queue.splice(i, 1); updateCount(); } }
+  const flashEl = document.getElementById("flash");
+  const doReveal = () => { if (!queue.length) return; back.hidden = false; grades.hidden = false; reveal.hidden = true; flashEl.classList.remove("turn"); void flashEl.offsetWidth; flashEl.classList.add("turn"); grades.querySelector("button").focus(); };
+  const doGrade = g => { const c = queue.shift(); if (g === 1) { missed.add(c.k); queue.push(c); } else { done++; if (!missed.has(c.k)) firstTry++; } showCard(); if (!reveal.hidden) reveal.focus(); };
+  document.getElementById("flash-speak").addEventListener("click", () => queue[0] && speak(queue[0].front));
+  reveal.addEventListener("click", doReveal);
+  grades.addEventListener("click", e => { const b = e.target.closest("button"); if (b) doGrade(+b.dataset.g); });
+  document.addEventListener("keydown", e => {
+    if (current !== "alemao" || e.target.matches("input, textarea")) return;
+    if (e.code === "Space" && !reveal.hidden && document.activeElement === document.body) { e.preventDefault(); doReveal(); }
+    if (/^[1-4]$/.test(e.key) && !grades.hidden) doGrade(+e.key);
+  });
+  showCard();
+
+  // ---------- KaTeX (saída MathML, sem fontes externas) ----------
+  // ---------- Jogo der/die/das ----------
+  // Recuperação com feedback imediato. Errou: a palavra volta para o fim da pilha (e no app vira cartão de revisão).
+  const NOUNS = [["Tisch", "der"], ["Lampe", "die"], ["Buch", "das"], ["Stuhl", "der"], ["Tür", "die"], ["Fenster", "das"], ["Apfel", "der"], ["Uhr", "die"]];
+  const pile = document.getElementById("art-pile"), artFb = document.getElementById("art-fb"), artScore = document.getElementById("art-score");
+  let artSel = null, artFirst = 0, artDone = 0; const artMiss = new Set();
+  const renderPile = () => { pile.innerHTML = artQueue.map(([w]) => `<button type="button" class="noun" draggable="true" data-w="${w}" aria-pressed="${w === artSel}">${w}</button>`).join(""); };
+  let artQueue = NOUNS.slice();
+  const artStatus = () => artScore.textContent = `${artDone} de ${NOUNS.length} no lugar · ${artFirst} de primeira`;
+  function place(w, a) {
+    const i = artQueue.findIndex(n => n[0] === w); if (i < 0) return;
+    const [, right] = artQueue[i];
+    if (a === right) {
+      artQueue.splice(i, 1); artDone++; if (!artMiss.has(w)) artFirst++;
+      document.querySelector(`.bin[data-a="${a}"] ul`).insertAdjacentHTML("beforeend", `<li class="new"><span class="art art-${a}">${a}</span> ${w}</li>`);
+      artFb.innerHTML = `<div class="feedback ok"><strong>✓ <span lang="de">${a} ${w}</span></strong></div>`;
+      speak(a + " " + w);
+    } else {
+      artMiss.add(w); artQueue.push(artQueue.splice(i, 1)[0]);
+      artFb.innerHTML = `<div class="feedback bad"><strong>✗ Não é ${a}.</strong><p>A palavra volta para o fim da pilha. Dica: olhe a terminação e tente lembrar uma frase com ela.</p></div>`;
+    }
+    artSel = null; renderPile(); artStatus();
+    if (a !== right) { const b = pile.querySelector(`[data-w="${w}"]`); b.classList.add("shake"); }
+    if (!artQueue.length) artFb.innerHTML = `<div class="feedback ok"><strong>✓ Todas no lugar.</strong><p>${artFirst} de ${NOUNS.length} de primeira.${artMiss.size ? ` As que você errou (${[...artMiss].join(", ")}) viram cartões de revisão.` : ""}</p></div>`;
+    else pile.querySelector(".noun").focus();
+  }
+  pile.addEventListener("click", e => { const b = e.target.closest(".noun"); if (!b) return; artSel = artSel === b.dataset.w ? null : b.dataset.w; renderPile(); pile.querySelector(`[data-w="${b.dataset.w}"]`).focus(); });
+  pile.addEventListener("dragstart", e => { const b = e.target.closest(".noun"); if (b) e.dataTransfer.setData("text/plain", b.dataset.w); });
+  document.querySelectorAll(".bin").forEach(bin => {
+    bin.querySelector(".bin-btn").addEventListener("click", () => { if (artSel) place(artSel, bin.dataset.a); else artFb.innerHTML = `<div class="feedback bad"><strong>Escolha uma palavra primeiro.</strong></div>`; });
+    bin.addEventListener("dragover", e => { e.preventDefault(); bin.classList.add("over"); });
+    bin.addEventListener("dragleave", () => bin.classList.remove("over"));
+    bin.addEventListener("drop", e => { e.preventDefault(); bin.classList.remove("over"); place(e.dataTransfer.getData("text/plain"), bin.dataset.a); });
+  });
+  renderPile(); artStatus();
+
+  // O script do KaTeX é carregado com defer: mostramos o TeX como texto e trocamos por MathML quando ele chegar.
+  const renderMath = () => {
+    document.querySelectorAll("[data-tex]").forEach(el => {
+      try { katex.render(el.dataset.tex, el, { output: "mathml", throwOnError: false, displayMode: el.classList.contains("eq-main") }); }
+      catch (err) { el.textContent = el.dataset.tex; } // sem KaTeX, ou arquivo aberto sem doctype (modo quirks)
+    });
+    // A equação principal fica visível; o MathML já é lido por leitores de tela, então removemos aria-hidden.
+    if (document.querySelector(".eq-main math")) document.querySelector(".eq-main").removeAttribute("aria-hidden");
+  };
+  renderMath();
+  if (!window.katex) document.getElementById("katex-js").addEventListener("load", renderMath);
+
+  applyTheme();
+  route();
+})();
+</script>

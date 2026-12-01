@@ -2,7 +2,7 @@
 
 Plataforma pessoal para aprender **Física** (dos fundamentos ao nível universitário) e **Alemão** (A1→B2), com conteúdo real ligado às fontes, prática de recuperação, revisão espaçada (FSRS) e medição de domínio por conceito.
 
-> **Estado atual: Fase 2 — arquitetura e modelo de dados.** Ainda não há interface. O que existe e está testado: schemas de conteúdo, verificador dimensional de equações e os bancos locais. Ver `docs/ROADMAP.md`.
+> **Estado atual: Fase 3 — design (aguarda aprovação).** Há um protótipo navegável em `design/prototype/index.html`, com dados de exemplo; o app ainda não foi implementado. O que existe e está testado: schemas de conteúdo, verificador dimensional de equações, os bancos locais e a validação de acessibilidade do protótipo. Ver `docs/ROADMAP.md` e `docs/DESIGN_SYSTEM.md`.
 
 ## Como rodar (Windows, PowerShell)
 
