@@ -47,7 +47,9 @@ export type ConceptEvidence = {
   reviews: { rating: number; elapsedDays: number; at: string }[];
 };
 
-export type Mastery = { state: MasteryState; score: number; evidence: number };
+/** O que falta para o próximo estado (usado nas recomendações, nunca inventado). */
+export type MasteryDetail = { assessed: number; assessmentScore: number; spacedReviews: number; lapsedRecently: boolean };
+export type Mastery = { state: MasteryState; score: number; evidence: number; detail?: MasteryDetail };
 
 export function computeMastery(e: ConceptEvidence): Mastery {
   const evidence = e.attempts.length + e.reviews.length;
@@ -75,10 +77,11 @@ export function computeMastery(e: ConceptEvidence): Mastery {
     spaced.push(r);
   }
 
+  const detail: MasteryDetail = { assessed: assessed.length, assessmentScore, spacedReviews: spaced.length, lapsedRecently: lastLapse >= 0 && lastLapse >= reviews.length - 2 };
   const mastered = assessed.length > 0 && assessmentScore >= THRESHOLDS.assessment && spaced.length >= THRESHOLDS.spacedReviews;
-  if (!mastered) return { state: "practicing", score, evidence };
+  if (!mastered) return { state: "practicing", score, evidence, detail };
   const retained = spaced.some((r) => r.elapsedDays >= THRESHOLDS.retainedGapDays);
-  return { state: retained ? "retained" : "mastered", score, evidence };
+  return { state: retained ? "retained" : "mastered", score, evidence, detail };
 }
 
 export const STATE_LABEL: Record<MasteryState, string> = {
