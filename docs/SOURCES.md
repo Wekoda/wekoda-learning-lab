@@ -17,7 +17,8 @@
 | YouTube (qualquer vídeo) | Termos (versão de 17/03/2025) proíbem baixar conteúdo e acessar o serviço por meios automatizados sem permissão escrita; permitem assistir para uso pessoal | youtube.com/static?template=terms | Link ou player oficial (`embed`) | **Não** (decisão do Paulo em 2026-12-01: só downloads oficiais). Metadados via oEmbed |
 | Goethe-Institut | A página de termos lida cobre só a área de comunidade; não há licença de reuso para PDFs (ex.: listas de palavras) | goethe.de/ins/ru/en/nut.html | Só referência de nível, sem copiar listas | Não |
 | DW Nicos Weg (`dw-nicos-weg-a1`) | © DW; termos do site **não conferidos**; o feed RSS oficial foi bloqueado na nuvem | — | Rascunho, link-only | Pendente (conferir no PC) |
-| CEFR Companion Volume (`coe-cefr-companion-2020`) | **Não conferido**: a página oficial não abriu | — | Rascunho, link-only | Não |
+| CEFR Companion Volume (`coe-cefr-companion-2020`) | © Council of Europe 2020, "All rights reserved"; reprodução só com autorização escrita | PDF oficial rm.coe.int/16809ea0d4, verso da folha de rosto (2026-12-01) | Link-only; objetivos parafraseados. Descritores A1 coerentes: Conversation ("make an introduction") e Sustained monologue ("describe themselves… where they live"); números ficam em "Transactions to obtain goods & services" (documento resumo do CoE; a conferir no Companion Volume) | Não |
+| Wiktionary alemão (`de-wiktionary`) | Provável CC BY-SA 4.0/3.0 (anúncio da Creative Commons, 29/06/2023); **página de licença do Wiktionary não conferida** | — | Referência lexical, link-only, sem copiar verbetes. 24 de 43 substantivos do conteúdo conferidos em 2026-12-01 (todos batem); 19 não carregaram | Não |
 
 
 ## Física
@@ -41,7 +42,7 @@
 | Coffee Break German | Podcast | Link | A confirmar | — |
 | Slow German | Podcast | Link | A confirmar | — |
 | Goethe-Institut (materiais públicos, descritores e listas de vocabulário) | Referência | Referência de nível | A confirmar | — |
-| Council of Europe — CEFR Companion Volume (2020) | Referência | Descritores can-do | A confirmar | — |
+| Council of Europe — CEFR Companion Volume (2020) | Referência | Descritores can-do | © CoE, all rights reserved: só link e paráfrase | — |
 
 ## Pesquisa em aprendizagem (base de `LEARNING_DESIGN.md`)
 
