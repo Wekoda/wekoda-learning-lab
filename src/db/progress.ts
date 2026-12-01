@@ -9,6 +9,7 @@ import { isPublished, learningScope, wordCardId } from "../content/lifecycle";
 import { assessmentLockedUntil, computeMastery, countedAssessment, type ConceptEvidence, type Mastery, type MasteryState } from "../learning/mastery";
 import { DEFAULT_RETENTION, newCardRow, RETENTION_RANGE, review, type CardRow } from "../learning/scheduler";
 import { migrate, openDb } from "./migrate";
+import { isIdempotencyKey } from "../lib/idempotency";
 
 type Discipline = "physics" | "german";
 type Context = "quick_check" | "practice" | "assessment" | "interleaved";
@@ -57,21 +58,32 @@ function assertPublished(db: DatabaseSync, lesson: Lesson, what: string) {
   if (!isPublished(lesson) || !lessonInScope(db, lesson.id)) throw new NotPublishedError(what);
 }
 
+/**
+ * Abre o progress.db de `dataDir` (padrão: WEKODA_DATA_DIR) e aplica as migrações que faltam.
+ * É o mesmo caminho do app, dos testes de persistência e de `npm run verify:persistence`:
+ * reabrir um banco existente não reaplica nada (cada migração roda uma vez, registrada em _migration).
+ */
+export function openProgressDb(dataDir?: string): DatabaseSync {
+  const db = openDb("progress", dataDir);
+  migrate(db, "progress");
+  return db;
+}
+
 /** Banco único por processo (o Next reaproveita o módulo entre requisições). */
 export function getProgressDb(): DatabaseSync {
   const g = globalThis as unknown as { __wekodaProgress?: DatabaseSync };
-  if (!g.__wekodaProgress) {
-    const db = openDb("progress");
-    migrate(db, "progress");
-    g.__wekodaProgress = db;
-  }
+  if (!g.__wekodaProgress) g.__wekodaProgress = openProgressDb();
   return g.__wekodaProgress;
 }
 
-/** Roda em uma transação (ou dentro da que já está aberta): gravação + recálculo de domínio ficam juntos. */
+/**
+ * Roda em uma transação (ou dentro da que já está aberta): gravação + recálculo de domínio ficam juntos.
+ * BEGIN IMMEDIATE pega a trava de escrita no início: a leitura que decide a gravação (versão do cartão,
+ * recibo de idempotência) não pode ser feita por dois processos ao mesmo tempo.
+ */
 export function tx<T>(db: DatabaseSync, fn: () => T): T {
   if (db.isTransaction) return fn();
-  db.exec("BEGIN");
+  db.exec("BEGIN IMMEDIATE");
   try {
     const r = fn();
     db.exec("COMMIT");
@@ -82,6 +94,39 @@ export function tx<T>(db: DatabaseSync, fn: () => T): T {
   }
 }
 
+// ---------- Idempotência (ADR-0015: proteção contra respostas e registros duplicados) ----------
+
+/** A mesma chave de idempotência chegou para outra ação ou outro alvo. */
+export class IdempotencyConflictError extends Error {
+  constructor() {
+    super("Chave de idempotência já usada em outra ação.");
+    this.name = "IdempotencyConflictError";
+  }
+}
+
+export type Receipt = { key: string; action: string; subject: string };
+
+/**
+ * Executa `fn` (que grava) uma única vez por chave. A chave é gravada em action_receipt na MESMA transação
+ * da gravação: se `fn` falha, nada fica, nem a chave. Repetir a chave devolve o resultado guardado
+ * (`replayed: true`) sem gravar de novo. Chave fora do formato UUID é recusada antes de abrir a transação.
+ */
+export function idempotent<T>(db: DatabaseSync, r: Receipt, fn: () => T, now = new Date()): { result: T; replayed: boolean } {
+  if (!isIdempotencyKey(r.key)) throw new Error("Chave de idempotência inválida.");
+  return tx(db, () => {
+    const prev = one<{ action: string; subject: string; result_json: string }>(db, "SELECT action, subject, result_json FROM action_receipt WHERE key = ?", r.key);
+    if (prev) {
+      if (prev.action !== r.action || prev.subject !== r.subject) throw new IdempotencyConflictError();
+      return { result: JSON.parse(prev.result_json) as T, replayed: true };
+    }
+    const result = fn();
+    db.prepare("INSERT INTO action_receipt(key, action, subject, created_at, result_json) VALUES (?,?,?,?,?)").run(
+      r.key, r.action, r.subject, iso(now), JSON.stringify(result ?? null),
+    );
+    return { result, replayed: false };
+  });
+}
+
 // ---------- Exposição ----------
 
 export function recordView(db: DatabaseSync, lesson: Lesson, sectionId: string | null, now = new Date()) {
@@ -89,10 +134,21 @@ export function recordView(db: DatabaseSync, lesson: Lesson, sectionId: string |
   tx(db, () => recordViewTx(db, lesson, sectionId, now));
 }
 
+/**
+ * Exposição: no máximo uma linha por lição e seção (ou abertura, seção nula) por dia local.
+ * Nada lê a quantidade de visitas (domínio só usa "viu ou não"; o sumário usa as seções vistas),
+ * então repetir a visita no mesmo dia não acrescenta informação, só linhas.
+ */
 function recordViewTx(db: DatabaseSync, lesson: Lesson, sectionId: string | null, now: Date) {
-  db.prepare("INSERT INTO lesson_view(lesson_id, section_id, content_version, viewed_at) VALUES (?,?,?,?)").run(
-    lesson.id, sectionId, lesson.version, iso(now),
+  const seenToday = one(
+    db, "SELECT 1 FROM lesson_view WHERE lesson_id = ? AND section_id IS ? AND viewed_at >= ? AND viewed_at < ? LIMIT 1",
+    lesson.id, sectionId, iso(localMidnight(now)), iso(dayStart(now, 1)),
   );
+  if (!seenToday) {
+    db.prepare("INSERT INTO lesson_view(lesson_id, section_id, content_version, viewed_at) VALUES (?,?,?,?)").run(
+      lesson.id, sectionId, lesson.version, iso(now),
+    );
+  }
   const cur = one<{ status: string }>(db, "SELECT status FROM lesson_progress WHERE lesson_id = ?", lesson.id);
   if (!cur || cur.status === "available" || cur.status === "locked") {
     db.prepare(
@@ -162,9 +218,10 @@ export function assessmentLocks(db: DatabaseSync, lesson: Lesson, now = new Date
 export function completeLesson(db: DatabaseSync, lesson: Lesson, now = new Date()) {
   assertPublished(db, lesson, "a conclusão");
   return tx(db, () => {
+  // lição já concluída: não muda nada (nem a data, que ordena "continuar de onde parou"); cartões existentes não duplicam
   db.prepare(
     `INSERT INTO lesson_progress(lesson_id, status, last_section_id, content_version, updated_at) VALUES (?, 'completed', NULL, ?, ?)
-     ON CONFLICT(lesson_id) DO UPDATE SET status = 'completed', updated_at = excluded.updated_at`,
+     ON CONFLICT(lesson_id) DO UPDATE SET status = 'completed', updated_at = excluded.updated_at WHERE lesson_progress.status <> 'completed'`,
   ).run(lesson.id, lesson.version, iso(now));
   return addLessonCards(db, lesson, now);
   });
@@ -214,8 +271,7 @@ export function setWordStatus(
   const cardId = wordCardId(w.lemma);
   // só palavras do vocabulário de lições publicadas
   if (!cardInScope(db, cardId)) throw new NotPublishedError("a palavra");
-  db.exec("BEGIN");
-  try {
+  tx(db, () => {
     if (w.status === "learning") {
       insertCard(db, { id: cardId, kind: "word", discipline: "german", lessonId: null, conceptIds: w.conceptIds ?? [], front: w.front, back: w.back, context: w.context, lang: "de" }, now);
     }
@@ -224,11 +280,7 @@ export function setWordStatus(
       `INSERT INTO word_status(lemma, status, card_id, updated_at) VALUES (?,?,?,?)
        ON CONFLICT(lemma) DO UPDATE SET status = excluded.status, card_id = COALESCE(excluded.card_id, word_status.card_id), updated_at = excluded.updated_at`,
     ).run(w.lemma, w.status, w.status === "learning" ? cardId : null, iso(now));
-    db.exec("COMMIT");
-  } catch (e) {
-    db.exec("ROLLBACK");
-    throw e;
-  }
+  });
 }
 
 export type DueCard = { cardId: string; front: string; back: string; context: string; lang: string | null; discipline: Discipline; group: string | null; kind: "lesson" | "word"; row: CardRow };
@@ -242,15 +294,32 @@ export function dueCards(db: DatabaseSync, now = new Date(), limit = 50): DueCar
   ).map((r) => ({ cardId: r.card_id, front: r.front, back: r.back, context: r.context, lang: r.lang, discipline: r.discipline, group: r.lesson_id ?? "palavras", kind: r.kind, row: r }));
 }
 
-export function reviewCard(db: DatabaseSync, cardId: string, rating: 1 | 2 | 3 | 4, durationMs: number | null, now = new Date()) {
-  const row = one<CardRow & { created_at: string; concept_ids: string }>(
-    db, "SELECT s.*, c.created_at, c.concept_ids FROM card_state s JOIN card c USING(card_id) WHERE card_id = ?", cardId,
-  );
-  if (!row) throw new Error(`cartão inexistente: ${cardId}`);
+/** O cartão mudou desde que o navegador o mostrou (nota repetida, outra aba): nada é gravado. */
+export class StaleCardError extends Error {
+  constructor(cardId: string) {
+    super(`O cartão ${cardId} já foi avaliado; recarregue a fila.`);
+    this.name = "StaleCardError";
+  }
+}
+
+/** Versão do cartão que o navegador viu: `reps` e `last_review` de card_state. */
+export type CardVersion = { reps: number; lastReview: string | null };
+
+/**
+ * Grava a nota de um cartão. Com `expected`, só grava se o cartão ainda está na versão que o navegador viu
+ * (guarda natural contra a mesma revisão gravada duas vezes). Leitura, conferência, review_log, card_state e
+ * recálculo de domínio ficam na mesma transação.
+ */
+export function reviewCard(db: DatabaseSync, cardId: string, rating: 1 | 2 | 3 | 4, durationMs: number | null, now = new Date(), expected?: CardVersion) {
+  if (!one(db, "SELECT 1 FROM card_state WHERE card_id = ?", cardId)) throw new Error(`cartão inexistente: ${cardId}`);
   if (!cardInScope(db, cardId)) throw new NotPublishedError("a revisão");
-  const { next, elapsed } = review(row, rating, now, row.created_at, getSettings(db).desiredRetention);
-  db.exec("BEGIN");
-  try {
+  return tx(db, () => {
+    const row = one<CardRow & { created_at: string; concept_ids: string }>(
+      db, "SELECT s.*, c.created_at, c.concept_ids FROM card_state s JOIN card c USING(card_id) WHERE card_id = ?", cardId,
+    );
+    if (!row) throw new Error(`cartão inexistente: ${cardId}`);
+    if (expected && (row.reps !== expected.reps || row.last_review !== expected.lastReview)) throw new StaleCardError(cardId);
+    const { next, elapsed } = review(row, rating, now, row.created_at, getSettings(db).desiredRetention);
     db.prepare(
       `INSERT INTO review_log(card_id, rating, state_before, due_before, stability_before, difficulty_before, elapsed_days, duration_ms, reviewed_at)
        VALUES (?,?,?,?,?,?,?,?,?)`,
@@ -259,13 +328,9 @@ export function reviewCard(db: DatabaseSync, cardId: string, rating: 1 | 2 | 3 |
     db.prepare(
       `UPDATE card_state SET due=?, stability=?, difficulty=?, elapsed_days=?, scheduled_days=?, learning_steps=?, reps=?, lapses=?, state=?, last_review=? WHERE card_id=?`,
     ).run(next.due, next.stability, next.difficulty, next.elapsed_days, next.scheduled_days, next.learning_steps, next.reps, next.lapses, next.state, next.last_review, cardId);
-    db.exec("COMMIT");
-  } catch (e) {
-    db.exec("ROLLBACK");
-    throw e;
-  }
-  refreshMastery(db, JSON.parse(row.concept_ids) as string[], now);
-  return next;
+    refreshMastery(db, JSON.parse(row.concept_ids) as string[], now);
+    return next;
+  });
 }
 
 // ---------- Domínio ----------
@@ -471,9 +536,8 @@ export function getSettings(db: DatabaseSync): Settings {
 }
 
 export function saveSettings(db: DatabaseSync, s: Settings, now = new Date()) {
-  const cur = getSettings(db);
-  db.exec("BEGIN");
-  try {
+  tx(db, () => {
+    const cur = getSettings(db);
     if (s.desiredRetention !== cur.desiredRetention) {
       db.prepare(
         "INSERT INTO setting(key, value, updated_at) VALUES ('desired_retention', ?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at",
@@ -482,11 +546,7 @@ export function saveSettings(db: DatabaseSync, s: Settings, now = new Date()) {
     if (s.reviewCap !== cur.reviewCap) setGoal(db, "reviews_per_day", s.reviewCap, now);
     if (s.minutesPerDay !== cur.minutesPerDay) setGoal(db, "minutes_per_day", s.minutesPerDay, now);
     if (s.conceptsPerWeek !== cur.conceptsPerWeek) setGoal(db, "concepts_per_week", s.conceptsPerWeek, now);
-    db.exec("COMMIT");
-  } catch (e) {
-    db.exec("ROLLBACK");
-    throw e;
-  }
+  });
 }
 
 export function viewedSections(db: DatabaseSync, lessonId: string): string[] {
@@ -698,9 +758,18 @@ export function designCriteria(db: DatabaseSync, masteredConcepts: string[], now
   };
 }
 
-export function saveReflection(db: DatabaseSync, lessonId: string, text: string, selfRating: 1 | 2 | 3, now = new Date()) {
+/** Grava a autoavaliação. O mesmo texto e nota para a mesma lição no mesmo dia não duplica (devolve false). */
+export function saveReflection(db: DatabaseSync, lessonId: string, text: string, selfRating: 1 | 2 | 3, now = new Date()): boolean {
   if (!lessonInScope(db, lessonId)) throw new NotPublishedError("a autoavaliação");
-  db.prepare("INSERT INTO reflection(lesson_id, text, self_rating, created_at) VALUES (?,?,?,?)").run(lessonId, text, selfRating, iso(now));
+  return tx(db, () => {
+    const same = one(
+      db, "SELECT 1 FROM reflection WHERE lesson_id = ? AND text = ? AND self_rating = ? AND created_at >= ? AND created_at < ? LIMIT 1",
+      lessonId, text, selfRating, iso(localMidnight(now)), iso(dayStart(now, 1)),
+    );
+    if (same) return false;
+    db.prepare("INSERT INTO reflection(lesson_id, text, self_rating, created_at) VALUES (?,?,?,?)").run(lessonId, text, selfRating, iso(now));
+    return true;
+  });
 }
 
 export function reflections(db: DatabaseSync, lessonId?: string) {
