@@ -9,7 +9,8 @@ import { allExercises, articleGameNouns } from "../content/load";
 import { grade } from "../learning/grade";
 import type { MasteryState } from "../learning/mastery";
 import { preview } from "../learning/scheduler";
-import { assessmentLocks, assessmentResult, completeLesson, dueCards, recordAttempt, recordView, reviewCard, setWordStatus } from "../db/progress";
+import { assessmentLocks, assessmentResult, completeLesson, dailyQueue, getSettings, recordAttempt, recordView, reviewCard, saveReflection, saveSettings, setWordStatus } from "../db/progress";
+import { RETENTION_RANGE } from "../learning/scheduler";
 import { db, lessonById } from "../lib/data";
 
 const AttemptInput = z.object({
@@ -18,6 +19,8 @@ const AttemptInput = z.object({
   answer: z.object({ choice: z.string().optional(), value: z.string().max(40).optional(), blanks: z.record(z.string(), z.string().max(60)).optional() }),
   confidence: z.number().int().min(1).max(4),
   durationMs: z.number().int().nonnegative().nullable(),
+  /** Veio da prática intercalada (/hoje). Só vale para prática e verificação rápida. */
+  interleaved: z.boolean().optional(),
 });
 
 export type AttemptResult = {
@@ -36,7 +39,10 @@ export async function submitAttempt(raw: z.input<typeof AttemptInput>): Promise<
   const ex = lesson && allExercises(lesson).find((e) => e.id === input.exerciseId);
   if (!lesson || !ex) throw new Error("Exercício não encontrado.");
   // O tipo de tentativa vem do conteúdo, nunca do navegador.
-  const context = lesson.assessment.some((e) => e.id === ex.id) ? "assessment" : lesson.practice.some((e) => e.id === ex.id) ? "practice" : "quick_check";
+  const base = lesson.assessment.some((e) => e.id === ex.id) ? "assessment" : lesson.practice.some((e) => e.id === ex.id) ? "practice" : "quick_check";
+  // Itens de avaliação nunca entram na prática intercalada: seriam vistos antes da avaliação.
+  if (input.interleaved && base === "assessment") throw new Error("Item de avaliação não pode ser praticado fora da lição.");
+  const context = input.interleaved ? "interleaved" : base;
   if (context === "assessment") {
     const lock = assessmentLocks(db(), lesson)[ex.id];
     if (lock) return { ok: false, lockedUntil: lock };
@@ -47,6 +53,7 @@ export async function submitAttempt(raw: z.input<typeof AttemptInput>): Promise<
     correct: g.correct, confidence: input.confidence, durationMs: input.durationMs, contentVersion: lesson.version,
   });
   revalidatePath("/");
+  revalidatePath("/hoje");
   return { ok: true, result: { ...g, mastery: Object.fromEntries(Object.entries(m).map(([k, v]) => [k, v.state])) } };
 }
 
@@ -76,10 +83,45 @@ export async function rateCard(cardId: string, rating: number, durationMs: numbe
   return { due: next.due };
 }
 
-/** Prévia dos intervalos (1–4) para os cartões que vencem agora. */
+/**
+ * Fila do dia: cartões vencidos até o limite diário, intercalados entre disciplinas,
+ * com a prévia dos intervalos (1–4) calculada com a retenção desejada.
+ */
 export async function reviewQueue() {
   const now = new Date();
-  return dueCards(db(), now).map((c) => ({ cardId: c.cardId, front: c.front, back: c.back, context: c.context, lang: c.lang, discipline: c.discipline, preview: preview(c.row, now) }));
+  const q = dailyQueue(db(), now);
+  const retention = getSettings(db()).desiredRetention;
+  return {
+    dueTotal: q.dueTotal, cap: q.cap, doneToday: q.doneToday,
+    cards: q.cards.map((c) => ({ cardId: c.cardId, front: c.front, back: c.back, context: c.context, lang: c.lang, discipline: c.discipline, preview: preview(c.row, now, retention) })),
+  };
+}
+
+const SettingsInput = z.object({
+  desiredRetention: z.number().min(RETENTION_RANGE[0]).max(RETENTION_RANGE[1]),
+  reviewCap: z.number().int().min(10).max(300),
+  minutesPerDay: z.number().int().min(5).max(240),
+  conceptsPerWeek: z.number().int().min(1).max(10),
+});
+
+export async function updateSettings(raw: z.input<typeof SettingsInput>) {
+  const parsed = SettingsInput.safeParse(raw);
+  if (!parsed.success) return { ok: false as const, errors: parsed.error.issues.map((i) => String(i.path[0])) };
+  saveSettings(db(), { ...parsed.data, desiredRetention: Math.round(parsed.data.desiredRetention * 100) / 100 });
+  for (const p of ["/", "/hoje", "/historico", "/ajustes", "/revisoes"]) revalidatePath(p);
+  return { ok: true as const };
+}
+
+const ReflectionInput = z.object({ lessonId: z.string().max(120), text: z.string().trim().min(1).max(4000), selfRating: z.union([z.literal(1), z.literal(2), z.literal(3)]) });
+
+/** Autoavaliação ao concluir a lição (P9). Não conta como evidência de domínio. */
+export async function addReflection(raw: z.input<typeof ReflectionInput>) {
+  const parsed = ReflectionInput.safeParse(raw);
+  if (!parsed.success) return { ok: false as const };
+  if (!lessonById(parsed.data.lessonId)) throw new Error("Lição não encontrada.");
+  saveReflection(db(), parsed.data.lessonId, parsed.data.text, parsed.data.selfRating);
+  revalidatePath("/historico");
+  return { ok: true as const };
 }
 
 const WordInput = z.object({ lessonId: z.string().max(120), lemma: z.string().max(80), status: z.enum(["new", "learning", "known"]) });

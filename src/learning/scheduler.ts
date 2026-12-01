@@ -1,9 +1,18 @@
 /**
- * Agendamento de revisões com ts-fsrs 6 (ADR-0005). Mantém o formato da tabela card_state.
+ * Agendamento de revisões com ts-fsrs 6 (ADR-0009). Mantém o formato da tabela card_state.
  */
 import { createEmptyCard, fsrs, State, type Card, type Grade } from "ts-fsrs";
 
-const scheduler = fsrs({ enable_fuzz: false });
+/** Retenção-alvo padrão do FSRS (LEARNING_DESIGN §8). O aluno pode ajustar entre 0,80 e 0,97 em /ajustes. */
+export const DEFAULT_RETENTION = 0.9;
+export const RETENTION_RANGE = [0.8, 0.97] as const;
+const schedulers = new Map<number, ReturnType<typeof fsrs>>();
+function scheduler(retention = DEFAULT_RETENTION) {
+  const r = Math.min(RETENTION_RANGE[1], Math.max(RETENTION_RANGE[0], retention));
+  let s = schedulers.get(r);
+  if (!s) schedulers.set(r, (s = fsrs({ enable_fuzz: false, request_retention: r })));
+  return s;
+}
 
 export type CardRow = {
   card_id: string;
@@ -59,15 +68,15 @@ export function elapsedDays(r: CardRow, now: Date, createdAt: string): number {
   return Math.max(0, (now.getTime() - from) / 86_400_000);
 }
 
-export function review(r: CardRow, rating: 1 | 2 | 3 | 4, now: Date, createdAt: string): { next: CardRow; elapsed: number } {
+export function review(r: CardRow, rating: 1 | 2 | 3 | 4, now: Date, createdAt: string, retention = DEFAULT_RETENTION): { next: CardRow; elapsed: number } {
   const elapsed = elapsedDays(r, now, createdAt);
-  const out = scheduler.next(toCard(r), now, rating as Grade);
+  const out = scheduler(retention).next(toCard(r), now, rating as Grade);
   return { next: fromCard(r.card_id, out.card, elapsed), elapsed };
 }
 
 /** Prévia dos intervalos para cada nota, para mostrar nos botões. */
-export function preview(r: CardRow, now: Date): Record<1 | 2 | 3 | 4, string> {
-  const rec = scheduler.repeat(toCard(r), now);
+export function preview(r: CardRow, now: Date, retention = DEFAULT_RETENTION): Record<1 | 2 | 3 | 4, string> {
+  const rec = scheduler(retention).repeat(toCard(r), now);
   const label = (d: Date) => {
     const min = (d.getTime() - now.getTime()) / 60_000;
     if (min < 60) return `${Math.max(1, Math.round(min))} min`;

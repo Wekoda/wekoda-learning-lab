@@ -4,9 +4,12 @@ import { usePathname } from "next/navigation";
 
 const ITEMS = [
   { href: "/", label: "Painel", lab: undefined, match: (p: string) => p === "/" },
-  { href: "/fisica", label: "Física", lab: "phys", match: (p: string) => p.startsWith("/fisica") || p.startsWith("/licao/lancamento") },
-  { href: "/alemao", label: "Alemão", lab: "deu", match: (p: string) => p.startsWith("/alemao") || p.startsWith("/licao/sich") },
+  { href: "/hoje", label: "Hoje", lab: undefined, match: (p: string) => p.startsWith("/hoje") },
+  { href: "/fisica", label: "Física", lab: "phys", match: (p: string) => p.startsWith("/fisica") },
+  { href: "/alemao", label: "Alemão", lab: "deu", match: (p: string) => p.startsWith("/alemao") },
   { href: "/revisoes", label: "Revisões", lab: undefined, match: (p: string) => p.startsWith("/revisoes") },
+  { href: "/historico", label: "Histórico", lab: undefined, match: (p: string) => p.startsWith("/historico") },
+  { href: "/ajustes", label: "Ajustes", lab: undefined, match: (p: string) => p.startsWith("/ajustes") },
 ] as const;
 
 export function NavLinks({ due, lessonLab }: { due: number; lessonLab: Record<string, "phys" | "deu"> }) {
@@ -25,9 +28,6 @@ export function NavLinks({ due, lessonLab }: { due: number; lessonLab: Record<st
           </Link>
         </li>
       ))}
-      <li>
-        <a aria-disabled="true" role="link"><span className="dot" aria-hidden="true" />Biblioteca<span className="soon">Fase 5</span></a>
-      </li>
     </ul>
   );
 }

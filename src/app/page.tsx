@@ -1,9 +1,11 @@
 import Link from "next/link";
 import { catalog, conceptById, db, LAB } from "../lib/data";
-import { dashboard, masteryStates, lessonStatuses } from "../db/progress";
+import { dashboard, getSettings, masteredLast7Days } from "../db/progress";
 import { Legend, TrackLine } from "../components/Track";
 import { RetentionChart } from "../components/RetentionChart";
 import { focusConcept, nextUnlock } from "../lib/plan";
+import { coach } from "../lib/coach";
+import { Recommendations } from "../components/Recommendations";
 
 function greeting(d: Date) {
   const h = d.getHours();
@@ -14,8 +16,9 @@ function greeting(d: Date) {
 export default function Painel() {
   const now = new Date();
   const d = dashboard(db(), now);
-  const states = masteryStates(db());
-  const statuses = lessonStatuses(db());
+  const { recs, states, statuses } = coach(now);
+  const settings = getSettings(db());
+  const masteredWeek = masteredLast7Days(db(), now).length;
   const { tracks, lessons } = catalog();
   const cont = (d.lastLesson && d.lastLesson.status !== "completed" && lessons.find((l) => l.id === d.lastLesson!.lessonId)) || lessons.find((l) => statuses[l.id] !== "completed");
   const contSection = cont && d.lastLesson?.lessonId === cont.id ? cont.sections.find((s) => s.id === d.lastLesson!.sectionId) : undefined;
@@ -51,7 +54,7 @@ export default function Painel() {
             </Link>
           </div>
         ) : (
-          <div className="panel"><h2 className="h-card">Todas as lições concluídas</h2><p className="muted">Novas lições chegam na Fase 5. Até lá, mantenha as revisões em dia.</p></div>
+          <div className="panel"><h2 className="h-card">Todas as lições concluídas</h2><p className="muted">Mantenha as revisões em dia; novas lições entram na trilha quando forem revisadas.</p></div>
         )}
         <div className="panel">
           <h2 className="h-card">Meta do dia</h2>
@@ -69,8 +72,14 @@ export default function Painel() {
             ))}
           </ol>
           <p className="split"><span><b className="num">{studied}</b> de 7 dias{studied >= 5 ? " · meta da semana cumprida" : " · meta: 5"}</span></p>
+          <p className="split"><span><b className="num">{masteredWeek}</b> de {settings.conceptsPerWeek} {settings.conceptsPerWeek === 1 ? "conceito dominado" : "conceitos dominados"} nos últimos 7 dias</span></p>
         </div>
       </div>
+
+      <section className="panel" aria-labelledby="h-recs">
+        <div className="track-head"><h2 id="h-recs" className="h-card">Recomendado agora</h2><Link href="/hoje">Ver o plano de hoje</Link></div>
+        <Recommendations recs={recs} limit={3} headingId="h-recs" />
+      </section>
 
       <div className="labs">
         {tracks.map((t) => {
@@ -99,8 +108,8 @@ export default function Painel() {
 
       <div className="insight">
         <section className="panel chart" aria-labelledby="h-ret">
-          <div className="track-head"><h2 id="h-ret" className="h-card">Retenção nas revisões</h2><span className="muted">últimas 8 semanas · meta 90%</span></div>
-          <RetentionChart data={d.retention} />
+          <div className="track-head"><h2 id="h-ret" className="h-card">Retenção nas revisões</h2><span className="muted">últimas 8 semanas · meta {Math.round(settings.desiredRetention * 100)}%</span></div>
+          <RetentionChart data={d.retention} target={settings.desiredRetention} />
         </section>
         <section className="panel" aria-labelledby="h-weak">
           <h2 id="h-weak" className="h-card">Precisa de reforço</h2>

@@ -1,0 +1,150 @@
+import type { Metadata } from "next";
+import { catalog, conceptById, db, lessonById } from "../../lib/data";
+import { discOf } from "../../lib/coach";
+import { conceptStats, designCriteria, getSettings, history, masteryStates, reflections } from "../../db/progress";
+import { STATE_LABEL, type MasteryState } from "../../learning/mastery";
+import { RetentionChart } from "../../components/RetentionChart";
+import { CalibrationBars, DayBars } from "../../components/DayBars";
+export const metadata: Metadata = { title: "Histórico" };
+
+const pct = (x: number | null) => (x === null ? "—" : `${Math.round(x * 100)}%`);
+const fmt = (iso: string) => new Date(iso).toLocaleString("pt-BR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+const RATING = ["", "Ainda confuso", "Entendi com ajuda", "Entendi bem"];
+
+/** Histórico de desempenho: só tentativas, revisões e mudanças de estado. Visualizações não aparecem aqui. */
+export default function Historico() {
+  const now = new Date();
+  const d = db();
+  const states = masteryStates(d);
+  const h = history(d, discOf, now);
+  const settings = getSettings(d);
+  const mastered = Object.entries(states).filter(([, s]) => s === "mastered" || s === "retained").map(([c]) => c);
+  const crit = designCriteria(d, mastered, now);
+  const stats = conceptStats(d, now);
+  const refl = reflections(d);
+  const concepts = catalog().tracks.flatMap((t) => t.concepts.map((c) => ({ ...c, discipline: t.discipline })));
+  const touched = concepts.filter((c) => stats.has(c.id) || (states[c.id] && states[c.id] !== "unseen"));
+  const weekRows = h.weeks.filter((w) => w.physics.n + w.german.n > 0);
+  const anyCalib = h.calibration.some((c) => c.n > 0);
+
+  return (
+    <div className="page history-page">
+      <div className="page-head">
+        <div>
+          <h1>Histórico</h1>
+          <p>O que os seus resultados mostram. Aqui só entra o que você respondeu e revisou; abrir uma lição não conta.</p>
+        </div>
+      </div>
+
+      <section className="panel" aria-labelledby="h-crit">
+        <h2 id="h-crit" className="h-card">Está funcionando?</h2>
+        <p className="muted" style={{ fontSize: "var(--step--1)" }}>Os três sinais de aprendizado real do desenho pedagógico, com os seus números.</p>
+        <ul className="criteria">
+          <li>
+            <p className="crit-num num">{pct(crit.retention.rate)}</p>
+            <p><strong>Retenção nas revisões (4 semanas)</strong><br />
+              <span className="muted">{crit.retention.n ? `${crit.retention.n} revisões espaçadas; meta ${pct(crit.retention.target)}.` : "Sem revisões espaçadas ainda."}</span></p>
+          </li>
+          <li>
+            <p className="crit-num num">{pct(crit.unseenAssessment.rate)}</p>
+            <p><strong>Acerto de primeira na avaliação dos conceitos dominados</strong><br />
+              <span className="muted">{crit.unseenAssessment.n ? `${crit.unseenAssessment.n} itens; meta ${pct(crit.unseenAssessment.target)}.` : "Aparece quando algum conceito for dominado."}</span></p>
+          </li>
+          <li>
+            <p className="crit-num num">{crit.reflections.reflected} de {crit.reflections.completed}</p>
+            <p><strong>Lições concluídas com autoavaliação</strong><br />
+              <span className="muted">Escrever o que entendeu ajuda a perceber o que ainda falta.</span></p>
+          </li>
+        </ul>
+      </section>
+
+      <section className="panel" aria-labelledby="h-min">
+        <h2 id="h-min" className="h-card">Minutos de prática, últimos 30 dias</h2>
+        <div className="mini-grid">
+          <DayBars days={h.days} field="physics" label="Física" color="var(--phys)" />
+          <DayBars days={h.days} field="german" label="Alemão" color="var(--deu)" />
+        </div>
+      </section>
+
+      <div className="insight">
+        <section className="panel chart" aria-labelledby="h-ret">
+          <div className="track-head"><h2 id="h-ret" className="h-card">Retenção nas revisões</h2><span className="muted">8 semanas · meta {pct(settings.desiredRetention)}</span></div>
+          <RetentionChart data={h.retention} target={settings.desiredRetention} />
+        </section>
+        <section id="calibracao" className="panel chart" aria-labelledby="h-cal">
+          <h2 id="h-cal" className="h-card">Calibração</h2>
+          <p className="muted" style={{ fontSize: "var(--step--1)" }}>Acerto por confiança declarada antes de conferir. Bem calibrado: o acerto sobe da esquerda para a direita.</p>
+          {anyCalib ? <CalibrationBars data={h.calibration} /> : <p className="muted">Sem respostas com confiança ainda.</p>}
+        </section>
+      </div>
+
+      <section className="panel" aria-labelledby="h-wk">
+        <h2 id="h-wk" className="h-card">Acerto nos exercícios por semana</h2>
+        {weekRows.length ? (
+          <div className="table-wrap" tabIndex={0} role="region" aria-label="Acerto por semana, tabela">
+            <table className="data">
+              <thead><tr><th scope="col">Semana</th><th scope="col">Física</th><th scope="col">Alemão</th></tr></thead>
+              <tbody>
+                {h.weeks.map((w, i) => (w.physics.n + w.german.n > 0) && (
+                  <tr key={w.week}>
+                    <th scope="row">{i === 7 ? "Esta semana" : `Há ${7 - i} ${7 - i === 1 ? "semana" : "semanas"}`}</th>
+                    <td className="num">{w.physics.n ? `${pct(w.physics.ok / w.physics.n)} (${w.physics.ok}/${w.physics.n})` : "—"}</td>
+                    <td className="num">{w.german.n ? `${pct(w.german.ok / w.german.n)} (${w.german.ok}/${w.german.n})` : "—"}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : <p className="muted">Sem exercícios respondidos nas últimas 8 semanas.</p>}
+      </section>
+
+      <section className="panel" aria-labelledby="h-conc">
+        <h2 id="h-conc" className="h-card">Conceitos</h2>
+        {touched.length ? (
+          <div className="table-wrap" tabIndex={0} role="region" aria-label="Conceitos, tabela">
+            <table className="data">
+              <thead><tr><th scope="col">Conceito</th><th scope="col">Estado</th><th scope="col">Acerto</th><th scope="col">Revisões</th><th scope="col">Esquecidas</th></tr></thead>
+              <tbody>
+                {touched.map((c) => {
+                  const s = stats.get(c.id);
+                  return (
+                    <tr key={c.id}>
+                      <th scope="row">{c.name} <span className="muted">({c.discipline === "german" ? "Alemão" : "Física"})</span></th>
+                      <td>{STATE_LABEL[(states[c.id] ?? "unseen") as MasteryState]}</td>
+                      <td className="num">{s?.attempts ? `${pct(s.correct / s.attempts)} (${s.correct}/${s.attempts})` : "—"}</td>
+                      <td className="num">{s?.reviews ?? 0}</td>
+                      <td className="num">{s?.lapses ?? 0}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        ) : <p className="muted">Nenhum conceito praticado ainda.</p>}
+      </section>
+
+      <div className="insight">
+        <section className="panel" aria-labelledby="h-ev">
+          <h2 id="h-ev" className="h-card">Mudanças de estado</h2>
+          {h.events.some((e) => e.to !== "exposed") ? (
+            <ul className="events">
+              {h.events.filter((e) => e.to !== "exposed").map((e, i) => (
+                <li key={i}><span>{conceptById(e.conceptId)?.name ?? e.conceptId}: {e.from ? STATE_LABEL[e.from as MasteryState] : "novo"} para <strong>{STATE_LABEL[e.to as MasteryState]}</strong></span><span className="muted num">{fmt(e.at)}</span></li>
+              ))}
+            </ul>
+          ) : <p className="muted">As mudanças (em prática, dominado, retido) aparecem aqui conforme você avança.</p>}
+        </section>
+        <section className="panel" aria-labelledby="h-ref">
+          <h2 id="h-ref" className="h-card">Autoavaliações</h2>
+          {refl.length ? (
+            <ul className="events">
+              {refl.map((r, i) => (
+                <li key={i} className="refl"><span><strong>{lessonById(r.lesson_id)?.title ?? r.lesson_id}</strong> · {RATING[r.self_rating]}<br />{r.text}</span><span className="muted num">{fmt(r.created_at)}</span></li>
+              ))}
+            </ul>
+          ) : <p className="muted">Ao concluir uma lição, escreva em poucas linhas o que entendeu. Fica registrado aqui.</p>}
+        </section>
+      </div>
+    </div>
+  );
+}

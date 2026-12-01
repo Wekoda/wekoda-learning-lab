@@ -6,7 +6,7 @@ import type { DatabaseSync } from "node:sqlite";
 import type { Card as ContentCard, Lesson } from "../content/schemas";
 import type { Catalog } from "../content/load";
 import { assessmentLockedUntil, computeMastery, countedAssessment, type ConceptEvidence, type Mastery, type MasteryState } from "../learning/mastery";
-import { newCardRow, review, type CardRow } from "../learning/scheduler";
+import { DEFAULT_RETENTION, newCardRow, RETENTION_RANGE, review, type CardRow } from "../learning/scheduler";
 import { migrate, openDb } from "./migrate";
 
 type Discipline = "physics" | "german";
@@ -154,15 +154,15 @@ export function setWordStatus(
   }
 }
 
-export type DueCard = { cardId: string; front: string; back: string; context: string; lang: string | null; discipline: Discipline; row: CardRow };
+export type DueCard = { cardId: string; front: string; back: string; context: string; lang: string | null; discipline: Discipline; group: string | null; row: CardRow };
 
 export function dueCards(db: DatabaseSync, now = new Date(), limit = 50): DueCard[] {
-  return all<CardRow & { front: string; back: string; context: string; lang: string | null; discipline: Discipline }>(
+  return all<CardRow & { front: string; back: string; context: string; lang: string | null; discipline: Discipline; lesson_id: string | null }>(
     db,
-    `SELECT s.*, c.front, c.back, c.context, c.lang, c.discipline FROM card_state s JOIN card c USING(card_id)
+    `SELECT s.*, c.front, c.back, c.context, c.lang, c.discipline, c.lesson_id FROM card_state s JOIN card c USING(card_id)
      WHERE s.suspended = 0 AND s.due <= ? ORDER BY s.due LIMIT ?`,
     iso(now), limit,
-  ).map((r) => ({ cardId: r.card_id, front: r.front, back: r.back, context: r.context, lang: r.lang, discipline: r.discipline, row: r }));
+  ).map((r) => ({ cardId: r.card_id, front: r.front, back: r.back, context: r.context, lang: r.lang, discipline: r.discipline, group: r.lesson_id ?? "palavras", row: r }));
 }
 
 export function reviewCard(db: DatabaseSync, cardId: string, rating: 1 | 2 | 3 | 4, durationMs: number | null, now = new Date()) {
@@ -170,7 +170,7 @@ export function reviewCard(db: DatabaseSync, cardId: string, rating: 1 | 2 | 3 |
     db, "SELECT s.*, c.created_at, c.concept_ids FROM card_state s JOIN card c USING(card_id) WHERE card_id = ?", cardId,
   );
   if (!row) throw new Error(`cartão inexistente: ${cardId}`);
-  const { next, elapsed } = review(row, rating, now, row.created_at);
+  const { next, elapsed } = review(row, rating, now, row.created_at, getSettings(db).desiredRetention);
   db.exec("BEGIN");
   try {
     db.prepare(
@@ -221,6 +221,10 @@ export function refreshMastery(db: DatabaseSync, conceptIds: string[], now = new
   db.exec("CREATE TEMP TABLE IF NOT EXISTS concept_section (lesson_id TEXT NOT NULL, concept_id TEXT NOT NULL)");
   for (const id of new Set(conceptIds)) {
     const m = computeMastery(evidenceFor(db, id));
+    const prev = one<{ state: MasteryState }>(db, "SELECT state FROM concept_mastery WHERE concept_id = ?", id)?.state ?? null;
+    if (prev !== m.state) {
+      db.prepare("INSERT INTO mastery_event(concept_id, from_state, to_state, at) VALUES (?,?,?,?)").run(id, prev, m.state, iso(now));
+    }
     db.prepare(
       `INSERT INTO concept_mastery(concept_id, state, score, evidence_count, updated_at) VALUES (?,?,?,?,?)
        ON CONFLICT(concept_id) DO UPDATE SET state=excluded.state, score=excluded.score, evidence_count=excluded.evidence_count, updated_at=excluded.updated_at`,
@@ -265,7 +269,7 @@ export function dashboard(db: DatabaseSync, now = new Date()): Dashboard {
     (one<{ t: number }>(db, "SELECT COALESCE(SUM(duration_ms),0) t FROM attempt WHERE attempted_at >= ? AND attempted_at < ?", iso(from), iso(to))?.t ?? 0) +
     (one<{ t: number }>(db, "SELECT COALESCE(SUM(duration_ms),0) t FROM review_log WHERE reviewed_at >= ? AND reviewed_at < ?", iso(from), iso(to))?.t ?? 0);
   const minutesToday = Math.round(ms(today, new Date(today.getTime() + DAY)) / 60_000);
-  const goal = one<{ target: number }>(db, "SELECT target FROM goal WHERE kind = 'minutes_per_day' AND discipline IS NULL ORDER BY starts_on DESC LIMIT 1");
+  const goal = { target: getSettings(db).minutesPerDay };
 
   const names = ["D", "S", "T", "Q", "Q", "S", "S"];
   const week = Array.from({ length: 7 }, (_, i) => {
@@ -328,10 +332,271 @@ export function lessonStatuses(db: DatabaseSync): Record<string, string> {
   return Object.fromEntries(all<{ lesson_id: string; status: string }>(db, "SELECT lesson_id, status FROM lesson_progress").map((r) => [r.lesson_id, r.status]));
 }
 
+/** Data local AAAA-MM-DD (o app roda no PC do Paulo). */
+function localDate(d: Date) {
+  const p = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+}
+
 export function setDailyGoal(db: DatabaseSync, minutes: number, now = new Date()) {
-  db.prepare("INSERT INTO goal(kind, discipline, target, starts_on) VALUES ('minutes_per_day', NULL, ?, ?)").run(minutes, iso(now).slice(0, 10));
+  setGoal(db, "minutes_per_day", minutes, now);
+}
+
+function setGoal(db: DatabaseSync, kind: "minutes_per_day" | "concepts_per_week" | "reviews_per_day", target: number, now: Date) {
+  db.prepare("INSERT INTO goal(kind, discipline, target, starts_on) VALUES (?, NULL, ?, ?)").run(kind, target, localDate(now));
+}
+
+function goalOf(db: DatabaseSync, kind: string): number | null {
+  return one<{ target: number }>(db, "SELECT target FROM goal WHERE kind = ? AND discipline IS NULL ORDER BY starts_on DESC, id DESC LIMIT 1", kind)?.target ?? null;
+}
+
+// ---------- Ajustes (Fase 6) ----------
+
+export type Settings = { desiredRetention: number; reviewCap: number; minutesPerDay: number; conceptsPerWeek: number };
+export const DEFAULT_SETTINGS: Settings = { desiredRetention: DEFAULT_RETENTION, reviewCap: 60, minutesPerDay: 45, conceptsPerWeek: 2 };
+
+export function getSettings(db: DatabaseSync): Settings {
+  const r = one<{ value: string }>(db, "SELECT value FROM setting WHERE key = 'desired_retention'");
+  const retention = r ? Number(JSON.parse(r.value)) : DEFAULT_SETTINGS.desiredRetention;
+  return {
+    desiredRetention: Number.isFinite(retention) ? Math.min(RETENTION_RANGE[1], Math.max(RETENTION_RANGE[0], retention)) : DEFAULT_SETTINGS.desiredRetention,
+    reviewCap: goalOf(db, "reviews_per_day") ?? DEFAULT_SETTINGS.reviewCap,
+    minutesPerDay: goalOf(db, "minutes_per_day") ?? DEFAULT_SETTINGS.minutesPerDay,
+    conceptsPerWeek: goalOf(db, "concepts_per_week") ?? DEFAULT_SETTINGS.conceptsPerWeek,
+  };
+}
+
+export function saveSettings(db: DatabaseSync, s: Settings, now = new Date()) {
+  const cur = getSettings(db);
+  db.exec("BEGIN");
+  try {
+    if (s.desiredRetention !== cur.desiredRetention) {
+      db.prepare(
+        "INSERT INTO setting(key, value, updated_at) VALUES ('desired_retention', ?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at",
+      ).run(JSON.stringify(s.desiredRetention), iso(now));
+    }
+    if (s.reviewCap !== cur.reviewCap) setGoal(db, "reviews_per_day", s.reviewCap, now);
+    if (s.minutesPerDay !== cur.minutesPerDay) setGoal(db, "minutes_per_day", s.minutesPerDay, now);
+    if (s.conceptsPerWeek !== cur.conceptsPerWeek) setGoal(db, "concepts_per_week", s.conceptsPerWeek, now);
+    db.exec("COMMIT");
+  } catch (e) {
+    db.exec("ROLLBACK");
+    throw e;
+  }
 }
 
 export function viewedSections(db: DatabaseSync, lessonId: string): string[] {
   return all<{ section_id: string }>(db, "SELECT DISTINCT section_id FROM lesson_view WHERE lesson_id = ? AND section_id IS NOT NULL", lessonId).map((r) => r.section_id);
+}
+
+// ---------- Fase 6: fila diária, histórico e evidência para recomendações ----------
+
+/** Cartões distintos revisados hoje (dia local). */
+export function reviewedToday(db: DatabaseSync, now = new Date()): number {
+  const start = localMidnight(now);
+  return one<{ n: number }>(db, "SELECT COUNT(DISTINCT card_id) n FROM review_log WHERE reviewed_at >= ?", iso(start))?.n ?? 0;
+}
+
+/**
+ * Fila do dia (LEARNING_DESIGN §6): revisões vencidas, limitadas pela meta diária para não virar dívida,
+ * intercaladas entre disciplinas e sem dois cartões seguidos da mesma lição quando possível (P4).
+ */
+export function dailyQueue(db: DatabaseSync, now = new Date()): { cards: DueCard[]; dueTotal: number; cap: number; doneToday: number } {
+  const cap = getSettings(db).reviewCap;
+  const doneToday = reviewedToday(db, now);
+  const all_ = dueCards(db, now, 500);
+  const room = Math.max(0, cap - doneToday);
+  return { cards: interleave(all_.slice(0, room)), dueTotal: all_.length, cap, doneToday };
+}
+
+/** Intercala: alterna disciplina e evita repetir o mesmo grupo (lição) em seguida, mantendo a ordem de vencimento dentro de cada grupo. */
+export function interleave<T extends { discipline: string; group?: string | null; cardId?: string }>(items: T[]): T[] {
+  const byDisc = new Map<string, T[]>();
+  for (const it of items) byDisc.set(it.discipline, [...(byDisc.get(it.discipline) ?? []), it]);
+  const out: T[] = [];
+  let last: T | undefined;
+  while (out.length < items.length) {
+    const queues = [...byDisc.values()].filter((q) => q.length);
+    // prefere outra disciplina; dentro dela, o primeiro item de grupo diferente do anterior
+    queues.sort((a, b) => (a[0].discipline === last?.discipline ? 1 : 0) - (b[0].discipline === last?.discipline ? 1 : 0) || b.length - a.length);
+    const q = queues[0];
+    const idx = Math.max(0, q.findIndex((x) => !last || (x.group ?? null) === null || x.group !== last.group));
+    last = q.splice(idx, 1)[0];
+    out.push(last);
+  }
+  return out;
+}
+
+export type ConceptStat = {
+  conceptId: string;
+  attempts: number; correct: number;
+  recentAttempts: number; recentErrors: number; overconfidentErrors: number;
+  reviews: number; lapses: number; recentLapses: number;
+  lastAt: string | null;
+};
+
+/** Evidência por conceito: tudo e os últimos `days` dias. Só tentativas e revisões; ver/abrir não entra. */
+export function conceptStats(db: DatabaseSync, now = new Date(), days = 14): Map<string, ConceptStat> {
+  const since = iso(new Date(now.getTime() - days * DAY));
+  const m = new Map<string, ConceptStat>();
+  const get = (c: string) => {
+    let s = m.get(c);
+    if (!s) m.set(c, (s = { conceptId: c, attempts: 0, correct: 0, recentAttempts: 0, recentErrors: 0, overconfidentErrors: 0, reviews: 0, lapses: 0, recentLapses: 0, lastAt: null }));
+    return s;
+  };
+  for (const a of all<{ concept_ids: string; correct: number; confidence: number | null; attempted_at: string }>(
+    db, "SELECT concept_ids, correct, confidence, attempted_at FROM attempt")) {
+    for (const c of JSON.parse(a.concept_ids) as string[]) {
+      const s = get(c);
+      s.attempts++; s.correct += a.correct;
+      if (a.attempted_at >= since) {
+        s.recentAttempts++;
+        if (!a.correct) { s.recentErrors++; if ((a.confidence ?? 0) >= 3) s.overconfidentErrors++; }
+      }
+      if (!s.lastAt || a.attempted_at > s.lastAt) s.lastAt = a.attempted_at;
+    }
+  }
+  for (const r of all<{ concept_ids: string; rating: number; reviewed_at: string }>(
+    db, "SELECT c.concept_ids, r.rating, r.reviewed_at FROM review_log r JOIN card c USING(card_id)")) {
+    for (const c of JSON.parse(r.concept_ids) as string[]) {
+      const s = get(c);
+      s.reviews++;
+      if (r.rating === 1) { s.lapses++; if (r.reviewed_at >= since) s.recentLapses++; }
+      if (!s.lastAt || r.reviewed_at > s.lastAt) s.lastAt = r.reviewed_at;
+    }
+  }
+  return m;
+}
+
+/** Última tentativa e contagem por exercício (para escolher a prática intercalada). */
+export function exerciseHistory(db: DatabaseSync): Map<string, { n: number; lastCorrect: boolean; lastAt: string }> {
+  const m = new Map<string, { n: number; lastCorrect: boolean; lastAt: string }>();
+  for (const r of all<{ exercise_id: string; n: number; last_at: string }>(
+    db, "SELECT exercise_id, COUNT(*) n, MAX(attempted_at) last_at FROM attempt GROUP BY exercise_id")) {
+    const last = one<{ correct: number }>(db, "SELECT correct FROM attempt WHERE exercise_id = ? ORDER BY attempted_at DESC, id DESC LIMIT 1", r.exercise_id);
+    m.set(r.exercise_id, { n: r.n, lastCorrect: !!last?.correct, lastAt: r.last_at });
+  }
+  return m;
+}
+
+export function masteryDetails(db: DatabaseSync, conceptIds: string[]): Record<string, Mastery> {
+  db.exec("CREATE TEMP TABLE IF NOT EXISTS concept_section (lesson_id TEXT NOT NULL, concept_id TEXT NOT NULL)");
+  return Object.fromEntries(conceptIds.map((id) => [id, computeMastery(evidenceFor(db, id))]));
+}
+
+/** Conceitos que chegaram a dominado/retido nos últimos 7 dias (meta semanal de conceitos). */
+export function masteredLast7Days(db: DatabaseSync, now = new Date()): string[] {
+  const since = iso(new Date(localMidnight(now).getTime() - 6 * DAY));
+  return all<{ concept_id: string }>(
+    db,
+    `SELECT DISTINCT concept_id FROM mastery_event
+     WHERE at >= ? AND to_state IN ('mastered','retained') AND (from_state IS NULL OR from_state NOT IN ('mastered','retained'))`,
+    since,
+  ).map((r) => r.concept_id);
+}
+
+export type History = {
+  days: { date: string; label: string; physics: number; german: number }[];
+  weeks: { week: string; physics: { n: number; ok: number }; german: { n: number; ok: number } }[];
+  calibration: { confidence: number; n: number; ok: number }[];
+  retention: { week: string; rate: number | null; n: number }[];
+  events: { conceptId: string; from: string | null; to: string; at: string }[];
+};
+
+/** Histórico de desempenho. `discOf` liga conceito → disciplina (vem do catálogo). */
+export function history(db: DatabaseSync, discOf: (conceptId: string) => Discipline | undefined, now = new Date()): History {
+  const today = localMidnight(now);
+  const days = Array.from({ length: 30 }, (_, i) => {
+    const d = new Date(today.getTime() - (29 - i) * DAY);
+    return { date: localDate(d), label: d.toLocaleDateString("pt-BR", { day: "numeric", month: "numeric" }), physics: 0, german: 0, start: d.getTime() };
+  });
+  const dayIdx = (at: string) => {
+    const t = new Date(at).getTime();
+    for (let i = days.length - 1; i >= 0; i--) if (t >= days[i].start) return t < days[i].start + DAY ? i : -1;
+    return -1;
+  };
+  const since30 = iso(new Date(days[0].start));
+  for (const a of all<{ concept_ids: string; duration_ms: number | null; attempted_at: string }>(
+    db, "SELECT concept_ids, duration_ms, attempted_at FROM attempt WHERE attempted_at >= ?", since30)) {
+    const i = dayIdx(a.attempted_at);
+    const disc = discOf((JSON.parse(a.concept_ids) as string[])[0]);
+    if (i >= 0 && disc) days[i][disc] += (a.duration_ms ?? 0) / 60_000;
+  }
+  for (const r of all<{ discipline: Discipline; duration_ms: number | null; reviewed_at: string }>(
+    db, "SELECT c.discipline, r.duration_ms, r.reviewed_at FROM review_log r JOIN card c USING(card_id) WHERE r.reviewed_at >= ?", since30)) {
+    const i = dayIdx(r.reviewed_at);
+    if (i >= 0) days[i][r.discipline] += (r.duration_ms ?? 0) / 60_000;
+  }
+
+  const weeks = Array.from({ length: 8 }, (_, i) => {
+    const end = new Date(today.getTime() + DAY - (7 - i) * 7 * DAY);
+    const start = new Date(end.getTime() - 7 * DAY);
+    const w = { week: `S${i + 1}`, physics: { n: 0, ok: 0 }, german: { n: 0, ok: 0 } };
+    for (const a of all<{ concept_ids: string; correct: number }>(
+      db, "SELECT concept_ids, correct FROM attempt WHERE attempted_at >= ? AND attempted_at < ?", iso(start), iso(end))) {
+      const disc = discOf((JSON.parse(a.concept_ids) as string[])[0]);
+      if (disc) { w[disc].n++; w[disc].ok += a.correct; }
+    }
+    return w;
+  });
+
+  const calibration = [1, 2, 3, 4].map((c) => {
+    const r = one<{ n: number; ok: number }>(db, "SELECT COUNT(*) n, COALESCE(SUM(correct),0) ok FROM attempt WHERE confidence = ?", c)!;
+    return { confidence: c, n: r.n, ok: r.ok };
+  });
+
+  const events = all<{ concept_id: string; from_state: string | null; to_state: string; at: string }>(
+    db, "SELECT concept_id, from_state, to_state, at FROM mastery_event ORDER BY at DESC, id DESC LIMIT 30",
+  ).map((e) => ({ conceptId: e.concept_id, from: e.from_state, to: e.to_state, at: e.at }));
+
+  return { days: days.map(({ start: _s, ...d }) => ({ ...d, physics: Math.round(d.physics), german: Math.round(d.german) })), weeks, calibration, retention: dashboard(db, now).retention, events };
+}
+
+/**
+ * Critérios do LEARNING_DESIGN §8 com dados reais:
+ * - retenção das revisões espaçadas nas últimas 4 semanas × alvo;
+ * - acerto na 1ª tentativa de itens de avaliação dos conceitos hoje dominados (meta ≥ 70%);
+ * - lições concluídas com autoavaliação registrada.
+ */
+export function designCriteria(db: DatabaseSync, masteredConcepts: string[], now = new Date()) {
+  const since = iso(new Date(now.getTime() - 28 * DAY));
+  const ret = one<{ n: number; ok: number }>(
+    db, "SELECT COUNT(*) n, COALESCE(SUM(rating >= 2),0) ok FROM review_log WHERE reviewed_at >= ? AND elapsed_days >= 1", since)!;
+  let n = 0, ok = 0;
+  for (const c of masteredConcepts) {
+    const firsts = all<{ correct: number }>(
+      db,
+      `SELECT a.correct FROM attempt a
+       WHERE a.context = 'assessment' AND a.concept_ids LIKE ?
+         AND a.id = (SELECT MIN(b.id) FROM attempt b WHERE b.exercise_id = a.exercise_id AND b.context = 'assessment')`,
+      `%"${c}"%`,
+    );
+    n += firsts.length; ok += firsts.reduce((s, r) => s + r.correct, 0);
+  }
+  const completed = one<{ n: number }>(db, "SELECT COUNT(*) n FROM lesson_progress WHERE status = 'completed'")!.n;
+  const reflected = one<{ n: number }>(db, "SELECT COUNT(DISTINCT lesson_id) n FROM reflection")!.n;
+  return {
+    retention: { n: ret.n, rate: ret.n ? ret.ok / ret.n : null, target: getSettings(db).desiredRetention },
+    unseenAssessment: { n, rate: n ? ok / n : null, target: 0.7 },
+    reflections: { completed, reflected },
+  };
+}
+
+export function saveReflection(db: DatabaseSync, lessonId: string, text: string, selfRating: 1 | 2 | 3, now = new Date()) {
+  db.prepare("INSERT INTO reflection(lesson_id, text, self_rating, created_at) VALUES (?,?,?,?)").run(lessonId, text, selfRating, iso(now));
+}
+
+export function reflections(db: DatabaseSync, lessonId?: string) {
+  return all<{ lesson_id: string; text: string; self_rating: number; created_at: string }>(
+    db,
+    lessonId ? "SELECT lesson_id, text, self_rating, created_at FROM reflection WHERE lesson_id = ? ORDER BY created_at DESC" : "SELECT lesson_id, text, self_rating, created_at FROM reflection ORDER BY created_at DESC LIMIT 20",
+    ...(lessonId ? [lessonId] : []),
+  );
+}
+
+/** Minutos por disciplina nos últimos 7 dias (equilíbrio entre os laboratórios). */
+export function minutesByDiscipline7(db: DatabaseSync, discOf: (c: string) => Discipline | undefined, now = new Date()) {
+  const h = history(db, discOf, now);
+  const last7 = h.days.slice(-7);
+  return { physics: last7.reduce((s, d) => s + d.physics, 0), german: last7.reduce((s, d) => s + d.german, 0) };
 }

@@ -1,5 +1,6 @@
 import { test, expect, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
+import { DatabaseSync } from "node:sqlite";
 
 // Os testes compartilham um banco novo e rodam em ordem: cada um continua o progresso do anterior.
 test.describe.configure({ mode: "serial" });
@@ -32,7 +33,9 @@ test("Painel novo: tudo zerado, sem progresso inventado", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1 })).toContainText(/Bom dia|Boa tarde|Boa noite/);
   await expect(page.locator(".today .big")).toHaveText("0");
   await expect(page.getByText("0 de 9 conceitos dominados")).toBeVisible();
-  await expect(page.getByRole("link", { name: "Abrir a lição" })).toHaveAttribute("href", "/licao/movimento-uniformemente-variado"); // primeira lição da trilha
+  await expect(page.locator(".today").getByRole("link", { name: "Abrir a lição" })).toHaveAttribute("href", "/licao/movimento-uniformemente-variado"); // primeira lição da trilha
+  // Sem resultados, as recomendações só apontam a próxima lição de cada laboratório.
+  await expect(page.locator(".recs li")).toHaveCount(2);
   await expect(page.getByRole("link", { name: "Painel" })).toHaveAttribute("aria-current", "page");
 });
 
@@ -85,6 +88,13 @@ test("Avaliação completa cria cartões; revisão pelo teclado grava a nota", a
   await page.getByRole("button", { name: "Concluir lição e criar cartões de revisão" }).click();
   await expect(page.getByText("Avaliação: 5 de 5 (100%).")).toBeVisible();
   await expect(page.getByText("3 de 3 cartões entraram na revisão.")).toBeVisible();
+  // Autoavaliação (P9)
+  await page.getByRole("button", { name: "Salvar autoavaliação" }).click();
+  await expect(page.getByText("Escreva algumas palavras")).toBeVisible();
+  await page.getByLabel("Em duas ou três frases").fill("Os movimentos em x e em y são independentes.");
+  await page.getByRole("button", { name: "Entendi bem" }).click();
+  await page.getByRole("button", { name: "Salvar autoavaliação" }).click();
+  await expect(page.getByText("Autoavaliação salva.")).toBeVisible();
 
   await page.goto("/");
   await expect(page.locator(".today .big")).toHaveText("3");
@@ -128,12 +138,53 @@ test("Alemão: palavra em Aprendendo vira cartão; jogo der/die/das grava jogada
   await expect(page.locator(".weak")).toContainText("der, die, das");
 });
 
+test("Hoje: recomendações com motivo e prática intercalada grava como intercalada", async ({ page }) => {
+  await page.goto("/hoje");
+  await expect(page.getByRole("heading", { level: 1, name: "Hoje" })).toBeVisible();
+  expect(await page.locator(".recs li").count()).toBeGreaterThan(0);
+  await expect(page.locator(".rec-why").first()).not.toBeEmpty();
+  const mix = page.locator("#intercalada .exercise");
+  expect(await mix.count()).toBeGreaterThanOrEqual(2);
+  const first = mix.first();
+  const id = (await first.getAttribute("id"))!.replace(/^ex-/, "");
+  expect(id.startsWith("av-")).toBe(false); // nunca item de avaliação
+  const opt = first.locator('input[type="radio"]');
+  if (await opt.count()) await opt.first().check();
+  else for (const inp of await first.locator('input:not([type="radio"])').all()) await inp.fill("1");
+  await first.getByRole("button", { name: "Pouco", exact: true }).click();
+  await first.getByRole("button", { name: "Conferir resposta" }).click();
+  await expect(first.locator(".feedback")).toBeVisible();
+  // gravou com contexto "interleaved", não como prática da lição
+  const db = new DatabaseSync(".e2e-data/progress.db", { readOnly: true });
+  const row = db.prepare("SELECT context FROM attempt WHERE exercise_id = ? ORDER BY id DESC LIMIT 1").get(id) as { context: string };
+  db.close();
+  expect(row.context).toBe("interleaved");
+});
+
+test("Histórico mostra critérios, autoavaliação e eventos; Ajustes valida e salva", async ({ page }) => {
+  await page.goto("/historico");
+  await expect(page.getByRole("heading", { name: "Está funcionando?" })).toBeVisible();
+  await expect(page.locator(".criteria")).toContainText("1 de 1");
+  await expect(page.getByText("Os movimentos em x e em y são independentes.")).toBeVisible();
+  await expect(page.locator(".events").first()).toContainText("em prática");
+
+  await page.goto("/ajustes");
+  await page.getByLabel("Limite de revisões por dia").fill("5");
+  await page.getByRole("button", { name: "Salvar ajustes" }).click();
+  await expect(page.getByText("Limite de revisões: entre 10 e 300 por dia.")).toBeVisible();
+  await page.getByLabel("Limite de revisões por dia").fill("10");
+  await page.getByRole("button", { name: "Salvar ajustes" }).click();
+  await expect(page.getByText("Ajustes salvos.")).toBeVisible();
+  await page.reload();
+  await expect(page.getByLabel("Limite de revisões por dia")).toHaveValue("10");
+});
+
 for (const width of [360, 1440]) {
   for (const scheme of ["light", "dark"] as const) {
     test(`acessibilidade e layout a ${width}px, tema ${scheme}`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
       await page.emulateMedia({ colorScheme: scheme });
-      for (const path of ["/", "/fisica", "/alemao", "/licao/lancamento-obliquo", "/licao/movimento-uniformemente-variado", "/licao/queda-livre", "/licao/sich-vorstellen", "/licao/perguntas-w", "/licao/numeros-e-plural", "/revisoes"]) {
+      for (const path of ["/", "/fisica", "/alemao", "/licao/lancamento-obliquo", "/licao/movimento-uniformemente-variado", "/licao/queda-livre", "/licao/sich-vorstellen", "/licao/perguntas-w", "/licao/numeros-e-plural", "/revisoes", "/hoje", "/historico", "/ajustes"]) {
         await page.goto(path);
         expect(await axe(page), `${path}`).toEqual([]);
         expect(await overflow(page), `${path}: rolagem horizontal`).toBe(0);
