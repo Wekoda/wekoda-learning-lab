@@ -115,7 +115,7 @@
       "id": "aceleracao-da-gravidade",
       "title": "Todos caem com a mesma aceleração",
       "newConceptId": "queda-livre",
-      "body": "**Queda livre** é o movimento de um corpo sob a ação apenas da gravidade. Perto da superfície da Terra, e **desprezando a resistência do ar**, todo corpo em queda livre tem a mesma aceleração, apontando para baixo:\n\ng = 9,8 m/s²\n\nO valor medido perto da superfície é cerca de 9,81 m/s² e varia um pouco com o lugar. Aqui usamos 9,8 m/s². Isso vale para uma pedra, uma bola de tênis ou uma bigorna: a massa não entra na conta.\n\n**Prévia das leis de Newton (sem fonte nesta lição).** A fonte citada nesta lição sustenta o fato (sem ar, a aceleração de queda não depende da massa), não a explicação abaixo; o *porquê* será estudado, com fonte própria, no módulo de dinâmica. A ideia, adiantada: um corpo mais pesado é puxado com mais força, mas também tem mais massa (mais inércia, mais resistência a mudar de velocidade), e as duas coisas crescem na mesma proporção. O efeito se cancela, e a aceleração é a mesma.\n\nUma pena cai devagar no dia a dia por causa do ar, cujo efeito é grande para um corpo tão leve e largo, e não por ser leve em si; sem ar, ela acompanharia a bigorna.\n\nComo a aceleração é constante, queda livre é um MRUV na vertical, com a = g. Para um corpo **solto do repouso**, tomando o sentido para baixo como positivo:\n\n- velocidade depois de t segundos: v = g · t;\n- distância caída: d = g · t² / 2.\n\nNão confunda: g é quanto a velocidade **ganha** por segundo (9,8 m/s a cada segundo), não a velocidade em si.\n\nVolte à sua previsão do início: sem ar, a bola de boliche e a de tênis chegam **juntas**. As duas ganham 9,8 m/s a cada segundo, partem do repouso e caem a mesma altura.",
+      "body": "**Queda livre** é o movimento de um corpo sob a ação apenas da gravidade. Perto da superfície da Terra, e **desprezando a resistência do ar**, todo corpo em queda livre tem a mesma aceleração, apontando para baixo:\n\ng = 9,8 m/s²\n\nO valor medido perto da superfície é cerca de 9,81 m/s² e varia um pouco com o lugar. Aqui usamos 9,8 m/s². Isso vale para uma pedra, uma bola de tênis ou uma bigorna: a massa não entra na conta.\n\n**Prévia das leis de Newton.** O *porquê* será estudado em detalhe no módulo de dinâmica (OpenStax, seção 5.4). A ideia, adiantada: um corpo mais pesado é puxado com mais força, mas também tem mais massa (mais inércia, mais resistência a mudar de velocidade), e as duas coisas crescem na mesma proporção. O efeito se cancela, e a aceleração é a mesma.\n\nUma pena cai devagar no dia a dia por causa do ar, cujo efeito é grande para um corpo tão leve e largo, e não por ser leve em si; sem ar, ela acompanharia a bigorna.\n\nComo a aceleração é constante, queda livre é um MRUV na vertical, com a = g. Para um corpo **solto do repouso**, tomando o sentido para baixo como positivo:\n\n- velocidade depois de t segundos: v = g · t;\n- distância caída: d = g · t² / 2.\n\nNão confunda: g é quanto a velocidade **ganha** por segundo (9,8 m/s a cada segundo), não a velocidade em si.\n\nVolte à sua previsão do início: sem ar, a bola de boliche e a de tênis chegam **juntas**. As duas ganham 9,8 m/s a cada segundo, partem do repouso e caem a mesma altura.",
       "equationIds": [
         "eq-ql-velocidade-repouso",
         "eq-ql-distancia-repouso"
@@ -1173,6 +1173,11 @@
       "sourceId": "openstax-university-physics-1",
       "locator": "Seção 3.4 Motion with Constant Acceleration",
       "summary": "Equações do movimento com aceleração constante aplicadas aqui ao eixo vertical, inclusive a relação entre velocidades e deslocamento sem o tempo."
+    },
+    {
+      "sourceId": "openstax-university-physics-1",
+      "locator": "Seção 5.4 Mass and Weight",
+      "summary": "Peso w = mg: a força gravitacional é proporcional à massa, e pela segunda lei a = w/m = g, a mesma para qualquer massa quando só o peso atua."
     }
   ]
 }
