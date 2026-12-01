@@ -87,6 +87,28 @@ Equações são verificadas por `src/content/dimensions.ts`: os dois lados preci
 - Toda gravação que recalcula domínio roda em transação; `PRAGMA busy_timeout = 5000`.
 - Limitação conhecida: `concept_ids` em `attempt` é JSON; consultas por conceito leem as tentativas e filtram no app. Uma tabela `attempt_concept` com índice resolveria se o volume crescer (fica como pergunta ao Paulo).
 
+## Ciclo de vida das lições
+
+`Lesson.status` usa `LessonStatus` (`src/content/schemas.ts`): `draft` → `in_review` → `validated` → `published` → `archived`. Fontes continuam com `ValidationStatus` (`draft`, `in_review`, `validated`, `deprecated`). Nenhuma lição existente mudou de estado com esta regra.
+
+| Estado | Catálogo | Página da lição | Grava no progress.db |
+|---|---|---|---|
+| `draft`, `in_review`, `validated` | Visível, com o estado escrito | Resumo com aviso (objetivos, roteiro, fontes), sem exercícios; inteira em modo prévia com `WEKODA_DEV_MODE=1` | Nunca |
+| `published` | Visível | Inteira | Sim |
+| `archived` | Oculta por padrão; aparece no filtro "Arquivada" | Como as não publicadas | Nunca |
+
+- `content:check`: `validated` **e** `published` exigem que toda fonte em `sourceRefs` seja `validated` (e o schema de `Source` exige `rightsCheckedAt` em fonte validada). `archived` não exige nada a mais.
+- Conceitos de `track.json` sem lição ativa (não arquivada) aparecem no catálogo como **planejado**, na ordem da trilha (`curriculum()` em `src/content/lifecycle.ts`).
+
+**Escopo de aprendizagem no progress.db.** Sem migração nova e sem apagar dados. `registerCatalog` cria tabelas temporárias por conexão a partir do catálogo, só com o que pertence a lições `published` (`learningScope()`):
+
+- `scope_lesson` (ids de lição), `scope_exercise` (exercícios de todas as seções + `artigo-<lema>` do jogo de artigos), `scope_card` (cartões da lição + `palavra-<lema>` do vocabulário), `scope_concept` (conceitos tocados), além de `concept_section` (agora só de lições publicadas).
+- Toda consulta de domínio, fila, avaliação e indicador filtra por elas: `evidenceFor`, `dueCards`, `dailyQueue`, `dashboard`, `lessonStatuses`, `viewedSections`, `conceptStats`, `exerciseHistory`, `history`, `masteredLast7Days`, `designCriteria`, `reflections`, `masteryStates`, `assessmentResult`/`assessmentLocks`.
+- As funções que gravam recusam (`NotPublishedError`) o que está fora do escopo: `recordView`, `recordAttempt`, `completeLesson`, `addLessonCards`, `setWordStatus`, `reviewCard`, `saveReflection`.
+- Falha fechada: sem `registerCatalog`, as tabelas existem vazias e nada conta.
+- Ao registrar o catálogo, o domínio em cache (`concept_mastery`) dos conceitos que já têm estado é recalculado só com a evidência do escopo, **sem** gravar `mastery_event` (é correção do cache, não mudança de desempenho). Se a lição for publicada de novo, a evidência antiga volta a contar.
+- Limitações: cartões de palavra são ligados ao lema, não à lição; uma palavra marcada numa lição em rascunho volta a contar se outra lição publicada tiver o mesmo lema no vocabulário. `mastery_event` não guarda a origem; o histórico mostra só eventos de conceitos que alguma lição publicada toca.
+
 ## Migrações
 
 `npm run db:migrate` aplica em `WEKODA_DATA_DIR` cada arquivo `.sql` uma única vez (tabela `_migration`), dentro de transação. Nunca editar uma migração já aplicada: criar `0002_…sql`.

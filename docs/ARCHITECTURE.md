@@ -47,6 +47,16 @@ Dados locais (fora do Git) ficam em `WEKODA_DATA_DIR` (recomendado `D:\WekodaDat
 1. **Estudar uma lição**: página lê `content/…/lição.json` → registra `lesson_view` (exposição) → aluno responde verificação rápida → `attempt` → feedback → ao fim, cartões novos entram em `card_state`.
 2. **Revisar**: `card_state` com `due <= agora` → aluno avalia (1–4) → ts-fsrs calcula novo estado → `review_log` + `card_state` → `concept_mastery` recalculado.
 3. **Ingerir uma fonte**: ver `docs/INGESTION.md`.
+4. **Ciclo de vida das lições** (`src/content/lifecycle.ts`; dados em `docs/DATA_MODEL.md`): só lição `published` entra no fluxo 1 e 2 e nos indicadores, recomendações, prática intercalada, leitor e jogo de artigos. As demais aparecem no catálogo (`/fisica`, `/alemao`) com o estado escrito, junto com os conceitos planejados da trilha; filtro por estado em `?status=` (links, funciona sem JavaScript; arquivadas ocultas por padrão).
+
+## Variáveis de ambiente
+
+| Variável | Uso |
+|---|---|
+| `WEKODA_DATA_DIR` | Pasta dos bancos locais (padrão `./data`). |
+| `WEKODA_CONTENT_DIR` | Pasta do conteúdo (padrão `./content`). Os testes e2e apontam para a cópia de teste gerada por `e2e/prepare-content.ts` em `.e2e-data/content`, com lições marcadas como publicadas. O app não tem nenhum interruptor que trate rascunho como publicado. |
+| `WEKODA_DEV_MODE` | Só `1` liga o **modo de desenvolvimento/administração**: lição não publicada abre inteira em "Modo prévia: nada é gravado". Exercícios e jogo de artigos são corrigidos no servidor sem gravar; concluir lição, marcar palavra, autoavaliação e prática intercalada continuam recusados. Lição publicada se comporta igual com ou sem a variável. |
+| `WEKODA_ALLOWED_HOSTS` | Hosts aceitos pelo `src/proxy.ts`. |
 
 ## Stack (versões fixadas no `package.json`)
 
@@ -70,3 +80,4 @@ Dados locais (fora do Git) ficam em `WEKODA_DATA_DIR` (recomendado `D:\WekodaDat
 - `src/proxy.ts` recusa (421) qualquer `Host` fora de `WEKODA_ALLOWED_HOSTS` (padrão `127.0.0.1,localhost`), contra DNS rebinding. Cabeçalhos impedem abrir o app dentro de um iframe (ADR-0015).
 - Server Actions validam toda entrada com Zod (tamanho máximo, ids existentes no catálogo) e aceitam corpo de até 64 kB. O gabarito só vai ao navegador depois da resposta.
 - Gravação + recálculo de domínio em transação, para uma falha não deixar tentativa sem domínio atualizado.
+- Lição não publicada nunca grava: a checagem é dupla e no servidor (Server Action pelo estado da lição; `src/db/progress.ts` pelo escopo de aprendizagem montado a partir do catálogo). A UI só reflete.
