@@ -82,18 +82,17 @@ def upsert_source(db: sqlite3.Connection, s: Source) -> None:
     s.validate()
     db.execute(
         """INSERT INTO source(id,url,title,author,platform,language,discipline,level,license,usage_mode,reliability,
-                              duration_s,published_at,retrieved_at,rights_checked_at,notes)
-           VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+                              duration_s,published_at,retrieved_at,rights_checked_at,notes,ingest,feed_transcript)
+           VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
            ON CONFLICT(id) DO UPDATE SET url=excluded.url, title=excluded.title, author=excluded.author,
              platform=excluded.platform, language=excluded.language, discipline=excluded.discipline, level=excluded.level,
              license=excluded.license, usage_mode=excluded.usage_mode, reliability=excluded.reliability,
              duration_s=COALESCE(excluded.duration_s, source.duration_s), published_at=COALESCE(excluded.published_at, source.published_at),
-             retrieved_at=excluded.retrieved_at, rights_checked_at=excluded.rights_checked_at, notes=COALESCE(excluded.notes, source.notes)""",
+             retrieved_at=excluded.retrieved_at, rights_checked_at=excluded.rights_checked_at, notes=COALESCE(excluded.notes, source.notes),
+             ingest=excluded.ingest, feed_transcript=excluded.feed_transcript""",
         (s.id, s.url, s.title, s.author, s.platform, s.language, s.discipline, s.level, s.license, s.usage_mode,
-         s.reliability, s.duration_s, s.published_at, now_iso(), s.rights_checked_at, s.notes),
+         s.reliability, s.duration_s, s.published_at, now_iso(), s.rights_checked_at, s.notes, s.ingest, s.feed_transcript),
     )
-
-
 
 
 def source_row(db: sqlite3.Connection, source_id: str) -> dict | None:
@@ -107,14 +106,28 @@ def attribution(src: dict) -> str:
     return f"{src['title']}{who} ({src['url']})"
 
 
-def require_authorized(db: sqlite3.Connection, source_id: str) -> dict:
-    """Fonte registrada e com direitos conferidos (rights_checked_at). Exigido antes de baixar ou transcrever."""
+def require_ingest_allowed(db: sqlite3.Connection, source_id: str) -> dict:
+    """Checagem única antes de gravar qualquer segmento (e antes de baixar ou transcrever).
+
+    Exige fonte registrada, com direitos conferidos (rights_checked_at) e com ingestão permitida na ficha
+    (`ingest = 'allowed'`). `usage_mode` (uso no conteúdo) não libera nada sozinho: uma fonte link-only só é
+    ingerida se a ficha declarar `ingest: "allowed"` (caso documentado: áudio do feed oficial do Coffee Break
+    German, transcrito localmente). Exceção: fonte com platform 'user' (texto do próprio Paulo)."""
     src = source_row(db, source_id)
     if not src:
         raise PermissionError(f"fonte não registrada: {source_id} (rode register antes)")
+    if src["platform"] == "user":
+        return src
     if not src.get("rights_checked_at"):
         raise PermissionError(f"fonte {source_id} sem direitos conferidos (rightsCheckedAt): leia os termos antes de ingerir")
+    if src.get("ingest") != "allowed":
+        raise PermissionError(
+            f"fonte {source_id} não permite ingestão no knowledge.db (ingest={src.get('ingest')}, usageMode={src['usage_mode']}): "
+            "só referência/link. Para liberar, confira os termos e declare \"ingest\": \"allowed\" na ficha (e rode register)")
     return src
+
+
+require_authorized = require_ingest_allowed  # nome antigo
 
 
 def start_run(db: sqlite3.Connection, adapter: str, *, source_id: str | None = None, input_ref: str | None = None,
@@ -167,6 +180,7 @@ def replace_segments(db: sqlite3.Connection, source_id: str, segments: list[Segm
         s.validate()
     if not db.execute("SELECT 1 FROM source WHERE id = ?", (source_id,)).fetchone():
         raise ValueError(f"fonte não registrada: {source_id}")
+    require_ingest_allowed(db, source_id)  # salvaguarda: nenhum caminho grava segmento sem a checagem
     flags = 0
     db.execute("BEGIN")
     try:
@@ -214,17 +228,23 @@ def pages_needing_ocr(db: sqlite3.Connection, source_id: str | None = None) -> l
     return [dict(r) for r in db.execute(sql + " ORDER BY source_id, page", args)]
 
 
-def has_segments(db: sqlite3.Connection, source_id: str, provenance: str) -> int:
-    return db.execute("SELECT COUNT(*) FROM segment WHERE source_id = ? AND provenance = ?", (source_id, provenance)).fetchone()[0]
+def has_segments(db: sqlite3.Connection, source_id: str, provenance: str, run_id: int | None = None) -> int:
+    """Segmentos daquela (fonte, proveniência). Com `run_id`, só os gravados por aquela execução: assim um registro
+    de item/transcrição só conta se os segmentos ainda são os que ele gravou (não os de outro arquivo)."""
+    if run_id is None:
+        return db.execute("SELECT COUNT(*) FROM segment WHERE source_id = ? AND provenance = ?", (source_id, provenance)).fetchone()[0]
+    return db.execute("SELECT COUNT(*) FROM segment WHERE source_id = ? AND provenance = ? AND run_id = ?",
+                      (source_id, provenance, run_id)).fetchone()[0]
 
 
 # ------------------------------------------------------------------ duplicidade e cache ------------------------------
 
 def find_item(db: sqlite3.Connection, item_key: str, variants: list[str]) -> dict | None:
-    """Item já ingerido (mesma chave de conteúdo e uma das variantes) cujos segmentos ainda estão no banco."""
+    """Item já ingerido (mesma chave de conteúdo e uma das variantes) cujos segmentos ainda estão no banco e foram
+    gravados pela execução que registrou o item (segment.run_id = ingested_item.run_id)."""
     for v in variants:
         r = db.execute("SELECT * FROM ingested_item WHERE item_key = ? AND variant = ?", (item_key, v)).fetchone()
-        if r and has_segments(db, r["source_id"], r["provenance"]):
+        if r and has_segments(db, r["source_id"], r["provenance"], r["run_id"]):
             return dict(r)
     return None
 
@@ -244,7 +264,7 @@ def find_transcription(db: sqlite3.Connection, media_sha256: str, model: str, la
     rows = db.execute(
         """SELECT * FROM transcription WHERE media_sha256 = ? AND model = ? AND language = ? AND clip_start = ? AND clip_end = ?
            ORDER BY id DESC""", (media_sha256, model, language, clip_start or "", clip_end or "")).fetchall()
-    return [dict(r) for r in rows if has_segments(db, r["source_id"], r["provenance"])]
+    return [dict(r) for r in rows if has_segments(db, r["source_id"], r["provenance"], r["run_id"])]
 
 
 def record_transcription(db: sqlite3.Connection, *, source_id: str, provenance: str, media_sha256: str, media_bytes: int | None,
@@ -283,10 +303,15 @@ def segment_trace(db: sqlite3.Connection, segment_id: int) -> dict | None:
         """SELECT s.id, s.source_id, s.kind, s.provenance, s.start_s, s.end_s, s.page,
                   src.url, src.title, src.author, src.license, src.usage_mode, src.rights_checked_at,
                   r.id AS run_id, r.adapter, r.input_ref, r.content_sha256, r.license AS run_license, r.attribution AS run_attribution,
-                  r.model, r.device, r.compute_type, r.started_at
+                  r.model, r.device, r.compute_type, r.started_at, r.meta_json AS run_meta
            FROM segment s JOIN source src ON src.id = s.source_id LEFT JOIN ingestion_run r ON r.id = s.run_id
            WHERE s.id = ?""", (segment_id,)).fetchone()
-    return dict(r) if r else None
+    if not r:
+        return None
+    d = dict(r)
+    if d.get("run_meta"):
+        d["run_meta"] = json.loads(d["run_meta"])
+    return d
 
 def add_note(db: sqlite3.Connection, source_id: str, kind: str, text: str, author: str, concept_id: str | None = None, segment_id: int | None = None) -> int:
     cur = db.execute(

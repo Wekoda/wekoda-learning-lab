@@ -35,10 +35,21 @@ from .adapters import watch
 # ------------------------------------------------------------------------------------------------ WER
 
 
+# Apóstrofos (', ’, ‘, ʼ, `, ´) e hífens dentro da palavra (-, ‐, ‑) são apagados, juntando a palavra; o hífen
+# solto ("Hin- und") vira espaço como o resto da pontuação; hífen suave (U+00AD) some. A mesma regra vale para
+# referência e hipótese: "geht's" e "gehts" são a mesma palavra; "E-Mail" e "Email" também.
+_APOSTROPHES = re.compile(r"['\u2019\u2018\u02bc`\u00b4]")
+_INNER_HYPHEN = re.compile(r"(?<=\w)[-\u2010\u2011](?=\w)")
+
+
 def normalize_words(text: str) -> list[str]:
     """Palavras para o WER: NFC, minúsculas, sem pontuação. `lower()` (e não `casefold()`) mantém ä/ö/ü/ß:
-    'Straße' e 'Strasse' contam como palavras diferentes, como na ortografia alemã."""
-    t = unicodedata.normalize("NFC", text).lower()
+    'Straße' e 'Strasse' contam como palavras diferentes, como na ortografia alemã. Apóstrofo e hífen interno
+    juntam a palavra dos dois lados (ver _APOSTROPHES/_INNER_HYPHEN). Números por extenso × algarismos e
+    "E-Mail" × "E Mail" continuam contando como erro."""
+    t = unicodedata.normalize("NFC", text).lower().replace("\u00ad", "")
+    t = _APOSTROPHES.sub("", t)
+    t = _INNER_HYPHEN.sub("", t)
     t = re.sub(r"[^\w\s]|_", " ", t)
     return t.split()
 
@@ -328,9 +339,11 @@ def run_benchmark(items: list[Item], models: list[str], *, device: str = "cpu", 
                        "label": it.label or it.file.name, "lang": it.lang, "source": it.source, "ok": False}
             ex = executor_factory()
             run_dir = None
+            stage = "precheck"
             try:
                 if precheck:
                     precheck(it)
+                stage = "transcribe"
                 dur = it.duration_s if it.duration_s is not None else media_duration(it.file)
                 r["duration_s"] = round(dur, 3) if dur else None
                 log(f"[{cfg.model}] {r['label']} …")
@@ -349,6 +362,7 @@ def run_benchmark(items: list[Item], models: list[str], *, device: str = "cpu", 
             except Exception as e:  # noqa: BLE001 — lote: registra e segue
                 r.update(ex.metrics)
                 r["error"] = f"{type(e).__name__}: {e}"[:500]
+                r["stage"] = stage
                 log(f"  falhou: {r['error']}")
             finally:
                 if run_dir and not keep:

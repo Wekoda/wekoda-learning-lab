@@ -62,14 +62,22 @@ def best_transcript(elements):
     return min(ok, key=lambda e: TRANSCRIPT_PREF.index(_ttype(e.get("type")))) if ok else None
 
 
-def transcript_segments(raw: bytes, mime: str | None, provenance: str):
-    """Transcrição oficial do feed → segmentos kind='caption' (é do autor, não gerada por modelo)."""
+FEED_TRANSCRIPT_ORIGIN_UNVERIFIED = "transcrição do feed (origem não verificada)"
+
+
+def transcript_segments(raw: bytes, mime: str | None, provenance: str, kind: str = "asr"):
+    """Transcrição publicada no feed (podcast:transcript) → segmentos.
+
+    O feed não diz se a transcrição é humana ou gerada por máquina; por isso o padrão é kind='asr'. Só vira
+    'caption' quando a ficha da fonte declara `feedTranscript: "official"` (quem chama passa kind='caption')."""
+    if kind not in ("asr", "caption"):
+        raise ValueError(f"kind inválido para transcrição do feed: {kind}")
     from ..model import Segment
     from . import document, subtitle
     text = raw.decode("utf-8", errors="replace")
     t = _ttype(mime)
     if t in ("text/vtt", "application/x-subrip", "application/srt"):
-        return subtitle.segments_from_text(text, provenance, kind="caption")
+        return subtitle.segments_from_text(text, provenance, kind=kind)
     if t == "application/json":
         import json
         data = json.loads(text)
@@ -79,12 +87,12 @@ def transcript_segments(raw: bytes, mime: str | None, provenance: str):
             if body and "startTime" in it:
                 s = float(it["startTime"])
                 cues.append((s, max(float(it.get("endTime", s)), s), body))
-        return [Segment(kind="caption", start_s=round(s, 3), end_s=round(e, 3), text=b, provenance=provenance).validate()
+        return [Segment(kind=kind, start_s=round(s, 3), end_s=round(e, 3), text=b, provenance=provenance).validate()
                 for s, e, b in subtitle.merge(cues)]
     if t == "text/html":
-        return [Segment(kind="caption", text=s.text, provenance=provenance).validate() for s in document.html_segments(text, provenance)]
+        return [Segment(kind=kind, text=s.text, provenance=provenance).validate() for s in document.html_segments(text, provenance)]
     if t == "text/plain":
-        return document.text_segments(text, provenance, kind="caption")
+        return document.text_segments(text, provenance, kind=kind)
     raise ValueError(f"formato de transcrição não suportado: {mime}")
 
 

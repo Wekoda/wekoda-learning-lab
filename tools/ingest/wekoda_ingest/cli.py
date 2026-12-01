@@ -86,7 +86,7 @@ def _batch(items, fn, label=lambda x: str(x)) -> int:
             if r is not None:
                 print(store.dumps(r))
         except Skip as s:
-            _err(f"pulado ({label(it)}): {s}")
+            _err(f"pulado: {s} ({label(it)})")
         except KeyboardInterrupt:
             raise
         except Exception as e:  # noqa: BLE001 — lote: registra e segue
@@ -106,15 +106,35 @@ def _sha256(path: Path) -> str:
     return transcribe.file_sha256(path)
 
 
+def _precheck(db, source_id: str) -> dict:
+    """Checagem única antes de gravar qualquer segmento, baixar ou transcrever (etapa 'precheck' da execução):
+    fonte registrada, direitos conferidos e `ingest: "allowed"` na ficha; exceção: platform 'user'.
+    Ver store.require_ingest_allowed."""
+    return store.require_ingest_allowed(db, source_id)
+
+
+def _file_prov(label: str, sha: str, suffix: str = "") -> str:
+    """Proveniência de um arquivo: rótulo + 12 primeiros do sha256 + faixa/trecho. Cada arquivo (e cada faixa) tem a
+    própria chave; regravar só substitui segmentos da MESMA chave."""
+    return f"{label}:sha-{sha[:12]}{suffix}"
+
+
+def _clip_suffix(clip_start: str, clip_end: str) -> str:
+    """Trecho normalizado em segundos (transcribe.norm_clip): ':t240-270', ':t0-fim'; '' = arquivo inteiro."""
+    return f":t{clip_start or '0'}-{clip_end or 'fim'}" if (clip_start or clip_end) else ""
+
+
 def _ingest_file(db, a, path: Path, adapter: str, variant: str, provenance, make_segments, extra=None) -> dict:
     """Ingestão de um arquivo de texto (documento/legenda) com chave de conteúdo contra duplicidade.
-    `provenance` pode ser texto ou função do sha256 do arquivo."""
-    run = Run(db, adapter, a.source, input_ref=path.name, stage="hash")
+    `provenance(sha256)` devolve a proveniência, que inclui o sha256 (e a faixa): ver _file_prov."""
+    run = Run(db, adapter, a.source, input_ref=path.name, stage="precheck")
 
     def go(run: Run):
+        _precheck(db, a.source)
+        run.stage("hash")
         sha = _sha256(path)
         store.update_run(db, run.id, content_sha256=sha)
-        prov = provenance(sha) if callable(provenance) else provenance
+        prov = provenance(sha)
         key = f"sha256:{sha}"
         hit = store.find_item(db, key, [variant])
         if hit and not a.force:
@@ -125,12 +145,18 @@ def _ingest_file(db, a, path: Path, adapter: str, variant: str, provenance, make
         r = store.replace_segments(db, a.source, segs, provenance_prefix=prov, run_id=run.id)
         if extra:
             extra(run, meta, prov)
-        provenance_ = prov
-        store.record_item(db, item_key=key, variant=variant, source_id=a.source, provenance=provenance_, adapter=adapter,
+        store.record_item(db, item_key=key, variant=variant, source_id=a.source, provenance=prov, adapter=adapter,
                           input_ref=path.name, run_id=run.id)
-        return run.ok({"file": path.name, "provenance": provenance_, **r}, meta=meta)
+        return run.ok({"file": path.name, "provenance": prov, **r}, meta=meta)
 
     return _do(run, go)
+
+
+def _single_file(a, adapter: str, variant: str, make) -> None:
+    """Comando de um arquivo (text, html, subtitle): duplicado imprime "pulado: …" e sai 0; falha sai 1."""
+    db, p = _db(a), Path(a.file)
+    _exit(_batch([p], lambda p: _ingest_file(db, a, p, adapter, variant, lambda sha: _file_prov(a.provenance, sha),
+                                             lambda prov: make(p, prov)), lambda p: p.name))
 
 
 # --------------------------------------------------------------------------------------------- comandos
@@ -164,32 +190,26 @@ def cmd_register_all(a):
 
 
 def cmd_subtitle(a):
-    p = Path(a.file)
-    print(store.dumps(_ingest_file(_db(a), a, p, "subtitle", f"subtitle:{a.kind}", a.provenance,
-                                   lambda prov: (subtitle.segments_from_file(p, prov, kind=a.kind), None))))
+    _single_file(a, "subtitle", f"subtitle:{a.kind}", lambda p, prov: (subtitle.segments_from_file(p, prov, kind=a.kind), None))
 
 
 def cmd_html(a):
-    p = Path(a.file)
-    print(store.dumps(_ingest_file(_db(a), a, p, "document-html", "document", a.provenance, lambda prov: (
-        document.html_segments(p.read_text(encoding="utf-8", errors="replace"), prov), None))))
+    _single_file(a, "document-html", "document", lambda p, prov: (
+        document.html_segments(p.read_text(encoding="utf-8", errors="replace"), prov), None))
 
 
 def cmd_text(a):
-    p = Path(a.file)
-    print(store.dumps(_ingest_file(_db(a), a, p, "user_text", "document", a.provenance,
-                                   lambda prov: (document.text_segments(p.read_text(encoding="utf-8"), prov), None))))
+    _single_file(a, "user_text", "document", lambda p, prov: (document.text_segments(p.read_text(encoding="utf-8"), prov), None))
 
 
 def cmd_pdf(a):
     db = _db(a)
-
-    if a.provenance and len(a.files) > 1:
-        raise SystemExit("--provenance só com um arquivo (cada PDF precisa da própria proveniência)")
+    # faixa de páginas na chave: p.1 e p.2 do mesmo PDF são itens diferentes e não se apagam
+    rng = f":p{a.first or 1}-{a.last or 'fim'}" if (a.first or a.last) else ""
+    label = a.provenance or "document-pdf"
 
     def one(f: str):
         p = Path(f)
-        prov = a.provenance or (lambda sha: f"document-pdf:sha-{sha[:12]}")
         holder: dict = {}
 
         def make(prov_):
@@ -207,8 +227,7 @@ def cmd_pdf(a):
             if meta["pages_needing_ocr"]:
                 _err(f"{p.name}: páginas sem camada de texto (precisam de OCR, não feito): {meta['pages_needing_ocr']}")
 
-        variant = "document" if not (a.first or a.last) else f"document:p{a.first or 1}-{a.last or ''}"
-        return _ingest_file(db, a, p, "document-pdf", variant, prov, make, extra)
+        return _ingest_file(db, a, p, "document-pdf", "document" + rng, lambda sha: _file_prov(label, sha, rng), make, extra)
 
     _exit(_batch(a.files, one, lambda f: Path(f).name))
 
@@ -238,17 +257,29 @@ def cmd_visual_note(a):
     db = _db(a)
     if (a.page is None) == (a.at is None):
         raise SystemExit("informe --page N (PDF) ou --at TEMPO (vídeo/áudio)")
+    # cada nota tem a própria proveniência (hash do texto): duas notas na mesma página convivem
+    note = hashlib.sha256(a.text.strip().encode("utf-8")).hexdigest()[:12]
     if a.page is not None:
-        prov = f"visual-note:p{a.page}"
+        prov = f"visual-note:p{a.page}:n-{note}"
         seg = Segment(kind="visual_note", text=a.text, provenance=prov, page=a.page)
     else:
         start = float(transcribe.norm_clip(a.at))
         end = float(transcribe.norm_clip(a.until)) if a.until else start
-        prov = f"visual-note:t{start:g}"
+        prov = f"visual-note:t{start:g}:n-{note}"
         seg = Segment(kind="visual_note", text=a.text, provenance=prov, start_s=start, end_s=end)
-    run = Run(db, "visual-note", a.source, input_ref=f"autor={a.author}", stage="store")
-    r = _do(run, lambda run: run.ok(store.replace_segments(db, a.source, [seg.validate()], provenance_prefix=prov, run_id=run.id)))
-    print(store.dumps({"provenance": prov, **r}))
+
+    def one(_):
+        run = Run(db, "visual-note", a.source, input_ref=f"autor={a.author}", stage="precheck")
+
+        def go(run: Run):
+            _precheck(db, a.source)
+            if not a.force and store.has_segments(db, a.source, prov):
+                run.skip(f"a mesma nota já está gravada ({prov}); use --force para regravar")
+            run.stage("store")
+            return run.ok({"provenance": prov, **store.replace_segments(db, a.source, [seg.validate()], provenance_prefix=prov, run_id=run.id)})
+        return _do(run, go)
+
+    _exit(_batch([prov], one))
 
 
 def cmd_ocr_pending(a):
@@ -264,14 +295,23 @@ def _asr(a) -> transcribe.AsrConfig:
     return transcribe.config(a.model, a.device, a.compute_type, a.batch_size)
 
 
-def _transcribe(db, a, run: Run, media: Path, provenance: str, cfg: transcribe.AsrConfig) -> dict:
-    """Transcreve `media` com a Watch local, a menos que a mesma chave (sha256 + modelo + idioma + trecho) já exista."""
+def _transcribe(db, a, run: Run, media: Path, provenance, cfg: transcribe.AsrConfig) -> dict:
+    """Transcreve `media` com a Watch local, a menos que a mesma chave (sha256 + modelo + idioma + trecho) já exista.
+    `provenance(key)` devolve a proveniência a partir da chave de cache (inclui sha256 e trecho): passadas de outro
+    arquivo ou de outro trecho nunca se substituem."""
     run.stage("hash")
     key = transcribe.cache_key(media, cfg.model, a.lang, a.start, a.end)
     store.update_run(db, run.id, content_sha256=key.media_sha256)
     visual = a.detail != "transcript" or a.timestamps  # passada visual: quem pede quer os quadros, não o cache
-    hits = [] if (a.force or visual) else store.find_transcription(db, key.media_sha256, cfg.model, a.lang, key.clip_start, key.clip_end)
-    common = dict(source_id=a.source, provenance=provenance, media_sha256=key.media_sha256, media_bytes=key.media_bytes,
+    prov = provenance(key) + (":visual" if visual else "")
+    if visual:
+        # não entra no cache de transcrição; regravar a mesma passada visual só com --force
+        if not a.force and store.has_segments(db, a.source, prov):
+            run.skip(f"passada visual já gravada ({prov}); use --force para refazer")
+        hits = []
+    else:
+        hits = [] if a.force else store.find_transcription(db, key.media_sha256, cfg.model, a.lang, key.clip_start, key.clip_end)
+    common = dict(source_id=a.source, provenance=prov, media_sha256=key.media_sha256, media_bytes=key.media_bytes,
                   model=cfg.model, language=a.lang, clip_start=key.clip_start, clip_end=key.clip_end, device=cfg.device,
                   compute_type=cfg.compute_type, engine=transcribe.ENGINE, run_id=run.id)
     if hits:
@@ -280,11 +320,11 @@ def _transcribe(db, a, run: Run, media: Path, provenance: str, cfg: transcribe.A
             run.skip(f"já transcrito com {cfg.model}/{a.lang} ({same['provenance']}, {same['created_at']}); use --force para refazer")
         h = hits[0]
         run.stage("reuse")
-        segs = [Segment(kind=transcribe.GENERATED_KIND, text=s.text, provenance=provenance, start_s=s.start_s, end_s=s.end_s)
+        segs = [Segment(kind=transcribe.GENERATED_KIND, text=s.text, provenance=prov, start_s=s.start_s, end_s=s.end_s)
                 for s in store.load_segments(db, h["source_id"], h["provenance"])]
-        r = store.replace_segments(db, a.source, segs, provenance_prefix=provenance, run_id=run.id)
+        r = store.replace_segments(db, a.source, segs, provenance_prefix=prov, run_id=run.id)
         store.record_transcription(db, segments=len(segs), wall_s=None, **common)
-        return run.ok({"reused_from": {"source": h["source_id"], "provenance": h["provenance"]}, "provenance": provenance, **r})
+        return run.ok({"reused_from": {"source": h["source_id"], "provenance": h["provenance"]}, "provenance": prov, **r})
     run.stage("transcribe")
     t0 = time.perf_counter()
     run_dir, out = watch.run(str(media), lang=a.lang, asr=cfg, detail=a.detail, start=a.start, end=a.end,
@@ -292,15 +332,16 @@ def _transcribe(db, a, run: Run, media: Path, provenance: str, cfg: transcribe.A
     try:
         wall = round(time.perf_counter() - t0, 3)
         run.stage("parse")
-        segs = watch.parse_output(run_dir, out, provenance)
+        segs = watch.parse_output(run_dir, out, prov)
         run.stage("store")
-        r = store.replace_segments(db, a.source, segs, provenance_prefix=provenance, run_id=run.id)
-        store.record_transcription(db, segments=len(segs), wall_s=wall, **common)
+        r = store.replace_segments(db, a.source, segs, provenance_prefix=prov, run_id=run.id)
+        if not visual:
+            store.record_transcription(db, segments=len(segs), wall_s=wall, **common)
     finally:
         if not a.keep:
             freed = watch.cleanup(run_dir)
             _err(f"pasta da execução apagada ({freed / 1e6:.1f} MB)")
-    return run.ok({"provenance": provenance, "model": cfg.model, "wall_s": wall, **r})
+    return run.ok({"provenance": prov, "model": cfg.model, "wall_s": wall, **r})
 
 
 def _asr_run(db, adapter, a, cfg, input_ref) -> Run:
@@ -310,27 +351,30 @@ def _asr_run(db, adapter, a, cfg, input_ref) -> Run:
 
 def cmd_watch(a):
     db = _db(a)
-    store.require_authorized(db, a.source)  # Watch só com arquivo local de fonte registrada e com direitos conferidos
     cfg = _asr(a)
+    label = a.provenance or f"watch-local:whisperx-{cfg.model}:{a.lang}"
 
     def one(target: str):
-        stem = Path(target).stem[:40]
-        prov = a.provenance or f"watch-local:whisperx-{cfg.model}:{a.lang}:{stem}"
         run = _asr_run(db, "watch", a, cfg, Path(target).name)
 
         def go(run: Run):
+            _precheck(db, a.source)  # Watch só com arquivo local de fonte com ingestão permitida
             watch.build_args(target, lang=a.lang)  # recusa URL/YouTube/arquivo inexistente antes de calcular hash
-            return _transcribe(db, a, run, Path(target), prov, cfg)
+            return _transcribe(db, a, run, Path(target),
+                               lambda k: _file_prov(label, k.media_sha256, _clip_suffix(k.clip_start, k.clip_end)), cfg)
         return _do(run, go)
 
-    if a.provenance and len(a.targets) > 1:
-        raise SystemExit("--provenance só com um arquivo (cada arquivo precisa da própria proveniência)")
     _exit(_batch(a.targets, one, lambda t: Path(t).name))
 
 
 def cmd_rss_episode(a):
     db = _db(a)
-    store.require_authorized(db, a.source)  # antes de baixar qualquer coisa
+    try:
+        src = _precheck(db, a.source)  # antes de baixar qualquer coisa (inclusive o feed)
+    except PermissionError as e:
+        store.log_run(db, a.source, "podcast_rss", "failed", f"PermissionError: {e}", stage="precheck", input_ref=a.feed)
+        _err(f"FALHOU (precheck): {e}")
+        sys.exit(1)
     cfg = _asr(a)
     meta, eps = podcast_rss.parse_feed(podcast_rss.fetch(a.feed))
     if a.guid:
@@ -341,40 +385,50 @@ def cmd_rss_episode(a):
         idx = [int(x) for x in str(a.index).split(",") if x.strip()]
         chosen = [eps[i] for i in idx]
     feed_key = hashlib.sha1(a.feed.encode("utf-8")).hexdigest()[:12]
+    # transcrição do feed só é legenda do autor se a ficha declarar (feedTranscript: "official"); senão é ASR
+    official = src.get("feed_transcript") == "official"
+    clip = _clip_suffix(transcribe.norm_clip(a.start), transcribe.norm_clip(a.end))
 
     def one(ep: podcast_rss.Episode):
         _err(f"episódio: {ep.title} ({ep.published_at})")
         # cada episódio tem a própria proveniência: reingerir um não apaga a evidência dos outros
         ep_key = hashlib.sha1((ep.guid or ep.media_url or ep.title).encode("utf-8")).hexdigest()[:12]
         item_key = f"rss:{feed_key}:{hashlib.sha1((ep.guid or ep.media_url or ep.title).encode('utf-8')).hexdigest()}"
-        variant_asr = f"asr:{cfg.model}:{a.lang}"
+        variant_asr = f"asr:{cfg.model}:{a.lang}{clip}"
         run = _asr_run(db, "podcast_rss", a, cfg, f"{a.feed} guid={ep.guid}")
 
         def go(run: Run):
-            hit = None if a.force else store.find_item(db, item_key, ["official-transcript", variant_asr])
+            _precheck(db, a.source)
+            hit = None if a.force else store.find_item(db, item_key, ["official-transcript", "feed-transcript", variant_asr])
             if hit:
                 run.skip(f"episódio já ingerido ({hit['variant']}, {hit['provenance']}); use --force para refazer")
             if ep.transcript_url:
-                # transcrição oficial publicada pelo autor no feed: tem preferência e dispensa transcrever
+                # transcrição publicada no feed: tem preferência e dispensa transcrever
                 run.stage("download-transcript")
                 raw = podcast_rss.fetch(ep.transcript_url, 5_000_000)
-                prov = f"podcast-transcript:{a.lang}:ep-{ep_key}"
+                if official:
+                    kind, variant, origin = "caption", "official-transcript", "transcrição oficial do feed (ficha: feedTranscript official)"
+                    prov = f"podcast-transcript:{a.lang}:ep-{ep_key}"
+                else:
+                    kind, variant, origin = "asr", "feed-transcript", podcast_rss.FEED_TRANSCRIPT_ORIGIN_UNVERIFIED
+                    prov = f"feed-transcript-unverified:{a.lang}:ep-{ep_key}"
                 run.stage("parse")
-                segs = podcast_rss.transcript_segments(raw, ep.transcript_type, prov)
+                segs = podcast_rss.transcript_segments(raw, ep.transcript_type, prov, kind=kind)
                 run.stage("store")
                 r = store.replace_segments(db, a.source, segs, provenance_prefix=prov, run_id=run.id)
-                store.record_item(db, item_key=item_key, variant="official-transcript", source_id=a.source, provenance=prov,
+                store.record_item(db, item_key=item_key, variant=variant, source_id=a.source, provenance=prov,
                                   adapter="podcast_rss", input_ref=ep.guid, run_id=run.id)
-                return run.ok({"episode": ep.title, "official_transcript": True, "provenance": prov, **r})
+                return run.ok({"episode": ep.title, "feed_transcript": True, "kind": kind, "origin": origin, "provenance": prov, **r},
+                              meta={"origin": origin, "transcript_url": ep.transcript_url, "transcript_type": ep.transcript_type})
             if not ep.media_url:
                 raise RuntimeError("episódio sem arquivo de mídia no feed")
             run.stage("download")
             tmp = watch.new_run_dir(f"rss-{a.source}")
             try:
                 path = podcast_rss.download(ep.media_url, tmp, "episodio")
-                prov = f"watch-local:whisperx-{cfg.model}:{a.lang}:ep-{ep_key}"
-                r = _transcribe(db, a, run, path, prov, cfg)
-                store.record_item(db, item_key=item_key, variant=variant_asr, source_id=a.source, provenance=prov,
+                base = f"watch-local:whisperx-{cfg.model}:{a.lang}:ep-{ep_key}"
+                r = _transcribe(db, a, run, path, lambda k: base + _clip_suffix(k.clip_start, k.clip_end), cfg)
+                store.record_item(db, item_key=item_key, variant=variant_asr, source_id=a.source, provenance=r["provenance"],
                                   adapter="podcast_rss+watch", input_ref=ep.guid, run_id=run.id)
                 return r
             finally:
@@ -403,14 +457,14 @@ def cmd_benchmark(a):
     def precheck(it):
         if not it.source:
             raise PermissionError("cada arquivo precisa de uma fonte registrada com direitos (--source ou 'source' no manifesto)")
-        store.require_authorized(db, it.source)
+        _precheck(db, it.source)
 
     rep = benchmark.run_benchmark(items, models, device=a.device, compute_type=a.compute_type, keep=a.keep, precheck=precheck)
     for r in rep["results"]:
         if r.get("source") and store.source_row(db, r["source"]):
             store.log_run(db, r["source"], "benchmark", "ok" if r["ok"] else "failed",
                           json.dumps({k: r.get(k) for k in ("label", "wall_s", "peak_tree_bytes", "segments", "wer", "error")}, ensure_ascii=False),
-                          input_ref=Path(r["file"]).name, stage=None if r["ok"] else "benchmark", model=r["model"],
+                          input_ref=Path(r["file"]).name, stage=None if r["ok"] else r.get("stage", "benchmark"), model=r["model"],
                           device=r["device"], compute_type=r["compute_type"])
     if a.json:
         Path(a.json).write_text(json.dumps(rep, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -461,7 +515,8 @@ def main(argv: list[str] | None = None) -> None:
     def src(sp, prov_default=None, force=False):
         sp.add_argument("--source", required=True, type=_kebab, help="id da fonte já registrada")
         if prov_default is not None:
-            sp.add_argument("--provenance", default=prov_default)
+            sp.add_argument("--provenance", default=prov_default,
+                            help=f"rótulo (padrão {prov_default}); grava <rótulo>:sha-<12 primeiros do sha256>")
         if force:
             sp.add_argument("--force", action="store_true", help="regravar mesmo se o conteúdo já foi ingerido")
         return sp
@@ -474,12 +529,12 @@ def main(argv: list[str] | None = None) -> None:
     s = src(sub.add_parser("pdf", help="PDF(s) → segmentos por página, metadados do pdfinfo, páginas sem texto marcadas"), force=True)
     s.add_argument("files", nargs="+"); s.add_argument("--first", type=int); s.add_argument("--last", type=int)
     s.add_argument("--layout", action="store_true", help="pdftotext -layout (tabelas); o padrão (ordem de leitura) é melhor para artigos em 2 colunas")
-    s.add_argument("--provenance", help="padrão: document-pdf:sha-<12 primeiros do sha256>"); s.set_defaults(fn=cmd_pdf)
+    s.add_argument("--provenance", help="rótulo (padrão document-pdf); grava <rótulo>:sha-<12>[:pN-M]"); s.set_defaults(fn=cmd_pdf)
     s = sub.add_parser("pdf-info", help="metadados do PDF (pdfinfo), sem gravar"); s.add_argument("file"); s.set_defaults(fn=cmd_pdf_info)
     s = sub.add_parser("pdf-render", help="PNG de páginas escolhidas para análise visual (pasta descartável)"); s.add_argument("file")
     s.add_argument("--pages", required=True, help="ex.: 3,7,10-12"); s.add_argument("--dpi", type=int, default=150); s.set_defaults(fn=cmd_pdf_render)
     s = sub.add_parser("clean-run", help="apaga uma pasta de execução (só dentro de WEKODA_WATCH_OUT)"); s.add_argument("dir"); s.set_defaults(fn=cmd_clean_run)
-    s = src(sub.add_parser("visual-note", help="descrição textual de equação/gráfico/tabela/quadro (segmento visual_note)"))
+    s = src(sub.add_parser("visual-note", help="descrição textual de equação/gráfico/tabela/quadro (segmento visual_note)"), force=True)
     s.add_argument("--page", type=int); s.add_argument("--at", help="tempo, ex.: 4:32"); s.add_argument("--until")
     s.add_argument("--text", required=True); s.add_argument("--author", default="paulo"); s.set_defaults(fn=cmd_visual_note)
     s = sub.add_parser("ocr-pending", help="páginas de PDF sem camada de texto (precisam de OCR)"); s.add_argument("--source"); s.set_defaults(fn=cmd_ocr_pending)
@@ -504,7 +559,9 @@ def main(argv: list[str] | None = None) -> None:
     s = watch_opts(src(sub.add_parser("rss-episode", help="usa a transcrição oficial do feed ou baixa o arquivo oficial e transcreve com a Watch local")))
     s.add_argument("feed"); s.add_argument("--index", default="0", help="um ou vários: 0 ou 0,1,2"); s.add_argument("--guid"); s.set_defaults(fn=cmd_rss_episode)
     s = watch_opts(src(sub.add_parser("watch", help="Watch local em arquivo(s) local(is) de fonte autorizada")))
-    s.add_argument("targets", nargs="+"); s.add_argument("--provenance"); s.set_defaults(fn=cmd_watch)
+    s.add_argument("targets", nargs="+")
+    s.add_argument("--provenance", help="rótulo (padrão watch-local:whisperx-<modelo>:<idioma>); grava <rótulo>:sha-<12>[:tINI-FIM]")
+    s.set_defaults(fn=cmd_watch)
     s = sub.add_parser("benchmark", help="compara modelos de transcrição nos mesmos arquivos (tempo, memória, WER, timestamps)")
     s.add_argument("--device", help="cpu (padrão); env WEKODA_ASR_DEVICE")
     s.add_argument("--compute-type", dest="compute_type", help="int8 (padrão); env WEKODA_ASR_COMPUTE_TYPE")

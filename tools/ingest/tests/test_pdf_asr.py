@@ -27,7 +27,7 @@ TEXT_P1 = "Newton second law: F = m a\nReferences: [1] Projeto Wekoda (2026), p.
 def source(**kw):
     d = dict(id="fisica-teste", url="https://example.org/curso", title="Curso de teste", author="Autora Exemplo",
              platform="course", language="en", discipline="physics", license="CC BY 4.0", usage_mode="quote",
-             reliability="academic", rights_checked_at="2026-12-01")
+             reliability="academic", rights_checked_at="2026-12-01", ingest="allowed")
     d.update(kw)
     return Source(**d)
 
@@ -52,7 +52,7 @@ class Base(unittest.TestCase):
         db = store.connect(self.dbpath)
         store.upsert_source(db, source())
         store.upsert_source(db, source(id="outra-fonte", url="https://example.org/outra"))
-        store.upsert_source(db, source(id="sem-direitos", url="https://example.org/x", rights_checked_at=None))
+        store.upsert_source(db, source(id="sem-direitos", url="https://example.org/x", rights_checked_at=None, ingest="forbidden"))
         db.close()
 
     def tearDown(self):
@@ -138,9 +138,14 @@ class PdfPoppler(Base):
         self.assertFalse(Path(r["dir"]).exists())
         self.cli("visual-note", "--source", "fisica-teste", "--page", "3", "--text", "Diagrama de forças: $F = ma$")
         self.cli("visual-note", "--source", "fisica-teste", "--page", "3", "--text", "Diagrama de forças (revisto): $\\vec F = m\\vec a$")
-        rows = self.db().execute("SELECT kind, page, text FROM segment WHERE kind='visual_note'").fetchall()
-        self.assertEqual(len(rows), 1)  # a nota da mesma página é substituída
-        self.assertIn("revisto", rows[0]["text"])
+        rows = self.db().execute("SELECT kind, page, text, provenance FROM segment WHERE kind='visual_note' ORDER BY id").fetchall()
+        self.assertEqual(len(rows), 2)  # duas notas na mesma página convivem (proveniência única por nota)
+        self.assertEqual(len({r["provenance"] for r in rows}), 2)
+        self.assertTrue(all(r["provenance"].startswith("visual-note:p3:n-") for r in rows))
+        # a mesma nota de novo não duplica: "pulado", saída 0
+        _, _, err = self.cli("visual-note", "--source", "fisica-teste", "--page", "3", "--text", "Diagrama de forças: $F = ma$")
+        self.assertIn("pulado:", err)
+        self.assertEqual(self.db().execute("SELECT COUNT(*) FROM segment WHERE kind='visual_note'").fetchone()[0], 2)
 
     def test_poppler_bin_tem_prioridade_e_xpdf_gera_aviso(self):
         fake = self.dir / "bin"
@@ -274,8 +279,9 @@ class Cache(Base):
         kinds = {r[0] for r in db.execute("SELECT DISTINCT kind FROM segment")}
         self.assertEqual(kinds, {"asr"})  # gerada por modelo, inclusive large-v3: sempre ASR
         provs = {r[0] for r in db.execute("SELECT DISTINCT provenance FROM segment")}
-        self.assertIn("watch-local:whisperx-large-v3:de:aula", provs)
-        self.assertIn("watch-local:whisperx-small:de:aula", provs)
+        sha12 = transcribe.file_sha256(self.media)[:12]
+        self.assertEqual(provs, {f"watch-local:whisperx-large-v3:de:sha-{sha12}", f"watch-local:whisperx-small:de:sha-{sha12}",
+                                 f"watch-local:whisperx-small:de:sha-{sha12}:t10-fim"})  # o trecho não substitui a completa
         runs = db.execute("SELECT status, model, device, compute_type, license FROM ingestion_run ORDER BY id").fetchall()
         self.assertEqual([r["status"] for r in runs], ["ok", "skipped", "ok", "ok", "ok"])
         self.assertEqual((runs[2]["model"], runs[2]["device"], runs[2]["compute_type"], runs[2]["license"]), ("small", "cpu", "int8", "CC BY 4.0"))
@@ -299,15 +305,20 @@ class Cache(Base):
         self.assertEqual(len(self.fake.calls), 2)
 
     def test_so_fonte_registrada_com_direitos(self):
-        for sid, exc in [("sem-direitos", PermissionError), ("nao-registrada", PermissionError)]:
-            with self.assertRaises(exc, msg=sid):
+        for sid in ("sem-direitos", "nao-registrada"):
+            with self.assertRaises(SystemExit, msg=sid) as cm:  # o item falha no precheck, registrado; sai com 1
                 self.cli("watch", str(self.media), "--source", sid, "--lang", "de")
+            self.assertEqual(cm.exception.code, 1)
         with self.assertRaises(SystemExit):  # URL recusada (item do lote falha, sai com 1)
             self.cli("watch", "https://www.youtube.com/watch?v=abcdefghijk", "--source", "fisica-teste", "--lang", "de")
         self.assertEqual(self.fake.calls, [])
-        falha = self.db().execute("SELECT stage, message FROM ingestion_run WHERE status='failed'").fetchone()
-        self.assertEqual(falha["stage"], "precheck")
-        self.assertIn("YouTube", falha["message"])
+        falhas = self.db().execute("SELECT source_id, stage, message FROM ingestion_run WHERE status='failed' ORDER BY id").fetchall()
+        self.assertEqual([f["stage"] for f in falhas], ["precheck"] * 3)
+        self.assertIn("direitos", falhas[0]["message"])
+        self.assertIn("não registrada", falhas[1]["message"])
+        self.assertIsNone(falhas[1]["source_id"])
+        self.assertIn("YouTube", falhas[2]["message"])
+        self.assertEqual(self.db().execute("SELECT COUNT(*) FROM segment").fetchone()[0], 0)
 
     def test_lote_de_arquivos_continua_e_registra_falha_com_etapa(self):
         b = self.dir / "b.m4a"
@@ -361,16 +372,23 @@ class Podcast(Base):
     def test_prefere_transcricao_com_tempo(self):
         _, eps = podcast_rss.parse_feed(self.FEED)
         self.assertEqual((eps[0].transcript_url, eps[0].transcript_type), ("https://example.org/1.json", "application/json"))
+        # o feed não diz se a transcrição é humana: o padrão é ASR
         segs = podcast_rss.transcript_segments(self.JSON_TR, "application/json", "p")
-        self.assertEqual((segs[0].kind, segs[0].start_s, segs[0].end_s), ("caption", 0.5, 3.5))
+        self.assertEqual((segs[0].kind, segs[0].start_s, segs[0].end_s), ("asr", 0.5, 3.5))
         plain = podcast_rss.transcript_segments(b"Erster Absatz.\n\nZweiter.", "text/plain; charset=utf-8", "p")
-        self.assertEqual([s.kind for s in plain], ["caption", "caption"])
+        self.assertEqual([s.kind for s in plain], ["asr", "asr"])
+        oficial = podcast_rss.transcript_segments(self.JSON_TR, "application/json", "p", kind="caption")
+        self.assertEqual({s.kind for s in oficial}, {"caption"})
+        with self.assertRaises(ValueError):
+            podcast_rss.transcript_segments(self.JSON_TR, "application/json", "p", kind="document")
 
-    def test_episodios_em_lote_oficial_primeiro_e_sem_duplicidade(self):
-        fake = FakeWatch()
+    def _episodes(self, *argv, fake=None):
+        fake = fake or FakeWatch()
         orig = watch.run
+        self.fetched = []
 
         def fetch(url, max_bytes=0):
+            self.fetched.append(url)
             return {"https://example.org/feed": self.FEED, "https://example.org/1.json": self.JSON_TR}[url]
 
         def download(url, dest, name):
@@ -380,18 +398,42 @@ class Podcast(Base):
 
         with mock.patch.object(podcast_rss, "fetch", side_effect=fetch), mock.patch.object(podcast_rss, "download", side_effect=download), \
                 mock.patch.object(watch, "run", side_effect=lambda *a, **kw: orig(*a, **{**kw, "executor": fake})):
-            self.cli("rss-episode", "https://example.org/feed", "--index", "0,1", "--source", "fisica-teste", "--lang", "de")
-            self.assertEqual(len(fake.calls), 1)  # ep 1 tem transcrição oficial: só o ep 2 foi transcrito
-            _, _, err = self.cli("rss-episode", "https://example.org/feed", "--index", "0,1", "--source", "fisica-teste", "--lang", "de")
-            self.assertEqual(err.count("já ingerido"), 2)
-            self.assertEqual(len(fake.calls), 1)
-            with self.assertRaises(PermissionError):
-                self.cli("rss-episode", "https://example.org/feed", "--source", "sem-direitos", "--lang", "de")
+            return self.cli("rss-episode", "https://example.org/feed", *argv)
+
+    def test_episodios_em_lote_transcricao_do_feed_primeiro_e_sem_duplicidade(self):
+        fake = FakeWatch()
+        self._episodes("--index", "0,1", "--source", "fisica-teste", "--lang", "de", fake=fake)
+        self.assertEqual(len(fake.calls), 1)  # ep 1 tem transcrição no feed: só o ep 2 foi transcrito
+        _, _, err = self._episodes("--index", "0,1", "--source", "fisica-teste", "--lang", "de", fake=fake)
+        self.assertEqual(err.count("já ingerido"), 2)
+        self.assertEqual(err.count("pulado:"), 2)
+        self.assertEqual(len(fake.calls), 1)
+        with self.assertRaises(SystemExit) as cm:  # sem direitos: recusado antes de baixar até o feed
+            self._episodes("--source", "sem-direitos", "--lang", "de")
+        self.assertEqual(cm.exception.code, 1)
+        self.assertEqual(self.fetched, [])
         db = self.db()
-        kinds = dict(db.execute("SELECT kind, COUNT(*) FROM segment GROUP BY kind").fetchall())
-        self.assertEqual(set(kinds), {"caption", "asr"})
+        f = db.execute("SELECT source_id, stage, input_ref FROM ingestion_run WHERE status='failed'").fetchone()
+        self.assertEqual(tuple(f), ("sem-direitos", "precheck", "https://example.org/feed"))
+        # transcrição do feed sem declaração na ficha: ASR, com nota de origem
+        self.assertEqual({r[0] for r in db.execute("SELECT DISTINCT kind FROM segment")}, {"asr"})
+        prov = db.execute("SELECT DISTINCT provenance FROM segment WHERE provenance LIKE 'feed-transcript%'").fetchone()[0]
+        self.assertTrue(prov.startswith("feed-transcript-unverified:de:ep-"))
+        meta = json.loads(db.execute("SELECT meta_json FROM ingestion_run WHERE adapter='podcast_rss' AND status='ok' ORDER BY id").fetchone()[0])
+        self.assertEqual(meta["origin"], "transcrição do feed (origem não verificada)")
+        sid = db.execute("SELECT id FROM segment WHERE provenance = ?", (prov,)).fetchone()[0]
+        self.assertEqual(json.loads(self.cli("trace", str(sid))[1])["run_meta"]["origin"], "transcrição do feed (origem não verificada)")
         self.assertEqual(db.execute("SELECT COUNT(*) FROM ingested_item").fetchone()[0], 2)
         self.assertEqual(list(self.runs.iterdir()), [])
+
+    def test_transcricao_do_feed_e_caption_so_se_a_ficha_declarar_oficial(self):
+        store.upsert_source(self.db(), source(id="podcast-oficial", url="https://example.org/pod", platform="podcast",
+                                              feed_transcript="official"))
+        _, out, _ = self._episodes("--index", "0", "--source", "podcast-oficial", "--lang", "de")
+        r = json.loads(out)
+        self.assertEqual((r["kind"], r["provenance"].split(":")[0]), ("caption", "podcast-transcript"))
+        kinds = {x[0] for x in self.db().execute("SELECT DISTINCT kind FROM segment WHERE source_id='podcast-oficial'")}
+        self.assertEqual(kinds, {"caption"})
 
 
 # --------------------------------------------------------------------------------------------- benchmark
@@ -408,7 +450,7 @@ class Wer(unittest.TestCase):
         self.assertEqual(benchmark.wer("", "algo")["wer"], 1.0)
 
     def test_caixa_pontuacao_e_alemao(self):
-        self.assertEqual(benchmark.wer("Guten Tag! Wie geht's?", "guten tag wie geht s")["wer"], 0.0)
+        self.assertEqual(benchmark.wer("Guten Tag! Wie geht's?", "guten tag wie geht's")["wer"], 0.0)
         self.assertEqual(benchmark.normalize_words("Grüße aus der STRASSE, Größe: Maß."), ["grüße", "aus", "der", "strasse", "größe", "maß"])
         self.assertEqual(benchmark.wer("Die Straße ist schön.", "die strasse ist schon")["substitutions"], 2)  # ß≠ss, ö≠o
         self.assertEqual(benchmark.wer("Kraft F = m·a", "kraft f m a")["wer"], 0.0)

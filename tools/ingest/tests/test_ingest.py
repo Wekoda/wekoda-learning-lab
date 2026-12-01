@@ -205,7 +205,7 @@ class Banco(unittest.TestCase):
     def setUp(self):
         self.db = store.connect(":memory:")
         self.addCleanup(self.db.close)
-        store.upsert_source(self.db, src())
+        store.upsert_source(self.db, src(rights_checked_at="2026-12-01", ingest="allowed"))
 
     def test_migracao_idempotente_e_compativel(self):
         self.assertEqual(store.migrate(self.db), [])
@@ -252,7 +252,7 @@ class Check(unittest.TestCase):
         self.content = Path(self.tmp.name)
         (self.content / "sources").mkdir()
         (self.content / "german").mkdir()
-        s = src(rights_checked_at="2026-12-01", usage_mode="quote")
+        s = src(rights_checked_at="2026-12-01", usage_mode="quote", ingest="allowed")
         (self.content / "sources" / f"{s.id}.json").write_text(json.dumps(s.to_content_json()), encoding="utf-8")
         self.db = store.connect(":memory:")
         self.addCleanup(self.db.close)
