@@ -15,7 +15,7 @@ function calibration(correct: boolean, conf: number) {
 }
 
 export function ExerciseCard({
-  lessonId, context, ex, lang, conceptNames, title, lockedUntil,
+  lessonId, context, ex, lang, conceptNames, title, lockedUntil, interleaved,
 }: {
   lessonId: string;
   context: "quick_check" | "practice" | "assessment";
@@ -25,6 +25,8 @@ export function ExerciseCard({
   title?: string;
   /** Item de avaliação já respondido: só pode ser refeito depois desta data (ISO). */
   lockedUntil?: string;
+  /** Item da prática intercalada (/hoje): grava com contexto "interleaved". */
+  interleaved?: boolean;
 }) {
   const [choice, setChoice] = useState<string>();
   const [value, setValue] = useState("");
@@ -48,7 +50,7 @@ export function ExerciseCard({
     setPending(true);
     try {
       const r = await submitAttempt({
-        lessonId, exerciseId: ex.id, confidence: conf, durationMs: Date.now() - started.current,
+        lessonId, exerciseId: ex.id, interleaved, confidence: conf, durationMs: Date.now() - started.current,
         answer: ex.type === "multiple_choice" ? { choice } : ex.type === "numeric" ? { value } : { blanks },
       });
       if (r.ok) setResult(r.result);

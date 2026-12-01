@@ -7,7 +7,7 @@ import "./app.css";
 import { NavLinks } from "../components/NavLinks";
 import { ThemeToggle, themeBootScript } from "../components/ThemeToggle";
 import { catalog, db } from "../lib/data";
-import { dashboard } from "../db/progress";
+import { dailyQueue } from "../db/progress";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: { default: "Wekoda Learning Lab", template: "%s · Wekoda Learning Lab" }, description: "Estudo de Física e Alemão com prática, revisão espaçada e domínio por conceito." };
@@ -20,7 +20,7 @@ function Brand() {
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
-  const due = dashboard(db()).due.total;
+  const due = dailyQueue(db()).cards.length;
   const lessonLab = Object.fromEntries(catalog().lessons.map((l) => [l.id, l.discipline === "physics" ? "phys" : "deu"])) as Record<string, "phys" | "deu">;
   return (
     <html lang="pt-BR" suppressHydrationWarning>
