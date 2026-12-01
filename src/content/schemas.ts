@@ -21,6 +21,13 @@ export const LessonStatus = z.enum(["draft", "in_review", "validated", "publishe
 export type LessonStatus = z.infer<typeof LessonStatus>;
 export const UsageMode = z.enum(["embed", "quote", "link-only"]);
 
+/**
+ * platform "user" (texto do próprio Paulo) dispensa direitos e `ingest` na ingestão: o id precisa deixar isso
+ * explícito, para uma ficha de terceiro não ganhar a exceção só trocando a plataforma. Mesma regra do Python
+ * (tools/ingest/wekoda_ingest/model.py, USER_ID_PREFIXES).
+ */
+export const USER_SOURCE_ID_PREFIXES = ["paulo-", "user-"] as const;
+
 /** Ficha pública de uma fonte (o texto integral fica só no knowledge.db). */
 export const Source = z.object({
   id: Id,
@@ -50,6 +57,9 @@ export const Source = z.object({
   message: "fonte validated precisa de rightsCheckedAt",
 }).refine((s) => s.ingest !== "allowed" || s.rightsCheckedAt !== null, {
   message: "ingest allowed precisa de rightsCheckedAt",
+}).refine((s) => s.platform !== "user" || USER_SOURCE_ID_PREFIXES.some((p) => s.id.startsWith(p)), {
+  message: `fonte com platform "user" precisa de id começando com ${USER_SOURCE_ID_PREFIXES.join(" ou ")}`,
+  path: ["id"],
 });
 export type Source = z.infer<typeof Source>;
 

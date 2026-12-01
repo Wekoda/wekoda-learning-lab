@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { Lesson, Vocab, Exercise, Source, SourceRef } from "../src/content/schemas";
 
 const fixture = JSON.parse(readFileSync(new URL("./fixtures/example-lesson.json", import.meta.url), "utf8"));
@@ -90,5 +90,35 @@ describe("Source.ingest", () => {
     expect(ficha("openstax-university-physics-1").ingest).toBe("forbidden");
     expect(ficha("coffee-break-german")).toMatchObject({ usageMode: "link-only", ingest: "allowed" });
     expect(ficha("phet-colorado").ingest).toBeUndefined();
+  });
+});
+
+describe("Source.platform user", () => {
+  // Mesma regra do Python (tools/ingest/wekoda_ingest/model.py): platform "user" exige id paulo-/user-.
+  const base = {
+    url: "https://example.org/x", title: "Notas", platform: "user", language: "pt-BR", discipline: "general",
+    license: "próprio", usageMode: "quote", reliability: "unknown", rightsCheckedAt: null, validation: "draft",
+  };
+  it("aceita id com prefixo paulo- ou user-", () => {
+    expect(Source.safeParse({ ...base, id: "paulo-notas-mruv" }).success).toBe(true);
+    expect(Source.safeParse({ ...base, id: "user-resumo" }).success).toBe(true);
+  });
+  it("rejeita platform user com id sem o prefixo (inclusive prefixo no meio ou sem hífen)", () => {
+    for (const id of ["openstax-university-physics-1", "notas-paulo-x", "paulox", "usuario-x"]) {
+      const r = Source.safeParse({ ...base, id });
+      expect(r.success, id).toBe(false);
+      expect(r.error?.issues.map((i) => i.message).join()).toContain("paulo- ou user-");
+    }
+  });
+  it("não restringe o id das outras plataformas", () => {
+    expect(Source.safeParse({ ...base, platform: "book", id: "paulo-livro" }).success).toBe(true);
+    expect(Source.safeParse({ ...base, platform: "book", id: "qualquer-livro" }).success).toBe(true);
+  });
+  it("nenhuma ficha de content/sources quebra a regra", () => {
+    const dir = new URL("../content/sources/", import.meta.url);
+    for (const f of readdirSync(dir).filter((n) => n.endsWith(".json"))) {
+      const r = Source.safeParse(JSON.parse(readFileSync(new URL(f, dir), "utf8")));
+      expect(r.success, `${f}: ${r.error?.message ?? ""}`).toBe(true);
+    }
   });
 });
