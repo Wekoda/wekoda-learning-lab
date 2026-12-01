@@ -632,7 +632,8 @@
               "id": "c",
               "text": "12 m",
               "correct": false,
-              "feedback": "Aqui o 3² virou 3 · 2 = 6. O fator certo é 3² = 3 · 3 = 9, e o alcance fica 9 · 2 = 18 m."
+              "feedback": "Aqui o 3² virou 3 · 2 = 6. O fator certo é 3² = 3 · 3 = 9, e o alcance fica 9 · 2 = 18 m.",
+              "misconception": "confundir o quadrado com o dobro (x² = 2x)"
             },
             {
               "id": "d",
@@ -774,9 +775,9 @@
             },
             {
               "id": "d",
-              "text": "Porque a 80° a bola fica menos tempo no ar do que a 45°",
+              "text": "Porque o alcance depende da altura máxima, e a 80° a bola sobe menos que a 45°",
               "correct": false,
-              "feedback": "É o contrário: o tempo no ar, 2v₀ sen θ/g, é maior a 80° do que a 45°. Mesmo assim o alcance é menor, porque a componente horizontal caiu muito.",
+              "feedback": "É o contrário: a altura máxima, v₀² sen² θ/(2g), é maior a 80° do que a 45°. E subir mais não garante ir mais longe: o alcance é vₓ vezes o tempo no ar, e a 80° vₓ é pequena.",
               "misconception": "subir mais é ir mais longe"
             }
           ]
