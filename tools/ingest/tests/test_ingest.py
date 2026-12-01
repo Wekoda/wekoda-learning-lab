@@ -204,6 +204,7 @@ class YouTube(unittest.TestCase):
 class Banco(unittest.TestCase):
     def setUp(self):
         self.db = store.connect(":memory:")
+        self.addCleanup(self.db.close)
         store.upsert_source(self.db, src())
 
     def test_migracao_idempotente_e_compativel(self):
@@ -254,6 +255,7 @@ class Check(unittest.TestCase):
         s = src(rights_checked_at="2026-12-01", usage_mode="quote")
         (self.content / "sources" / f"{s.id}.json").write_text(json.dumps(s.to_content_json()), encoding="utf-8")
         self.db = store.connect(":memory:")
+        self.addCleanup(self.db.close)
         store.upsert_source(self.db, s)
         store.replace_segments(self.db, s.id, subtitle.segments_from_file(FX / "rolling.vtt", "youtube-captions:de"))
 

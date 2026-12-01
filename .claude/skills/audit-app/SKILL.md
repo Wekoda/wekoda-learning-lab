@@ -10,7 +10,7 @@ Nunca escreva "passou" sem a saída do comando. Depois de uma falha, rode de nov
 1. `npm run typecheck` → sem erros.
 2. `npm test` → anote "N passed".
 3. `npm run content:check` → "conteúdo ok".
-4. `cd tools/ingest && python -m unittest discover -s tests -t .` → "OK".
+4. `cd tools/ingest && uv run python -m unittest discover -s tests -t .` → "OK" (no Windows, `python` pode ser o atalho da Store).
 5. `npx playwright test --trace off` (no PC: `npx playwright install chromium` uma vez). Cobre fluxos, axe em todas as páginas nos temas claro e escuro, 360 px sem rolagem horizontal, teclado e o bloqueio de Host (421).
 6. Se algo mudou em conteúdo, chame o reviewer-agent antes do commit (quem escreveu ≠ quem revisou).
 7. Registre em `docs/VALIDATION.md`: data, fase, comando, resultado resumido e estado (implementado / testado / parcial / planejado).
