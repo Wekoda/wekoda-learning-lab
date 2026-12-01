@@ -10,7 +10,15 @@ export const Id = z
 
 export const Discipline = z.enum(["physics", "german"]);
 export const Cefr = z.enum(["A1", "A2", "B1", "B2", "C1", "C2"]);
+/** Estado de validação de uma fonte. */
 export const ValidationStatus = z.enum(["draft", "in_review", "validated", "deprecated"]);
+/**
+ * Ciclo de vida de uma lição (docs/DATA_MODEL.md, "Ciclo de vida das lições").
+ * Só `published` entra no fluxo de aprendizagem (progresso, domínio, cartões, recomendações).
+ * `validated` e `published` exigem fontes `validated` (com direitos conferidos); ver load.ts.
+ */
+export const LessonStatus = z.enum(["draft", "in_review", "validated", "published", "archived"]);
+export type LessonStatus = z.infer<typeof LessonStatus>;
 export const UsageMode = z.enum(["embed", "quote", "link-only"]);
 
 /** Ficha pública de uma fonte (o texto integral fica só no knowledge.db). */
@@ -206,7 +214,7 @@ export const Lesson = z
     order: z.number().int().positive(),
     title: z.string().min(1),
     version: z.number().int().positive(),
-    status: ValidationStatus,
+    status: LessonStatus,
     level: z.union([Cefr, z.enum(["intro", "intermediate", "advanced"])]),
     estimatedMinutes: z.number().int().min(5).max(60),
     whyItMatters: z.string().min(1),

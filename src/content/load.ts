@@ -96,9 +96,10 @@ function crossCheck(c: Catalog): string[] {
       if (cardIds.has(k.id)) errors.push(`${l.id}: cartão repetido ${k.id}`);
       cardIds.add(k.id);
     }
-    if (l.status === "validated") {
-      const bad = l.sourceRefs.filter((r) => c.sources.find((s) => s.id === r.sourceId)?.validation !== "validated");
-      if (bad.length) errors.push(`${l.id}: lição validated usa fonte não validada (${bad.map((b) => b.sourceId).join(", ")})`);
+    if (l.status === "validated" || l.status === "published") {
+      // publicada exige o mesmo que validada: fontes da lição validated (o schema de Source exige rightsCheckedAt)
+      const bad = [...new Set(l.sourceRefs.map((r) => r.sourceId))].filter((id) => c.sources.find((s) => s.id === id)?.validation !== "validated");
+      if (bad.length) errors.push(`${l.id}: lição ${l.status} usa fonte não validada (${bad.join(", ")})`);
     }
   }
   return errors;
