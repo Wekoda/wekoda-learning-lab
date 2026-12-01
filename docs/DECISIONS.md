@@ -74,13 +74,14 @@ Formato: contexto → decisão → consequências. Status: `proposta`, `aceita`,
 **Decisão.** (1) Cada item de avaliação aceita uma resposta por dia; o app trava o item e mostra quando libera, e só tentativas com ≥ 1 dia da anterior contam. (2) Uma revisão "De novo" zera as revisões espaçadas anteriores do conceito. (3) As 2 revisões espaçadas exigidas precisam estar em sessões separadas por ≥ 20 h. Também: o tipo de tentativa é decidido no servidor, as alternativas são embaralhadas de forma estável por exercício, o jogo der/die/das não usa substantivos da avaliação e a retenção do Painel ignora os passos de aprendizagem do mesmo dia.
 **Consequências.** Dominar um conceito leva no mínimo dois dias com revisão. Limiares em `THRESHOLDS` (`src/learning/mastery.ts`) continuam hipóteses a calibrar na Fase 6.
 
-## ADR-0013 — Ingestão só de fontes com download oficial — proposta (2026-12-01, aguarda aprovação do Paulo no PR da Fase 5)
+## ADR-0013 — Ingestão só de fontes com download oficial — aceita (aprovada pelo Paulo em 2026-12-01)
 
 **Contexto.** A conferência de licenças da Fase 5 mostrou que os Termos do YouTube proíbem baixar conteúdo e acessar o serviço por meios automatizados sem permissão, e que o OpenStax é CC BY-NC-SA 4.0 e pede que o texto não alimente IA generativa. O Paulo escolheu "só downloads oficiais" e pediu o Coffee Break German como base.
 **Decisão.** Os adaptadores (`tools/ingest`, Python com uv e só biblioteca padrão) gravam evidência apenas de: arquivos do `<enclosure>` de feeds RSS oficiais, downloads oferecidos pelo próprio autor (ex.: MIT OCW), legendas/arquivos locais e texto do usuário. YouTube entra só como link ou player oficial, com metadados via oEmbed. O texto do OpenStax não entra no banco. A Watch roda sempre com `--engine local`.
 **Consequências.** Menos fontes de vídeo no começo; o Coffee Break German e o MIT OCW cobrem alemão e física. Liberar o YouTube exige nova decisão.
+**Condições do Paulo na aprovação.** Preservar rastreabilidade, licença e atribuição das fontes; Watch só com arquivos locais cujo processamento é autorizado; cache e prevenção de duplicidade; falhas de ingestão registradas sem interromper o pipeline.
 
-## ADR-0014 — Motor de aprendizagem: fila diária, ajustes e recomendações explicadas — proposta (2026-12-01, aguarda aprovação do Paulo no PR da Fase 6)
+## ADR-0014 — Motor de aprendizagem: fila diária, ajustes e recomendações explicadas — aceita (aprovada pelo Paulo em 2026-12-01)
 
 **Contexto.** A Fase 6 pede revisão espaçada, histórico de desempenho e recomendações a partir de resultados reais. O desenho pedagógico (§6, P4, P8, P9, §8) exige ciclo diário curto, intercalação, nenhuma métrica de exposição e critérios de sucesso medidos.
 **Decisão.**
@@ -91,8 +92,9 @@ Formato: contexto → decisão → consequências. Status: `proposta`, `aceita`,
 5. **Histórico** registra mudanças de estado em `mastery_event`; autoavaliação em `reflection` não é evidência de domínio.
 6. **Critérios do §8** calculados no app: retenção espaçada em 4 semanas × alvo, acerto de primeira na avaliação dos conceitos dominados (meta 70%), lições concluídas com autoavaliação.
 **Consequências.** Sem dependência nova. As regras são simples e testáveis; um otimizador de parâmetros do FSRS fica para depois de existir histórico suficiente (o `review_log` já guarda o necessário).
+**Condições do Paulo na aprovação.** Retenção inicial de 90%, ajustável; domínio só por evidência objetiva de desempenho; diferenciar memorização, compreensão e aplicação; recomendações explicáveis e baseadas em indicadores reais.
 
-## ADR-0015 — Endurecimento da Fase 7 (QA) — proposta (2026-12-01, aguarda aprovação do Paulo no PR da Fase 7)
+## ADR-0015 — Endurecimento da Fase 7 (QA) — aceita (aprovada pelo Paulo em 2026-12-01)
 
 **Contexto.** Cinco revisões independentes (segurança, arquitetura, pedagogia, acessibilidade, funcionalidade) apontaram riscos que não dependem de funcionalidade nova.
 **Decisão.**
@@ -103,4 +105,4 @@ Formato: contexto → decisão → consequências. Status: `proposta`, `aceita`,
 5. **Dias por calendário** (não por 24 h), para o horário de verão não deslocar as janelas.
 6. **Cartão de palavra**: a frente esconde o artigo (`___ Buch`) e o substantivo conta para o conceito "gênero e artigo definido".
 **Consequências.** Sem dependência nova. Abrir o app pelo IP da máquina (celular) passa a exigir `WEKODA_ALLOWED_HOSTS` e fica para a Fase 8, junto com autenticação.
-
+**Condições do Paulo na aprovação.** Acesso só por localhost nesta fase; consistência transacional entre respostas, progresso e domínio; proteção contra respostas e registros duplicados; persistência validada após reiniciar o app; arquitetura preparada para o acesso seguro pelo celular na Fase 8 sem retrabalho estrutural. Fase 8 só depois de a Fase 7 estar concluída e validada.
