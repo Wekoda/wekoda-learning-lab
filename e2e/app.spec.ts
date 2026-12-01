@@ -42,7 +42,7 @@ test("Painel novo: tudo zerado, sem progresso inventado", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toContainText(/Bom dia|Boa tarde|Boa noite/);
   await expect(page.locator(".today .big")).toHaveText("0");
-  await expect(page.getByText("0 de 9 conceitos dominados")).toBeVisible();
+  await expect(page.getByText("0 de 56 conceitos dominados")).toBeVisible();
   await expect(page.locator(".today").getByRole("link", { name: "Abrir a lição" })).toHaveAttribute("href", "/licao/movimento-uniformemente-variado"); // primeira lição da trilha
   // Sem resultados, as recomendações só apontam a próxima lição de cada laboratório.
   await expect(page.locator(".recs li")).toHaveCount(2);
