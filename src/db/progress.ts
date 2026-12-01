@@ -5,6 +5,7 @@
 import type { DatabaseSync } from "node:sqlite";
 import type { Card as ContentCard, Lesson } from "../content/schemas";
 import type { Catalog } from "../content/load";
+import { isPublished, learningScope, wordCardId } from "../content/lifecycle";
 import { assessmentLockedUntil, computeMastery, countedAssessment, type ConceptEvidence, type Mastery, type MasteryState } from "../learning/mastery";
 import { DEFAULT_RETENTION, newCardRow, RETENTION_RANGE, review, type CardRow } from "../learning/scheduler";
 import { migrate, openDb } from "./migrate";
@@ -15,6 +16,46 @@ type Context = "quick_check" | "practice" | "assessment" | "interleaved";
 const iso = (d: Date) => d.toISOString();
 const all = <T>(db: DatabaseSync, sql: string, ...p: (string | number | null)[]) => db.prepare(sql).all(...p) as T[];
 const one = <T>(db: DatabaseSync, sql: string, ...p: (string | number | null)[]) => db.prepare(sql).get(...p) as T | undefined;
+
+// ---------- Escopo de aprendizagem (só lições publicadas contam) ----------
+//
+// Tabelas temporárias (por conexão) preenchidas por registerCatalog a partir do catálogo:
+// só o que pertence a lições `published` entra. Toda consulta de domínio, fila, avaliação e indicador
+// filtra por elas. Dados antigos de lições não publicadas continuam no banco, só não contam.
+// Sem registerCatalog as tabelas existem vazias: nada conta (falha fechada).
+
+/** Tentativa de gravar evidência de lição não publicada. */
+export class NotPublishedError extends Error {
+  constructor(what: string) {
+    super(`Lição não publicada: nada é gravado (${what}).`);
+    this.name = "NotPublishedError";
+  }
+}
+
+export function ensureScope(db: DatabaseSync) {
+  db.exec(`CREATE TEMP TABLE IF NOT EXISTS concept_section (lesson_id TEXT NOT NULL, concept_id TEXT NOT NULL);
+    CREATE TEMP TABLE IF NOT EXISTS scope_lesson (id TEXT PRIMARY KEY);
+    CREATE TEMP TABLE IF NOT EXISTS scope_exercise (id TEXT PRIMARY KEY);
+    CREATE TEMP TABLE IF NOT EXISTS scope_card (id TEXT PRIMARY KEY);
+    CREATE TEMP TABLE IF NOT EXISTS scope_concept (id TEXT PRIMARY KEY);`);
+}
+
+const IN_EX = (col = "exercise_id") => `${col} IN (SELECT id FROM scope_exercise)`;
+const IN_CARD = (col = "card_id") => `${col} IN (SELECT id FROM scope_card)`;
+const IN_LESSON = (col = "lesson_id") => `${col} IN (SELECT id FROM scope_lesson)`;
+const IN_CONCEPT = (col = "concept_id") => `${col} IN (SELECT id FROM scope_concept)`;
+
+const inScope = (db: DatabaseSync, table: "scope_lesson" | "scope_exercise" | "scope_card", id: string) => {
+  ensureScope(db);
+  return !!one(db, `SELECT 1 FROM ${table} WHERE id = ?`, id);
+};
+export const lessonInScope = (db: DatabaseSync, id: string) => inScope(db, "scope_lesson", id);
+export const exerciseInScope = (db: DatabaseSync, id: string) => inScope(db, "scope_exercise", id);
+export const cardInScope = (db: DatabaseSync, id: string) => inScope(db, "scope_card", id);
+
+function assertPublished(db: DatabaseSync, lesson: Lesson, what: string) {
+  if (!isPublished(lesson) || !lessonInScope(db, lesson.id)) throw new NotPublishedError(what);
+}
 
 /** Banco único por processo (o Next reaproveita o módulo entre requisições). */
 export function getProgressDb(): DatabaseSync {
@@ -44,6 +85,7 @@ export function tx<T>(db: DatabaseSync, fn: () => T): T {
 // ---------- Exposição ----------
 
 export function recordView(db: DatabaseSync, lesson: Lesson, sectionId: string | null, now = new Date()) {
+  assertPublished(db, lesson, "a visualização");
   tx(db, () => recordViewTx(db, lesson, sectionId, now));
 }
 
@@ -70,6 +112,7 @@ export function recordAttempt(
   a: { exerciseId: string; conceptIds: string[]; context: Context; answer: unknown; correct: boolean; confidence: number | null; durationMs: number | null; contentVersion: number },
   now = new Date(),
 ): Record<string, Mastery> {
+  if (!exerciseInScope(db, a.exerciseId)) throw new NotPublishedError("a tentativa");
   return tx(db, () => {
   db.prepare(
     `INSERT INTO attempt(exercise_id, concept_ids, context, answer, correct, confidence, duration_ms, content_version, attempted_at)
@@ -85,7 +128,7 @@ export function recordAttempt(
 
 function assessmentAttempts(db: DatabaseSync, exerciseId: string) {
   return all<{ correct: number; attempted_at: string }>(
-    db, "SELECT correct, attempted_at FROM attempt WHERE exercise_id = ? AND context = 'assessment' ORDER BY attempted_at, id", exerciseId,
+    db, `SELECT correct, attempted_at FROM attempt WHERE exercise_id = ? AND context = 'assessment' AND ${IN_EX()} ORDER BY attempted_at, id`, exerciseId,
   ).map((r) => ({ exerciseId, correct: !!r.correct, at: r.attempted_at }));
 }
 
@@ -117,6 +160,7 @@ export function assessmentLocks(db: DatabaseSync, lesson: Lesson, now = new Date
 }
 
 export function completeLesson(db: DatabaseSync, lesson: Lesson, now = new Date()) {
+  assertPublished(db, lesson, "a conclusão");
   return tx(db, () => {
   db.prepare(
     `INSERT INTO lesson_progress(lesson_id, status, last_section_id, content_version, updated_at) VALUES (?, 'completed', NULL, ?, ?)
@@ -146,6 +190,7 @@ function insertCard(
 }
 
 export function addLessonCards(db: DatabaseSync, lesson: Lesson, now = new Date()): number {
+  assertPublished(db, lesson, "o cartão");
   const lang = lesson.discipline === "german" ? "de" : null;
   return lesson.cards.filter((k: ContentCard) =>
     insertCard(db, { id: k.id, kind: "lesson", discipline: lesson.discipline, lessonId: lesson.id, conceptIds: k.conceptIds, front: k.front, back: k.back, context: k.context, lang }, now),
@@ -153,6 +198,8 @@ export function addLessonCards(db: DatabaseSync, lesson: Lesson, now = new Date(
 }
 
 export type WordStatus = "new" | "learning" | "known" | "ignored";
+
+export { wordCardId };
 
 export function wordStatuses(db: DatabaseSync): Record<string, WordStatus> {
   return Object.fromEntries(all<{ lemma: string; status: WordStatus }>(db, "SELECT lemma, status FROM word_status").map((r) => [r.lemma, r.status]));
@@ -164,7 +211,9 @@ export function setWordStatus(
   w: { lemma: string; status: WordStatus; front: string; back: string; context: string; conceptIds?: string[] },
   now = new Date(),
 ) {
-  const cardId = `palavra-${w.lemma.toLocaleLowerCase("de-DE").replace(/[^a-z0-9äöüß]+/g, "-")}`;
+  const cardId = wordCardId(w.lemma);
+  // só palavras do vocabulário de lições publicadas
+  if (!cardInScope(db, cardId)) throw new NotPublishedError("a palavra");
   db.exec("BEGIN");
   try {
     if (w.status === "learning") {
@@ -188,7 +237,7 @@ export function dueCards(db: DatabaseSync, now = new Date(), limit = 50): DueCar
   return all<CardRow & { front: string; back: string; context: string; lang: string | null; discipline: Discipline; lesson_id: string | null; kind: "lesson" | "word" }>(
     db,
     `SELECT s.*, c.front, c.back, c.context, c.lang, c.discipline, c.lesson_id, c.kind FROM card_state s JOIN card c USING(card_id)
-     WHERE s.suspended = 0 AND s.due <= ? ORDER BY s.due LIMIT ?`,
+     WHERE s.suspended = 0 AND s.due <= ? AND ${IN_CARD()} ORDER BY s.due LIMIT ?`,
     iso(now), limit,
   ).map((r) => ({ cardId: r.card_id, front: r.front, back: r.back, context: r.context, lang: r.lang, discipline: r.discipline, group: r.lesson_id ?? "palavras", kind: r.kind, row: r }));
 }
@@ -198,6 +247,7 @@ export function reviewCard(db: DatabaseSync, cardId: string, rating: 1 | 2 | 3 |
     db, "SELECT s.*, c.created_at, c.concept_ids FROM card_state s JOIN card c USING(card_id) WHERE card_id = ?", cardId,
   );
   if (!row) throw new Error(`cartão inexistente: ${cardId}`);
+  if (!cardInScope(db, cardId)) throw new NotPublishedError("a revisão");
   const { next, elapsed } = review(row, rating, now, row.created_at, getSettings(db).desiredRetention);
   db.exec("BEGIN");
   try {
@@ -221,6 +271,7 @@ export function reviewCard(db: DatabaseSync, cardId: string, rating: 1 | 2 | 3 |
 // ---------- Domínio ----------
 
 function evidenceFor(db: DatabaseSync, conceptId: string): ConceptEvidence {
+  ensureScope(db);
   const like = `%"${conceptId}"%`;
   const viewed = !!one(
     db,
@@ -228,29 +279,47 @@ function evidenceFor(db: DatabaseSync, conceptId: string): ConceptEvidence {
     conceptId,
   );
   const attempts = all<{ exercise_id: string; context: Context; correct: number; attempted_at: string }>(
-    db, "SELECT exercise_id, context, correct, attempted_at FROM attempt WHERE concept_ids LIKE ?", like,
+    db, `SELECT exercise_id, context, correct, attempted_at FROM attempt WHERE concept_ids LIKE ? AND ${IN_EX()}`, like,
   ).map((a) => ({ exerciseId: a.exercise_id, context: a.context, correct: !!a.correct, at: a.attempted_at }));
   const reviews = all<{ rating: number; elapsed_days: number; reviewed_at: string }>(
-    db, "SELECT r.rating, r.elapsed_days, r.reviewed_at FROM review_log r JOIN card c USING(card_id) WHERE c.concept_ids LIKE ?", like,
+    db, `SELECT r.rating, r.elapsed_days, r.reviewed_at FROM review_log r JOIN card c USING(card_id) WHERE c.concept_ids LIKE ? AND ${IN_CARD()}`, like,
   ).map((r) => ({ rating: r.rating, elapsedDays: r.elapsed_days, at: r.reviewed_at }));
   return { viewed, attempts, reviews };
 }
 
-/** Tabela auxiliar (temporária por conexão) que liga lição → conceitos ensinados, usada para "exposto". */
-export function registerCatalog(db: DatabaseSync, catalog: Catalog) {
-  db.exec("CREATE TEMP TABLE IF NOT EXISTS concept_section (lesson_id TEXT NOT NULL, concept_id TEXT NOT NULL)");
-  db.exec("DELETE FROM concept_section");
-  const ins = db.prepare("INSERT INTO concept_section(lesson_id, concept_id) VALUES (?, ?)");
-  for (const l of catalog.lessons) for (const s of l.sections) ins.run(l.id, s.newConceptId);
+/**
+ * Prepara as tabelas temporárias (por conexão) a partir do catálogo: lição → conceitos ensinados (para "exposto")
+ * e o escopo de aprendizagem (só lições publicadas). Depois recalcula o domínio em cache dos conceitos que já
+ * têm estado, para evidência de lição não publicada sair do domínio sem apagar nada (sem registrar evento:
+ * é correção do cache, não mudança de desempenho).
+ */
+export function registerCatalog(db: DatabaseSync, catalog: Catalog, now = new Date()) {
+  ensureScope(db);
+  const scope = learningScope(catalog);
+  tx(db, () => {
+    for (const t of ["concept_section", "scope_lesson", "scope_exercise", "scope_card", "scope_concept"]) db.exec(`DELETE FROM ${t}`);
+    const ins = db.prepare("INSERT INTO concept_section(lesson_id, concept_id) VALUES (?, ?)");
+    for (const l of catalog.lessons.filter(isPublished)) for (const s of l.sections) ins.run(l.id, s.newConceptId);
+    const fill = (table: string, ids: string[]) => {
+      const st = db.prepare(`INSERT OR IGNORE INTO ${table}(id) VALUES (?)`);
+      for (const id of ids) st.run(id);
+    };
+    fill("scope_lesson", scope.lessons);
+    fill("scope_exercise", scope.exercises);
+    fill("scope_card", scope.cards);
+    fill("scope_concept", scope.concepts);
+    const cached = all<{ concept_id: string }>(db, "SELECT concept_id FROM concept_mastery").map((r) => r.concept_id);
+    refreshMastery(db, cached, now, { log: false });
+  });
 }
 
-export function refreshMastery(db: DatabaseSync, conceptIds: string[], now = new Date()): Record<string, Mastery> {
+export function refreshMastery(db: DatabaseSync, conceptIds: string[], now = new Date(), opts: { log?: boolean } = {}): Record<string, Mastery> {
   const out: Record<string, Mastery> = {};
-  db.exec("CREATE TEMP TABLE IF NOT EXISTS concept_section (lesson_id TEXT NOT NULL, concept_id TEXT NOT NULL)");
+  ensureScope(db);
   for (const id of new Set(conceptIds)) {
     const m = computeMastery(evidenceFor(db, id));
     const prev = one<{ state: MasteryState }>(db, "SELECT state FROM concept_mastery WHERE concept_id = ?", id)?.state ?? null;
-    if (prev !== m.state) {
+    if (prev !== m.state && opts.log !== false) {
       db.prepare("INSERT INTO mastery_event(concept_id, from_state, to_state, at) VALUES (?,?,?,?)").run(id, prev, m.state, iso(now));
     }
     db.prepare(
@@ -263,7 +332,8 @@ export function refreshMastery(db: DatabaseSync, conceptIds: string[], now = new
 }
 
 export function masteryStates(db: DatabaseSync): Record<string, MasteryState> {
-  return Object.fromEntries(all<{ concept_id: string; state: MasteryState }>(db, "SELECT concept_id, state FROM concept_mastery").map((r) => [r.concept_id, r.state]));
+  ensureScope(db);
+  return Object.fromEntries(all<{ concept_id: string; state: MasteryState }>(db, `SELECT concept_id, state FROM concept_mastery WHERE ${IN_CONCEPT()}`).map((r) => [r.concept_id, r.state]));
 }
 
 // ---------- Painel ----------
@@ -291,15 +361,16 @@ export type Dashboard = {
 };
 
 export function dashboard(db: DatabaseSync, now = new Date()): Dashboard {
+  ensureScope(db);
   const due = all<{ discipline: Discipline; n: number }>(
-    db, "SELECT c.discipline, COUNT(*) n FROM card_state s JOIN card c USING(card_id) WHERE s.suspended = 0 AND s.due <= ? GROUP BY c.discipline", iso(now),
+    db, `SELECT c.discipline, COUNT(*) n FROM card_state s JOIN card c USING(card_id) WHERE s.suspended = 0 AND s.due <= ? AND ${IN_CARD()} GROUP BY c.discipline`, iso(now),
   );
   const dueBy = (d: Discipline) => due.find((x) => x.discipline === d)?.n ?? 0;
 
   const today = localMidnight(now);
   const ms = (from: Date, to: Date) =>
-    (one<{ t: number }>(db, "SELECT COALESCE(SUM(duration_ms),0) t FROM attempt WHERE attempted_at >= ? AND attempted_at < ?", iso(from), iso(to))?.t ?? 0) +
-    (one<{ t: number }>(db, "SELECT COALESCE(SUM(duration_ms),0) t FROM review_log WHERE reviewed_at >= ? AND reviewed_at < ?", iso(from), iso(to))?.t ?? 0);
+    (one<{ t: number }>(db, `SELECT COALESCE(SUM(duration_ms),0) t FROM attempt WHERE attempted_at >= ? AND attempted_at < ? AND ${IN_EX()}`, iso(from), iso(to))?.t ?? 0) +
+    (one<{ t: number }>(db, `SELECT COALESCE(SUM(duration_ms),0) t FROM review_log WHERE reviewed_at >= ? AND reviewed_at < ? AND ${IN_CARD()}`, iso(from), iso(to))?.t ?? 0);
   const minutesToday = Math.round(ms(today, dayStart(today, 1)) / 60_000);
   const goal = { target: getSettings(db).minutesPerDay };
 
@@ -308,8 +379,8 @@ export function dashboard(db: DatabaseSync, now = new Date()): Dashboard {
     const start = dayStart(today, i - 6);
     const end = dayStart(today, i - 5);
     const studied =
-      !!one(db, "SELECT 1 FROM attempt WHERE attempted_at >= ? AND attempted_at < ? LIMIT 1", iso(start), iso(end)) ||
-      !!one(db, "SELECT 1 FROM review_log WHERE reviewed_at >= ? AND reviewed_at < ? LIMIT 1", iso(start), iso(end));
+      !!one(db, `SELECT 1 FROM attempt WHERE attempted_at >= ? AND attempted_at < ? AND ${IN_EX()} LIMIT 1`, iso(start), iso(end)) ||
+      !!one(db, `SELECT 1 FROM review_log WHERE reviewed_at >= ? AND reviewed_at < ? AND ${IN_CARD()} LIMIT 1`, iso(start), iso(end));
     return { label: i === 6 ? "Hoje" : names[start.getDay()], full: i === 6 ? "Hoje" : start.toLocaleDateString("pt-BR", { weekday: "long" }), studied, today: i === 6 };
   });
 
@@ -318,21 +389,21 @@ export function dashboard(db: DatabaseSync, now = new Date()): Dashboard {
     const start = dayStart(end, -7);
     const r = one<{ n: number; ok: number }>(
       // Só revisões espaçadas (≥ 1 dia): os passos de aprendizagem do mesmo dia inflariam a taxa.
-      db, "SELECT COUNT(*) n, COALESCE(SUM(rating >= 2),0) ok FROM review_log WHERE reviewed_at >= ? AND reviewed_at < ? AND elapsed_days >= 1", iso(start), iso(end),
+      db, `SELECT COUNT(*) n, COALESCE(SUM(rating >= 2),0) ok FROM review_log WHERE reviewed_at >= ? AND reviewed_at < ? AND elapsed_days >= 1 AND ${IN_CARD()}`, iso(start), iso(end),
     )!;
     return { week: `S${i + 1}`, rate: r.n ? r.ok / r.n : null, n: r.n };
   });
 
   const since = iso(new Date(now.getTime() - 14 * DAY));
   const counts = new Map<string, { errors: number; lapses: number; attempts: number }>();
-  for (const a of all<{ concept_ids: string; correct: number }>(db, "SELECT concept_ids, correct FROM attempt WHERE attempted_at >= ?", since)) {
+  for (const a of all<{ concept_ids: string; correct: number }>(db, `SELECT concept_ids, correct FROM attempt WHERE attempted_at >= ? AND ${IN_EX()}`, since)) {
     for (const c of JSON.parse(a.concept_ids) as string[]) {
       const x = counts.get(c) ?? { errors: 0, lapses: 0, attempts: 0 };
       x.attempts++; if (!a.correct) x.errors++;
       counts.set(c, x);
     }
   }
-  for (const r of all<{ concept_ids: string }>(db, "SELECT c.concept_ids FROM review_log r JOIN card c USING(card_id) WHERE r.rating = 1 AND r.reviewed_at >= ?", since)) {
+  for (const r of all<{ concept_ids: string }>(db, `SELECT c.concept_ids FROM review_log r JOIN card c USING(card_id) WHERE r.rating = 1 AND r.reviewed_at >= ? AND ${IN_CARD()}`, since)) {
     for (const c of JSON.parse(r.concept_ids) as string[]) {
       const x = counts.get(c) ?? { errors: 0, lapses: 0, attempts: 0 };
       x.lapses++;
@@ -346,7 +417,7 @@ export function dashboard(db: DatabaseSync, now = new Date()): Dashboard {
     .slice(0, 3);
 
   const last = one<{ lesson_id: string; last_section_id: string | null; status: string }>(
-    db, "SELECT lesson_id, last_section_id, status FROM lesson_progress ORDER BY updated_at DESC LIMIT 1",
+    db, `SELECT lesson_id, last_section_id, status FROM lesson_progress WHERE ${IN_LESSON()} ORDER BY updated_at DESC LIMIT 1`,
   );
 
   return {
@@ -361,7 +432,8 @@ export function dashboard(db: DatabaseSync, now = new Date()): Dashboard {
 }
 
 export function lessonStatuses(db: DatabaseSync): Record<string, string> {
-  return Object.fromEntries(all<{ lesson_id: string; status: string }>(db, "SELECT lesson_id, status FROM lesson_progress").map((r) => [r.lesson_id, r.status]));
+  ensureScope(db);
+  return Object.fromEntries(all<{ lesson_id: string; status: string }>(db, `SELECT lesson_id, status FROM lesson_progress WHERE ${IN_LESSON()}`).map((r) => [r.lesson_id, r.status]));
 }
 
 /** Data local AAAA-MM-DD (o app roda no PC do Paulo). */
@@ -418,7 +490,8 @@ export function saveSettings(db: DatabaseSync, s: Settings, now = new Date()) {
 }
 
 export function viewedSections(db: DatabaseSync, lessonId: string): string[] {
-  return all<{ section_id: string }>(db, "SELECT DISTINCT section_id FROM lesson_view WHERE lesson_id = ? AND section_id IS NOT NULL", lessonId).map((r) => r.section_id);
+  ensureScope(db);
+  return all<{ section_id: string }>(db, `SELECT DISTINCT section_id FROM lesson_view WHERE lesson_id = ? AND section_id IS NOT NULL AND ${IN_LESSON()}`, lessonId).map((r) => r.section_id);
 }
 
 // ---------- Fase 6: fila diária, histórico e evidência para recomendações ----------
@@ -426,7 +499,8 @@ export function viewedSections(db: DatabaseSync, lessonId: string): string[] {
 /** Cartões distintos revisados hoje (dia local). */
 export function reviewedToday(db: DatabaseSync, now = new Date()): number {
   const start = localMidnight(now);
-  return one<{ n: number }>(db, "SELECT COUNT(DISTINCT card_id) n FROM review_log WHERE reviewed_at >= ?", iso(start))?.n ?? 0;
+  ensureScope(db);
+  return one<{ n: number }>(db, `SELECT COUNT(DISTINCT card_id) n FROM review_log WHERE reviewed_at >= ? AND ${IN_CARD()}`, iso(start))?.n ?? 0;
 }
 
 /**
@@ -437,7 +511,7 @@ export function dailyQueue(db: DatabaseSync, now = new Date()): { cards: DueCard
   const cap = getSettings(db).reviewCap;
   const doneToday = reviewedToday(db, now);
   const all_ = dueCards(db, now, 500);
-  const dueTotal = one<{ n: number }>(db, "SELECT COUNT(*) n FROM card_state WHERE suspended = 0 AND due <= ?", iso(now))?.n ?? 0;
+  const dueTotal = one<{ n: number }>(db, `SELECT COUNT(*) n FROM card_state WHERE suspended = 0 AND due <= ? AND ${IN_CARD()}`, iso(now))?.n ?? 0;
   const room = Math.max(0, cap - doneToday);
   // cartões em aprendizagem/reaprendizagem (state 1 e 3) não esperam o dia seguinte: o limite vale só para revisões
   const learning = all_.filter((c) => c.row.state === 1 || c.row.state === 3);
@@ -475,6 +549,7 @@ export type ConceptStat = {
 /** Evidência por conceito: tudo e os últimos `days` dias. Só tentativas e revisões; ver/abrir não entra. */
 export function conceptStats(db: DatabaseSync, now = new Date(), days = 14): Map<string, ConceptStat> {
   const since = iso(new Date(now.getTime() - days * DAY));
+  ensureScope(db);
   const m = new Map<string, ConceptStat>();
   const get = (c: string) => {
     let s = m.get(c);
@@ -482,7 +557,7 @@ export function conceptStats(db: DatabaseSync, now = new Date(), days = 14): Map
     return s;
   };
   for (const a of all<{ concept_ids: string; correct: number; confidence: number | null; attempted_at: string }>(
-    db, "SELECT concept_ids, correct, confidence, attempted_at FROM attempt")) {
+    db, `SELECT concept_ids, correct, confidence, attempted_at FROM attempt WHERE ${IN_EX()}`)) {
     for (const c of JSON.parse(a.concept_ids) as string[]) {
       const s = get(c);
       s.attempts++; s.correct += a.correct;
@@ -494,7 +569,7 @@ export function conceptStats(db: DatabaseSync, now = new Date(), days = 14): Map
     }
   }
   for (const r of all<{ concept_ids: string; rating: number; reviewed_at: string }>(
-    db, "SELECT c.concept_ids, r.rating, r.reviewed_at FROM review_log r JOIN card c USING(card_id)")) {
+    db, `SELECT c.concept_ids, r.rating, r.reviewed_at FROM review_log r JOIN card c USING(card_id) WHERE ${IN_CARD()}`)) {
     for (const c of JSON.parse(r.concept_ids) as string[]) {
       const s = get(c);
       s.reviews++;
@@ -508,8 +583,9 @@ export function conceptStats(db: DatabaseSync, now = new Date(), days = 14): Map
 /** Última tentativa e contagem por exercício (para escolher a prática intercalada). */
 export function exerciseHistory(db: DatabaseSync): Map<string, { n: number; lastCorrect: boolean; lastAt: string }> {
   const m = new Map<string, { n: number; lastCorrect: boolean; lastAt: string }>();
+  ensureScope(db);
   for (const r of all<{ exercise_id: string; n: number; last_at: string }>(
-    db, "SELECT exercise_id, COUNT(*) n, MAX(attempted_at) last_at FROM attempt GROUP BY exercise_id")) {
+    db, `SELECT exercise_id, COUNT(*) n, MAX(attempted_at) last_at FROM attempt WHERE ${IN_EX()} GROUP BY exercise_id`)) {
     const last = one<{ correct: number }>(db, "SELECT correct FROM attempt WHERE exercise_id = ? ORDER BY attempted_at DESC, id DESC LIMIT 1", r.exercise_id);
     m.set(r.exercise_id, { n: r.n, lastCorrect: !!last?.correct, lastAt: r.last_at });
   }
@@ -517,17 +593,18 @@ export function exerciseHistory(db: DatabaseSync): Map<string, { n: number; last
 }
 
 export function masteryDetails(db: DatabaseSync, conceptIds: string[]): Record<string, Mastery> {
-  db.exec("CREATE TEMP TABLE IF NOT EXISTS concept_section (lesson_id TEXT NOT NULL, concept_id TEXT NOT NULL)");
+  ensureScope(db);
   return Object.fromEntries(conceptIds.map((id) => [id, computeMastery(evidenceFor(db, id))]));
 }
 
 /** Conceitos que chegaram a dominado/retido nos últimos 7 dias (meta semanal de conceitos). */
 export function masteredLast7Days(db: DatabaseSync, now = new Date()): string[] {
   const since = iso(dayStart(now, -6));
+  ensureScope(db);
   return all<{ concept_id: string }>(
     db,
     `SELECT DISTINCT concept_id FROM mastery_event
-     WHERE at >= ? AND to_state IN ('mastered','retained') AND (from_state IS NULL OR from_state NOT IN ('mastered','retained'))`,
+     WHERE at >= ? AND to_state IN ('mastered','retained') AND (from_state IS NULL OR from_state NOT IN ('mastered','retained')) AND ${IN_CONCEPT()}`,
     since,
   ).map((r) => r.concept_id);
 }
@@ -543,6 +620,7 @@ export type History = {
 /** Histórico de desempenho. `discOf` liga conceito → disciplina (vem do catálogo). */
 export function history(db: DatabaseSync, discOf: (conceptId: string) => Discipline | undefined, now = new Date()): History {
   const today = localMidnight(now);
+  ensureScope(db);
   const days = Array.from({ length: 30 }, (_, i) => {
     const d = dayStart(today, i - 29);
     return { date: localDate(d), label: d.toLocaleDateString("pt-BR", { day: "numeric", month: "numeric" }), physics: 0, german: 0, start: d.getTime() };
@@ -554,13 +632,13 @@ export function history(db: DatabaseSync, discOf: (conceptId: string) => Discipl
   };
   const since30 = iso(new Date(days[0].start));
   for (const a of all<{ concept_ids: string; duration_ms: number | null; attempted_at: string }>(
-    db, "SELECT concept_ids, duration_ms, attempted_at FROM attempt WHERE attempted_at >= ?", since30)) {
+    db, `SELECT concept_ids, duration_ms, attempted_at FROM attempt WHERE attempted_at >= ? AND ${IN_EX()}`, since30)) {
     const i = dayIdx(a.attempted_at);
     const disc = discOf((JSON.parse(a.concept_ids) as string[])[0]);
     if (i >= 0 && disc) days[i][disc] += (a.duration_ms ?? 0) / 60_000;
   }
   for (const r of all<{ discipline: Discipline; duration_ms: number | null; reviewed_at: string }>(
-    db, "SELECT c.discipline, r.duration_ms, r.reviewed_at FROM review_log r JOIN card c USING(card_id) WHERE r.reviewed_at >= ?", since30)) {
+    db, `SELECT c.discipline, r.duration_ms, r.reviewed_at FROM review_log r JOIN card c USING(card_id) WHERE r.reviewed_at >= ? AND ${IN_CARD()}`, since30)) {
     const i = dayIdx(r.reviewed_at);
     if (i >= 0) days[i][r.discipline] += (r.duration_ms ?? 0) / 60_000;
   }
@@ -570,7 +648,7 @@ export function history(db: DatabaseSync, discOf: (conceptId: string) => Discipl
     const start = dayStart(end, -7);
     const w = { week: `S${i + 1}`, physics: { n: 0, ok: 0 }, german: { n: 0, ok: 0 } };
     for (const a of all<{ concept_ids: string; correct: number }>(
-      db, "SELECT concept_ids, correct FROM attempt WHERE attempted_at >= ? AND attempted_at < ?", iso(start), iso(end))) {
+      db, `SELECT concept_ids, correct FROM attempt WHERE attempted_at >= ? AND attempted_at < ? AND ${IN_EX()}`, iso(start), iso(end))) {
       const disc = discOf((JSON.parse(a.concept_ids) as string[])[0]);
       if (disc) { w[disc].n++; w[disc].ok += a.correct; }
     }
@@ -578,12 +656,12 @@ export function history(db: DatabaseSync, discOf: (conceptId: string) => Discipl
   });
 
   const calibration = [1, 2, 3, 4].map((c) => {
-    const r = one<{ n: number; ok: number }>(db, "SELECT COUNT(*) n, COALESCE(SUM(correct),0) ok FROM attempt WHERE confidence = ?", c)!;
+    const r = one<{ n: number; ok: number }>(db, `SELECT COUNT(*) n, COALESCE(SUM(correct),0) ok FROM attempt WHERE confidence = ? AND ${IN_EX()}`, c)!;
     return { confidence: c, n: r.n, ok: r.ok };
   });
 
   const events = all<{ concept_id: string; from_state: string | null; to_state: string; at: string }>(
-    db, "SELECT concept_id, from_state, to_state, at FROM mastery_event ORDER BY at DESC, id DESC LIMIT 30",
+    db, `SELECT concept_id, from_state, to_state, at FROM mastery_event WHERE ${IN_CONCEPT()} ORDER BY at DESC, id DESC LIMIT 30`,
   ).map((e) => ({ conceptId: e.concept_id, from: e.from_state, to: e.to_state, at: e.at }));
 
   return { days: days.map(({ start: _s, ...d }) => ({ ...d, physics: Math.round(d.physics), german: Math.round(d.german) })), weeks, calibration, retention: dashboard(db, now).retention, events };
@@ -597,21 +675,22 @@ export function history(db: DatabaseSync, discOf: (conceptId: string) => Discipl
  */
 export function designCriteria(db: DatabaseSync, masteredConcepts: string[], now = new Date()) {
   const since = iso(new Date(now.getTime() - 28 * DAY));
+  ensureScope(db);
   const ret = one<{ n: number; ok: number }>(
-    db, "SELECT COUNT(*) n, COALESCE(SUM(rating >= 2),0) ok FROM review_log WHERE reviewed_at >= ? AND elapsed_days >= 1", since)!;
+    db, `SELECT COUNT(*) n, COALESCE(SUM(rating >= 2),0) ok FROM review_log WHERE reviewed_at >= ? AND elapsed_days >= 1 AND ${IN_CARD()}`, since)!;
   let n = 0, ok = 0;
   for (const c of masteredConcepts) {
     const firsts = all<{ correct: number }>(
       db,
       `SELECT a.correct FROM attempt a
-       WHERE a.context = 'assessment' AND a.concept_ids LIKE ?
+       WHERE a.context = 'assessment' AND a.concept_ids LIKE ? AND ${IN_EX("a.exercise_id")}
          AND a.id = (SELECT MIN(b.id) FROM attempt b WHERE b.exercise_id = a.exercise_id AND b.context = 'assessment')`,
       `%"${c}"%`,
     );
     n += firsts.length; ok += firsts.reduce((s, r) => s + r.correct, 0);
   }
-  const completed = one<{ n: number }>(db, "SELECT COUNT(*) n FROM lesson_progress WHERE status = 'completed'")!.n;
-  const reflected = one<{ n: number }>(db, "SELECT COUNT(DISTINCT lesson_id) n FROM reflection")!.n;
+  const completed = one<{ n: number }>(db, `SELECT COUNT(*) n FROM lesson_progress WHERE status = 'completed' AND ${IN_LESSON()}`)!.n;
+  const reflected = one<{ n: number }>(db, `SELECT COUNT(DISTINCT lesson_id) n FROM reflection WHERE ${IN_LESSON()}`)!.n;
   return {
     retention: { n: ret.n, rate: ret.n ? ret.ok / ret.n : null, target: getSettings(db).desiredRetention },
     unseenAssessment: { n, rate: n ? ok / n : null, target: 0.7 },
@@ -620,13 +699,17 @@ export function designCriteria(db: DatabaseSync, masteredConcepts: string[], now
 }
 
 export function saveReflection(db: DatabaseSync, lessonId: string, text: string, selfRating: 1 | 2 | 3, now = new Date()) {
+  if (!lessonInScope(db, lessonId)) throw new NotPublishedError("a autoavaliação");
   db.prepare("INSERT INTO reflection(lesson_id, text, self_rating, created_at) VALUES (?,?,?,?)").run(lessonId, text, selfRating, iso(now));
 }
 
 export function reflections(db: DatabaseSync, lessonId?: string) {
+  ensureScope(db);
   return all<{ lesson_id: string; text: string; self_rating: number; created_at: string }>(
     db,
-    lessonId ? "SELECT lesson_id, text, self_rating, created_at FROM reflection WHERE lesson_id = ? ORDER BY created_at DESC" : "SELECT lesson_id, text, self_rating, created_at FROM reflection ORDER BY created_at DESC LIMIT 20",
+    lessonId
+      ? `SELECT lesson_id, text, self_rating, created_at FROM reflection WHERE lesson_id = ? AND ${IN_LESSON()} ORDER BY created_at DESC`
+      : `SELECT lesson_id, text, self_rating, created_at FROM reflection WHERE ${IN_LESSON()} ORDER BY created_at DESC LIMIT 20`,
     ...(lessonId ? [lessonId] : []),
   );
 }

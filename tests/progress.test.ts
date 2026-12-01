@@ -1,13 +1,16 @@
 import { describe, expect, it, beforeEach } from "vitest";
 import { DatabaseSync } from "node:sqlite";
 import { migrate } from "../src/db/migrate";
+import { asPublished } from "./helpers";
 import { articleGameNouns, loadCatalog } from "../src/content/load";
 import {
   recordView, recordAttempt, registerCatalog, masteryStates, completeLesson, dueCards, reviewCard,
   setWordStatus, dashboard, assessmentResult, assessmentLocks,
 } from "../src/db/progress";
 
-const { catalog, errors } = loadCatalog();
+const loaded = loadCatalog();
+const errors = loaded.errors;
+const catalog = asPublished(loaded.catalog); // cópia de teste: lições tratadas como publicadas
 const physics = catalog.lessons.find((l) => l.id === "lancamento-obliquo")!;
 let db: DatabaseSync;
 const t0 = new Date("2026-12-01T15:00:00Z");
