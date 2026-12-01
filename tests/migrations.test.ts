@@ -5,7 +5,7 @@ import { migrate } from "../src/db/migrate";
 describe("knowledge.db", () => {
   it("aplica migrações uma única vez", () => {
     const db = new DatabaseSync(":memory:");
-    expect(migrate(db, "knowledge")).toEqual(["0001_init.sql"]);
+    expect(migrate(db, "knowledge")).toEqual(["0001_init.sql", "0002_pdf_transcricao.sql"]);
     expect(migrate(db, "knowledge")).toEqual([]);
   });
 

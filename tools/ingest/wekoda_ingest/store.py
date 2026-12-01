@@ -94,8 +94,72 @@ def upsert_source(db: sqlite3.Connection, s: Source) -> None:
     )
 
 
-def replace_segments(db: sqlite3.Connection, source_id: str, segments: list[Segment], *, provenance_prefix: str | None = None) -> dict:
-    """Grava os segmentos de uma passada. Reingerir a mesma proveniência substitui a anterior (idempotente)."""
+
+
+def source_row(db: sqlite3.Connection, source_id: str) -> dict | None:
+    r = db.execute("SELECT * FROM source WHERE id = ?", (source_id,)).fetchone()
+    return dict(r) if r else None
+
+
+def attribution(src: dict) -> str:
+    """Atribuição legível: "Título — Autor (URL)"."""
+    who = f" — {src['author']}" if src.get("author") else ""
+    return f"{src['title']}{who} ({src['url']})"
+
+
+def require_authorized(db: sqlite3.Connection, source_id: str) -> dict:
+    """Fonte registrada e com direitos conferidos (rights_checked_at). Exigido antes de baixar ou transcrever."""
+    src = source_row(db, source_id)
+    if not src:
+        raise PermissionError(f"fonte não registrada: {source_id} (rode register antes)")
+    if not src.get("rights_checked_at"):
+        raise PermissionError(f"fonte {source_id} sem direitos conferidos (rightsCheckedAt): leia os termos antes de ingerir")
+    return src
+
+
+def start_run(db: sqlite3.Connection, adapter: str, *, source_id: str | None = None, input_ref: str | None = None,
+              content_sha256: str | None = None, tool_version: str | None = None, model: str | None = None,
+              device: str | None = None, compute_type: str | None = None, stage: str | None = None) -> int:
+    """Abre uma execução ('running'), com cópia da licença e da atribuição da fonte neste momento."""
+    src = source_row(db, source_id) if source_id else None
+    cur = db.execute(
+        """INSERT INTO ingestion_run(source_id, adapter, tool_version, status, stage, input_ref, content_sha256, license,
+                                     attribution, model, device, compute_type, started_at) VALUES (?,?,?,'running',?,?,?,?,?,?,?,?,?)""",
+        (source_id if src else None, adapter, tool_version, stage, input_ref, content_sha256,
+         src["license"] if src else None, attribution(src) if src else None, model, device, compute_type, now_iso()))
+    return cur.lastrowid
+
+
+def update_run(db: sqlite3.Connection, run_id: int, **cols) -> None:
+    allowed = {"stage", "content_sha256", "tool_version", "model", "device", "compute_type", "input_ref"}
+    cols = {k: v for k, v in cols.items() if k in allowed}
+    if cols:
+        db.execute(f"UPDATE ingestion_run SET {', '.join(f'{k} = ?' for k in cols)} WHERE id = ?", (*cols.values(), run_id))
+
+
+def finish_run(db: sqlite3.Connection, run_id: int, status: str, message: str = "", *, stage: str | None = None,
+               meta: dict | None = None) -> None:
+    db.execute(
+        """UPDATE ingestion_run SET status = ?, message = ?, stage = COALESCE(?, stage),
+             meta_json = COALESCE(?, meta_json), finished_at = ? WHERE id = ?""",
+        (status, message[:2000], stage, json.dumps(meta, ensure_ascii=False) if meta is not None else None, now_iso(), run_id))
+
+
+def log_run(db: sqlite3.Connection, source_id: str | None, adapter: str, status: str, message: str, started: str | None = None,
+            tool_version: str | None = None, *, stage: str | None = None, input_ref: str | None = None, **kw) -> int:
+    """Registra uma execução já terminada (atalho para start_run + finish_run)."""
+    rid = start_run(db, adapter, source_id=source_id, input_ref=input_ref, tool_version=tool_version, stage=stage,
+                    **{k: kw[k] for k in ("content_sha256", "model", "device", "compute_type") if k in kw})
+    if started:
+        db.execute("UPDATE ingestion_run SET started_at = ? WHERE id = ?", (started, rid))
+    finish_run(db, rid, status, message, meta=kw.get("meta"))
+    return rid
+
+
+def replace_segments(db: sqlite3.Connection, source_id: str, segments: list[Segment], *, provenance_prefix: str | None = None,
+                     run_id: int | None = None) -> dict:
+    """Grava os segmentos de uma passada. Reingerir a mesma proveniência substitui a anterior (idempotente).
+    `run_id` liga cada segmento à execução (e por ela à licença, atribuição e configuração usadas)."""
     if not segments:
         # nada novo: não apaga a evidência que já existe
         raise ValueError("nenhum segmento produzido; a evidência anterior foi mantida")
@@ -113,8 +177,8 @@ def replace_segments(db: sqlite3.Connection, source_id: str, segments: list[Segm
             db.execute("DELETE FROM segment WHERE source_id = ? AND provenance = ?", (source_id, p))
         for s in segments:
             cur = db.execute(
-                "INSERT INTO segment(source_id, kind, start_s, end_s, page, text, provenance) VALUES (?,?,?,?,?,?,?)",
-                (source_id, s.kind, s.start_s, s.end_s, s.page, s.text, s.provenance),
+                "INSERT INTO segment(source_id, kind, start_s, end_s, page, text, provenance, run_id) VALUES (?,?,?,?,?,?,?,?)",
+                (source_id, s.kind, s.start_s, s.end_s, s.page, s.text, s.provenance, run_id),
             )
             hit = suspicious(s.text)
             if hit:
@@ -127,12 +191,102 @@ def replace_segments(db: sqlite3.Connection, source_id: str, segments: list[Segm
     return {"segments": len(segments), "injection_flags": flags}
 
 
-def log_run(db: sqlite3.Connection, source_id: str, adapter: str, status: str, message: str, started: str, tool_version: str | None = None) -> None:
-    db.execute(
-        "INSERT INTO ingestion_run(source_id, adapter, tool_version, status, message, started_at, finished_at) VALUES (?,?,?,?,?,?,?)",
-        (source_id, adapter, tool_version, status, message[:2000], started, now_iso()),
-    )
+def record_pages(db: sqlite3.Connection, source_id: str, provenance: str, pages: list[dict]) -> None:
+    """Estado de cada página do PDF (text / needs_ocr / blank). Substitui o registro anterior da mesma proveniência."""
+    db.execute("BEGIN")
+    try:
+        db.execute("DELETE FROM document_page WHERE source_id = ? AND provenance = ?", (source_id, provenance))
+        db.executemany(
+            "INSERT INTO document_page(source_id, provenance, page, label, status, chars, extractor) VALUES (?,?,?,?,?,?,?)",
+            [(source_id, provenance, p["page"], p.get("label"), p["status"], p["chars"], p["extractor"]) for p in pages])
+        db.execute("COMMIT")
+    except Exception:
+        db.execute("ROLLBACK")
+        raise
 
+
+def pages_needing_ocr(db: sqlite3.Connection, source_id: str | None = None) -> list[dict]:
+    sql = "SELECT source_id, provenance, page, label, chars FROM document_page WHERE status = 'needs_ocr'"
+    args: tuple = ()
+    if source_id:
+        sql += " AND source_id = ?"
+        args = (source_id,)
+    return [dict(r) for r in db.execute(sql + " ORDER BY source_id, page", args)]
+
+
+def has_segments(db: sqlite3.Connection, source_id: str, provenance: str) -> int:
+    return db.execute("SELECT COUNT(*) FROM segment WHERE source_id = ? AND provenance = ?", (source_id, provenance)).fetchone()[0]
+
+
+# ------------------------------------------------------------------ duplicidade e cache ------------------------------
+
+def find_item(db: sqlite3.Connection, item_key: str, variants: list[str]) -> dict | None:
+    """Item já ingerido (mesma chave de conteúdo e uma das variantes) cujos segmentos ainda estão no banco."""
+    for v in variants:
+        r = db.execute("SELECT * FROM ingested_item WHERE item_key = ? AND variant = ?", (item_key, v)).fetchone()
+        if r and has_segments(db, r["source_id"], r["provenance"]):
+            return dict(r)
+    return None
+
+
+def record_item(db: sqlite3.Connection, *, item_key: str, variant: str, source_id: str, provenance: str, adapter: str,
+                input_ref: str | None = None, run_id: int | None = None) -> None:
+    db.execute(
+        """INSERT INTO ingested_item(item_key, variant, source_id, provenance, adapter, input_ref, run_id) VALUES (?,?,?,?,?,?,?)
+           ON CONFLICT(item_key, variant) DO UPDATE SET source_id=excluded.source_id, provenance=excluded.provenance,
+             adapter=excluded.adapter, input_ref=excluded.input_ref, run_id=excluded.run_id, created_at=excluded.created_at""",
+        (item_key, variant, source_id, provenance, adapter, input_ref, run_id))
+
+
+def find_transcription(db: sqlite3.Connection, media_sha256: str, model: str, language: str,
+                       clip_start: str = "", clip_end: str = "") -> list[dict]:
+    """Transcrições já gravadas para a mesma chave de cache cujos segmentos ainda estão no banco."""
+    rows = db.execute(
+        """SELECT * FROM transcription WHERE media_sha256 = ? AND model = ? AND language = ? AND clip_start = ? AND clip_end = ?
+           ORDER BY id DESC""", (media_sha256, model, language, clip_start or "", clip_end or "")).fetchall()
+    return [dict(r) for r in rows if has_segments(db, r["source_id"], r["provenance"])]
+
+
+def record_transcription(db: sqlite3.Connection, *, source_id: str, provenance: str, media_sha256: str, media_bytes: int | None,
+                         model: str, language: str, clip_start: str = "", clip_end: str = "", device: str | None = None,
+                         compute_type: str | None = None, engine: str, segments: int, wall_s: float | None = None,
+                         run_id: int | None = None) -> None:
+    """Registra a transcrição gerada (sempre kind='asr'). Outra transcrição com a mesma (fonte, proveniência)
+    teve os segmentos substituídos agora, então seu registro de cache sai."""
+    db.execute("BEGIN")
+    try:
+        db.execute("DELETE FROM transcription WHERE source_id = ? AND provenance = ?", (source_id, provenance))
+        db.execute(
+            """DELETE FROM transcription WHERE media_sha256 = ? AND model = ? AND language = ? AND clip_start = ? AND clip_end = ?
+               AND source_id = ?""", (media_sha256, model, language, clip_start or "", clip_end or "", source_id))
+        db.execute(
+            """INSERT INTO transcription(source_id, provenance, run_id, media_sha256, media_bytes, model, language, clip_start,
+                                         clip_end, device, compute_type, engine, kind, segments, wall_s)
+               VALUES (?,?,?,?,?,?,?,?,?,?,?,?,'asr',?,?)""",
+            (source_id, provenance, run_id, media_sha256, media_bytes, model, language, clip_start or "", clip_end or "",
+             device, compute_type, engine, segments, wall_s))
+        db.execute("COMMIT")
+    except Exception:
+        db.execute("ROLLBACK")
+        raise
+
+
+def load_segments(db: sqlite3.Connection, source_id: str, provenance: str) -> list[Segment]:
+    return [Segment(kind=r["kind"], text=r["text"], provenance=r["provenance"], start_s=r["start_s"], end_s=r["end_s"], page=r["page"])
+            for r in db.execute("SELECT * FROM segment WHERE source_id = ? AND provenance = ? ORDER BY start_s, page, id",
+                                (source_id, provenance))]
+
+
+def segment_trace(db: sqlite3.Connection, segment_id: int) -> dict | None:
+    """Rastreabilidade de um segmento: fonte, licença/atribuição atuais e as da execução que o gravou."""
+    r = db.execute(
+        """SELECT s.id, s.source_id, s.kind, s.provenance, s.start_s, s.end_s, s.page,
+                  src.url, src.title, src.author, src.license, src.usage_mode, src.rights_checked_at,
+                  r.id AS run_id, r.adapter, r.input_ref, r.content_sha256, r.license AS run_license, r.attribution AS run_attribution,
+                  r.model, r.device, r.compute_type, r.started_at
+           FROM segment s JOIN source src ON src.id = s.source_id LEFT JOIN ingestion_run r ON r.id = s.run_id
+           WHERE s.id = ?""", (segment_id,)).fetchone()
+    return dict(r) if r else None
 
 def add_note(db: sqlite3.Connection, source_id: str, kind: str, text: str, author: str, concept_id: str | None = None, segment_id: int | None = None) -> int:
     cur = db.execute(
@@ -171,6 +325,8 @@ def stats(db: sqlite3.Connection) -> dict:
         "segments": q("SELECT COUNT(*) FROM segment"),
         "chars": q("SELECT COALESCE(SUM(LENGTH(text)),0) FROM segment"),
         "injection_flags": q("SELECT COUNT(*) FROM injection_flag"),
+        "transcriptions": q("SELECT COUNT(*) FROM transcription"),
+        "pdf_pages_needing_ocr": q("SELECT COUNT(*) FROM document_page WHERE status = 'needs_ocr'"),
         "runs": {r[0]: r[1] for r in db.execute("SELECT status, COUNT(*) FROM ingestion_run GROUP BY status")},
         "by_source": [dict(r) for r in db.execute(
             "SELECT source_id, kind, provenance, COUNT(*) n FROM segment GROUP BY source_id, kind, provenance ORDER BY source_id")],
