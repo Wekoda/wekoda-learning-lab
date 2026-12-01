@@ -937,13 +937,13 @@
             "mruv"
           ],
           "level": "transfer",
-          "prompt": "Um carro anda de ré (para trás) e está ganhando velocidade. Como são os sentidos da velocidade e da aceleração dele?",
+          "prompt": "Um carro anda de ré e está ganhando velocidade. Como são os sentidos da velocidade e da aceleração dele?",
           "options": [
             {
               "id": "a",
               "text": "As duas para trás",
               "correct": true,
-              "feedback": "Isso: a velocidade aponta para onde o carro vai (para trás). Como a velocidade está aumentando, a aceleração tem o mesmo sentido dela."
+              "feedback": "Isso: de ré, o carro se desloca para trás, e a velocidade aponta para onde ele se desloca. Como a velocidade está aumentando, a aceleração tem o mesmo sentido dela."
             },
             {
               "id": "b",
@@ -954,9 +954,9 @@
             },
             {
               "id": "c",
-              "text": "Velocidade para frente e aceleração para trás, porque a frente do carro aponta para frente",
+              "text": "As duas para frente, porque a frente do carro aponta para frente e ele está acelerando",
               "correct": false,
-              "feedback": "O sentido da velocidade é o sentido em que o carro se desloca, não para onde a frente dele aponta. Andando de ré, ele se desloca para trás.",
+              "feedback": "O sentido da velocidade é o sentido em que o carro se desloca, não para onde a frente dele aponta: de ré, ele se desloca para trás. E, como a velocidade está aumentando, a aceleração tem o mesmo sentido dela: também para trás.",
               "misconception": "confundir a orientação do veículo com o sentido da velocidade"
             }
           ]
