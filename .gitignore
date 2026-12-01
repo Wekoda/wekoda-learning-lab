@@ -17,6 +17,20 @@ runs/
 *.m4a
 *.mp3
 *.wav
+*.ogg
+*.opus
+*.flac
+*.aac
+*.mkv
+*.m4v
+*.mov
+*.vtt
+*.srt
+*.pdf
+*.sqlite
+# fixtures pequenas e escritas pelo projeto
+!tools/ingest/tests/fixtures/*.vtt
+!tools/ingest/tests/fixtures/*.srt
 .e2e-data/
 next-env.d.ts
 *.tsbuildinfo
