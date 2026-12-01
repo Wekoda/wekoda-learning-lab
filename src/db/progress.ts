@@ -260,8 +260,15 @@ export type WordStatus = "new" | "learning" | "known" | "ignored";
 
 export { wordCardId };
 
+/** Estados das palavras do leitor, só de lemas do vocabulário de lições publicadas (o cartão da palavra está no escopo). */
 export function wordStatuses(db: DatabaseSync): Record<string, WordStatus> {
-  return Object.fromEntries(all<{ lemma: string; status: WordStatus }>(db, "SELECT lemma, status FROM word_status").map((r) => [r.lemma, r.status]));
+  ensureScope(db);
+  const scoped = new Set(all<{ id: string }>(db, "SELECT id FROM scope_card").map((r) => r.id));
+  return Object.fromEntries(
+    all<{ lemma: string; status: WordStatus }>(db, "SELECT lemma, status FROM word_status")
+      .filter((r) => scoped.has(wordCardId(r.lemma)))
+      .map((r) => [r.lemma, r.status]),
+  );
 }
 
 /** Marca uma palavra. "Aprendendo" cria (ou reativa) um cartão com a frase de contexto. */

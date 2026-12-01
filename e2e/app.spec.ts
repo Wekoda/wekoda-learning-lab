@@ -214,6 +214,9 @@ test("Modo prévia (WEKODA_DEV_MODE=1): lição inteira, exercício corrigido e 
   await expect(ex(page, "ql-qc-velocidade-3s").locator(".feedback.ok")).toBeVisible();
   await expect(ex(page, "ql-qc-velocidade-3s").locator(".mastery-note")).toHaveText("Modo prévia: resposta corrigida, nada foi gravado.");
   await expect(page.getByRole("button", { name: "Concluir lição e criar cartões de revisão" })).toHaveCount(0);
+  // avaliação oculta na prévia: só a contagem e o aviso, nenhum item (o gabarito estragaria a avaliação real)
+  await expect(page.getByText("Avaliação oculta na prévia para não estragar a avaliação real.")).toBeVisible();
+  await expect(page.locator("#avaliacao form.exercise")).toHaveCount(0);
   await page.reload();
   for (const t of ["attempt", "lesson_view", "lesson_progress", "concept_mastery", "card"]) {
     expect(rows(".e2e-data/dev/progress.db", `SELECT COUNT(*) n FROM ${t}`), t).toBe(0);

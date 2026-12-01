@@ -201,11 +201,19 @@ export default async function LessonPage({ params }: Props) {
 
           <section className="panel assessment" id="avaliacao" aria-labelledby="h-aval">
             <h2 id="h-aval" className="h-card">Avaliação de domínio</h2>
-            <p className="muted">Situações novas sobre os mesmos conceitos. Cada item aceita uma resposta por dia e vale a última; a meta é 80% ou mais em cada conceito.</p>
-            {lesson.assessment.map((e, i) => ex(e, "assessment", `Item ${i + 1} de ${lesson.assessment.length}`))}
-            {preview
-              ? <p className="ex-note">Modo prévia: concluir a lição e criar cartões só é possível depois de publicada.</p>
-              : <FinishLesson lessonId={lesson.id} cards={lesson.cards.length} />}
+            {preview ? (
+              // Prévia: o Paulo é o único aluno; ver os itens agora estragaria a avaliação "não vista" depois de publicada.
+              <div className="preview-banner" role="note">
+                <strong>Avaliação oculta na prévia para não estragar a avaliação real.</strong>
+                <p>{lesson.assessment.length} {lesson.assessment.length === 1 ? "item" : "itens"} de avaliação. Eles aparecem quando a lição for publicada; concluir a lição e criar cartões também.</p>
+              </div>
+            ) : (
+              <>
+                <p className="muted">Situações novas sobre os mesmos conceitos. Cada item aceita uma resposta por dia e vale a última; a meta é 80% ou mais em cada conceito.</p>
+                {lesson.assessment.map((e, i) => ex(e, "assessment", `Item ${i + 1} de ${lesson.assessment.length}`))}
+                <FinishLesson lessonId={lesson.id} cards={lesson.cards.length} />
+              </>
+            )}
           </section>
 
           <footer className="sources">

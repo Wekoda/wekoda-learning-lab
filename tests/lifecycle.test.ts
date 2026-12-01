@@ -13,7 +13,7 @@ import {
 import {
   completeLesson, conceptStats, dailyQueue, dashboard, designCriteria, dueCards, exerciseHistory, history, lessonStatuses,
   masteredLast7Days, masteryStates, NotPublishedError, recordAttempt, recordView, reflections, registerCatalog, reviewCard,
-  saveReflection, setWordStatus, viewedSections,
+  saveReflection, setWordStatus, viewedSections, wordStatuses,
 } from "../src/db/progress";
 import { asPublished } from "./helpers";
 
@@ -191,6 +191,7 @@ describe("progress.db: dados antigos de lição não publicada ficam fora sem se
     expect(h.days.every((d) => d.physics === 0 && d.german === 0)).toBe(true);
     expect(designCriteria(db, ["alcance-lancamento"], t0)).toMatchObject({ retention: { n: 0 }, unseenAssessment: { n: 0 }, reflections: { completed: 0, reflected: 0 } });
     expect(reflections(db)).toEqual([]);
+    expect(wordStatuses(db)).toEqual({}); // palavra de lição não publicada não aparece no leitor
     expect(() => reviewCard(db, "card-alcance-formula", 3, 1000, day(1))).toThrow(NotPublishedError);
     expect(counts()).toEqual(before); // nada apagado, nenhum evento novo
 
@@ -199,6 +200,7 @@ describe("progress.db: dados antigos de lição não publicada ficam fora sem se
     expect(masteryStates(db)["alcance-lancamento"]).toBe("practicing");
     expect(dueCards(db, day(1)).length).toBeGreaterThan(0);
     expect(reflections(db)).toHaveLength(1);
+    expect(wordStatuses(db)).toEqual({ Buch: "learning" });
   });
 
   it("domínio vindo de lição não publicada não contamina conceito de lição publicada", () => {

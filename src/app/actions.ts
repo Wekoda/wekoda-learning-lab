@@ -30,6 +30,7 @@ const KeyIn = z.string().length(36).regex(IDEMPOTENCY_KEY_RE, "chave de idempot�
 // Ciclo de vida: só lição publicada grava. Não publicada: "preview" com WEKODA_DEV_MODE=1 (corrige, não grava)
 // ou "blocked" (recusa). A checagem é sempre aqui no servidor (e de novo no progress.ts); a UI só reflete.
 const NOT_PUBLISHED = "Lição não publicada: nada é gravado.";
+const PREVIEW_ASSESSMENT = "Avaliação oculta na prévia para não estragar a avaliação real.";
 const AttemptInput = z.object({
   key: KeyIn,
   lessonId: IdIn,
@@ -73,6 +74,9 @@ export async function submitAttempt(raw: z.input<typeof AttemptInput>): Promise<
   const context = input.interleaved ? "interleaved" : base;
   // grava só as lacunas que o exercício tem
   if (input.answer.blanks && ex.type === "cloze") input.answer.blanks = Object.fromEntries(Object.entries(input.answer.blanks).filter(([k]) => k in ex.answers));
+  // Prévia: a avaliação fica oculta e o servidor não corrige item de avaliação. Ver o gabarito antes de a lição ser
+  // publicada destruiria o sinal "acertou item de avaliação não visto" (LEARNING_DESIGN §5 e §8).
+  if (mode === "preview" && base === "assessment") throw new Error(PREVIEW_ASSESSMENT);
   if (mode === "preview") return { ok: true, result: { ...grade(ex, input.answer), mastery: {}, preview: true } };
   const d = db();
   const { result } = idempotent<AttemptResponse>(d, { key: input.key, action: "submitAttempt", subject: `${lesson.id}/${ex.id}` }, () => {

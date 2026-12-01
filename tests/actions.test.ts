@@ -55,10 +55,19 @@ describe("lição não publicada, WEKODA_DEV_MODE=1 (modo prévia)", () => {
     expect(r).toMatchObject({ ok: true, result: { correct: true, preview: true, mastery: {} } });
     const wrong = await actions.submitAttempt(attempt({ answer: { choice: "b" } }));
     expect(wrong.ok && wrong.result.correct).toBe(false);
-    const ass = await actions.submitAttempt(attempt({ exerciseId: "av-topo", answer: { choice: "a" } }));
-    expect(ass).toMatchObject({ ok: true, result: { preview: true } });
+    // avaliação fica oculta na prévia: o servidor não corrige nem devolve gabarito (LEARNING_DESIGN §5/§8)
+    await expect(actions.submitAttempt(attempt({ exerciseId: "av-topo", answer: { choice: "a" } }))).rejects.toThrow("Avaliação oculta na prévia");
     expect(await actions.answerArticle("sich-vorstellen", "Tisch", "der", 1000, k())).toEqual({ correct: true, gender: "der", preview: true });
     await actions.recordLessonView("lancamento-obliquo", "duas-direcoes", k());
+    nothingWritten();
+  });
+  it("chave de idempotência em modo prévia não grava nada (nem o recibo)", async () => {
+    process.env.WEKODA_DEV_MODE = "1";
+    const key = k();
+    await actions.submitAttempt(attempt({ key }));
+    await actions.submitAttempt(attempt({ key }));
+    await actions.answerArticle("sich-vorstellen", "Tisch", "der", 1000, key);
+    expect(count("action_receipt")).toBe(0);
     nothingWritten();
   });
   it("continua recusando o que só faz sentido gravado e a prática intercalada", async () => {
