@@ -77,6 +77,9 @@ function crossCheck(c: Catalog): string[] {
   const sources = new Set(c.sources.map((s) => s.id));
   const exerciseIds = new Set<string>();
   const cardIds = new Set<string>();
+  for (const t of c.tracks)
+    for (const k of t.concepts)
+      for (const r of k.refs ?? []) if (!sources.has(r.sourceId)) errors.push(`${t.id}: conceito ${k.id}: fonte inexistente ${r.sourceId}`);
   for (const l of c.lessons) {
     if (!tracks.has(l.trackId)) errors.push(`${l.id}: trilha inexistente ${l.trackId}`);
     const ids = [

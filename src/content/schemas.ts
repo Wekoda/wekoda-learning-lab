@@ -68,6 +68,8 @@ export const Concept = z.object({
   name: z.string().min(1),
   description: z.string().min(1),
   prerequisites: z.array(Id).default([]),
+  /** Onde o conceito é tratado nas fontes (ex.: "Lesson 1.6 Derivatives", "Seção 3.4"). sourceId conferido em load.ts. */
+  refs: z.array(z.object({ sourceId: Id, locator: z.string().min(1) })).optional(),
 });
 export type Concept = z.infer<typeof Concept>;
 
