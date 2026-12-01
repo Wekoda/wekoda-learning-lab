@@ -34,7 +34,7 @@ export function SettingsForm({ initial }: { initial: Settings }) {
     <form className="panel settings" onSubmit={onSubmit} noValidate>
       <div className="field">
         <label htmlFor="ret">Retenção desejada nas revisões: <strong className="num">{ret}%</strong></label>
-        <input id="ret" type="range" min={80} max={97} step={1} value={ret} aria-describedby="ret-help"
+        <input id="ret" type="range" min={80} max={97} step={1} value={ret} aria-describedby="ret-help" aria-valuetext={`${ret}%`}
           onChange={(e) => setS({ ...s, desiredRetention: Number(e.target.value) / 100 })} />
         <p id="ret-help" className="muted">Mais alta = intervalos mais curtos e mais revisões por dia. O padrão de 90% costuma ser o melhor equilíbrio. Vale para as próximas notas; os vencimentos já marcados não mudam.</p>
       </div>

@@ -66,8 +66,8 @@ Já está assim no seu PC (`~/.config/watch/.env`): motor `local`, transcrição
 | `pdf` | PDF aberto | Texto por página (precisa do `pdftotext`, que **não** está instalado: pedir aprovação antes) | implementado |
 | `text` | texto colado / .md | Parágrafos | testado |
 | `rss-list` | feed oficial | Lista episódios, arquivo oferecido e transcrição publicada | testado (feed de exemplo) |
-| `rss-episode` | feed + episódio | Usa a transcrição do feed se houver; senão baixa o arquivo do `<enclosure>`, roda a Watch local e grava; apaga a mídia | implementado, **não verificado no PC** |
-| `watch` | arquivo local ou URL autorizada | Watch com `--engine local`, `--out-dir` descartável, `--detail transcript`; bloqueia cookies e YouTube | implementado, **não verificado no PC** |
+| `rss-episode` | feed + episódio | Usa a transcrição do feed se houver; senão baixa o arquivo do `<enclosure>`, roda a Watch local e grava; apaga a mídia | testado no PC (2026-12-01, 1 episódio) |
+| `watch` | arquivo local | Watch com `--engine local`, `--out-dir` descartável, `--detail transcript`; recusa URLs e cookies | testado no PC via `rss-episode` (2026-12-01) |
 | `youtube-meta` | URL do YouTube | Título e canal via oEmbed, sem baixar | implementado |
 | `note`, `search`, `stats` | — | Notas de curadoria, busca FTS5 (acentos e ß/ss), contagens | testado |
 | `check` | `content/` + banco | validate-knowledge: direitos, citações conferidas na evidência, tempos dentro da duração, segmentos, alertas de injeção | testado |
@@ -85,14 +85,22 @@ Todo segmento passa por `safety.suspicious`: frases que parecem ordens a uma IA 
 ```powershell
 $env:WEKODA_DATA_DIR = "D:\WekodaData"
 $env:WEKODA_WATCH_OUT = "D:\ClaudeWatch\runs"
-$env:WEKODA_WATCH_CMD = "watch"     # ou o comando que chama a skill Watch no seu PC
+# Não há "watch" no PATH: aponte para o python.exe + script da skill (nada de .cmd/.bat)
+$env:WEKODA_WATCH_CMD = "$env:LOCALAPPDATA\Programs\Python\Python314\python.exe $HOME\.claude\plugins\cache\claude-video\watch\0.3.2\skills\watch\scripts\watch.py"
+# A Watch/WhisperX precisa achar o modelo no D: e passar pelo Avast (só neste processo)
+$env:HF_HOME = "D:\ClaudeWatch\huggingface"
+$env:TORCH_HOME = "D:\ClaudeWatch\torch"
+$env:REQUESTS_CA_BUNDLE = "$HOME\.config\watch\ca-bundle-avast.pem"
+$env:SSL_CERT_FILE = $env:REQUESTS_CA_BUNDLE
 cd tools\ingest
 uv run python -m wekoda_ingest register-all
 uv run python -m wekoda_ingest rss-list https://feeds.acast.com/public/shows/coffeebreakgerman --limit 5
 uv run python -m wekoda_ingest rss-episode https://feeds.acast.com/public/shows/coffeebreakgerman --index 0 --source coffee-break-german --lang de
 uv run python -m wekoda_ingest stats
 uv run python -m wekoda_ingest check
-python -m unittest discover -s tests -t .
+uv run python -m unittest discover -s tests -t .   # ou: py -3 -m unittest ... ("python" no PATH pode ser o atalho da Microsoft Store)
 ```
+
+Sem `HF_HOME`, a Watch tenta baixar o modelo do Hugging Face e falha com `CERTIFICATE_VERIFY_FAILED` (Avast), mesmo com o modelo já no D: (visto em 2026-12-01).
 
 Se `uv` falhar com erro de certificado (Avast), use só no processo `$env:SSL_CERT_FILE = "$HOME\.config\watch\ca-bundle-avast.pem"`.

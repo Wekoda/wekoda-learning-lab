@@ -80,10 +80,11 @@ export function stableShuffle<T>(items: T[], seed: string): T[] {
   return out;
 }
 
-export function toPublic(ex: Exercise): PublicExercise {
+/** `seed` extra (ex.: a data) muda a ordem das alternativas entre tentativas da avaliação. */
+export function toPublic(ex: Exercise, seed = ""): PublicExercise {
   switch (ex.type) {
     case "multiple_choice":
-      return { type: ex.type, id: ex.id, prompt: ex.prompt, options: stableShuffle(ex.options, ex.id).map(({ id, text }) => ({ id, text })) };
+      return { type: ex.type, id: ex.id, prompt: ex.prompt, options: stableShuffle(ex.options, seed ? `${ex.id}:${seed}` : ex.id).map(({ id, text }) => ({ id, text })) };
     case "numeric":
       return { type: ex.type, id: ex.id, prompt: ex.prompt, unit: ex.unit };
     case "cloze":

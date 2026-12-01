@@ -50,7 +50,7 @@ test("Física: verificação exige confiança, grava a tentativa e muda o estado
   await expect(f.locator(".feedback.ok")).toContainText("8,66");
   await expect(f.locator(".mastery-note")).toContainText("Componentes da velocidade inicial: em prática");
 
-  await answerValue(page, "pr-alcance-30", "19,86");
+  await answerValue(page, "pr-alcance-30", "19,88");
   await expect(ex(page, "pr-alcance-30").locator(".feedback.ok")).toBeVisible();
   await answerValue(page, "pr-altura-60", "7");
   await expect(ex(page, "pr-altura-60").locator(".feedback.bad")).toContainText("Resposta esperada");
@@ -67,7 +67,7 @@ test("Simulação: lançar exige previsão e só então mostra o alcance", async
   await expect(page.locator(".readout dd").first()).toHaveText("—");
   await page.locator("#pred").fill("40");
   await page.getByRole("button", { name: "Lançar" }).click();
-  await expect(page.locator(".readout dd").first()).toHaveText("40,77 m");
+  await expect(page.locator(".readout dd").first()).toHaveText("40,82 m");
   await expect(page.locator(".sim-score")).toContainText("1 de 1");
 });
 
@@ -75,9 +75,11 @@ test("Avaliação completa cria cartões; revisão pelo teclado grava a nota", a
   await page.goto("/licao/lancamento-obliquo");
   await page.getByRole("button", { name: "Concluir lição e criar cartões de revisão" }).click();
   await expect(page.getByText("Faltam itens da avaliação.")).toBeVisible();
-  await answerValue(page, "av-alcance-40", "62,74");
+  await answerValue(page, "av-alcance-40", "62,81");
   await answerValue(page, "av-tempo-50", "2,81");
-  await answerValue(page, "av-componente-x", "28,19");
+  await answerValue(page, "av-componente-x", "11,57");
+  await answerValue(page, "av-velocidade-para-altura", "9,67");
+  await answerChoice(page, "av-por-que-45", "a");
   await answerChoice(page, "av-topo", "a");
   await answerChoice(page, "av-dobro-velocidade", "a");
   // Avaliação: sem "Tentar de novo"; depois de recarregar, o item fica travado até amanhã.
@@ -86,7 +88,7 @@ test("Avaliação completa cria cartões; revisão pelo teclado grava a nota", a
   await expect(ex(page, "av-topo")).toContainText("Você já respondeu este item.");
   await expect(ex(page, "av-topo").getByRole("button", { name: "Conferir resposta" })).toHaveCount(0);
   await page.getByRole("button", { name: "Concluir lição e criar cartões de revisão" }).click();
-  await expect(page.getByText("Avaliação: 5 de 5 (100%).")).toBeVisible();
+  await expect(page.getByText("Avaliação: 7 de 7 (100%).")).toBeVisible();
   await expect(page.getByText("3 de 3 cartões entraram na revisão.")).toBeVisible();
   // Autoavaliação (P9)
   await page.getByRole("button", { name: "Salvar autoavaliação" }).click();
@@ -202,4 +204,18 @@ test("teclado: pular para o conteúdo e foco visível", async ({ page }) => {
   expect(outline).toBe("3px");
   await page.keyboard.press("Enter");
   await expect(page.locator("#main")).toBeFocused();
+});
+
+test("segurança: Host estranho recebe 421 e as páginas não podem ir para um iframe", async ({ request }) => {
+  const { request: httpReq } = await import("node:http");
+  const status = await new Promise<number>((resolve, reject) => {
+    const r = httpReq({ host: "127.0.0.1", port: 3210, path: "/", headers: { Host: "ataque.example:3210" } }, (res) => { res.resume(); resolve(res.statusCode ?? 0); });
+    r.on("error", reject); r.end();
+  });
+  expect(status).toBe(421);
+  const ok = await request.get("/");
+  expect(ok.status()).toBe(200);
+  expect(ok.headers()["x-frame-options"]).toBe("DENY");
+  expect(ok.headers()["content-security-policy"]).toContain("frame-ancestors 'none'");
+  expect(ok.headers()["x-content-type-options"]).toBe("nosniff");
 });

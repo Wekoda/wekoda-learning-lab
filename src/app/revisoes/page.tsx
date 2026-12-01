@@ -24,7 +24,7 @@ export default async function Revisoes() {
           )}
         </div>
       </div>
-      <ReviewSession initial={q.cards} />
+      <ReviewSession initial={q.cards} capped={q.cards.length === 0 && q.dueTotal > 0} />
     </div>
   );
 }

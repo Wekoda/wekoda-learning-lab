@@ -5,14 +5,14 @@
   "moduleId": "primeiros-passos",
   "order": 3,
   "title": "Auf dem Markt: números e plural",
-  "version": 1,
+  "version": 2,
   "status": "draft",
   "level": "A1",
   "estimatedMinutes": 35,
   "whyItMatters": "Na feira ou no mercado você precisa de números, e quase toda compra pede o plural (zwei Tomaten, zehn Eier). As duas coisas juntas já bastam para uma compra simples.",
   "objectives": [
     "Entender e dizer números de 0 a 100, preços e quantidades (CEFR A1: lidar com números, quantidades, preço e hora).",
-    "Formar 21–99 com a unidade antes da dezena (einundzwanzig) e escrever dreißig, sechzehn e siebzehn corretamente.",
+    "Formar 21–99 com a unidade antes da dezena (einundzwanzig, siebenundsiebzig) e escrever dreißig, sechzig e siebzig corretamente.",
     "Reconhecer os padrões de plural (-e, -en/-n, -er, -s, sem mudança) e usar die como artigo de todo plural no nominativo."
   ],
   "prerequisiteConceptIds": [
@@ -419,22 +419,22 @@
     },
     {
       "type": "cloze",
-      "id": "av-np-teens-30",
+      "id": "av-np-77-39",
       "conceptIds": [
         "numeros-0-100"
       ],
       "level": "open",
-      "text": "Escreva por extenso: 17 = {{1}} · 30 = {{2}}",
+      "text": "Escreva por extenso: 77 = {{1}} · 39 = {{2}}",
       "answers": {
         "1": [
-          "siebzehn"
+          "siebenundsiebzig"
         ],
         "2": [
-          "dreißig",
-          "dreissig"
+          "neununddreißig",
+          "neununddreissig"
         ]
       },
-      "explanation": "17 é siebzehn (sieben perde o -en); 30 é dreißig, com ß (dreissig quando não há ß no teclado), e não termina em -zig."
+      "explanation": "Unidade + und + dezena, numa palavra só. 77: sieben mantém o -en antes de und, mas a dezena é siebzig (sem -en): siebenundsiebzig. 39: neun + und + dreißig (com ß; neununddreissig quando não há ß no teclado)."
     },
     {
       "type": "cloze",
@@ -468,18 +468,18 @@
     },
     {
       "type": "cloze",
-      "id": "av-np-hunde",
+      "id": "av-np-taxis",
       "conceptIds": [
         "plural"
       ],
       "level": "transfer",
-      "text": "„Mein Nachbar hat zwei {{1}}.“ (der Hund)",
+      "text": "„Am Bahnhof warten drei {{1}}.“ (das Taxi)",
       "answers": {
         "1": [
-          "Hunde"
+          "Taxis"
         ]
       },
-      "explanation": "Plural em -e, sem trema: der Hund → die Hunde."
+      "explanation": "Palavra estrangeira terminada em vogal que não é -e: plural com -s, como das Auto → die Autos. das Taxi → die Taxis."
     },
     {
       "type": "multiple_choice",
@@ -573,7 +573,7 @@
       ],
       "front": "As formas especiais de 16, 17, 20 e 30",
       "back": "sechzehn (sem s), siebzehn (sem -en), zwanzig (zwei → zwan-), dreißig (com ß)",
-      "context": "Ich bin dreißig Jahre alt."
+      "context": "Situação: na feira, você precisa ler em voz alta os preços 16 €, 17 €, 20 € e 30 €."
     },
     {
       "id": "card-np-plural-die",
@@ -582,7 +582,7 @@
       ],
       "front": "Qual é o artigo definido do plural no nominativo?",
       "back": "Sempre die: der Tag → die Tage, das Ei → die Eier, die Tomate → die Tomaten",
-      "context": "Was kosten die Eier?"
+      "context": "Situação: na feira, você aponta para os ovos (das Ei, plural Eier) e pergunta o preço deles."
     }
   ],
   "vocab": [
@@ -1072,7 +1072,7 @@
     },
     {
       "sourceId": "de-wiktionary",
-      "locator": "Verbetes: Tomate, Ei, Zitrone, Apfel, Markt, Tag, Glas, Auto, Foto, Brötchen, Kilo, Euro, Jahr, kosten, machen, haben (conferência no site pendente: o Wiktionary não abriu neste ambiente)",
+      "locator": "Verbetes: Tomate, Ei, Zitrone, Apfel, Markt, Tag, Glas, Auto, Foto, Brötchen, Kilo, Euro, Jahr, kosten, machen, haben, Taxi, Bahnhof, warten (conferência no site pendente: o Wiktionary não abriu neste ambiente)",
       "summary": "Referência de gênero, plural e conjugação dos itens do vocabulário"
     }
   ]

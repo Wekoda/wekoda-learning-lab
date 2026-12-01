@@ -91,3 +91,16 @@ Formato: contexto → decisão → consequências. Status: `proposta`, `aceita`,
 5. **Histórico** registra mudanças de estado em `mastery_event`; autoavaliação em `reflection` não é evidência de domínio.
 6. **Critérios do §8** calculados no app: retenção espaçada em 4 semanas × alvo, acerto de primeira na avaliação dos conceitos dominados (meta 70%), lições concluídas com autoavaliação.
 **Consequências.** Sem dependência nova. As regras são simples e testáveis; um otimizador de parâmetros do FSRS fica para depois de existir histórico suficiente (o `review_log` já guarda o necessário).
+
+## ADR-0015 — Endurecimento da Fase 7 (QA) — proposta (2026-12-01, aguarda aprovação do Paulo no PR da Fase 7)
+
+**Contexto.** Cinco revisões independentes (segurança, arquitetura, pedagogia, acessibilidade, funcionalidade) apontaram riscos que não dependem de funcionalidade nova.
+**Decisão.**
+1. **Host permitido** (`src/proxy.ts`): o app só responde a `127.0.0.1` e `localhost` (lista em `WEKODA_ALLOWED_HOSTS`); outro `Host` recebe 421. Bloqueia DNS rebinding contra o servidor local. Cabeçalhos `X-Frame-Options: DENY`, `frame-ancestors 'none'`, `nosniff`, `Referrer-Policy: no-referrer`; Server Actions com corpo de até 64 kB e entradas com tamanho máximo.
+2. **Gravação atômica**: tentativa, revisão, exposição e conclusão de lição gravam junto com o recálculo de domínio numa transação (`tx`); `busy_timeout` de 5 s.
+3. **Avaliação**: ordem das alternativas muda a cada dia (semente = id do item + data); item de ativação (previsão antes da lição) não liga a conceito nem entra na calibração; o resultado da conclusão mostra o acerto por conceito.
+4. **Fila**: cartões em aprendizagem/reaprendizagem não esperam o limite diário; o Painel mostra o número de hoje (com limite) e quantos ficam para amanhã; com mais vencidos do que um dia comporta, a recomendação é pausar lições novas.
+5. **Dias por calendário** (não por 24 h), para o horário de verão não deslocar as janelas.
+6. **Cartão de palavra**: a frente esconde o artigo (`___ Buch`) e o substantivo conta para o conceito "gênero e artigo definido".
+**Consequências.** Sem dependência nova. Abrir o app pelo IP da máquina (celular) passa a exigir `WEKODA_ALLOWED_HOSTS` e fica para a Fase 8, junto com autenticação.
+

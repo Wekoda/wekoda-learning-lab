@@ -16,7 +16,7 @@ export const UsageMode = z.enum(["embed", "quote", "link-only"]);
 /** Ficha pública de uma fonte (o texto integral fica só no knowledge.db). */
 export const Source = z.object({
   id: Id,
-  url: z.url(),
+  url: z.url({ protocol: /^https$/ }), // só https: nada de javascript:, data: ou file:
   title: z.string().min(1),
   author: z.string().optional(),
   platform: z.enum(["youtube", "podcast", "book", "article", "course", "document", "user", "other"]),

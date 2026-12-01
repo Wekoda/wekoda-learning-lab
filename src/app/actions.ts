@@ -11,12 +11,17 @@ import type { MasteryState } from "../learning/mastery";
 import { preview } from "../learning/scheduler";
 import { assessmentLocks, assessmentResult, completeLesson, dailyQueue, getSettings, recordAttempt, recordView, reviewCard, saveReflection, saveSettings, setWordStatus } from "../db/progress";
 import { RETENTION_RANGE } from "../learning/scheduler";
-import { db, lessonById } from "../lib/data";
+import { catalog, db, lessonById } from "../lib/data";
 
+const IdIn = z.string().min(1).max(120);
 const AttemptInput = z.object({
-  lessonId: z.string(),
-  exerciseId: z.string(),
-  answer: z.object({ choice: z.string().optional(), value: z.string().max(40).optional(), blanks: z.record(z.string(), z.string().max(60)).optional() }),
+  lessonId: IdIn,
+  exerciseId: IdIn,
+  answer: z.object({
+    choice: z.string().max(80).optional(),
+    value: z.string().max(40).optional(),
+    blanks: z.record(z.string().max(40), z.string().max(60)).refine((b) => Object.keys(b).length <= 20, "lacunas demais").optional(),
+  }),
   confidence: z.number().int().min(1).max(4),
   durationMs: z.number().int().nonnegative().nullable(),
   /** Veio da prática intercalada (/hoje). Só vale para prática e verificação rápida. */
@@ -40,17 +45,21 @@ export async function submitAttempt(raw: z.input<typeof AttemptInput>): Promise<
   if (!lesson || !ex) throw new Error("Exercício não encontrado.");
   // O tipo de tentativa vem do conteúdo, nunca do navegador.
   const base = lesson.assessment.some((e) => e.id === ex.id) ? "assessment" : lesson.practice.some((e) => e.id === ex.id) ? "practice" : "quick_check";
+  // Previsão da ativação (antes da lição) não é evidência: não liga a conceito nem entra na calibração.
+  const activation = lesson.activation.some((e) => e.id === ex.id);
   // Itens de avaliação nunca entram na prática intercalada: seriam vistos antes da avaliação.
-  if (input.interleaved && base === "assessment") throw new Error("Item de avaliação não pode ser praticado fora da lição.");
+  if (input.interleaved && (base === "assessment" || activation)) throw new Error("Item de avaliação não pode ser praticado fora da lição.");
   const context = input.interleaved ? "interleaved" : base;
   if (context === "assessment") {
     const lock = assessmentLocks(db(), lesson)[ex.id];
     if (lock) return { ok: false, lockedUntil: lock };
   }
+  // grava só as lacunas que o exercício tem
+  if (input.answer.blanks && ex.type === "cloze") input.answer.blanks = Object.fromEntries(Object.entries(input.answer.blanks).filter(([k]) => k in ex.answers));
   const g = grade(ex, input.answer);
   const m = recordAttempt(db(), {
-    exerciseId: ex.id, conceptIds: ex.conceptIds, context, answer: input.answer,
-    correct: g.correct, confidence: input.confidence, durationMs: input.durationMs, contentVersion: lesson.version,
+    exerciseId: ex.id, conceptIds: activation ? [] : ex.conceptIds, context, answer: input.answer,
+    correct: g.correct, confidence: activation ? null : input.confidence, durationMs: input.durationMs, contentVersion: lesson.version,
   });
   revalidatePath("/");
   revalidatePath("/hoje");
@@ -58,6 +67,7 @@ export async function submitAttempt(raw: z.input<typeof AttemptInput>): Promise<
 }
 
 export async function recordLessonView(lessonId: string, sectionId: string | null) {
+  ({ lessonId, sectionId } = z.object({ lessonId: IdIn, sectionId: IdIn.nullable() }).parse({ lessonId, sectionId }));
   const lesson = lessonById(lessonId);
   if (!lesson) return;
   if (sectionId && !lesson.sections.some((s) => s.id === sectionId)) sectionId = null;
@@ -65,14 +75,17 @@ export async function recordLessonView(lessonId: string, sectionId: string | nul
 }
 
 export async function finishLesson(lessonId: string) {
+  lessonId = IdIn.parse(lessonId);
   const lesson = lessonById(lessonId);
   if (!lesson) throw new Error("Lição não encontrada.");
   const r = assessmentResult(db(), lesson);
-  if (r.answered < r.total) return { ok: false as const, ...r, added: 0 };
+  const names = Object.fromEntries(catalog().tracks.flatMap((t) => t.concepts.map((c) => [c.id, c.name])));
+  const concepts = Object.entries(r.byConcept).map(([id, v]) => ({ name: names[id] ?? id, ...v }));
+  if (r.answered < r.total) return { ok: false as const, total: r.total, answered: r.answered, correct: r.correct, concepts, added: 0 };
   const added = completeLesson(db(), lesson);
   revalidatePath("/");
   revalidatePath("/revisoes");
-  return { ok: true as const, ...r, added };
+  return { ok: true as const, total: r.total, answered: r.answered, correct: r.correct, concepts, added };
 }
 
 export async function rateCard(cardId: string, rating: number, durationMs: number | null) {
@@ -131,9 +144,10 @@ export async function markWord(lessonId: string, lemma: string, status: "new" | 
   const lesson = lessonById(lessonId);
   const v = lesson?.vocab.find((x) => x.lemma === lemma);
   if (!lesson || !v) throw new Error("Palavra não encontrada.");
-  const front = v.pos === "noun" ? `${v.gender} ${v.lemma}` : v.lemma;
-  const back = v.pos === "noun" && v.plural ? `${v.translation} · plural: die ${v.plural}` : v.pos === "verb" ? `${v.translation} · Perfekt: ${v.perfektAux === "sein" ? "ist" : "hat"} ${v.partizip2}` : v.translation;
-  setWordStatus(db(), { lemma: v.lemma, status, front, back, context: v.example });
+  // substantivo: a frente esconde o artigo, que é o que precisa ser lembrado (P2)
+  const front = v.pos === "noun" ? `___ ${v.lemma}` : v.lemma;
+  const back = v.pos === "noun" ? `${v.gender} ${v.lemma}${v.plural ? ` · plural: die ${v.plural}` : ""} · ${v.translation}` : v.pos === "verb" ? `${v.translation} · Perfekt: ${v.perfektAux === "sein" ? "ist" : "hat"} ${v.partizip2}` : v.translation;
+  setWordStatus(db(), { lemma: v.lemma, status, front, back, context: v.example, conceptIds: v.pos === "noun" ? ["genero-artigo-definido"] : [] });
   revalidatePath("/");
   revalidatePath("/revisoes");
 }

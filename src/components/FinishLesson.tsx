@@ -1,27 +1,49 @@
 "use client";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Link from "next/link";
 import { addReflection, finishLesson } from "../app/actions";
 
 export function FinishLesson({ lessonId, cards }: { lessonId: string; cards: number }) {
   const [state, setState] = useState<Awaited<ReturnType<typeof finishLesson>> | null>(null);
+  const [err, setErr] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
+  const out = useRef<HTMLDivElement>(null);
+  async function finish() {
+    if (pending) return;
+    setPending(true); setErr(null);
+    try {
+      setState(await finishLesson(lessonId));
+    } catch {
+      setErr("Não deu para concluir. Confira se o app ainda está rodando e tente de novo.");
+    } finally {
+      setPending(false);
+      // o resultado recebe o foco: o botão não some com ele
+      requestAnimationFrame(() => out.current?.focus());
+    }
+  }
+  const weakConcepts = state?.ok ? state.concepts.filter((c) => c.correct / c.total < 0.8) : [];
   return (
     <div className="finish">
-      <button className="btn btn-lab" type="button" disabled={pending} onClick={async () => { setPending(true); setState(await finishLesson(lessonId)); setPending(false); }}>
+      <button className="btn btn-lab" type="button" aria-disabled={pending} onClick={finish}>
         Concluir lição e criar cartões de revisão
       </button>
-      <div aria-live="polite">
+      <div aria-live="polite" ref={out} tabIndex={-1}>
+        {err && <div className="feedback bad"><strong>{err}</strong></div>}
         {state && !state.ok && (
           <div className="feedback bad"><strong>Faltam itens da avaliação.</strong><p>Você respondeu {state.answered} de {state.total}. Responda todos para concluir.</p></div>
         )}
         {state && state.ok && (
-          <div className={`feedback ${state.correct / state.total >= 0.8 ? "ok" : "bad"}`}>
+          <div className={`feedback ${weakConcepts.length === 0 ? "ok" : "bad"}`}>
             <strong>Avaliação: {state.correct} de {state.total} ({Math.round((100 * state.correct) / state.total)}%).</strong>
+            {state.concepts.length > 1 && (
+              <ul className="by-concept">
+                {state.concepts.map((c) => <li key={c.name}>{c.name}: {c.correct} de {c.total}{c.correct / c.total >= 0.8 ? "" : " (abaixo de 80%)"}</li>)}
+              </ul>
+            )}
             <p>
-              {state.correct / state.total >= 0.8
-                ? "Acima de 80%. Para o conceito virar dominado, faltam duas revisões espaçadas (a primeira daqui a pelo menos 1 dia)."
-                : "Abaixo de 80%. Refaça a prática antes de tentar a avaliação de novo; os cartões ajudam a fixar."}{" "}
+              {weakConcepts.length === 0
+                ? "Cada conceito ficou com 80% ou mais. Para virar dominado, faltam duas revisões espaçadas (a primeira daqui a pelo menos 1 dia)."
+                : `Abaixo de 80% em ${weakConcepts.map((c) => c.name).join(", ")}. Refaça a prática desse conceito antes de tentar de novo; os cartões ajudam a fixar.`}{" "}
               {state.added > 0 ? `${state.added} de ${cards} cartões entraram na revisão.` : "Os cartões desta lição já estavam na revisão."}
             </p>
             <p><Link href="/revisoes">Ir para as revisões</Link></p>
@@ -41,9 +63,11 @@ function Reflection({ lessonId }: { lessonId: string }) {
   const [rating, setRating] = useState<1 | 2 | 3 | null>(null);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [pending, setPending] = useState(false);
+  const note = useRef<HTMLDivElement>(null);
   return (
     <form className="reflection" onSubmit={async (e) => {
       e.preventDefault();
+      if (pending) return;
       if (!text.trim() || !rating) return setMsg({ ok: false, text: "Escreva algumas palavras e escolha como se sente sobre a lição." });
       setPending(true);
       try {
@@ -52,7 +76,7 @@ function Reflection({ lessonId }: { lessonId: string }) {
         if (r.ok) setText("");
       } catch {
         setMsg({ ok: false, text: "Não deu para salvar. Confira se o app ainda está rodando." });
-      } finally { setPending(false); }
+      } finally { setPending(false); requestAnimationFrame(() => note.current?.focus()); }
     }}>
       <label htmlFor={`refl-${lessonId}`}><strong>Em duas ou três frases: o que você entendeu e o que ainda está confuso?</strong></label>
       <textarea id={`refl-${lessonId}`} rows={3} maxLength={4000} value={text} onChange={(e) => setText(e.target.value)} />
@@ -62,8 +86,8 @@ function Reflection({ lessonId }: { lessonId: string }) {
           <button key={v} type="button" aria-pressed={rating === v} onClick={() => setRating(v)}>{l}</button>
         ))}
       </fieldset>
-      <p><button className="btn btn-quiet" type="submit" disabled={pending}>Salvar autoavaliação</button></p>
-      <div aria-live="polite">{msg && <div className={`feedback ${msg.ok ? "ok" : "bad"}`}><strong>{msg.text}</strong></div>}</div>
+      <p><button className="btn btn-quiet" type="submit" aria-disabled={pending}>Salvar autoavaliação</button></p>
+      <div aria-live="polite" ref={note} tabIndex={-1}>{msg && <div className={`feedback ${msg.ok ? "ok" : "bad"}`}><strong>{msg.text}</strong></div>}</div>
     </form>
   );
 }

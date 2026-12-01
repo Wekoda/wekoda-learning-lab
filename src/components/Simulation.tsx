@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
  * Lançamento oblíquo: prever → lançar → comparar (mesmo comportamento do protótipo aprovado).
  * A integração numérica (Δt = 1 ms) roda ao lado da fórmula para mostrar o erro numérico.
  */
-const g = 9.81, W = 640, H = 360, pad = 36, maxX = (30 * 30) / g, maxY = ((30 * 30) / (2 * g)) * 0.62;
+const g = 9.8, W = 640, H = 360, pad = 36, maxX = (30 * 30) / g, maxY = ((30 * 30) / (2 * g)) * 0.62;
 const k = Math.min((W - 2 * pad) / maxX, (H - 2 * pad) / maxY), ARROW = 7;
 const X = (x: number) => pad + x * k, Y = (y: number) => H - pad - y * k;
 const fmt = (n: number, u: string, d = 2) => n.toLocaleString("pt-BR", { minimumFractionDigits: d, maximumFractionDigits: d }) + " " + u;
@@ -134,9 +134,9 @@ export function Simulation() {
         <div aria-live="polite">{fb && <div className={`feedback ${fb.ok ? "ok" : "bad"}`}><strong>{fb.title}</strong><p>{fb.text}</p></div>}</div>
       </div>
       <div className="controls">
-        <div><label htmlFor="ang">Ângulo <span className="num">{ang}°</span></label><input id="ang" type="range" min={5} max={85} step={1} value={ang} onChange={(e) => aim(() => setAng(+e.target.value))} /></div>
-        <div><label htmlFor="vel">Velocidade inicial <span className="num">{vel} m/s</span></label><input id="vel" type="range" min={5} max={30} step={1} value={vel} onChange={(e) => aim(() => setVel(+e.target.value))} /></div>
-        <div><label htmlFor="pred">Sua previsão <span className="num">{pred == null ? "não marcada" : fmt(pred, "m", 1)}</span></label><input id="pred" type="range" min={0} max={92} step={0.5} value={pred ?? 0} onChange={(e) => aim(() => setPred(+e.target.value))} /></div>
+        <div><label htmlFor="ang">Ângulo <span className="num">{ang}°</span></label><input id="ang" type="range" min={5} max={85} step={1} value={ang} aria-valuetext={`${ang} graus`} onChange={(e) => aim(() => setAng(+e.target.value))} /></div>
+        <div><label htmlFor="vel">Velocidade inicial <span className="num">{vel} m/s</span></label><input id="vel" type="range" min={5} max={30} step={1} value={vel} aria-valuetext={`${vel} metros por segundo`} onChange={(e) => aim(() => setVel(+e.target.value))} /></div>
+        <div><label htmlFor="pred">Sua previsão <span className="num">{pred == null ? "não marcada" : fmt(pred, "m", 1)}</span></label><input id="pred" type="range" min={0} max={92} step={0.5} value={pred ?? 0} aria-valuetext={pred == null ? "não marcada" : `${String(pred).replace(".", ",")} metros`} onChange={(e) => aim(() => setPred(+e.target.value))} /></div>
         <dl className="readout num" aria-live="polite">
           <dt>Alcance (fórmula)</dt><dd>{shown ? fmt(R, "m") : "—"}</dd>
           <dt>Alcance (simulado)</dt><dd>{shown ? fmt(sim.R, "m") : "—"}</dd>

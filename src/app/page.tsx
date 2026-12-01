@@ -16,9 +16,14 @@ function greeting(d: Date) {
 export default function Painel() {
   const now = new Date();
   const d = dashboard(db(), now);
-  const { recs, states, statuses } = coach(now);
+  const { recs, states, statuses, queue } = coach(now);
+  // o número de hoje respeita o limite diário (o que passar dele fica para amanhã)
+  const todayN = queue.cards.length;
+  const todayBy = (disc: "physics" | "german") => queue.cards.filter((c) => c.discipline === disc).length;
+  const later = Math.max(0, queue.dueTotal - todayN);
   const settings = getSettings(db());
-  const masteredWeek = masteredLast7Days(db(), now).length;
+  // só conta o que continua dominado hoje (um lapso depois tira da meta)
+  const masteredWeek = masteredLast7Days(db(), now).filter((c) => states[c] === "mastered" || states[c] === "retained").length;
   const { tracks, lessons } = catalog();
   const cont = (d.lastLesson && d.lastLesson.status !== "completed" && lessons.find((l) => l.id === d.lastLesson!.lessonId)) || lessons.find((l) => statuses[l.id] !== "completed");
   const contSection = cont && d.lastLesson?.lessonId === cont.id ? cont.sections.find((s) => s.id === d.lastLesson!.sectionId) : undefined;
@@ -32,16 +37,17 @@ export default function Painel() {
       <div className="page-head">
         <div>
           <h1>{greeting(now)}</h1>
-          <p>{date.charAt(0).toUpperCase() + date.slice(1)}. {d.due.total ? "Comece pelas revisões, depois continue a lição." : "Sem revisões pendentes: continue a lição."}</p>
+          <p>{date.charAt(0).toUpperCase() + date.slice(1)}. {todayN ? "Comece pelas revisões, depois continue a lição." : "Sem revisões pendentes: continue a lição."}</p>
         </div>
       </div>
 
       <div className="today">
         <div className="panel">
           <h2 className="h-card">Revisões de hoje</h2>
-          <p className="big num">{d.due.total}</p>
-          <p className="split"><span><b className="num">{d.due.physics}</b> de física</span><span><b className="num">{d.due.german}</b> de alemão</span></p>
-          {d.due.total ? <Link className="btn btn-quiet" href="/revisoes" style={{ marginTop: "auto" }}>Revisar agora</Link> : <p className="muted" style={{ marginTop: "auto" }}>Os cartões entram aqui quando você conclui uma lição.</p>}
+          <p className="big num">{todayN}</p>
+          <p className="split"><span><b className="num">{todayBy("physics")}</b> de física</span><span><b className="num">{todayBy("german")}</b> de alemão</span></p>
+          {later > 0 && <p className="muted">{later} {later === 1 ? "cartão vencido fica" : "cartões vencidos ficam"} para amanhã (limite de {queue.cap} por dia).</p>}
+          {todayN ? <Link className="btn btn-quiet" href="/revisoes" style={{ marginTop: "auto" }}>Revisar agora</Link> : <p className="muted" style={{ marginTop: "auto" }}>Os cartões entram aqui quando você conclui uma lição.</p>}
         </div>
         {cont ? (
           <div className={`panel ${LAB[cont.discipline].cls}`}>
@@ -68,7 +74,7 @@ export default function Painel() {
           </div>
           <ol className="week" aria-label={`Últimos 7 dias: estudou em ${studied}. Meta da semana: 5 dias.`}>
             {d.week.map((w, i) => (
-              <li key={i} className={`${w.studied ? "on" : ""}${w.today ? " today" : ""}`}><i aria-hidden="true">{w.studied ? "✓" : ""}</i>{w.label}</li>
+              <li key={i} className={`${w.studied ? "on" : ""}${w.today ? " today" : ""}`}><i aria-hidden="true">{w.studied ? "✓" : ""}</i><span aria-hidden="true">{w.label}</span><span className="visually-hidden">{w.full}: {w.studied ? "estudou" : "não estudou"}</span></li>
             ))}
           </ol>
           <p className="split"><span><b className="num">{studied}</b> de 7 dias{studied >= 5 ? " · meta da semana cumprida" : " · meta: 5"}</span></p>

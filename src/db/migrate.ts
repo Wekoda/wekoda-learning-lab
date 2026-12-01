@@ -47,6 +47,7 @@ export function openDb(name: DbName, dataDir = process.env.WEKODA_DATA_DIR ?? ".
   mkdirSync(dataDir, { recursive: true });
   const db = new DatabaseSync(join(dataDir, `${name}.db`));
   db.exec("PRAGMA journal_mode = WAL;");
+  db.exec("PRAGMA busy_timeout = 5000;"); // dois processos (app + script) não falham na hora por banco ocupado
   return db;
 }
 

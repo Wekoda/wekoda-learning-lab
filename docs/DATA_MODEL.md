@@ -51,15 +51,15 @@ Equações são verificadas por `src/content/dimensions.ts`: os dois lados preci
 
 | Tabela | Papel | Conta para domínio? |
 |---|---|---|
-| `study_session` | Tempo de estudo | Não |
+| `study_session` | Reservada (sem uso no app: o tempo vem de `attempt.duration_ms` e `review_log`) | Não |
 | `lesson_view` | Exposição (abriu/leu) | **Não** |
 | `lesson_progress` | Onde parou, status da lição | Não |
 | `attempt` | Cada resposta, contexto (verificação/prática/avaliação/intercalada), confiança declarada | Sim |
 | `card_state` | Estado FSRS do cartão | — |
 | `review_log` | Cada revisão com estado anterior (permite recalcular e otimizar FSRS) | Sim |
-| `concept_mastery` | Estimativa derivada, recalculável | Resultado |
+| `concept_mastery` | Estimativa derivada; é recalculada a cada tentativa ou revisão do conceito (não há comando para recalcular tudo) | Resultado |
 | `word_status` | Leitor do Deutsch Lab (nova/aprendendo/conhecida) | Não |
-| `goal`, `note` | Metas e anotações | Não |
+| `goal`, `note` | Metas (`goal`); `note` reservada, sem uso no app | Não |
 
 `content_version` é gravado nas tentativas para que uma correção de lição não invalide o histórico.
 
@@ -74,12 +74,18 @@ Equações são verificadas por `src/content/dimensions.ts`: os dois lados preci
 ## Fase 6: o que mudou
 
 - Migração `progress/0003_motor.sql`:
-  - `setting(key, value, updated_at)`: retenção desejada e limite diário de revisões.
+  - `setting(key, value, updated_at)`: retenção desejada. O limite diário de revisões fica em `goal` (`reviews_per_day`), junto com as outras metas.
   - `mastery_event(concept_id, from_state, to_state, at)`: cada mudança de estado de domínio (histórico).
   - `reflection(lesson_id, text, self_rating 1–3, created_at)`: autoavaliação ao concluir a lição. **Não conta para domínio.**
   - Índices em `attempt(attempted_at)` e `review_log(reviewed_at)`.
 - Metas (`goal`): `minutes_per_day`, `concepts_per_week`, `reviews_per_day`.
 - Tentativas da prática intercalada usam `context = 'interleaved'` (já previsto na 0001).
+
+## Fase 7: o que mudou
+
+- Sem migração nova. `dailyQueue().dueTotal` conta todos os vencidos com `COUNT(*)` (antes parava em 500).
+- Toda gravação que recalcula domínio roda em transação; `PRAGMA busy_timeout = 5000`.
+- Limitação conhecida: `concept_ids` em `attempt` é JSON; consultas por conceito leem as tentativas e filtram no app. Uma tabela `attempt_concept` com índice resolveria se o volume crescer (fica como pergunta ao Paulo).
 
 ## Migrações
 

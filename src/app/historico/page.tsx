@@ -64,17 +64,40 @@ export default function Historico() {
           <DayBars days={h.days} field="physics" label="Física" color="var(--phys)" />
           <DayBars days={h.days} field="german" label="Alemão" color="var(--deu)" />
         </div>
+        <details className="as-table">
+          <summary>Ver em tabela</summary>
+          {h.days.some((x) => x.physics + x.german > 0) ? (
+            <div className="table-wrap" tabIndex={0} role="region" aria-label="Minutos por dia">
+              <table className="data"><thead><tr><th scope="col">Dia</th><th scope="col">Física (min)</th><th scope="col">Alemão (min)</th></tr></thead>
+                <tbody>{h.days.filter((x) => x.physics + x.german > 0).map((x) => <tr key={x.date}><th scope="row">{x.label}</th><td className="num">{Math.round(x.physics)}</td><td className="num">{Math.round(x.german)}</td></tr>)}</tbody></table>
+            </div>
+          ) : <p className="muted">Nenhum minuto de prática nos últimos 30 dias.</p>}
+        </details>
       </section>
 
       <div className="insight">
         <section className="panel chart" aria-labelledby="h-ret">
           <div className="track-head"><h2 id="h-ret" className="h-card">Retenção nas revisões</h2><span className="muted">8 semanas · meta {pct(settings.desiredRetention)}</span></div>
           <RetentionChart data={h.retention} target={settings.desiredRetention} />
+          <details className="as-table">
+            <summary>Ver em tabela</summary>
+            <table className="data"><thead><tr><th scope="col">Semana</th><th scope="col">Retenção</th><th scope="col">Revisões</th></tr></thead>
+              <tbody>{h.retention.map((x) => <tr key={x.week}><th scope="row">{x.week}</th><td className="num">{x.rate == null ? "sem dados" : pct(x.rate)}</td><td className="num">{x.n}</td></tr>)}</tbody></table>
+          </details>
         </section>
         <section id="calibracao" className="panel chart" aria-labelledby="h-cal">
           <h2 id="h-cal" className="h-card">Calibração</h2>
           <p className="muted" style={{ fontSize: "var(--step--1)" }}>Acerto por confiança declarada antes de conferir. Bem calibrado: o acerto sobe da esquerda para a direita.</p>
-          {anyCalib ? <CalibrationBars data={h.calibration} /> : <p className="muted">Sem respostas com confiança ainda.</p>}
+          {anyCalib ? (
+            <>
+              <CalibrationBars data={h.calibration} />
+              <details className="as-table">
+                <summary>Ver em tabela</summary>
+                <table className="data"><thead><tr><th scope="col">Confiança</th><th scope="col">Acertos</th><th scope="col">Respostas</th></tr></thead>
+                  <tbody>{h.calibration.map((x) => <tr key={x.confidence}><th scope="row">{["Chutei", "Pouco", "Bastante", "Certeza"][x.confidence - 1]}</th><td className="num">{x.n ? pct(x.ok / x.n) : "—"}</td><td className="num">{x.n}</td></tr>)}</tbody></table>
+              </details>
+            </>
+          ) : <p className="muted">Sem respostas com confiança ainda.</p>}
         </section>
       </div>
 

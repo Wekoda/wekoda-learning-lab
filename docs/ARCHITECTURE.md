@@ -67,3 +67,6 @@ Dados locais (fora do Git) ficam em `WEKODA_DATA_DIR` (recomendado `D:\WekodaDat
 - Bancos locais fora do Git; `.gitignore` bloqueia `*.db`, mídia e `.env`.
 - Conteúdo externo é dado não confiável (CLAUDE.md, regra 4).
 - Scripts de terceiros só depois de lidos.
+- `src/proxy.ts` recusa (421) qualquer `Host` fora de `WEKODA_ALLOWED_HOSTS` (padrão `127.0.0.1,localhost`), contra DNS rebinding. Cabeçalhos impedem abrir o app dentro de um iframe (ADR-0015).
+- Server Actions validam toda entrada com Zod (tamanho máximo, ids existentes no catálogo) e aceitam corpo de até 64 kB. O gabarito só vai ao navegador depois da resposta.
+- Gravação + recálculo de domínio em transação, para uma falha não deixar tentativa sem domínio atualizado.
