@@ -1,0 +1,119 @@
+"""Modelos de Source e Segment com as mesmas regras de src/content/schemas.ts e db/migrations/knowledge."""
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass, field, asdict
+from datetime import date
+
+ID_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
+PLATFORMS = {"youtube", "podcast", "book", "article", "course", "document", "user", "other"}
+DISCIPLINES = {"physics", "german", "general"}
+USAGE = {"embed", "quote", "link-only"}
+RELIABILITY = {"academic", "institutional", "creator", "unknown"}
+VALIDATION = {"draft", "in_review", "validated", "deprecated"}
+SEGMENT_KINDS = {"caption", "asr", "document", "visual_note", "user_text"}
+
+
+class ValidationError(ValueError):
+    pass
+
+
+@dataclass
+class Source:
+    id: str
+    url: str
+    title: str
+    platform: str
+    language: str
+    discipline: str
+    license: str
+    usage_mode: str = "link-only"
+    reliability: str = "unknown"
+    author: str | None = None
+    level: str | None = None
+    duration_s: int | None = None
+    published_at: str | None = None
+    rights_checked_at: str | None = None
+    validation: str = "draft"
+    notes: str | None = None
+
+    def validate(self) -> "Source":
+        errs = []
+        if not ID_RE.match(self.id):
+            errs.append(f"id fora do padrão kebab-case: {self.id!r}")
+        if not re.match(r"^https?://", self.url):
+            errs.append(f"url inválida: {self.url!r}")
+        if not self.title.strip():
+            errs.append("título vazio")
+        if self.platform not in PLATFORMS:
+            errs.append(f"platform inválida: {self.platform}")
+        if self.discipline not in DISCIPLINES:
+            errs.append(f"discipline inválida: {self.discipline}")
+        if len(self.language) < 2:
+            errs.append("language precisa de código BCP 47")
+        if not self.license.strip():
+            errs.append("licença vazia (use 'desconhecida' e usage_mode link-only)")
+        if self.usage_mode not in USAGE:
+            errs.append(f"usage_mode inválido: {self.usage_mode}")
+        if self.reliability not in RELIABILITY:
+            errs.append(f"reliability inválida: {self.reliability}")
+        if self.validation not in VALIDATION:
+            errs.append(f"validation inválida: {self.validation}")
+        if self.rights_checked_at is not None:
+            try:
+                date.fromisoformat(self.rights_checked_at)
+            except ValueError:
+                errs.append("rights_checked_at precisa ser AAAA-MM-DD")
+        if self.validation == "validated" and not self.rights_checked_at:
+            errs.append("fonte validated precisa de rights_checked_at")
+        if errs:
+            raise ValidationError("; ".join(errs))
+        return self
+
+    def to_content_json(self) -> dict:
+        """Ficha publicada em content/sources/<id>.json (formato do schema Zod Source)."""
+        d = {
+            "id": self.id, "url": self.url, "title": self.title, "author": self.author, "platform": self.platform,
+            "language": self.language, "discipline": self.discipline, "level": self.level, "license": self.license,
+            "usageMode": self.usage_mode, "reliability": self.reliability, "rightsCheckedAt": self.rights_checked_at,
+            "validation": self.validation,
+        }
+        return {k: v for k, v in d.items() if v is not None or k == "rightsCheckedAt"}
+
+    @classmethod
+    def from_content_json(cls, d: dict) -> "Source":
+        return cls(
+            id=d["id"], url=d["url"], title=d["title"], author=d.get("author"), platform=d["platform"],
+            language=d["language"], discipline=d["discipline"], level=d.get("level"), license=d["license"],
+            usage_mode=d.get("usageMode", "link-only"), reliability=d.get("reliability", "unknown"),
+            rights_checked_at=d.get("rightsCheckedAt"), validation=d.get("validation", "draft"),
+        ).validate()
+
+
+@dataclass
+class Segment:
+    kind: str
+    text: str
+    provenance: str
+    start_s: float | None = None
+    end_s: float | None = None
+    page: int | None = None
+    locator: str | None = field(default=None)  # vai para curation_note se precisar; não é coluna
+
+    def validate(self) -> "Segment":
+        if self.kind not in SEGMENT_KINDS:
+            raise ValidationError(f"kind inválido: {self.kind}")
+        if not self.text.strip():
+            raise ValidationError("segmento vazio")
+        if not self.provenance.strip():
+            raise ValidationError("segmento sem proveniência")
+        if self.start_s is not None and self.start_s < 0:
+            raise ValidationError("start_s negativo")
+        if self.start_s is not None and self.end_s is not None and self.end_s < self.start_s:
+            raise ValidationError(f"end_s < start_s ({self.end_s} < {self.start_s})")
+        if self.page is not None and self.page < 1:
+            raise ValidationError("page precisa ser ≥ 1")
+        return self
+
+    def as_dict(self) -> dict:
+        return asdict(self)

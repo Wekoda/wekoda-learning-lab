@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd" xmlns:podcast="https://podcastindex.org/namespace/1.0">
+<channel><title>Nicos Weg</title><link>https://learngerman.dw.com/</link><language>de</language><copyright>© DW</copyright>
+<itunes:author>DW</itunes:author>
+<item><title>Folge 1: Hallo!</title><guid>ep1</guid><link>https://learngerman.dw.com/ep1</link>
+<pubDate>Mon, 02 Oct 2023 10:00:00 +0000</pubDate><itunes:duration>00:03:20</itunes:duration>
+<enclosure url="https://example.org/ep1.mp4" type="video/mp4" length="1"/></item>
+<item><title>Folge 2</title><guid>ep2</guid><itunes:duration>95</itunes:duration>
+<podcast:transcript url="https://example.org/ep2.vtt" type="text/vtt"/></item>
+</channel></rss>

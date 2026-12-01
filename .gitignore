@@ -20,3 +20,6 @@ runs/
 .e2e-data/
 next-env.d.ts
 *.tsbuildinfo
+__pycache__/
+*.pyc
+.venv/
