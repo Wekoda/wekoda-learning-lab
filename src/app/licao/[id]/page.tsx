@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Exercise, Lesson, Vocab } from "../../../content/schemas";
 import { toPublicVersion } from "../../../learning/grade";
-import { selectVersion } from "../../../learning/variants";
+import { shownVersion, versionDay } from "../../../learning/variants";
 import { STATE_LABEL } from "../../../learning/mastery";
 import { buildLexicon, presentLine } from "../../../german/forms";
 import { catalog, db, LAB, learnableLessons, lessonById } from "../../../lib/data";
@@ -87,19 +87,23 @@ export default async function LessonPage({ params }: Props) {
   // Modo prévia (WEKODA_DEV_MODE=1, lição não publicada): tudo visível e corrigido, nada gravado.
   const preview = mode === "preview";
   const states = masteryStates(db());
-  const today = new Date().toLocaleDateString("sv-SE"); // muda a ordem das alternativas da avaliação a cada dia
+  const today = versionDay(new Date()); // muda a ordem das alternativas da avaliação e a semente das variantes a cada dia
   const seen = new Set(preview ? [] : viewedSections(db(), lesson.id));
   const gate = lessonGate(lesson, learnableLessons(), states);
   const lab = LAB[lesson.discipline];
   const lang = lesson.discipline === "german" ? "de" : undefined;
   const names: Record<string, string> = Object.fromEntries(catalog().tracks.flatMap((t) => t.concepts.map((c) => [c.id, c.name])));
-  // Reavaliação: item já tentado mostra uma versão diferente da última (semente = id + data); primeira vez, a base.
+  const locks = preview ? {} : assessmentLocks(db(), lesson);
+  // Reavaliação: item já tentado e liberado mostra uma versão diferente da última (semente = id + data); primeira vez,
+  // a base. Item TRAVADO (avaliação respondida hoje) mostra a versão da última tentativa: a da reavaliação só aparece
+  // quando o item libera (senão o aluno leria o enunciado novo um dia antes). O servidor aceita a mesma versão.
   const lastVersion = preview ? new Map<string, string | null>() : lastVariants(db(), allExercises(lesson).filter((e) => e.variants?.length).map((e) => e.id));
   const ex = (e: Exercise, context: "quick_check" | "practice" | "assessment", title?: string) => {
-    const { version, variantId } = selectVersion(e, lastVersion.get(e.id), today);
+    const lockedUntil = context === "assessment" && !preview ? locks[e.id] : undefined;
+    const { version, variantId } = shownVersion(e, lastVersion.get(e.id), today, !!lockedUntil);
     return (
       <ExerciseCard key={e.id} lessonId={lesson.id} context={context} ex={toPublicVersion(e.id, version, variantId, context === "assessment" ? today : "")} lang={lang} conceptNames={names} title={title}
-        lockedUntil={context === "assessment" && !preview ? locks[e.id] : undefined} />
+        lockedUntil={lockedUntil} />
     );
   };
 
@@ -109,7 +113,6 @@ export default async function LessonPage({ params }: Props) {
   const words = Object.fromEntries(lesson.vocab.map((v) => [v.lemma, wordInfo(v)]));
   const initialWords = lesson.discipline === "german" && !preview ? wordStatuses(db()) : {};
   const nouns = articleGameNouns(lesson);
-  const locks = preview ? {} : assessmentLocks(db(), lesson);
 
   const toc = [
     { id: "por-que", title: "Por que importa" },

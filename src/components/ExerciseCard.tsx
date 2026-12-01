@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useRouter } from "next/navigation";
 import { submitAttempt, type AttemptResult } from "../app/actions";
 import type { PublicExercise } from "../learning/grade";
 import { keyPerSubmission } from "../lib/idempotency";
@@ -16,7 +17,7 @@ function calibration(correct: boolean, conf: number) {
 }
 
 export function ExerciseCard({
-  lessonId, context, ex, lang, conceptNames, title, lockedUntil, interleaved,
+  lessonId, context, ex: latest, lang, conceptNames, title, lockedUntil, interleaved,
 }: {
   lessonId: string;
   context: "quick_check" | "practice" | "assessment";
@@ -37,6 +38,17 @@ export function ExerciseCard({
   const [msg, setMsg] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
   const [lock, setLock] = useState<string | undefined>(lockedUntil);
+  const [notice, setNotice] = useState<string | null>(null);
+  const router = useRouter();
+  // Versão na tela. Enquanto o feedback de uma resposta está visível, fica a versão respondida, mesmo que o servidor
+  // já mande outra (depois de gravar, a página é recalculada e um item com variantes passa a ter outra versão).
+  // Sem resultado na tela, segue a versão que o servidor manda (ex.: depois de "Tentar de novo" ou de "stale").
+  const [ex, setEx] = useState(latest);
+  const latestSig = JSON.stringify(latest);
+  if (!result && !pending && latestSig !== JSON.stringify(ex)) {
+    setEx(latest);
+    setChoice(undefined); setValue(""); setBlanks({}); setConf(null); setMsg(null);
+  }
   const started = useRef<number>(Date.now());
   // uma chave por envio: duplo clique ou reenvio da mesma resposta não grava duas vezes
   const keys = useRef(keyPerSubmission()).current;
@@ -64,7 +76,12 @@ export function ExerciseCard({
       });
       keys.done();
       if (r.ok) setResult(r.result);
-      else setLock(r.lockedUntil);
+      else if ("stale" in r) {
+        // A versão mostrada não é mais a que vale (virou o dia ou o item foi respondido em outra aba): nada foi
+        // gravado; busca a versão atual no servidor.
+        setNotice("Este item mudou de versão (virou o dia ou ele foi respondido em outra aba). Nada foi gravado. Carregamos a versão atual: responda de novo.");
+        router.refresh();
+      } else setLock(r.lockedUntil);
     } catch {
       setMsg("Não deu para salvar a resposta. Confira se o app ainda está rodando e tente de novo.");
     } finally {
@@ -74,7 +91,7 @@ export function ExerciseCard({
   }
 
   function retry() {
-    setResult(null); setChoice(undefined); setValue(""); setBlanks({}); setConf(null); setMsg(null);
+    setResult(null); setChoice(undefined); setValue(""); setBlanks({}); setConf(null); setMsg(null); setNotice(null);
     started.current = Date.now();
   }
 
@@ -139,6 +156,7 @@ export function ExerciseCard({
       </div>
       <div aria-live="polite">
         {msg && <div className="feedback bad"><strong>{msg}</strong></div>}
+        {notice && !result && <p className="ex-note">{notice}</p>}
         {lock && !result && <p className="ex-note" suppressHydrationWarning>{lockText}</p>}
         {result && (
           <>

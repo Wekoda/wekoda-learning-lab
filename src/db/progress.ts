@@ -109,24 +109,42 @@ export class IdempotencyConflictError extends Error {
 export type Receipt = { key: string; action: string; subject: string };
 
 /**
+ * Resposta de uma ação que não gravou nada (item travado, versão velha do exercício, avaliação incompleta):
+ * `idempotent` devolve o resultado SEM gravar recibo e desfaz a transação. Assim a mesma chave, reenviada depois
+ * (quando a situação mudou), é avaliada de novo em vez de devolver para sempre a recusa antiga.
+ */
+export class NoReceipt<T> {
+  constructor(readonly result: T) {}
+}
+export const noReceipt = <T>(result: T) => new NoReceipt(result);
+
+/**
  * Executa `fn` (que grava) uma única vez por chave. A chave é gravada em action_receipt na MESMA transação
  * da gravação: se `fn` falha, nada fica, nem a chave. Repetir a chave devolve o resultado guardado
  * (`replayed: true`) sem gravar de novo. Chave fora do formato UUID é recusada antes de abrir a transação.
+ * Se `fn` devolve `noReceipt(x)`, a transação é desfeita e `x` volta sem recibo (`recorded: false`).
  */
-export function idempotent<T>(db: DatabaseSync, r: Receipt, fn: () => T, now = new Date()): { result: T; replayed: boolean } {
+export function idempotent<T>(db: DatabaseSync, r: Receipt, fn: () => T | NoReceipt<T>, now = new Date()): { result: T; replayed: boolean; recorded: boolean } {
   if (!isIdempotencyKey(r.key)) throw new Error("Chave de idempotência inválida.");
-  return tx(db, () => {
-    const prev = one<{ action: string; subject: string; result_json: string }>(db, "SELECT action, subject, result_json FROM action_receipt WHERE key = ?", r.key);
-    if (prev) {
-      if (prev.action !== r.action || prev.subject !== r.subject) throw new IdempotencyConflictError();
-      return { result: JSON.parse(prev.result_json) as T, replayed: true };
-    }
-    const result = fn();
-    db.prepare("INSERT INTO action_receipt(key, action, subject, created_at, result_json) VALUES (?,?,?,?,?)").run(
-      r.key, r.action, r.subject, iso(now), JSON.stringify(result ?? null),
-    );
-    return { result, replayed: false };
-  });
+  try {
+    return tx(db, () => {
+      const prev = one<{ action: string; subject: string; result_json: string }>(db, "SELECT action, subject, result_json FROM action_receipt WHERE key = ?", r.key);
+      if (prev) {
+        if (prev.action !== r.action || prev.subject !== r.subject) throw new IdempotencyConflictError();
+        return { result: JSON.parse(prev.result_json) as T, replayed: true, recorded: true };
+      }
+      const result = fn();
+      // lançar desfaz a transação (tx faz ROLLBACK): nada do que fn tenha feito fica, nem a chave
+      if (result instanceof NoReceipt) throw result;
+      db.prepare("INSERT INTO action_receipt(key, action, subject, created_at, result_json) VALUES (?,?,?,?,?)").run(
+        r.key, r.action, r.subject, iso(now), JSON.stringify(result ?? null),
+      );
+      return { result, replayed: false, recorded: true };
+    });
+  } catch (e) {
+    if (e instanceof NoReceipt) return { result: e.result as T, replayed: false, recorded: false };
+    throw e;
+  }
 }
 
 // ---------- Exposição ----------

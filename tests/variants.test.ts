@@ -2,17 +2,22 @@
  * Versões alternativas dos exercícios para reavaliação: schema/content:check, seleção, correção pela variante
  * e recusa de variante inválida. Conteúdo de TESTE em tests/fixtures/content (content/ não muda).
  */
-import { beforeAll, describe, expect, it, vi } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { isValidElement, type ReactElement, type ReactNode } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { cpSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { loadCatalog } from "../src/content/load";
 import { Exercise } from "../src/content/schemas";
 import { grade, toPublicVersion } from "../src/learning/grade";
-import { selectVersion, versionById, versions } from "../src/learning/variants";
+import { acceptsVersion, selectVersion, shownVersion, versionById, versions } from "../src/learning/variants";
 import { newIdempotencyKey } from "../src/lib/idempotency";
+import { ExerciseCard } from "../src/components/ExerciseCard";
 
 vi.mock("next/cache", () => ({ revalidatePath: () => {} }));
+// a página da lição é renderizada aqui fora do Next: o roteador do ExerciseCard vira um objeto sem efeito
+vi.mock("next/navigation", async (orig) => ({ ...(await orig<typeof import("next/navigation")>()), useRouter: () => ({ refresh: () => {} }) }));
 // load.ts lê WEKODA_CONTENT_DIR ao ser importado (antes do beforeAll): o app desta suíte lê o conteúdo de teste
 vi.hoisted(() => { process.env.WEKODA_CONTENT_DIR = `${process.cwd()}/tests/fixtures/content`; });
 
@@ -96,6 +101,31 @@ describe("seleção da versão", () => {
     expect(JSON.stringify(toPublicVersion(aberto.id, versions(aberto)[0], null))).not.toMatch(/answer|solution|variants|t-av-aberto-v2/);
   });
 
+  it("versão mostrada: item travado mostra a da última tentativa; liberado, a nova", () => {
+    // respondeu a base hoje e está travado: continua vendo a base, não a variante da reavaliação
+    expect(shownVersion(aberto, null, "2026-12-01", true)).toMatchObject({ variantId: null, version: { id: "t-av-aberto" } });
+    expect(shownVersion(aberto, "t-av-aberto-v3", "2026-12-01", true)).toMatchObject({ variantId: "t-av-aberto-v3", version: { answer: 12 } });
+    expect(shownVersion(aberto, null, "2026-12-02", false)).toEqual(selectVersion(aberto, null, "2026-12-02"));
+    expect(shownVersion(aberto, "sumiu-do-conteudo", "2026-12-01", true).variantId).toBeNull();
+  });
+
+  it("o servidor só aceita a versão esperada; fora da avaliação também a da última tentativa (Tentar de novo)", () => {
+    const day = "2026-12-02";
+    const expected = selectVersion(aberto, null, day).variantId;
+    const other = expected === "t-av-aberto-v2" ? "t-av-aberto-v3" : "t-av-aberto-v2";
+    const assessment = { assessment: true };
+    expect(acceptsVersion(aberto, null, undefined, day, assessment)).toBe(true); // primeira tentativa: a base
+    expect(acceptsVersion(aberto, "t-av-aberto-v2", undefined, day, assessment)).toBe(false); // variante na primeira: não
+    expect(acceptsVersion(aberto, expected, null, day, assessment)).toBe(true);
+    expect(acceptsVersion(aberto, null, null, day, assessment)).toBe(false); // a base já respondida: nunca na avaliação
+    expect(acceptsVersion(aberto, other, null, day, assessment)).toBe(false);
+    const practice = { assessment: false };
+    expect(acceptsVersion(aberto, null, null, day, practice)).toBe(true); // refazer a mesma na prática
+    expect(acceptsVersion(aberto, expected, null, day, practice)).toBe(true);
+    expect(acceptsVersion(aberto, other, null, day, practice)).toBe(false);
+    expect(acceptsVersion(aberto, "t-av-aberto-v2", undefined, day, practice)).toBe(false);
+  });
+
   it("corrige pela variante e recusa id que não é do item", () => {
     expect(grade(versionById(aberto, "t-av-aberto-v2")!, { value: "30" }).correct).toBe(true);
     expect(grade(versionById(aberto, "t-av-aberto-v2")!, { value: "20" }).correct).toBe(false); // resposta da base não vale
@@ -114,40 +144,128 @@ describe("Server Action com variante", () => {
     delete process.env.WEKODA_DEV_MODE;
     actions = await import("../src/app/actions");
     data = await import("../src/lib/data");
+    vi.useFakeTimers({ toFake: ["Date"] });
   });
+  afterAll(() => { vi.useRealTimers(); });
+  // dias locais: a semente das variantes e a trava diária seguem o calendário (ADR-0015 §5)
+  const at = (day: number, h = 10, min = 0) => vi.setSystemTime(new Date(2026, 11, day, h, min));
   const send = (exerciseId: string, variantId: string | null | undefined, answer: object) =>
     actions.submitAttempt({ key: newIdempotencyKey(), lessonId: "licao-teste", exerciseId, variantId, answer, confidence: 3, durationMs: 1000 });
   const rows = () => data.db().prepare("SELECT exercise_id, variant_id, correct FROM attempt ORDER BY id").all() as { exercise_id: string; variant_id: string | null; correct: number }[];
+  const receipts = () => (data.db().prepare("SELECT COUNT(*) n FROM action_receipt").get() as { n: number }).n;
+  const stale = { ok: false, stale: true };
+  type CardProps = Parameters<typeof ExerciseCard>[0];
+
+  // A página da lição de verdade (componente do servidor), sem o Next: props de cada ExerciseCard e o HTML.
+  async function lessonPage() {
+    const { default: LessonPage } = await import("../src/app/licao/[id]/page");
+    const tree = await LessonPage({ params: Promise.resolve({ id: "licao-teste" }) });
+    const cards = new Map<string, CardProps>();
+    const walk = (n: unknown): void => {
+      if (Array.isArray(n)) return n.forEach(walk);
+      if (!isValidElement(n)) return;
+      const el = n as ReactElement<Record<string, unknown>>;
+      if (el.type === ExerciseCard) cards.set((el.props as CardProps).ex.id, el.props as CardProps);
+      for (const v of Object.values(el.props)) walk(v);
+    };
+    walk(tree);
+    return { cards, html: renderToStaticMarkup(tree as ReactNode) };
+  }
 
   it("recusa variante de outro item ou inexistente, sem gravar", async () => {
+    at(1);
     await expect(send("t-av-aberto", "t-av-transfer-v2", { value: "30" })).rejects.toThrow("Versão do exercício inválida.");
     await expect(send("t-av-aberto", "inexistente", { value: "30" })).rejects.toThrow("Versão do exercício inválida.");
     await expect(send("t-av-aberto", "x".repeat(200), { value: "30" })).rejects.toThrow();
     expect(rows()).toEqual([]);
-    expect((data.db().prepare("SELECT COUNT(*) n FROM action_receipt").get() as { n: number }).n).toBe(0);
+    expect(receipts()).toBe(0);
   });
 
-  it("corrige pela variante mostrada e grava variant_id no item base", async () => {
-    const r1 = await send("t-av-aberto", "t-av-aberto-v2", { value: "30" });
-    expect(r1).toMatchObject({ ok: true, result: { correct: true, expected: "30 m" } });
-    const r2 = await send("t-av-transfer", "t-av-transfer-v2", { choice: "a" }); // "a" é a certa na base, errada na variante
-    expect(r2).toMatchObject({ ok: true, result: { correct: false, feedback: "Não, na variante é a outra.", expected: "Certa na variante" } });
-    const r3 = await send("t-pr-guiado", undefined, { value: "6" }); // sem variante: base
-    expect(r3).toMatchObject({ ok: true, result: { correct: true } });
+  it("primeira tentativa: só a base; variante escolhida pelo navegador é recusada (stale), sem gravar nem recibo", async () => {
+    at(1);
+    expect(await send("t-av-aberto", "t-av-aberto-v2", { value: "30" })).toEqual(stale);
+    expect(await send("t-av-transfer", "t-av-transfer-v2", { choice: "b" })).toEqual(stale);
+    expect(rows()).toEqual([]);
+    expect(receipts()).toBe(0);
+  });
+
+  it("dia 1: responde a base; o item travado continua mostrando a base, não a variante da reavaliação", async () => {
+    at(1);
+    expect(await send("t-av-aberto", null, { value: "20" })).toMatchObject({ ok: true, result: { correct: true } });
+    expect(await send("t-av-transfer", undefined, { choice: "a" })).toMatchObject({ ok: true, result: { correct: true } });
+    expect(await send("t-pr-guiado", undefined, { value: "6" })).toMatchObject({ ok: true, result: { correct: true } });
+    const { cards, html } = await lessonPage();
+    expect(cards.get("t-av-aberto")).toMatchObject({ context: "assessment", lockedUntil: expect.any(String), ex: { prompt: "Distância a 4 m/s por 5 s?" } });
+    expect(cards.get("t-av-aberto")!.ex.variantId).toBeUndefined();
+    expect(cards.get("t-av-transfer")).toMatchObject({ lockedUntil: expect.any(String), ex: { prompt: "Situação nova: o que acontece?" } });
+    // nenhum enunciado de variante no HTML enquanto os itens estão travados
+    for (const v of ["6 m/s por 5 s", "3 m/s por 4 s", "Outra situação nova"]) expect(html).not.toContain(v);
+    expect(html).toContain("Distância a 4 m/s por 5 s?");
+    // e o servidor também não corrige a variante hoje: o item está travado
+    expect(await send("t-av-transfer", "t-av-transfer-v2", { choice: "b" })).toMatchObject({ ok: false, lockedUntil: expect.any(String) });
+  });
+
+  it("dia 2: mandar a base já corrigida (ou outra variante) é recusado; só a versão esperada é corrigida", async () => {
+    at(2);
+    expect(selectVersion(aberto, null, "2026-12-02").variantId).toBe("t-av-aberto-v3"); // pré-condição da fixture
+    const before = receipts();
+    // o caso do revisor: a página mostraria v3, mas o navegador manda a base com a resposta vista ontem
+    expect(await send("t-av-aberto", null, { value: "20" })).toEqual(stale);
+    expect(await send("t-av-aberto", "t-av-aberto-v2", { value: "30" })).toEqual(stale);
+    expect(await send("t-av-transfer", null, { choice: "a" })).toEqual(stale);
+    expect(rows()).toHaveLength(3);
+    expect(receipts()).toBe(before);
+    // a página mostra a versão esperada, liberada
+    const { cards, html } = await lessonPage();
+    expect(cards.get("t-av-aberto")).toMatchObject({ lockedUntil: undefined, ex: { variantId: "t-av-aberto-v3", prompt: "Distância a 3 m/s por 4 s?" } });
+    expect(cards.get("t-av-transfer")).toMatchObject({ lockedUntil: undefined, ex: { variantId: "t-av-transfer-v2" } });
+    expect(html).toContain("Distância a 3 m/s por 4 s?");
+    // corrige pela variante: "a" é a certa na base e errada na variante
+    const r = await send("t-av-transfer", "t-av-transfer-v2", { choice: "a" });
+    expect(r).toMatchObject({ ok: true, result: { correct: false, feedback: "Não, na variante é a outra.", expected: "Certa na variante" } });
+    // depois de responder, o item travado mostra a variante respondida
+    expect((await lessonPage()).cards.get("t-av-transfer")).toMatchObject({ lockedUntil: expect.any(String), ex: { variantId: "t-av-transfer-v2" } });
+  });
+
+  it("virada da meia-noite: a versão da página de ontem é recusada (stale); a de hoje é corrigida", async () => {
+    // a página aberta no dia 2 às 23:59 mostrava v3 (t-av-aberto não foi respondido no dia 2)
+    at(2, 23, 59);
+    expect((await lessonPage()).cards.get("t-av-aberto")!.ex.variantId).toBe("t-av-aberto-v3");
+    at(3, 0, 1);
+    expect(selectVersion(aberto, null, "2026-12-03").variantId).toBe("t-av-aberto-v2");
+    expect(await send("t-av-aberto", "t-av-aberto-v3", { value: "12" })).toEqual(stale);
+    expect(rows()).toHaveLength(4);
+    expect(await send("t-av-aberto", "t-av-aberto-v2", { value: "30" })).toMatchObject({ ok: true, result: { correct: true, expected: "30 m" } });
+  });
+
+  it("reavaliação nunca aceita a versão da última tentativa", async () => {
+    at(4);
+    expect(await send("t-av-aberto", "t-av-aberto-v2", { value: "30" })).toEqual(stale);
+    expect(selectVersion(aberto, "t-av-aberto-v2", "2026-12-04").variantId).toBeNull(); // pré-condição da fixture
+    expect(await send("t-av-aberto", null, { value: "20" })).toMatchObject({ ok: true, result: { correct: true } });
+  });
+
+  it("grava variant_id no item base; trava diária e domínio continuam por item base", async () => {
+    at(4, 12);
+    expect(await send("t-av-aberto", null, { value: "20" })).toMatchObject({ ok: false, lockedUntil: expect.any(String) });
     expect(rows()).toEqual([
-      { exercise_id: "t-av-aberto", variant_id: "t-av-aberto-v2", correct: 1 },
-      { exercise_id: "t-av-transfer", variant_id: "t-av-transfer-v2", correct: 0 },
+      { exercise_id: "t-av-aberto", variant_id: null, correct: 1 },
+      { exercise_id: "t-av-transfer", variant_id: null, correct: 1 },
       { exercise_id: "t-pr-guiado", variant_id: null, correct: 1 },
+      { exercise_id: "t-av-transfer", variant_id: "t-av-transfer-v2", correct: 0 },
+      { exercise_id: "t-av-aberto", variant_id: "t-av-aberto-v2", correct: 1 },
+      { exercise_id: "t-av-aberto", variant_id: null, correct: 1 },
     ]);
-  });
-
-  it("a trava diária e o domínio continuam por item base", async () => {
-    const again = await send("t-av-aberto", null, { value: "20" }); // base no mesmo dia: travado
-    expect(again.ok).toBe(false);
     const { lastVariants, assessmentResult } = await import("../src/db/progress");
     expect(lastVariants(data.db(), ["t-av-aberto", "t-av-transfer", "t-pr-guiado", "t-av-sem-transfer"])).toEqual(
-      new Map([["t-av-aberto", "t-av-aberto-v2"], ["t-av-transfer", "t-av-transfer-v2"], ["t-pr-guiado", null]]),
+      new Map([["t-av-aberto", null], ["t-av-transfer", "t-av-transfer-v2"], ["t-pr-guiado", null]]),
     );
     expect(assessmentResult(data.db(), data.lessonById("licao-teste")!)).toMatchObject({ answered: 2, correct: 1 });
+  });
+
+  it("prática: Tentar de novo no mesmo cartão (versão da última tentativa) continua aceito", async () => {
+    at(4, 13);
+    expect((await send("t-pr-guiado", null, { value: "6" })).ok).toBe(true);
+    expect((await send("t-pr-guiado", null, { value: "7" })).ok).toBe(true);
   });
 });

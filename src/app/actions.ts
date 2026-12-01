@@ -6,6 +6,7 @@
  * Duplicidade (ADR-0015): toda ação que grava recebe uma chave de idempotência (UUID gerado no navegador por envio).
  * A chave é gravada em action_receipt na mesma transação da gravação (`idempotent` em src/db/progress.ts);
  * repetir a chave devolve o resultado guardado sem gravar de novo. Chave ausente ou fora do formato é recusada.
+ * Resposta que não grava nada (item travado, versão velha, avaliação incompleta) não deixa recibo (`noReceipt`).
  * Em modo prévia nada é gravado, nem a chave.
  */
 import { revalidatePath } from "next/cache";
@@ -13,12 +14,12 @@ import { z } from "zod";
 import { allExercises, articleGameNouns } from "../content/load";
 import { articleExerciseId, ARTICLE_CONCEPT, isPublished, lessonMode } from "../content/lifecycle";
 import { grade } from "../learning/grade";
-import { versionById } from "../learning/variants";
+import { acceptsVersion, versionById, versionDay } from "../learning/variants";
 import type { MasteryState } from "../learning/mastery";
 import { preview } from "../learning/scheduler";
 import {
-  assessmentLocks, assessmentResult, completeLesson, dailyQueue, getSettings, idempotent, recordAttempt, recordView, reviewCard,
-  saveReflection, saveSettings, setWordStatus, StaleCardError,
+  assessmentLocks, assessmentResult, completeLesson, dailyQueue, getSettings, idempotent, lastVariants, noReceipt, recordAttempt, recordView,
+  reviewCard, saveReflection, saveSettings, setWordStatus, StaleCardError,
 } from "../db/progress";
 import { RETENTION_RANGE } from "../learning/scheduler";
 import { IDEMPOTENCY_KEY_RE } from "../lib/idempotency";
@@ -45,7 +46,10 @@ const AttemptInput = z.object({
   durationMs: z.number().int().nonnegative().nullable(),
   /** Veio da prática intercalada (/hoje). Só vale para prática e verificação rápida. */
   interleaved: z.boolean().optional(),
-  /** Variante que a tela mostrou (null/ausente = versão base). O servidor confere que é do item e corrige por ela. */
+  /**
+   * Variante que a tela mostrou (null/ausente = versão base). O servidor confere que é do item E que é a versão que
+   * a tela devia mostrar agora (acceptsVersion); só então corrige por ela.
+   */
   variantId: IdIn.nullable().optional(),
 });
 
@@ -59,7 +63,12 @@ export type AttemptResult = {
   preview?: true;
 };
 
-export type AttemptResponse = { ok: true; result: AttemptResult } | { ok: false; lockedUntil: string };
+/**
+ * `lockedUntil`: item de avaliação já respondido hoje. `stale`: a versão enviada não é a que a tela devia mostrar
+ * agora (virada do dia, outra aba, ou o navegador tentou escolher a versão): nada foi gravado, nem o recibo;
+ * a tela recarrega o item.
+ */
+export type AttemptResponse = { ok: true; result: AttemptResult } | { ok: false; lockedUntil: string } | { ok: false; stale: true };
 
 export async function submitAttempt(raw: z.input<typeof AttemptInput>): Promise<AttemptResponse> {
   const input = AttemptInput.parse(raw);
@@ -75,8 +84,8 @@ export async function submitAttempt(raw: z.input<typeof AttemptInput>): Promise<
   // Itens de avaliação nunca entram na prática intercalada: seriam vistos antes da avaliação.
   if (input.interleaved && (base === "assessment" || activation)) throw new Error("Item de avaliação não pode ser praticado fora da lição.");
   const context = input.interleaved ? "interleaved" : base;
-  // Corrige pela versão que a tela mostrou; o navegador só diz qual foi, nunca a resposta. Id que não é a base nem
-  // variante deste item é recusado.
+  // O navegador só diz qual versão viu, nunca a resposta. Id que não é a base nem variante deste item é recusado
+  // aqui; se é a versão certa para agora, só a transação decide (abaixo).
   const version = versionById(ex, input.variantId);
   if (!version) throw new Error("Versão do exercício inválida.");
   const variantId = input.variantId ?? null;
@@ -87,18 +96,25 @@ export async function submitAttempt(raw: z.input<typeof AttemptInput>): Promise<
   if (mode === "preview" && base === "assessment") throw new Error(PREVIEW_ASSESSMENT);
   if (mode === "preview") return { ok: true, result: { ...grade(version, input.answer), mastery: {}, preview: true } };
   const d = db();
+  const now = new Date();
   const { result } = idempotent<AttemptResponse>(d, { key: input.key, action: "submitAttempt", subject: `${lesson.id}/${ex.id}` }, () => {
+    // Recusas sem gravar nada nem recibo: a mesma chave, reenviada quando o item liberar, é avaliada de novo.
     if (context === "assessment") {
-      const lock = assessmentLocks(d, lesson)[ex.id];
-      if (lock) return { ok: false, lockedUntil: lock };
+      const lock = assessmentLocks(d, lesson, now)[ex.id];
+      if (lock) return noReceipt<AttemptResponse>({ ok: false, lockedUntil: lock });
     }
+    // A versão é escolhida pelo servidor, não pelo navegador: recalcula aqui, já com a trava de escrita, a versão
+    // que a tela devia mostrar (última tentativa + dia de hoje). Outra versão (a base já corrigida ontem, uma página
+    // aberta antes da meia-noite, outra aba) é "stale". Na avaliação a versão da última tentativa nunca vale.
+    const last = lastVariants(d, [ex.id]).get(ex.id);
+    if (!acceptsVersion(ex, variantId, last, versionDay(now), { assessment: context === "assessment" })) return noReceipt<AttemptResponse>({ ok: false, stale: true });
     const g = grade(version, input.answer);
     const m = recordAttempt(d, {
       exerciseId: ex.id, conceptIds: activation ? [] : ex.conceptIds, context, answer: input.answer, variantId,
       correct: g.correct, confidence: activation ? null : input.confidence, durationMs: input.durationMs, contentVersion: lesson.version,
-    });
+    }, now);
     return { ok: true, result: { ...g, mastery: Object.fromEntries(Object.entries(m).map(([k, v]) => [k, v.state])) } };
-  });
+  }, now);
   revalidatePath("/");
   revalidatePath("/hoje");
   return result;
@@ -129,7 +145,8 @@ export async function finishLesson(lessonId: string, key: string): Promise<Finis
   const { result } = idempotent<FinishResult>(d, { key, action: "finishLesson", subject: lesson.id }, () => {
     const r = assessmentResult(d, lesson);
     const concepts = Object.entries(r.byConcept).map(([id, v]) => ({ name: names[id] ?? id, ...v }));
-    if (r.answered < r.total) return { ok: false, total: r.total, answered: r.answered, correct: r.correct, concepts, added: 0 };
+    // Incompleta: nada gravado, nem o recibo; a mesma chave, depois de responder o resto, conclui de verdade.
+    if (r.answered < r.total) return noReceipt<FinishResult>({ ok: false, total: r.total, answered: r.answered, correct: r.correct, concepts, added: 0 });
     const added = completeLesson(d, lesson);
     return { ok: true, total: r.total, answered: r.answered, correct: r.correct, concepts, added };
   });

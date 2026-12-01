@@ -102,19 +102,32 @@ describe("Server Actions com chave", () => {
     const r1 = await actions.submitAttempt(attempt(key, { exerciseId: "t-av-aberto", answer: { value: "20" } }));
     expect(r1.ok).toBe(true);
     expect(await actions.submitAttempt(attempt(key, { exerciseId: "t-av-aberto", answer: { value: "20" } }))).toEqual(r1);
-    // chave nova no mesmo dia: trava (ADR-0012), sem gravar
-    const r3 = await actions.submitAttempt(attempt(k(), { exerciseId: "t-av-aberto", answer: { value: "20" } }));
-    expect(r3.ok).toBe(false);
+    // chave nova no mesmo dia: trava (ADR-0012), sem gravar nada, nem o recibo (nada foi gravado)
+    const k3 = k();
+    const r3 = await actions.submitAttempt(attempt(k3, { exerciseId: "t-av-aberto", answer: { value: "20" } }));
+    expect(r3).toMatchObject({ ok: false, lockedUntil: expect.any(String) });
     expect(count("SELECT COUNT(*) n FROM attempt WHERE exercise_id = 't-av-aberto'")).toBe(1);
+    expect(count("SELECT COUNT(*) n FROM action_receipt WHERE key = ?", k3)).toBe(0);
   });
 
-  it("concluir duas vezes não duplica cartões nem muda a data de conclusão", async () => {
+  it("concluir com a avaliação incompleta não grava recibo: a mesma chave conclui depois de responder o resto", async () => {
+    const key = k();
+    const early = await actions.finishLesson("licao-teste", key);
+    expect(early).toMatchObject({ ok: false, answered: 1, total: 3, added: 0 });
+    expect(count("SELECT COUNT(*) n FROM action_receipt WHERE key = ?", key)).toBe(0);
+    expect(count("SELECT COUNT(*) n FROM card WHERE lesson_id = 'licao-teste'")).toBe(0);
     for (const [id, value, choice] of [["t-av-transfer", undefined, "a"], ["t-av-sem-transfer", "9", undefined]] as const) {
       await actions.submitAttempt(attempt(k(), { exerciseId: id, answer: value ? { value } : { choice } }));
     }
+    // antes a mesma chave devolvia para sempre o "false" guardado
+    expect(await actions.finishLesson("licao-teste", key)).toMatchObject({ ok: true, added: 3 });
+    expect(count("SELECT COUNT(*) n FROM action_receipt WHERE key = ?", key)).toBe(1);
+  });
+
+  it("concluir duas vezes não duplica cartões nem muda a data de conclusão", async () => {
     const key = k();
     const f1 = await actions.finishLesson("licao-teste", key);
-    expect(f1).toMatchObject({ ok: true, added: 3 });
+    expect(f1).toMatchObject({ ok: true, added: 0 }); // os cartões entraram no teste anterior
     expect(await actions.finishLesson("licao-teste", key)).toEqual(f1); // mesma chave: mesmo resultado
     const at = (data.db().prepare("SELECT updated_at FROM lesson_progress WHERE lesson_id = 'licao-teste'").get() as { updated_at: string }).updated_at;
     const f3 = await actions.finishLesson("licao-teste", k()); // chave nova: lição já concluída

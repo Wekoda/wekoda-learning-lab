@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { toPublicVersion } from "../../learning/grade";
-import { selectVersion } from "../../learning/variants";
+import { shownVersion, versionDay } from "../../learning/variants";
 import { catalog, db, LAB } from "../../lib/data";
 import { coach } from "../../lib/coach";
 import { dashboard, lastVariants } from "../../db/progress";
@@ -16,7 +16,7 @@ export default function Hoje() {
   const d = dashboard(db(), now);
   const names: Record<string, string> = Object.fromEntries(catalog().tracks.flatMap((t) => t.concepts.map((c) => [c.id, c.name])));
   const left = Math.min(queue.cards.length, queue.dueTotal);
-  const today = now.toLocaleDateString("sv-SE");
+  const today = versionDay(now);
   const lastVersion = lastVariants(db(), interleaved.map((x) => x.exercise.id));
   return (
     <div className="page today-page">
@@ -49,7 +49,8 @@ export default function Hoje() {
             <p className="muted">Itens de conceitos que você já praticou, misturados e com prioridade para os mais fracos. Não contam como avaliação.</p>
             <InterleavedSet conceptNames={names} items={interleaved.map(({ lessonId, discipline, exercise }) => ({
               lessonId, discipline, title: LAB[discipline].name, // sem o nome do conceito: escolher o método faz parte do exercício (P4)
-              ex: (() => { const v = selectVersion(exercise, lastVersion.get(exercise.id), today); return toPublicVersion(exercise.id, v.version, v.variantId); })(),
+              // só prática e verificação (nunca avaliação, ADR-0014 §4): sem trava diária, a mesma regra da lição e do servidor
+              ex: (() => { const v = shownVersion(exercise, lastVersion.get(exercise.id), today, false); return toPublicVersion(exercise.id, v.version, v.variantId); })(),
             }))} />
           </>
         ) : (
