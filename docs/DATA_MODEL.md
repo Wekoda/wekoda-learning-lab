@@ -109,6 +109,25 @@ Equações são verificadas por `src/content/dimensions.ts`: os dois lados preci
 - Ao registrar o catálogo, o domínio em cache (`concept_mastery`) dos conceitos que já têm estado é recalculado só com a evidência do escopo, **sem** gravar `mastery_event` (é correção do cache, não mudança de desempenho). Se a lição for publicada de novo, a evidência antiga volta a contar.
 - Limitações: cartões de palavra são ligados ao lema, não à lição; uma palavra marcada numa lição em rascunho volta a contar se outra lição publicada tiver o mesmo lema no vocabulário. `mastery_event` não guarda a origem; o histórico mostra só eventos de conceitos que alguma lição publicada toca.
 
+## Condições do Paulo nas ADRs 0014 e 0015: duplicidade, persistência, dimensões e variantes
+
+**Duplicidade (migração `progress/0004_idempotencia.sql`).**
+
+- `action_receipt(key PK, action, subject, created_at, result_json)`: toda Server Action que grava (`submitAttempt`, `recordLessonView`, `finishLesson`, `rateCard`, `updateSettings`, `addReflection`, `markWord`, `answerArticle`) recebe uma chave UUID gerada no navegador por envio (`src/lib/idempotency.ts`; `crypto.randomUUID` com alternativa por `getRandomValues` fora de contexto seguro). `idempotent()` em `src/db/progress.ts` grava a chave na MESMA transação da gravação; repetir a chave devolve `result_json` sem gravar; a mesma chave com outra ação ou outro alvo é recusada; chave fora do formato (36 caracteres, UUID) é recusada antes de abrir a transação. Se a ação falha, nem a chave fica. Modo prévia não grava nem a chave.
+- `tx()` usa `BEGIN IMMEDIATE`: a leitura que decide a gravação acontece já com a trava de escrita.
+- Guardas naturais: revisão com a versão que a tela mostrou (`card_state.reps` + `last_review`); se o cartão já mudou, nada é gravado e a ação responde `stale`. Leitura, conferência, `review_log`, `card_state` e recálculo de domínio na mesma transação. Concluir lição já concluída não muda `lesson_progress` nem duplica cartões. `lesson_view`: no máximo uma linha por lição e seção (seção nula = abertura) por dia local (nada lê a quantidade de visitas). Autoavaliação com o mesmo texto e nota no mesmo dia não duplica.
+- Os recibos não expiram (uma linha pequena por envio).
+
+**Persistência.** `openProgressDb(dataDir)` é o único caminho de abertura + migração (app, testes e `npm run verify:persistence`). O script grava num processo e confere em outro, sempre numa pasta temporária.
+
+**Dimensões (sem migração).** `src/learning/dimensions.ts` calcula por conceito, só com evidência de lições publicadas: memorização (cartões: última revisão lembrada, lembranças espaçadas, estabilidade FSRS), compreensão (itens `recognition`, `guided`, `open`; jogo der/die/das conta como `recognition`) e aplicação (itens `transfer`). Por item vale a última tentativa contável (regra da ADR-0012). Estados: sem evidência / em desenvolvimento / sólido. A tabela temporária `scope_item(id, level, assessment, concept_ids)` traz nível e papel de cada exercício publicado (`scopeItems()` em `src/content/lifecycle.ts`).
+
+**Regra de domínio com aplicação.** Se a avaliação publicada do conceito tem item `transfer`, dominar exige que pelo menos um desses itens esteja certo na última tentativa contável, além de avaliação ≥ 80% e 2 revisões espaçadas (`computeMastery`, `MasteryDetail.transferItems/transferCorrect`).
+
+**Variantes (migração `progress/0005_variantes.sql`).** `Exercise.variants` (opcional): versões com id próprio, mesmo tipo, nível e conceitos, e as mesmas regras de resposta; `content:check` confere ids únicos no catálogo e lacunas do cloze iguais às respostas (vale também para o item base). `attempt.variant_id` guarda a versão corrigida (NULL = base); `exercise_id` continua sendo o item base, então domínio, trava diária e estatísticas não mudam. Seleção em `src/learning/variants.ts`.
+
+**Modo prévia.** A avaliação fica oculta (só a contagem de itens) e o servidor recusa corrigir item de avaliação: ver o gabarito antes da publicação estragaria a "avaliação não vista". `wordStatuses` filtra pelo escopo de lições publicadas.
+
 ## Migrações
 
 `npm run db:migrate` aplica em `WEKODA_DATA_DIR` cada arquivo `.sql` uma única vez (tabela `_migration`), dentro de transação. Nunca editar uma migração já aplicada: criar `0002_…sql`.

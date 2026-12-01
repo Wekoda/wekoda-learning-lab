@@ -55,7 +55,7 @@ Dados locais (fora do Git) ficam em `WEKODA_DATA_DIR` (recomendado `D:\WekodaDat
 |---|---|
 | `WEKODA_DATA_DIR` | Pasta dos bancos locais (padrão `./data`). |
 | `WEKODA_CONTENT_DIR` | Pasta do conteúdo (padrão `./content`). Os testes e2e apontam para a cópia de teste gerada por `e2e/prepare-content.ts` em `.e2e-data/content`, com lições marcadas como publicadas. O app não tem nenhum interruptor que trate rascunho como publicado. |
-| `WEKODA_DEV_MODE` | Só `1` liga o **modo de desenvolvimento/administração**: lição não publicada abre inteira em "Modo prévia: nada é gravado". Exercícios e jogo de artigos são corrigidos no servidor sem gravar; concluir lição, marcar palavra, autoavaliação e prática intercalada continuam recusados. Lição publicada se comporta igual com ou sem a variável. |
+| `WEKODA_DEV_MODE` | Só `1` liga o **modo de desenvolvimento/administração**: lição não publicada abre inteira em "Modo prévia: nada é gravado". Verificação rápida, prática e jogo de artigos são corrigidos no servidor sem gravar; a avaliação fica oculta (só a contagem de itens) e o servidor recusa corrigi-la, para não estragar a avaliação real; concluir lição, marcar palavra, autoavaliação e prática intercalada continuam recusados. Lição publicada se comporta igual com ou sem a variável. |
 | `WEKODA_ALLOWED_HOSTS` | Hosts aceitos pelo `src/proxy.ts`. |
 
 ## Stack (versões fixadas no `package.json`)
@@ -79,5 +79,7 @@ Dados locais (fora do Git) ficam em `WEKODA_DATA_DIR` (recomendado `D:\WekodaDat
 - Scripts de terceiros só depois de lidos.
 - `src/proxy.ts` recusa (421) qualquer `Host` fora de `WEKODA_ALLOWED_HOSTS` (padrão `127.0.0.1,localhost`), contra DNS rebinding. Cabeçalhos impedem abrir o app dentro de um iframe (ADR-0015).
 - Server Actions validam toda entrada com Zod (tamanho máximo, ids existentes no catálogo) e aceitam corpo de até 64 kB. O gabarito só vai ao navegador depois da resposta.
-- Gravação + recálculo de domínio em transação, para uma falha não deixar tentativa sem domínio atualizado.
+- Gravação + recálculo de domínio em transação (`BEGIN IMMEDIATE`), para uma falha não deixar tentativa sem domínio atualizado.
+- Toda Server Action que grava exige chave de idempotência (UUID por envio) gravada em `action_receipt` na mesma transação; revisão confere a versão do cartão que a tela mostrou. Botões ficam travados (`aria-disabled`/`aria-busy`) durante o envio. Ver `docs/DATA_MODEL.md`.
+- `npm run verify:persistence` grava e confere em processos separados, numa pasta temporária (nunca em `WEKODA_DATA_DIR`).
 - Lição não publicada nunca grava: a checagem é dupla e no servidor (Server Action pelo estado da lição; `src/db/progress.ts` pelo escopo de aprendizagem montado a partir do catálogo). A UI só reflete.
