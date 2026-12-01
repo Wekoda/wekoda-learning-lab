@@ -1,9 +1,9 @@
 """Wrapper da skill Watch (curadoria) com as regras do projeto embutidas.
 
 Sempre: `--engine local` (nada vai para APIs), `--out-dir` na pasta descartável (D:\\ClaudeWatch\\runs),
-1ª passada `--detail transcript`. Nunca cookies. URLs do YouTube só se o Paulo liberar
-(WEKODA_ALLOW_YOUTUBE_DOWNLOAD=1), por causa dos Termos do YouTube; o padrão é usar arquivos
-oferecidos pelo próprio autor (download oficial, feed RSS) ou arquivos locais.
+1ª passada `--detail transcript`. Nunca cookies. A Watch só recebe arquivos locais: o download oficial
+(feed RSS, arquivo oferecido pelo autor) acontece antes, fora dela (ADR-0013). URLs, inclusive do YouTube,
+são recusadas.
 
 O formato exato da saída da Watch 0.3.2 ainda não foi verificado no PC: o leitor abaixo aceita
 .vtt/.srt, JSON de segmentos (start/end/text, como o WhisperX) e Markdown com marcas [hh:mm:ss].
@@ -16,13 +16,16 @@ import re
 import shlex
 import shutil
 import subprocess
-import time
+import tempfile
+import urllib.parse
 from pathlib import Path
 
 from ..model import Segment
 from . import subtitle
 
-YOUTUBE = re.compile(r"^https?://([a-z0-9-]+\.)?(youtube\.com|youtu\.be|youtube-nocookie\.com)/", re.I)
+YOUTUBE_HOSTS = ("youtube.com", "youtu.be", "youtube-nocookie.com", "googlevideo.com")
+URLISH = re.compile(r"^[a-z][a-z0-9+.-]*://", re.I)
+TIMEOUT_S = int(os.environ.get("WEKODA_WATCH_TIMEOUT_S", str(4 * 3600)))
 FORBIDDEN = {"--cookies", "--cookies-from-browser", "--engine", "--out-dir", "--username", "--password"}
 
 
@@ -35,17 +38,23 @@ def out_root() -> Path:
 
 
 def build_args(target: str, *, lang: str, detail: str = "transcript", start: str | None = None, end: str | None = None,
-               timestamps: str | None = None, resolution: int | None = None, extra: list[str] | None = None) -> list[str]:
-    if YOUTUBE.match(target) and os.environ.get("WEKODA_ALLOW_YOUTUBE_DOWNLOAD") != "1":
-        raise PermissionError(
-            "URL do YouTube bloqueada: os Termos do YouTube proíbem download e acesso automatizado sem permissão. "
-            "Use o arquivo oferecido pelo autor ou registre a fonte só como link (ver docs/INGESTION.md).")
+               timestamps: str | None = None, resolution: int | None = None, extra: list[str] | None = None,
+               out_dir: Path | None = None) -> list[str]:
     for a in extra or []:
         if a.split("=")[0] in FORBIDDEN:
             raise PermissionError(f"opção não permitida no Wekoda: {a}")
+    if URLISH.match(target) or target.startswith("//"):
+        host = (urllib.parse.urlparse(target if "://" in target else "https:" + target).hostname or "").lower()
+        if any(host == h or host.endswith("." + h) for h in YOUTUBE_HOSTS):
+            raise PermissionError(
+                "URL do YouTube bloqueada: os Termos do YouTube proíbem download e acesso automatizado sem permissão. "
+                "Registre a fonte só como link (ver docs/INGESTION.md).")
+        raise PermissionError("A Watch só recebe arquivo local: baixe antes o arquivo oficial (rss-episode faz isso para podcasts).")
+    if not Path(target).is_file():
+        raise FileNotFoundError(f"arquivo não encontrado: {target}")
     if lang not in {"de", "en", "pt"}:
         raise ValueError("lang precisa ser de, en ou pt")
-    args = watch_cmd() + [target, "--engine", "local", "--out-dir", str(out_root()), "--detail", detail, "--sub-lang", lang]
+    args = watch_cmd() + [target, "--engine", "local", "--out-dir", str(out_dir or out_root()), "--detail", detail, "--sub-lang", lang]
     if start:
         args += ["--start", start]
     if end:
@@ -57,19 +66,30 @@ def build_args(target: str, *, lang: str, detail: str = "transcript", start: str
     return args + list(extra or [])
 
 
-def run(target: str, *, lang: str, **kw) -> tuple[Path | None, str]:
-    """Executa a Watch e devolve (pasta da execução nova, saída de texto)."""
-    args = build_args(target, lang=lang, **kw)
+def new_run_dir(prefix: str = "run") -> Path:
+    """Pasta exclusiva desta execução dentro de out_root(): execuções simultâneas não se misturam."""
     root = out_root()
     root.mkdir(parents=True, exist_ok=True)
-    before = {p.name for p in root.iterdir()}
-    t0 = time.time()
-    env = {**os.environ, "WATCH_ENGINE": "local", "WATCH_WHISPERX_LANGUAGE": lang}
-    res = subprocess.run(args, capture_output=True, text=True, encoding="utf-8", errors="replace", env=env)
-    if res.returncode != 0:
-        raise RuntimeError(f"watch saiu com código {res.returncode}: {res.stderr[-1500:]}")
-    new = [p for p in root.iterdir() if p.name not in before and p.is_dir() and p.stat().st_mtime >= t0 - 5]
-    run_dir = max(new, key=lambda p: p.stat().st_mtime) if new else None
+    return Path(tempfile.mkdtemp(prefix=f"{prefix}-", dir=root))
+
+
+def run(target: str, *, lang: str, **kw) -> tuple[Path, str]:
+    """Executa a Watch numa pasta própria e devolve (pasta da execução, saída de texto).
+    Em erro ou tempo esgotado, apaga a pasta antes de propagar a exceção."""
+    run_dir = new_run_dir("watch")
+    try:
+        # A lista de argumentos vai direto ao processo (sem shell); o alvo é um arquivo local já conferido.
+        args = build_args(target, lang=lang, out_dir=run_dir, **kw)
+        env = {**os.environ, "WATCH_ENGINE": "local", "WATCH_WHISPERX_LANGUAGE": lang}
+        res = subprocess.run(args, capture_output=True, text=True, encoding="utf-8", errors="replace", env=env, timeout=TIMEOUT_S)  # noqa: S603
+        if res.returncode != 0:
+            raise RuntimeError(f"watch saiu com código {res.returncode}: {res.stderr[-1500:]}")
+    except subprocess.TimeoutExpired as e:
+        cleanup(run_dir)
+        raise RuntimeError(f"watch passou de {TIMEOUT_S}s e foi interrompida") from e
+    except BaseException:
+        cleanup(run_dir)
+        raise
     return run_dir, res.stdout
 
 

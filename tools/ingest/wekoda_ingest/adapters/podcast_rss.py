@@ -6,6 +6,9 @@ Sem cookies, sem login. Transcrições publicadas no feed (`podcast:transcript`)
 from __future__ import annotations
 
 import re
+import ipaddress
+import socket
+import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass
@@ -83,11 +86,40 @@ def parse_feed(xml_bytes: bytes) -> tuple[dict, list[Episode]]:
     return meta, eps
 
 
+def _public_url(url: str, schemes=("https",)) -> str:
+    """Recusa esquemas fora da lista e hosts que resolvem para rede local/loopback (o feed não escolhe o destino)."""
+    p = urllib.parse.urlparse(url)
+    if p.scheme not in schemes or not p.hostname:
+        raise ValueError(f"URL recusada: {url[:120]}")
+    try:
+        infos = socket.getaddrinfo(p.hostname, p.port or (443 if p.scheme == "https" else 80))
+    except socket.gaierror as e:
+        raise ValueError(f"host não resolvido: {p.hostname}") from e
+    for info in infos:
+        ip = ipaddress.ip_address(info[4][0])
+        if ip.is_private or ip.is_loopback or ip.is_link_local or ip.is_reserved or ip.is_multicast or ip.is_unspecified:
+            raise ValueError(f"URL recusada: {p.hostname} aponta para endereço local ({ip})")
+    return url
+
+
+class _SafeRedirect(urllib.request.HTTPRedirectHandler):
+    schemes = ("https",)
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        _public_url(newurl, self.schemes)
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+def _open(url: str, timeout: int, schemes=("https",)):
+    _public_url(url, schemes)
+    handler = _SafeRedirect()
+    handler.schemes = schemes
+    opener = urllib.request.build_opener(handler)
+    return opener.open(urllib.request.Request(url, headers={"User-Agent": UA}), timeout=timeout)
+
+
 def fetch(url: str, max_bytes: int = MAX_FEED_BYTES) -> bytes:
-    if not re.match(r"^https://", url):
-        raise ValueError("só URLs https")
-    req = urllib.request.Request(url, headers={"User-Agent": UA})
-    with urllib.request.urlopen(req, timeout=60) as r:  # noqa: S310 (https verificado acima)
+    with _open(url, 60) as r:
         data = r.read(max_bytes + 1)
     if len(data) > max_bytes:
         raise ValueError(f"resposta maior que {max_bytes} bytes")
@@ -96,17 +128,18 @@ def fetch(url: str, max_bytes: int = MAX_FEED_BYTES) -> bytes:
 
 def download(url: str, dest_dir: Path, name: str, max_bytes: int = 2 * 1024**3) -> Path:
     """Baixa o arquivo do <enclosure> para a pasta descartável da execução."""
-    if not re.match(r"^https?://", url):
-        raise ValueError("URL de mídia inválida")
     dest_dir.mkdir(parents=True, exist_ok=True)
-    ext = Path(urllib.request.urlparse(url).path).suffix[:6] or ".bin"
+    ext = re.sub(r"[^A-Za-z0-9.]", "", Path(urllib.parse.urlparse(url).path).suffix)[:6] or ".bin"
     dest = dest_dir / f"{name}{ext}"
-    req = urllib.request.Request(url, headers={"User-Agent": UA})
     total = 0
-    with urllib.request.urlopen(req, timeout=120) as r, open(dest, "wb") as f:  # noqa: S310
-        while chunk := r.read(1 << 20):
-            total += len(chunk)
-            if total > max_bytes:
-                raise ValueError("arquivo grande demais")
-            f.write(chunk)
+    try:
+        with _open(url, 120, ("https", "http")) as r, open(dest, "wb") as f:
+            while chunk := r.read(1 << 20):
+                total += len(chunk)
+                if total > max_bytes:
+                    raise ValueError("arquivo grande demais")
+                f.write(chunk)
+    except BaseException:
+        dest.unlink(missing_ok=True)  # não deixa mídia parcial para trás
+        raise
     return dest
