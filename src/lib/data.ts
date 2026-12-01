@@ -4,6 +4,7 @@
 import { loadCatalog, type Catalog } from "../content/load";
 import { getProgressDb, registerCatalog } from "../db/progress";
 import type { Concept, Lesson } from "../content/schemas";
+import { publishedLessons } from "../content/lifecycle";
 
 const g = globalThis as unknown as { __wekodaCatalog?: Catalog; __wekodaRegistered?: boolean };
 
@@ -28,6 +29,11 @@ export function db() {
 
 export function lessonById(id: string): Lesson | undefined {
   return catalog().lessons.find((l) => l.id === id);
+}
+
+/** Lições que entram no fluxo de aprendizagem (só `published`). */
+export function learnableLessons(): Lesson[] {
+  return publishedLessons(catalog().lessons);
 }
 
 export function conceptById(id: string): Concept | undefined {

@@ -18,7 +18,7 @@ const POS: Record<string, string> = { noun: "substantivo", verb: "verbo", adject
 
 /** Leitor do Deutsch Lab: cada palavra conhecida pelo léxico da lição é um botão. */
 export function Reader({
-  uid, name, lessonId, paragraphs, forms, words, initial,
+  uid, name, lessonId, paragraphs, forms, words, initial, preview,
 }: {
   uid: string;
   name: string;
@@ -27,6 +27,8 @@ export function Reader({
   forms: Record<string, string>; // forma minúscula → lema
   words: Record<string, WordInfo>; // lema → verbete
   initial: Record<string, Status>;
+  /** Modo prévia (lição não publicada): a marcação muda só na tela, nada é gravado nem vira cartão. */
+  preview?: boolean;
 }) {
   const [status, setStatus] = useState<Record<string, Status>>(initial);
   const [sel, setSel] = useState<string | null>(null);
@@ -46,7 +48,7 @@ export function Reader({
     if (!sel) return;
     setSaving(true); setErr(null);
     try {
-      await markWord(lessonId, sel, next);
+      if (!preview) await markWord(lessonId, sel, next);
       setStatus({ ...status, [sel]: next });
     } catch {
       setErr("Não deu para salvar. Tente de novo.");
@@ -99,7 +101,7 @@ export function Reader({
                 <button key={v} type="button" aria-pressed={st(w.lemma) === v} aria-disabled={saving || undefined} onClick={() => { if (!saving) set(v); }}>{l}</button>
               ))}
             </div>
-            <p className="muted" style={{ fontSize: "var(--step--1)" }}>&quot;Aprendendo&quot; cria um cartão de revisão com a frase de exemplo.</p>
+            <p className="muted" style={{ fontSize: "var(--step--1)" }}>{preview ? "Modo prévia: a marcação fica só na tela e não cria cartão." : <>&quot;Aprendendo&quot; cria um cartão de revisão com a frase de exemplo.</>}</p>
             {err && <div className="feedback bad"><strong>{err}</strong></div>}
           </>
         )}

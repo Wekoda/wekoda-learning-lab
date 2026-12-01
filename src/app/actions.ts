@@ -6,6 +6,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { allExercises, articleGameNouns } from "../content/load";
+import { articleExerciseId, ARTICLE_CONCEPT, isPublished, lessonMode } from "../content/lifecycle";
 import { grade } from "../learning/grade";
 import type { MasteryState } from "../learning/mastery";
 import { preview } from "../learning/scheduler";
@@ -14,6 +15,10 @@ import { RETENTION_RANGE } from "../learning/scheduler";
 import { catalog, db, lessonById } from "../lib/data";
 
 const IdIn = z.string().min(1).max(120);
+
+// Ciclo de vida: só lição publicada grava. Não publicada: "preview" com WEKODA_DEV_MODE=1 (corrige, não grava)
+// ou "blocked" (recusa). A checagem é sempre aqui no servidor (e de novo no progress.ts); a UI só reflete.
+const NOT_PUBLISHED = "Lição não publicada: nada é gravado.";
 const AttemptInput = z.object({
   lessonId: IdIn,
   exerciseId: IdIn,
@@ -34,6 +39,8 @@ export type AttemptResult = {
   expected: string;
   blanks?: Record<string, boolean>;
   mastery: Record<string, MasteryState>;
+  /** Modo prévia (lição não publicada com WEKODA_DEV_MODE=1): corrigido, nada gravado. */
+  preview?: true;
 };
 
 export type AttemptResponse = { ok: true; result: AttemptResult } | { ok: false; lockedUntil: string };
@@ -43,6 +50,8 @@ export async function submitAttempt(raw: z.input<typeof AttemptInput>): Promise<
   const lesson = lessonById(input.lessonId);
   const ex = lesson && allExercises(lesson).find((e) => e.id === input.exerciseId);
   if (!lesson || !ex) throw new Error("Exercício não encontrado.");
+  const mode = lessonMode(lesson);
+  if (mode === "blocked" || (mode === "preview" && input.interleaved)) throw new Error(NOT_PUBLISHED);
   // O tipo de tentativa vem do conteúdo, nunca do navegador.
   const base = lesson.assessment.some((e) => e.id === ex.id) ? "assessment" : lesson.practice.some((e) => e.id === ex.id) ? "practice" : "quick_check";
   // Previsão da ativação (antes da lição) não é evidência: não liga a conceito nem entra na calibração.
@@ -50,6 +59,10 @@ export async function submitAttempt(raw: z.input<typeof AttemptInput>): Promise<
   // Itens de avaliação nunca entram na prática intercalada: seriam vistos antes da avaliação.
   if (input.interleaved && (base === "assessment" || activation)) throw new Error("Item de avaliação não pode ser praticado fora da lição.");
   const context = input.interleaved ? "interleaved" : base;
+  if (mode === "preview") {
+    if (input.answer.blanks && ex.type === "cloze") input.answer.blanks = Object.fromEntries(Object.entries(input.answer.blanks).filter(([k]) => k in ex.answers));
+    return { ok: true, result: { ...grade(ex, input.answer), mastery: {}, preview: true } };
+  }
   if (context === "assessment") {
     const lock = assessmentLocks(db(), lesson)[ex.id];
     if (lock) return { ok: false, lockedUntil: lock };
@@ -69,7 +82,8 @@ export async function submitAttempt(raw: z.input<typeof AttemptInput>): Promise<
 export async function recordLessonView(lessonId: string, sectionId: string | null) {
   ({ lessonId, sectionId } = z.object({ lessonId: IdIn, sectionId: IdIn.nullable() }).parse({ lessonId, sectionId }));
   const lesson = lessonById(lessonId);
-  if (!lesson) return;
+  // exposição de lição não publicada não é registrada (nem em modo prévia)
+  if (!lesson || !isPublished(lesson)) return;
   if (sectionId && !lesson.sections.some((s) => s.id === sectionId)) sectionId = null;
   recordView(db(), lesson, sectionId);
 }
@@ -78,6 +92,7 @@ export async function finishLesson(lessonId: string) {
   lessonId = IdIn.parse(lessonId);
   const lesson = lessonById(lessonId);
   if (!lesson) throw new Error("Lição não encontrada.");
+  if (lessonMode(lesson) !== "learn") throw new Error(NOT_PUBLISHED);
   const r = assessmentResult(db(), lesson);
   const names = Object.fromEntries(catalog().tracks.flatMap((t) => t.concepts.map((c) => [c.id, c.name])));
   const concepts = Object.entries(r.byConcept).map(([id, v]) => ({ name: names[id] ?? id, ...v }));
@@ -131,7 +146,9 @@ const ReflectionInput = z.object({ lessonId: z.string().max(120), text: z.string
 export async function addReflection(raw: z.input<typeof ReflectionInput>) {
   const parsed = ReflectionInput.safeParse(raw);
   if (!parsed.success) return { ok: false as const };
-  if (!lessonById(parsed.data.lessonId)) throw new Error("Lição não encontrada.");
+  const lesson = lessonById(parsed.data.lessonId);
+  if (!lesson) throw new Error("Lição não encontrada.");
+  if (lessonMode(lesson) !== "learn") throw new Error(NOT_PUBLISHED);
   saveReflection(db(), parsed.data.lessonId, parsed.data.text, parsed.data.selfRating);
   revalidatePath("/historico");
   return { ok: true as const };
@@ -144,10 +161,11 @@ export async function markWord(lessonId: string, lemma: string, status: "new" | 
   const lesson = lessonById(lessonId);
   const v = lesson?.vocab.find((x) => x.lemma === lemma);
   if (!lesson || !v) throw new Error("Palavra não encontrada.");
+  if (lessonMode(lesson) !== "learn") throw new Error(NOT_PUBLISHED);
   // substantivo: a frente esconde o artigo, que é o que precisa ser lembrado (P2)
   const front = v.pos === "noun" ? `___ ${v.lemma}` : v.lemma;
   const back = v.pos === "noun" ? `${v.gender} ${v.lemma}${v.plural ? ` · plural: die ${v.plural}` : ""} · ${v.translation}` : v.pos === "verb" ? `${v.translation} · Perfekt: ${v.perfektAux === "sein" ? "ist" : "hat"} ${v.partizip2}` : v.translation;
-  setWordStatus(db(), { lemma: v.lemma, status, front, back, context: v.example, conceptIds: v.pos === "noun" ? ["genero-artigo-definido"] : [] });
+  setWordStatus(db(), { lemma: v.lemma, status, front, back, context: v.example, conceptIds: v.pos === "noun" ? [ARTICLE_CONCEPT] : [] });
   revalidatePath("/");
   revalidatePath("/revisoes");
 }
@@ -163,8 +181,11 @@ export async function answerArticle(lessonId: string, lemma: string, article: st
   const v = lesson?.vocab.find((x) => x.lemma === lemma);
   if (!lesson || !v || v.pos !== "noun" || !articleGameNouns(lesson).includes(v.lemma)) throw new Error("Palavra não encontrada.");
   const correct = v.gender === article;
+  const mode = lessonMode(lesson);
+  if (mode === "blocked") throw new Error(NOT_PUBLISHED);
+  if (mode === "preview") return { correct, gender: v.gender, preview: true as const };
   recordAttempt(db(), {
-    exerciseId: `artigo-${lemma.toLocaleLowerCase("de-DE")}`, conceptIds: ["genero-artigo-definido"], context: "practice",
+    exerciseId: articleExerciseId(lemma), conceptIds: [ARTICLE_CONCEPT], context: "practice",
     answer: { article }, correct, confidence: null, durationMs, contentVersion: lesson.version,
   });
   revalidatePath("/");

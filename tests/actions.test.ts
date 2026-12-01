@@ -1,0 +1,74 @@
+/**
+ * Server Actions com o conteúdo real (todo não publicado hoje): a recusa acontece no servidor.
+ * Sem WEKODA_DEV_MODE: tudo recusado. Com WEKODA_DEV_MODE=1: exercícios e jogo de artigos são corrigidos
+ * ("modo prévia"), mas nada é gravado; concluir, marcar palavra e autoavaliação continuam recusados.
+ */
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+
+vi.mock("next/cache", () => ({ revalidatePath: () => {} }));
+
+const dataDir = mkdtempSync(join(tmpdir(), "wekoda-actions-"));
+let actions: typeof import("../src/app/actions");
+let data: typeof import("../src/lib/data");
+
+beforeAll(async () => {
+  process.env.WEKODA_DATA_DIR = dataDir;
+  delete process.env.WEKODA_CONTENT_DIR;
+  delete process.env.WEKODA_DEV_MODE;
+  actions = await import("../src/app/actions");
+  data = await import("../src/lib/data");
+});
+afterEach(() => { delete process.env.WEKODA_DEV_MODE; });
+
+const count = (t: string) => (data.db().prepare(`SELECT COUNT(*) n FROM ${t}`).get() as { n: number }).n;
+const TABLES = ["attempt", "lesson_view", "lesson_progress", "card", "card_state", "word_status", "reflection", "concept_mastery", "mastery_event"];
+const nothingWritten = () => { for (const t of TABLES) expect(count(t), t).toBe(0); };
+const attempt = (extra: object = {}) => ({
+  lessonId: "lancamento-obliquo", exerciseId: "qc-componente-x", answer: { choice: "a" }, confidence: 3, durationMs: 1000, ...extra,
+});
+
+describe("lição não publicada, uso normal", () => {
+  it("o conteúdo real não tem lição publicada", () => {
+    expect(data.catalog().lessons.some((l) => l.status === "published")).toBe(false);
+  });
+  it("recusa tentativa, conclusão, palavra, jogo de artigos e autoavaliação; visualização não grava", async () => {
+    await expect(actions.submitAttempt(attempt())).rejects.toThrow("Lição não publicada");
+    await expect(actions.submitAttempt(attempt({ interleaved: true }))).rejects.toThrow("Lição não publicada");
+    await expect(actions.finishLesson("lancamento-obliquo")).rejects.toThrow("Lição não publicada");
+    await expect(actions.markWord("sich-vorstellen", "Buch", "learning")).rejects.toThrow("Lição não publicada");
+    await expect(actions.answerArticle("sich-vorstellen", "Tisch", "der", 1000)).rejects.toThrow("Lição não publicada");
+    await expect(actions.addReflection({ lessonId: "lancamento-obliquo", text: "algo", selfRating: 2 })).rejects.toThrow("Lição não publicada");
+    await actions.recordLessonView("lancamento-obliquo", null);
+    nothingWritten();
+  });
+});
+
+describe("lição não publicada, WEKODA_DEV_MODE=1 (modo prévia)", () => {
+  it("corrige o exercício e o jogo de artigos sem gravar nada", async () => {
+    process.env.WEKODA_DEV_MODE = "1";
+    const r = await actions.submitAttempt(attempt());
+    expect(r).toMatchObject({ ok: true, result: { correct: true, preview: true, mastery: {} } });
+    const wrong = await actions.submitAttempt(attempt({ answer: { choice: "b" } }));
+    expect(wrong.ok && wrong.result.correct).toBe(false);
+    const ass = await actions.submitAttempt(attempt({ exerciseId: "av-topo", answer: { choice: "a" } }));
+    expect(ass).toMatchObject({ ok: true, result: { preview: true } });
+    expect(await actions.answerArticle("sich-vorstellen", "Tisch", "der", 1000)).toEqual({ correct: true, gender: "der", preview: true });
+    await actions.recordLessonView("lancamento-obliquo", "duas-direcoes");
+    nothingWritten();
+  });
+  it("continua recusando o que só faz sentido gravado e a prática intercalada", async () => {
+    process.env.WEKODA_DEV_MODE = "1";
+    await expect(actions.submitAttempt(attempt({ interleaved: true }))).rejects.toThrow("Lição não publicada");
+    await expect(actions.finishLesson("lancamento-obliquo")).rejects.toThrow("Lição não publicada");
+    await expect(actions.markWord("sich-vorstellen", "Buch", "learning")).rejects.toThrow("Lição não publicada");
+    await expect(actions.addReflection({ lessonId: "lancamento-obliquo", text: "algo", selfRating: 2 })).rejects.toThrow("Lição não publicada");
+    nothingWritten();
+  });
+  it("WEKODA_DEV_MODE diferente de 1 não liga a prévia", async () => {
+    process.env.WEKODA_DEV_MODE = "true";
+    await expect(actions.submitAttempt(attempt())).rejects.toThrow("Lição não publicada");
+  });
+});

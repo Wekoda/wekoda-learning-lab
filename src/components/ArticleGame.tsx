@@ -6,7 +6,7 @@ import { speak } from "./speak";
 type Art = "der" | "die" | "das";
 
 /** Jogo der/die/das: recuperação com feedback imediato. Cada jogada vira uma tentativa no progress.db. */
-export function ArticleGame({ lessonId, nouns }: { lessonId: string; nouns: string[] }) {
+export function ArticleGame({ lessonId, nouns, preview }: { lessonId: string; nouns: string[]; preview?: boolean }) {
   const [queue, setQueue] = useState(nouns);
   const [placed, setPlaced] = useState<Record<Art, string[]>>({ der: [], die: [], das: [] });
   const [sel, setSel] = useState<string | null>(null);
@@ -52,7 +52,7 @@ export function ArticleGame({ lessonId, nouns }: { lessonId: string; nouns: stri
         <h3 id="h-art">der, die ou das?</h3>
         <span className="muted num">{nouns.length - queue.length} de {nouns.length} no lugar · {first} de primeira</span>
       </div>
-      <p className="muted" style={{ fontSize: ".9375rem", marginBottom: 14 }}>Toque numa palavra e depois no artigo. No computador, também dá para arrastar.</p>
+      <p className="muted" style={{ fontSize: ".9375rem", marginBottom: 14 }}>Toque numa palavra e depois no artigo. No computador, também dá para arrastar.{preview ? " Modo prévia: as jogadas são corrigidas, mas não gravadas." : ""}</p>
       <div className="art-game">
         <div className="art-pile" ref={pile} lang="de" role="group" aria-label="Palavras para classificar">
           {queue.map((w) => (

@@ -4,14 +4,15 @@
  */
 import { assessmentResult, conceptStats, dailyQueue, exerciseHistory, lessonStatuses, masteryDetails, masteryStates, minutesByDiscipline7 } from "../db/progress";
 import { pickInterleaved, recommend } from "../learning/recommend";
-import { catalog, conceptById, db } from "./data";
+import { conceptById, db, learnableLessons } from "./data";
 import { lessonGate } from "./plan";
 
 export const discOf = (conceptId: string) => conceptById(conceptId)?.discipline;
 
 export function coach(now = new Date()) {
   const d = db();
-  const { lessons } = catalog();
+  // só lições publicadas alimentam recomendações, prática intercalada e avaliações (ciclo de vida)
+  const lessons = learnableLessons();
   const states = masteryStates(d);
   const statuses = lessonStatuses(d);
   const stats = conceptStats(d, now);

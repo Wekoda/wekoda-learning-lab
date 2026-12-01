@@ -141,7 +141,9 @@ export function ExerciseCard({
             </div>
             <p className="calib">{calibration(result.correct, conf ?? 1)}</p>
             <p className="mastery-note">
-              {Object.entries(result.mastery).map(([k, s]) => `${conceptNames[k] ?? k}: ${STATE_TXT[s]}`).join(" · ")}
+              {result.preview
+                ? "Modo prévia: resposta corrigida, nada foi gravado."
+                : Object.entries(result.mastery).map(([k, s]) => `${conceptNames[k] ?? k}: ${STATE_TXT[s]}`).join(" · ")}
             </p>
           </>
         )}
