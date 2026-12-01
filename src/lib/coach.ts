@@ -19,7 +19,8 @@ export function coach(now = new Date()) {
   const queue = dailyQueue(d, now);
   const blocking = [...new Set(lessons.flatMap((l) => lessonGate(l, lessons, states).blocking))];
   const details = masteryDetails(d, blocking);
-  const interleaved = pickInterleaved(lessons, states, stats, exerciseHistory(d), 6, now);
+  const history = exerciseHistory(d);
+  const interleaved = pickInterleaved(lessons, states, stats, history, 6, now);
   const recs = recommend({
     queue, lessons, statuses, states, details, stats,
     conceptName: (id) => conceptById(id)?.name ?? id,
@@ -28,6 +29,7 @@ export function coach(now = new Date()) {
     minutes7: minutesByDiscipline7(d, discOf, now),
     hasInterleaving: interleaved.length >= 2,
     dimensions: conceptDimensions(d),
+    answered: new Set(history.keys()),
   });
   return { recs, queue, interleaved, states, statuses };
 }

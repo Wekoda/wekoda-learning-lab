@@ -9,7 +9,7 @@ import {
 } from "../src/db/progress";
 import { computeDimensions, dimensionSentence, weakestDimension, type DimensionEvidence } from "../src/learning/dimensions";
 import { computeMastery } from "../src/learning/mastery";
-import { recommend } from "../src/learning/recommend";
+import { dimensionTarget, recommend, type RecommendInput } from "../src/learning/recommend";
 
 const fixture = loadCatalog(resolve("tests/fixtures/content"));
 const catalog = fixture.catalog;
@@ -72,11 +72,13 @@ describe("computeDimensions (função pura)", () => {
     const d = computeDimensions({ ...empty, cards, attempts });
     expect(weakestDimension(d)).toBe("application");
     expect(dimensionSentence(d, "application")).toBe("Lembra 9 de 10 cartões, mas acertou 0 de 2 itens de aplicação.");
-    // nada respondido de aplicação, mas compreensão já tem evidência: aplicação é o que falta
+    // nada respondido de aplicação: falta de evidência não é ponto fraco (a trilha normal produz essa evidência)
     const noApp = computeDimensions({ ...empty, attempts: [{ exerciseId: "a", level: "open", correct: true, at: at(0) }, { exerciseId: "b", level: "open", correct: true, at: at(0) }] });
-    expect(weakestDimension(noApp)).toBe("application");
-    expect(dimensionSentence(noApp, "application")).toBe("Acertou 2 de 2 itens de compreensão, mas ainda não respondeu itens de aplicação.");
+    expect(weakestDimension(noApp)).toBeNull();
     expect(weakestDimension(computeDimensions(empty))).toBeNull();
+    // com evidência, mas acima do limiar: nada a apontar
+    const fine = computeDimensions({ ...empty, attempts: [{ exerciseId: "t", level: "transfer", correct: true, at: at(0) }] });
+    expect(weakestDimension(fine)).toBeNull();
   });
 });
 
@@ -171,19 +173,56 @@ describe("no progress.db (conteúdo de teste)", () => {
     expect([d.comprehension.n, d.application.n, d.application.available]).toEqual([0, 0, 0]);
   });
 
+  const recsFor = (extra: Partial<RecommendInput> = {}) => recommend({
+    queue: { dueTotal: 0, cap: 60, doneToday: 0 }, lessons: catalog.lessons, statuses: {}, states: masteryStates(db), details: {},
+    stats: new Map(), conceptName: (id) => id, assessment: {}, gate: () => ({ locked: false, blocking: [] }),
+    minutes7: { physics: 0, german: 0 }, hasInterleaving: false, dimensions: conceptDimensions(db), ...extra,
+  });
+  const answeredIds = () => new Set((db.prepare("SELECT DISTINCT exercise_id id FROM attempt").all() as { id: string }[]).map((r) => r.id));
+
   it("recomendação nomeia a dimensão fraca e mostra os números", () => {
     attempt("t-qc", true, t0, "quick_check");
     attempt("t-pr-guiado", true, t0, "practice");
     attempt("t-pr-transfer", false, t0, "practice");
     attempt("t-av-transfer", false, t0);
-    const recs = recommend({
-      queue: { dueTotal: 0, cap: 60, doneToday: 0 }, lessons: catalog.lessons, statuses: {}, states: masteryStates(db), details: {},
-      stats: new Map(), conceptName: (id) => id, assessment: {}, gate: () => ({ locked: false, blocking: [] }),
-      minutes7: { physics: 0, german: 0 }, hasInterleaving: false, dimensions: conceptDimensions(db),
-    });
-    const r = recs.find((x) => x.id === "dimensao-conceito-teste")!;
+    const r = recsFor({ answered: answeredIds() }).find((x) => x.id === "dimensao-conceito-teste")!;
     expect(r.title).toBe("Reforçar aplicação: conceito-teste");
     expect(r.reason).toContain("Acertou 2 de 2 itens de compreensão, mas acertou 0 de 2 itens de aplicação.");
+    expect(r.reason).toContain("antes de refazer a avaliação"); // o item de aplicação da avaliação foi respondido
+    expect(r.href).toBe("/licao/licao-teste#pratica"); // t-pr-transfer está na prática
+  });
+
+  it("falta de evidência não gera 'Reforçar aplicação' na frente da próxima lição", () => {
+    // compreensão toda certa, nenhum item de aplicação respondido ainda
+    attempt("t-qc", true, t0, "quick_check");
+    attempt("t-pr-guiado", true, t0, "practice");
+    const recs = recsFor({ answered: answeredIds() });
+    expect(recs.some((x) => x.id.startsWith("dimensao-"))).toBe(false);
+    expect(recs.some((x) => x.kind === "reinforce")).toBe(false);
+    expect(recs[0]).toMatchObject({ kind: "next", id: "proxima-licao-teste" });
+  });
+
+  it("aplicação errada só na prática: não fala em refazer a avaliação, que não foi feita", () => {
+    attempt("t-pr-transfer", false, t0, "practice");
+    const recs = recsFor({ answered: answeredIds() });
+    const r = recs.find((x) => x.id === "dimensao-conceito-teste")!;
+    expect(r.reason).toBe("Acertou 0 de 1 item de aplicação. Pratique os itens em contexto novo da lição.");
+    expect(r.reason).not.toMatch(/refa[zç]/i);
     expect(r.href).toBe("/licao/licao-teste#pratica");
+    // ordem da ADR-0014 §3: reforço antes da próxima lição, depois das revisões
+    expect(recsFor({ queue: { dueTotal: 3, cap: 60, doneToday: 0 }, answered: answeredIds() }).map((x) => x.kind).slice(0, 3)).toEqual(["review", "reinforce", "next"]);
+  });
+
+  it("o link aponta para onde há itens daquela dimensão (ou fica sem link)", () => {
+    // sem item transfer na prática: o de aplicação só existe na avaliação
+    const noPracticeTransfer = catalog.lessons.map((l) => (l.id === "licao-teste" ? { ...l, practice: l.practice.filter((e) => e.level !== "transfer") } : l));
+    attempt("t-av-transfer", false, t0);
+    const r = recsFor({ lessons: noPracticeTransfer, answered: answeredIds() }).find((x) => x.id === "dimensao-conceito-teste")!;
+    expect(r.href).toBe("/licao/licao-teste#avaliacao");
+    expect(r.reason).toContain("Refaça o item de aplicação da avaliação");
+    expect(dimensionTarget(catalog.lessons, "conceito-teste", "comprehension")).toMatchObject({ where: "practice", href: "/licao/licao-teste#pratica" });
+    expect(dimensionTarget(catalog.lessons, "conceito-sem-transfer", "comprehension")).toMatchObject({ where: "quick_check", href: "/licao/licao-teste#secao-sem-transfer" });
+    // conceito sem nenhum item transfer: sem link (nunca #pratica sem itens daquela dimensão)
+    expect(dimensionTarget(catalog.lessons, "conceito-sem-transfer", "application")).toMatchObject({ where: null, href: undefined, cta: undefined });
   });
 });

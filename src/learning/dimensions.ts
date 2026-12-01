@@ -106,17 +106,16 @@ export function dimensionCell(r: DimensionResult): string {
 }
 
 /**
- * Dimensão mais fraca de um conceito, para recomendar reforço: a de menor taxa entre as que têm evidência e
- * taxa abaixo do limiar; sem nenhuma assim, uma dimensão com itens publicados ainda sem resposta enquanto outra já tem
- * evidência. Empate: aplicação antes de compreensão antes de memorização. null = nada a apontar.
+ * Dimensão mais fraca de um conceito, para recomendar reforço: a de menor taxa entre as que TÊM evidência (n > 0) e
+ * taxa abaixo do limiar. Falta de evidência não é fraqueza: dimensão sem resposta nunca é apontada (o caminho
+ * normal da trilha, praticar e fazer a avaliação, já produz essa evidência). Empate: aplicação antes de
+ * compreensão antes de memorização. null = nada a apontar.
  */
 export function weakestDimension(dims: ConceptDimensions): Dimension | null {
   const order: Dimension[] = ["application", "comprehension", "memorization"];
-  const low = order.filter((d) => dims[d].n > 0 && (dims[d].rate ?? 0) < DIMENSION_THRESHOLDS.solidRate);
-  if (low.length) return low.sort((a, b) => (dims[a].rate ?? 0) - (dims[b].rate ?? 0) || order.indexOf(a) - order.indexOf(b))[0];
-  const anyEvidence = DIMENSIONS.some((d) => dims[d].n > 0);
-  if (!anyEvidence) return null;
-  return order.find((d) => d !== "memorization" && dims[d].n === 0 && dims[d].available > 0) ?? null;
+  const low = order.filter((d) => dims[d].n > 0 && dims[d].rate !== null && dims[d].rate < DIMENSION_THRESHOLDS.solidRate);
+  if (!low.length) return null;
+  return low.sort((a, b) => (dims[a].rate ?? 0) - (dims[b].rate ?? 0) || order.indexOf(a) - order.indexOf(b))[0];
 }
 
 /** Frase com os números: "Lembra 9 de 10 cartões, mas acertou 0 de 2 itens de aplicação." */
