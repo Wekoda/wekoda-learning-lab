@@ -7,6 +7,7 @@
  * A chave é gravada em action_receipt na mesma transação da gravação (`idempotent` em src/db/progress.ts);
  * repetir a chave devolve o resultado guardado sem gravar de novo. Chave ausente ou fora do formato é recusada.
  * Resposta que não grava nada (item travado, versão velha, avaliação incompleta) não deixa recibo (`noReceipt`).
+ * Exceção: `recordLessonView` não usa chave (a guarda de uma visita por dia já basta; ver a função).
  * Em modo prévia nada é gravado, nem a chave.
  */
 import { revalidatePath } from "next/cache";
@@ -120,14 +121,18 @@ export async function submitAttempt(raw: z.input<typeof AttemptInput>): Promise<
   return result;
 }
 
-export async function recordLessonView(lessonId: string, sectionId: string | null, key: string) {
-  ({ lessonId, sectionId, key } = z.object({ lessonId: IdIn, sectionId: IdIn.nullable(), key: KeyIn }).parse({ lessonId, sectionId, key }));
+/**
+ * Exposição (abriu a lição / viu a seção). SEM chave de idempotência: a guarda natural já basta e é mais forte —
+ * no máximo uma linha por lição e seção por dia (recordView, na transação com BEGIN IMMEDIATE), e nada lê a
+ * quantidade de visitas. Um recibo por chamada só acumulava linhas (20 visitas = 20 recibos para 1 linha).
+ */
+export async function recordLessonView(lessonId: string, sectionId: string | null) {
+  ({ lessonId, sectionId } = z.object({ lessonId: IdIn, sectionId: IdIn.nullable() }).parse({ lessonId, sectionId }));
   const lesson = lessonById(lessonId);
   // exposição de lição não publicada não é registrada (nem em modo prévia)
   if (!lesson || !isPublished(lesson)) return;
   if (sectionId && !lesson.sections.some((s) => s.id === sectionId)) sectionId = null;
-  const d = db();
-  idempotent(d, { key, action: "recordLessonView", subject: `${lesson.id}#${sectionId ?? ""}` }, () => { recordView(d, lesson, sectionId); return null; });
+  recordView(db(), lesson, sectionId);
 }
 
 export type FinishResult = {

@@ -80,7 +80,7 @@ Dados locais (fora do Git) ficam em `WEKODA_DATA_DIR` (recomendado `D:\WekodaDat
 - `src/proxy.ts` recusa (421) qualquer `Host` fora de `WEKODA_ALLOWED_HOSTS` (padrão `127.0.0.1,localhost`), contra DNS rebinding. Cabeçalhos impedem abrir o app dentro de um iframe (ADR-0015).
 - Server Actions validam toda entrada com Zod (tamanho máximo, ids existentes no catálogo) e aceitam corpo de até 64 kB. O gabarito só vai ao navegador depois da resposta.
 - Gravação + recálculo de domínio em transação (`BEGIN IMMEDIATE`), para uma falha não deixar tentativa sem domínio atualizado.
-- Toda Server Action que grava exige chave de idempotência (UUID por envio) gravada em `action_receipt` na mesma transação; revisão confere a versão do cartão que a tela mostrou. Botões ficam travados (`aria-disabled`/`aria-busy`) durante o envio. Ver `docs/DATA_MODEL.md`.
+- Toda Server Action que grava exige chave de idempotência (UUID por envio) gravada em `action_receipt` na mesma transação (exceção: `recordLessonView`, protegida pela guarda de uma visita por lição e seção por dia); revisão confere a versão do cartão que a tela mostrou. Botões ficam travados (`aria-disabled`/`aria-busy`) durante o envio. Ver `docs/DATA_MODEL.md`.
 - `npm run verify:persistence` grava e confere em processos separados, numa pasta temporária (nunca em `WEKODA_DATA_DIR`).
 - Lição não publicada nunca grava: a checagem é dupla e no servidor (Server Action pelo estado da lição; `src/db/progress.ts` pelo escopo de aprendizagem montado a partir do catálogo). A UI só reflete.
 

@@ -43,7 +43,7 @@ describe("lição não publicada, uso normal", () => {
     await expect(actions.markWord("sich-vorstellen", "Buch", "learning", k())).rejects.toThrow("Lição não publicada");
     await expect(actions.answerArticle("sich-vorstellen", "Tisch", "der", 1000, k())).rejects.toThrow("Lição não publicada");
     await expect(actions.addReflection({ lessonId: "lancamento-obliquo", text: "algo", selfRating: 2, key: k() })).rejects.toThrow("Lição não publicada");
-    await actions.recordLessonView("lancamento-obliquo", null, k());
+    await actions.recordLessonView("lancamento-obliquo", null);
     nothingWritten();
   });
 });
@@ -58,7 +58,7 @@ describe("lição não publicada, WEKODA_DEV_MODE=1 (modo prévia)", () => {
     // avaliação fica oculta na prévia: o servidor não corrige nem devolve gabarito (LEARNING_DESIGN §5/§8)
     await expect(actions.submitAttempt(attempt({ exerciseId: "av-topo", answer: { choice: "a" } }))).rejects.toThrow("Avaliação oculta na prévia");
     expect(await actions.answerArticle("sich-vorstellen", "Tisch", "der", 1000, k())).toEqual({ correct: true, gender: "der", preview: true });
-    await actions.recordLessonView("lancamento-obliquo", "duas-direcoes", k());
+    await actions.recordLessonView("lancamento-obliquo", "duas-direcoes");
     nothingWritten();
   });
   it("chave de idempotência em modo prévia não grava nada (nem o recibo)", async () => {

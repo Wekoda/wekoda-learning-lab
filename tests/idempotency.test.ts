@@ -85,7 +85,6 @@ describe("Server Actions com chave", () => {
     }
     await expect(actions.finishLesson("licao-teste", "nao-e-uuid")).rejects.toThrow();
     await expect(actions.rateCard("t-card-1", 3, 100, { reps: 0, lastReview: null }, "")).rejects.toThrow();
-    await expect(actions.recordLessonView("licao-teste", null, undefined as unknown as string)).rejects.toThrow();
     expect(count("SELECT COUNT(*) n FROM attempt")).toBe(before);
   });
 
@@ -162,13 +161,18 @@ describe("Server Actions com chave", () => {
     expect(count("SELECT COUNT(*) n FROM review_log WHERE card_id = 't-card-2'")).toBe(1);
   });
 
-  it("visita: no máximo uma linha por lição e seção por dia, mesmo com chaves diferentes", async () => {
-    for (let i = 0; i < 3; i++) {
-      await actions.recordLessonView("licao-teste", null, k());
-      await actions.recordLessonView("licao-teste", "secao-teste", k());
+  it("visita: no máximo uma linha por lição e seção por dia, sem recibo (a guarda diária dispensa a chave)", async () => {
+    const receipts = count("SELECT COUNT(*) n FROM action_receipt");
+    for (let i = 0; i < 20; i++) {
+      await actions.recordLessonView("licao-teste", null);
+      await actions.recordLessonView("licao-teste", "secao-teste");
     }
+    await Promise.all([1, 2, 3].map(() => actions.recordLessonView("licao-teste", "secao-sem-transfer")));
     expect(count("SELECT COUNT(*) n FROM lesson_view WHERE lesson_id = 'licao-teste' AND section_id IS NULL")).toBe(1);
     expect(count("SELECT COUNT(*) n FROM lesson_view WHERE lesson_id = 'licao-teste' AND section_id = 'secao-teste'")).toBe(1);
+    expect(count("SELECT COUNT(*) n FROM lesson_view WHERE lesson_id = 'licao-teste' AND section_id = 'secao-sem-transfer'")).toBe(1);
+    expect(count("SELECT COUNT(*) n FROM action_receipt")).toBe(receipts);
+    expect(count("SELECT COUNT(*) n FROM action_receipt WHERE action = 'recordLessonView'")).toBe(0);
   });
 
   it("autoavaliação, palavra e jogo de artigos: a mesma chave grava uma vez", async () => {
