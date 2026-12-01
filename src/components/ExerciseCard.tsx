@@ -1,5 +1,5 @@
 "use client";
-import { useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { submitAttempt, type AttemptResult } from "../app/actions";
 import type { PublicExercise } from "../learning/grade";
 
@@ -38,6 +38,9 @@ export function ExerciseCard({
   const [lock, setLock] = useState<string | undefined>(lockedUntil);
   const started = useRef<number>(Date.now());
   const id = `ex-${ex.id}`;
+  const resultRef = useRef<HTMLDivElement>(null);
+  // o botão "Conferir" some com o resultado: o foco vai para o feedback, não para o topo da página
+  useEffect(() => { if (result) resultRef.current?.focus(); }, [result]);
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
@@ -102,7 +105,7 @@ export function ExerciseCard({
             const state = result?.blanks?.[k];
             return (
               <span key={i}>
-                <label className="visually-hidden" htmlFor={`${id}-b${k}`}>Lacuna {k}</label>
+                <label className="visually-hidden" htmlFor={`${id}-b${k}`} lang="pt-BR">Lacuna {k}</label>
                 <input id={`${id}-b${k}`} autoComplete="off" spellCheck={false} disabled={locked} value={blanks[k] ?? ""}
                   aria-invalid={state === undefined ? undefined : !state}
                   onChange={(e) => setBlanks({ ...blanks, [k]: e.target.value })} />
@@ -111,8 +114,8 @@ export function ExerciseCard({
           })}
         </p>
       )}
-      <div className="confidence" role="group" aria-label="Quão confiante você está?">
-        <span>Antes de conferir, quão confiante você está?</span>
+      <div className="confidence" role="group" aria-labelledby={`${id}-conf`}>
+        <span id={`${id}-conf`}>Antes de conferir, quão confiante você está?</span>
         {CONF.map((c, i) => (
           <button type="button" key={c} aria-pressed={conf === i + 1} disabled={locked} onClick={() => setConf(i + 1)}>{c}</button>
         ))}
@@ -131,7 +134,7 @@ export function ExerciseCard({
         {lock && !result && <p className="ex-note" suppressHydrationWarning>{lockText}</p>}
         {result && (
           <>
-            <div className={`feedback ${result.correct ? "ok" : "bad"}`}>
+            <div className={`feedback ${result.correct ? "ok" : "bad"}`} ref={resultRef} tabIndex={-1}>
               <strong>{result.correct ? "✓ Isso." : "✗ Ainda não."}</strong>
               <p>{result.feedback}</p>
               {!result.correct && <p>Resposta esperada: <span lang={ex.type === "cloze" ? lang : undefined}>{result.expected}</span></p>}

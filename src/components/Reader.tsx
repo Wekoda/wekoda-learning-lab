@@ -62,12 +62,15 @@ export function Reader({
           <h3 id={`h-read-${uid}`}>Leia e toque nas palavras que não conhece</h3>
           <span className="coverage num">{all.length ? Math.round((100 * known) / all.length) : 0}% das palavras já conhecidas</span>
         </div>
+        {/* o estado da palavra não pode depender só da cor (WCAG 1.4.1) */}
+        <span id={`${uid}-st-learning`} hidden lang="pt-BR">aprendendo</span>
+        <span id={`${uid}-st-known`} hidden lang="pt-BR">conhecida</span>
         <div className="reader" lang="de">
           {tokens.map((p, i) => (
             <p key={i}>
               {p.map((x, j) =>
                 x.lemma ? (
-                  <button key={j} type="button" className="w" data-s={st(x.lemma)} aria-expanded={sel === x.lemma} onClick={() => setSel(x.lemma!)}>{x.t}</button>
+                  <button key={j} type="button" className="w" data-s={st(x.lemma)} aria-describedby={st(x.lemma) === "new" ? undefined : `${uid}-st-${st(x.lemma)}`} aria-expanded={sel === x.lemma} onClick={() => setSel(x.lemma!)}>{x.t}</button>
                 ) : (
                   <span key={j}>{x.t}</span>
                 ),
@@ -93,7 +96,7 @@ export function Reader({
             </dl>
             <div className="state-btns" role="group" aria-label="Estado desta palavra">
               {([["new", "Nova"], ["learning", "Aprendendo"], ["known", "Conhecida"]] as const).map(([v, l]) => (
-                <button key={v} type="button" aria-pressed={st(w.lemma) === v} disabled={saving} onClick={() => set(v)}>{l}</button>
+                <button key={v} type="button" aria-pressed={st(w.lemma) === v} aria-disabled={saving || undefined} onClick={() => { if (!saving) set(v); }}>{l}</button>
               ))}
             </div>
             <p className="muted" style={{ fontSize: "var(--step--1)" }}>&quot;Aprendendo&quot; cria um cartão de revisão com a frase de exemplo.</p>
