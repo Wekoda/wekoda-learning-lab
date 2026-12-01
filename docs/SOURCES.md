@@ -1,6 +1,20 @@
 # Fontes
 
-> Licenças e termos abaixo ainda **não foram conferidos** fonte a fonte, exceto onde há data. Nenhuma fonte pode ser usada em conteúdo `validated` sem a coluna "Verificado em" preenchida.
+> Nenhuma fonte pode ser usada em conteúdo `in_review` ou `validated` sem a coluna "Verificado em" preenchida (`wekoda-ingest check` confere).
+> "Verificado" significa: licença ou titular dos direitos lidos na página oficial na data indicada. Fonte só com titular conhecido e "todos os direitos reservados" pode ser usada **só como link** (com tempo `&t=` ou localizador), nunca citada nem incorporada.
+
+## Conferidas em 2026-12-01 (Fase 5)
+
+| Fonte (id) | Licença / termos lidos | Onde | Uso no Wekoda | Ingestão no knowledge.db |
+|---|---|---|---|---|
+| OpenStax University Physics Vol. 1 (`openstax-university-physics-1`) | **CC BY-NC-SA 4.0** (não é CC BY, como estava anotado). O livro pede que o texto **não seja usado para treinar ou alimentar IA generativa** sem permissão escrita | Prefácio e rodapé das seções 3.4 e 3.5 | Referência por seção (`locator`), texto próprio, sem citação | **Não**: o texto não entra no banco nem é lido por agentes |
+| MIT OpenCourseWare | CC BY-NC-SA 4.0; seção "Permitted Use of AI Training" permite uso com IA com atribuição, sem fins comerciais e ShareAlike (atualizado em 08/11/2026) | ocw.mit.edu/pages/privacy-and-terms-of-use | Fonte principal de evidência de física (notas e vídeos baixados pelo próprio site) | Sim, no PC (curso e URLs a escolher; a busca do site não abre na nuvem) |
+| Coffee Break German (`coffee-break-german`) | © Radio Lingua Ltd; áudio gratuito no feed RSS oficial (Acast, `feeds.acast.com/public/shows/coffeebreakgerman`); transcrições oficiais são pagas (Coffee Break Academy) | Página do episódio na Acast e feed de outro programa da mesma editora | Só link com tempo | Sim, no PC: MP3 do feed → Watch local → transcrição própria; mídia apagada |
+| YouTube (qualquer vídeo) | Termos (versão de 17/03/2025) proíbem baixar conteúdo e acessar o serviço por meios automatizados sem permissão escrita; permitem assistir para uso pessoal | youtube.com/static?template=terms | Link ou player oficial (`embed`) | **Não** (decisão do Paulo em 2026-12-01: só downloads oficiais). Metadados via oEmbed |
+| Goethe-Institut | A página de termos lida cobre só a área de comunidade; não há licença de reuso para PDFs (ex.: listas de palavras) | goethe.de/ins/ru/en/nut.html | Só referência de nível, sem copiar listas | Não |
+| DW Nicos Weg (`dw-nicos-weg-a1`) | © DW; termos do site **não conferidos**; o feed RSS oficial foi bloqueado na nuvem | — | Rascunho, link-only | Pendente (conferir no PC) |
+| CEFR Companion Volume (`coe-cefr-companion-2020`) | **Não conferido**: a página oficial não abriu | — | Rascunho, link-only | Não |
+
 
 ## Física
 

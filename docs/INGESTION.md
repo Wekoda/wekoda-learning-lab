@@ -1,6 +1,6 @@
 # Pipeline de ingestão e uso da skill Watch
 
-> Status: **proposto** (Fase 2). Implementação dos adaptadores na Fase 5.
+> Status: **adaptadores implementados e testados com arquivos de exemplo** (Fase 5, `tools/ingest/`). Execução real com Watch, feeds e downloads: **planejada, no PC do Paulo** (a nuvem não alcança esses sites).
 
 ## Fluxo
 
@@ -56,15 +56,43 @@ Já está assim no seu PC (`~/.config/watch/.env`): motor `local`, transcrição
 - A Watch baixa mídia com yt-dlp; isso é feito só para estudo pessoal e o arquivo é descartado (ver `CONTENT_POLICY.md`).
 - Watch não funciona no app em produção nem em sessões de nuvem sem o seu PC.
 
-## Adaptadores (Fase 5, em `tools/ingest/`, Python com uv)
+## Adaptadores (`tools/ingest/`, Python + uv, só biblioteca padrão)
 
-| Adaptador | Entrada | Mecanismo |
-|---|---|---|
-| `youtube` | URL | yt-dlp (metadados, legendas) → Watch se precisar |
-| `podcast_rss` | URL do feed | Leitura do RSS; transcrição publicada pelo podcast se houver; senão WhisperX local |
-| `local_audio` | Arquivo próprio ou licenciado | WhisperX |
-| `subtitle` | .srt / .vtt | Parser |
-| `document` | PDF / HTML de fonte aberta | Extração de texto com número de página |
-| `user_text` | Texto colado / .md | Direto |
+| Comando | Entrada | O que faz | Estado |
+|---|---|---|---|
+| `register` / `register-all` | `content/sources/*.json` | Valida a ficha e grava em `source` | testado |
+| `subtitle` | .srt / .vtt | Remove marcação e repetição de legenda rolante, junta em janelas de ~30 s | testado |
+| `html` | página salva | Texto por parágrafo com o título da seção; ignora script, menu e rodapé | testado |
+| `pdf` | PDF aberto | Texto por página (precisa do `pdftotext`, que **não** está instalado: pedir aprovação antes) | implementado |
+| `text` | texto colado / .md | Parágrafos | testado |
+| `rss-list` | feed oficial | Lista episódios, arquivo oferecido e transcrição publicada | testado (feed de exemplo) |
+| `rss-episode` | feed + episódio | Usa a transcrição do feed se houver; senão baixa o arquivo do `<enclosure>`, roda a Watch local e grava; apaga a mídia | implementado, **não verificado no PC** |
+| `watch` | arquivo local ou URL autorizada | Watch com `--engine local`, `--out-dir` descartável, `--detail transcript`; bloqueia cookies e YouTube | implementado, **não verificado no PC** |
+| `youtube-meta` | URL do YouTube | Título e canal via oEmbed, sem baixar | implementado |
+| `note`, `search`, `stats` | — | Notas de curadoria, busca FTS5 (acentos e ß/ss), contagens | testado |
+| `check` | `content/` + banco | validate-knowledge: direitos, citações conferidas na evidência, tempos dentro da duração, segmentos, alertas de injeção | testado |
 
-Todos produzem o mesmo formato: `Source` + lista de `Segment` (validados por `src/content/schemas.ts`) e gravam no `knowledge.db`.
+Todo segmento passa por `safety.suspicious`: frases que parecem ordens a uma IA viram `injection_flag` (nunca são seguidas).
+
+## Regras de fonte decididas na Fase 5
+
+- **YouTube**: só link ou player oficial. Nada de yt-dlp nem Watch em URL do YouTube (Termos do YouTube; decisão do Paulo em 2026-12-01). O wrapper recusa essas URLs, a não ser com `WEKODA_ALLOW_YOUTUBE_DOWNLOAD=1`, que exige nova decisão do Paulo.
+- **Podcasts**: só o arquivo do feed RSS oficial. Transcrições pagas não são usadas.
+- **OpenStax**: o texto não entra no banco (o livro pede que não alimente IA). Fica como referência por seção.
+
+## Como rodar no PC (PowerShell, na pasta do projeto)
+
+```powershell
+$env:WEKODA_DATA_DIR = "D:\WekodaData"
+$env:WEKODA_WATCH_OUT = "D:\ClaudeWatch\runs"
+$env:WEKODA_WATCH_CMD = "watch"     # ou o comando que chama a skill Watch no seu PC
+cd tools\ingest
+uv run wekoda-ingest register-all
+uv run wekoda-ingest rss-list https://feeds.acast.com/public/shows/coffeebreakgerman --limit 5
+uv run wekoda-ingest rss-episode https://feeds.acast.com/public/shows/coffeebreakgerman --index 0 --source coffee-break-german --lang de
+uv run wekoda-ingest stats
+uv run wekoda-ingest check
+python -m unittest discover -s tests -t .
+```
+
+Se `uv` falhar com erro de certificado (Avast), use só no processo `$env:SSL_CERT_FILE = "$HOME\.config\watch\ca-bundle-avast.pem"`.
