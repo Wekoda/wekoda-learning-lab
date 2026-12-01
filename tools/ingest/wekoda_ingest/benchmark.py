@@ -327,6 +327,11 @@ def sidecar_ref(media: Path) -> Path | None:
     return p if p.is_file() else None
 
 
+def _now_iso() -> str:
+    from datetime import datetime, timezone
+    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3] + "Z"
+
+
 def run_benchmark(items: list[Item], models: list[str], *, device: str = "cpu", compute_type: str = "int8",
                   executor_factory=MeasuredExecutor, keep: bool = False, precheck=None, log=None) -> dict:
     """Roda cada modelo sobre cada arquivo. Um item que falha é registrado e os demais continuam."""
@@ -340,9 +345,12 @@ def run_benchmark(items: list[Item], models: list[str], *, device: str = "cpu", 
             ex = executor_factory()
             run_dir = None
             stage = "precheck"
+            r["started_at"] = _now_iso()
             try:
                 if precheck:
                     precheck(it)
+                stage = "hash"
+                r["sha256"] = transcribe.file_sha256(it.file)
                 stage = "transcribe"
                 dur = it.duration_s if it.duration_s is not None else media_duration(it.file)
                 r["duration_s"] = round(dur, 3) if dur else None
@@ -365,6 +373,7 @@ def run_benchmark(items: list[Item], models: list[str], *, device: str = "cpu", 
                 r["stage"] = stage
                 log(f"  falhou: {r['error']}")
             finally:
+                r["finished_at"] = _now_iso()
                 if run_dir and not keep:
                     watch.cleanup(run_dir)
             results.append(r)

@@ -151,11 +151,12 @@ def update_run(db: sqlite3.Connection, run_id: int, **cols) -> None:
 
 
 def finish_run(db: sqlite3.Connection, run_id: int, status: str, message: str = "", *, stage: str | None = None,
-               meta: dict | None = None) -> None:
+               meta: dict | None = None, finished: str | None = None) -> None:
     db.execute(
         """UPDATE ingestion_run SET status = ?, message = ?, stage = COALESCE(?, stage),
              meta_json = COALESCE(?, meta_json), finished_at = ? WHERE id = ?""",
-        (status, message[:2000], stage, json.dumps(meta, ensure_ascii=False) if meta is not None else None, now_iso(), run_id))
+        (status, message[:2000], stage, json.dumps(meta, ensure_ascii=False) if meta is not None else None,
+         finished or now_iso(), run_id))
 
 
 def log_run(db: sqlite3.Connection, source_id: str | None, adapter: str, status: str, message: str, started: str | None = None,
@@ -165,7 +166,7 @@ def log_run(db: sqlite3.Connection, source_id: str | None, adapter: str, status:
                     **{k: kw[k] for k in ("content_sha256", "model", "device", "compute_type") if k in kw})
     if started:
         db.execute("UPDATE ingestion_run SET started_at = ? WHERE id = ?", (started, rid))
-    finish_run(db, rid, status, message, meta=kw.get("meta"))
+    finish_run(db, rid, status, message, meta=kw.get("meta"), finished=kw.get("finished"))
     return rid
 
 

@@ -465,7 +465,8 @@ def cmd_benchmark(a):
             store.log_run(db, r["source"], "benchmark", "ok" if r["ok"] else "failed",
                           json.dumps({k: r.get(k) for k in ("label", "wall_s", "peak_tree_bytes", "segments", "wer", "error")}, ensure_ascii=False),
                           input_ref=Path(r["file"]).name, stage=None if r["ok"] else r.get("stage", "benchmark"), model=r["model"],
-                          device=r["device"], compute_type=r["compute_type"])
+                          device=r["device"], compute_type=r["compute_type"], content_sha256=r.get("sha256"),
+                          started=r.get("started_at"), finished=r.get("finished_at"))
     if a.json:
         Path(a.json).write_text(json.dumps(rep, ensure_ascii=False, indent=2), encoding="utf-8")
     md = benchmark.to_markdown(rep)
