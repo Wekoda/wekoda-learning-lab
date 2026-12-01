@@ -4,6 +4,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field, asdict
 from datetime import date
+from urllib.parse import urlparse
 
 ID_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 PLATFORMS = {"youtube", "podcast", "book", "article", "course", "document", "user", "other"}
@@ -14,6 +15,23 @@ FEED_TRANSCRIPT = {"official", "unverified"}
 RELIABILITY = {"academic", "institutional", "creator", "unknown"}
 VALIDATION = {"draft", "in_review", "validated", "deprecated"}
 SEGMENT_KINDS = {"caption", "asr", "document", "visual_note", "user_text"}
+# platform "user" (texto do próprio Paulo) dispensa direitos e `ingest` na ingestão: o id precisa deixar isso explícito,
+# para uma ficha de terceiro não ganhar a exceção só trocando a plataforma.
+USER_ID_PREFIXES = ("paulo-", "user-")
+LOCAL_HOSTS = {"localhost", "127.0.0.1", "::1"}
+
+
+def is_user_source(platform: str | None, source_id: str) -> bool:
+    """Fonte do próprio usuário: platform 'user' E id com prefixo paulo-/user-. Só ela tem a exceção da ingestão."""
+    return platform == "user" and source_id.startswith(USER_ID_PREFIXES)
+
+
+def is_external_url(url: str | None) -> bool:
+    """http/https para fora da máquina. Vazio, file: e localhost não são externos."""
+    if not url or not url.strip():
+        return False
+    u = urlparse(url.strip())
+    return u.scheme in ("http", "https") and (u.hostname or "") not in LOCAL_HOSTS
 
 
 class ValidationError(ValueError):
@@ -53,6 +71,8 @@ class Source:
             errs.append("título vazio")
         if self.platform not in PLATFORMS:
             errs.append(f"platform inválida: {self.platform}")
+        if self.platform == "user" and not self.id.startswith(USER_ID_PREFIXES):
+            errs.append(f"fonte com platform 'user' precisa de id começando com {' ou '.join(USER_ID_PREFIXES)}: {self.id!r}")
         if self.discipline not in DISCIPLINES:
             errs.append(f"discipline inválida: {self.discipline}")
         if len(self.language) < 2:
@@ -81,6 +101,13 @@ class Source:
         if errs:
             raise ValidationError("; ".join(errs))
         return self
+
+    def warnings(self) -> list[str]:
+        """Avisos que não bloqueiam (check e register): ficha 'user' apontando para fora parece material de terceiro."""
+        if self.platform == "user" and is_external_url(self.url):
+            return [f"fonte {self.id}: platform 'user' (dispensa direitos e ingest) com URL externa {self.url}: "
+                    "se o texto não é do próprio Paulo, use a plataforma certa e confira os direitos"]
+        return []
 
     def to_content_json(self) -> dict:
         """Ficha publicada em content/sources/<id>.json (formato do schema Zod Source)."""

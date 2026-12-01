@@ -7,7 +7,7 @@ import sqlite3
 from datetime import datetime, timezone
 from pathlib import Path
 
-from .model import Segment, Source
+from .model import Segment, Source, is_user_source
 from .safety import suspicious
 
 REPO = Path(__file__).resolve().parents[3]
@@ -112,11 +112,12 @@ def require_ingest_allowed(db: sqlite3.Connection, source_id: str) -> dict:
     Exige fonte registrada, com direitos conferidos (rights_checked_at) e com ingestão permitida na ficha
     (`ingest = 'allowed'`). `usage_mode` (uso no conteúdo) não libera nada sozinho: uma fonte link-only só é
     ingerida se a ficha declarar `ingest: "allowed"` (caso documentado: áudio do feed oficial do Coffee Break
-    German, transcrito localmente). Exceção: fonte com platform 'user' (texto do próprio Paulo)."""
+    German, transcrito localmente). Exceção: fonte do próprio Paulo — platform 'user' E id com prefixo paulo-/user-
+    (`is_user_source`); 'user' sem o prefixo (ficha antiga no banco) passa pelas checagens normais."""
     src = source_row(db, source_id)
     if not src:
         raise PermissionError(f"fonte não registrada: {source_id} (rode register antes)")
-    if src["platform"] == "user":
+    if is_user_source(src["platform"], src["id"]):
         return src
     if not src.get("rights_checked_at"):
         raise PermissionError(f"fonte {source_id} sem direitos conferidos (rightsCheckedAt): leia os termos antes de ingerir")

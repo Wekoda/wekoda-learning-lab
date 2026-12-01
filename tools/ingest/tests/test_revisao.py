@@ -11,7 +11,7 @@ from unittest import mock
 from wekoda_ingest import benchmark, cli, store, transcribe
 from wekoda_ingest.adapters import podcast_rss, watch
 from wekoda_ingest.check import check
-from wekoda_ingest.model import Segment, Source, ValidationError
+from wekoda_ingest.model import Segment, Source, ValidationError, is_external_url
 
 from .pdfgen import make_pdf
 from .test_pdf_asr import HAS_POPPLER, Base, FakeWatch, source
@@ -77,7 +77,7 @@ class Recusa(Base):
                                        ingest="forbidden"))  # ficha antiga, sem o campo: padrão forbidden
         store.upsert_source(db, source(id="podcast-link", url="https://example.org/pod", platform="podcast",
                                        usage_mode="link-only", ingest="allowed"))  # caso Coffee Break German
-        store.upsert_source(db, source(id="texto-do-paulo", url="https://example.org/paulo", platform="user",
+        store.upsert_source(db, source(id="paulo-notas", url="https://example.org/paulo", platform="user",
                                        usage_mode="link-only", rights_checked_at=None, ingest="forbidden"))
         self.txt = self.dir / "a.txt"
         self.txt.write_text("Notas de estudo sobre a segunda lei de Newton.\n\nOutro parágrafo.", encoding="utf-8")
@@ -143,8 +143,8 @@ class Recusa(Base):
         with mock.patch.object(watch, "run", side_effect=lambda *a, **kw: orig(*a, **{**kw, "executor": fake})):
             self.cli("watch", str(self.media), "--source", "podcast-link", "--lang", "de")
         self.assertGreater(self.segs("podcast-link"), 0)
-        self.cli("text", str(self.txt), "--source", "texto-do-paulo")  # platform user: sem rightsCheckedAt
-        self.assertGreater(self.segs("texto-do-paulo"), 0)
+        self.cli("text", str(self.txt), "--source", "paulo-notas")  # platform user: sem rightsCheckedAt
+        self.assertGreater(self.segs("paulo-notas"), 0)
 
     def test_check_acusa_evidencia_de_fonte_proibida(self):
         db = self.db()
@@ -326,3 +326,68 @@ class Migracao0003(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+# --------------------------------------------------------------------------------------------- M-e (Fase 7b, ajustes)
+
+class FonteDoUsuario(Base):
+    """platform 'user' dispensa direitos e `ingest`: só vale com id paulo-/user-, e URL externa gera aviso."""
+
+    def ficha_json(self, **kw) -> dict:
+        return source(platform="user", usage_mode="link-only", rights_checked_at=None, ingest="forbidden", **kw).to_content_json()
+
+    def test_id_precisa_de_prefixo(self):
+        for ok in ("paulo-notas", "user-resumo"):
+            self.assertEqual(source(id=ok, platform="user").validate().id, ok)
+        with self.assertRaises(ValidationError) as cm:
+            source(id="texto-do-paulo", platform="user").validate()
+        self.assertIn("paulo- ou user-", str(cm.exception))
+        source(id="paulo-curso", platform="course").validate()  # o prefixo só é exigido de 'user'
+
+    def test_ficha_antiga_sem_prefixo_no_banco_perde_a_excecao(self):
+        db = self.db()
+        # gravada antes da regra (validate hoje recusaria): passa pelas checagens normais
+        db.execute("INSERT INTO source(id,url,title,platform,language,discipline,license,usage_mode,reliability,ingest,retrieved_at) "
+                   "VALUES ('texto-antigo','https://example.org/t','T','user','pt','general','x','link-only','unknown','forbidden','2026-12-01')")
+        with self.assertRaises(PermissionError) as cm:
+            store.require_ingest_allowed(db, "texto-antigo")
+        self.assertIn("sem direitos", str(cm.exception))
+        # com o prefixo, a exceção continua valendo
+        store.upsert_source(db, source(id="paulo-notas", url="https://localhost/paulo-notas", platform="user", rights_checked_at=None, ingest="forbidden"))
+        self.assertEqual(store.require_ingest_allowed(db, "paulo-notas")["id"], "paulo-notas")
+
+    def test_url_externa_avisa_no_check_e_no_register(self):
+        content = self.dir / "content"
+        (content / "sources").mkdir(parents=True)
+        fichas = {
+            "paulo-externa": self.ficha_json(id="paulo-externa", url="https://example.org/material-de-outro"),
+            "paulo-local": self.ficha_json(id="paulo-local", url="https://localhost/notas"),
+            "fisica-teste": source().to_content_json(),  # não é 'user': sem aviso
+        }
+        for sid, d in fichas.items():
+            (content / "sources" / f"{sid}.json").write_text(json.dumps(d), encoding="utf-8")
+        rep = check(None, content)
+        self.assertEqual(rep["errors"], [])
+        avisos = [w for w in rep["warnings"] if "URL externa" in w]
+        self.assertEqual(len(avisos), 1, rep["warnings"])
+        self.assertIn("paulo-externa", avisos[0])
+        # register: avisa no stderr e registra (aviso não bloqueia)
+        _, out, err = self.cli("register", str(content / "sources" / "paulo-externa.json"))
+        self.assertIn("fonte registrada: paulo-externa", out)
+        self.assertIn("URL externa https://example.org/material-de-outro", err)
+        _, _, err = self.cli("register", str(content / "sources" / "paulo-local.json"))
+        self.assertNotIn("URL externa", err)
+        # file: e vazio não são externos
+        self.assertEqual([is_external_url(u) for u in ("", None, "file:///D:/notas.txt", "http://127.0.0.1/x", "http://exemplo.org")],
+                         [False, False, False, False, True])
+
+    def test_ficha_user_sem_prefixo_no_check_e_erro(self):
+        content = self.dir / "content"
+        (content / "sources").mkdir(parents=True)
+        (content / "sources" / "texto-do-paulo.json").write_text(json.dumps(self.ficha_json(id="texto-do-paulo")), encoding="utf-8")
+        rep = check(None, content)
+        self.assertTrue(any("paulo- ou user-" in e for e in rep["errors"]), rep["errors"])
+
+    def test_fichas_reais_continuam_validas(self):
+        rep = check(None, CONTENT)
+        self.assertEqual(rep["errors"], [])

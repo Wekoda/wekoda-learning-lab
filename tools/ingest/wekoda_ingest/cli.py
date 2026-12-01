@@ -168,6 +168,8 @@ def cmd_register(a):
     s.notes = a.notes
     db = _db(a)
     store.upsert_source(db, s)
+    for w in s.warnings():
+        print(f"aviso: {w}", file=sys.stderr)
     print(f"fonte registrada: {s.id} ({s.license}, {s.usage_mode})")
 
 
@@ -178,7 +180,10 @@ def cmd_register_all(a):
     def one(f: Path):
         nonlocal ok
         try:
-            store.upsert_source(db, Source.from_content_json(json.loads(f.read_text(encoding="utf-8"))))
+            s = Source.from_content_json(json.loads(f.read_text(encoding="utf-8")))
+            store.upsert_source(db, s)
+            for w in s.warnings():
+                print(f"aviso: {w}", file=sys.stderr)
             ok += 1
         except Exception as e:
             store.log_run(db, None, "register", "failed", f"{type(e).__name__}: {e}", stage="register", input_ref=f.name)

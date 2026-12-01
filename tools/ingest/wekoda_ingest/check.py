@@ -10,7 +10,7 @@ import sqlite3
 import unicodedata
 from pathlib import Path
 
-from .model import Source, ValidationError
+from .model import Source, ValidationError, is_user_source
 
 PUBLISHED = {"in_review", "validated"}
 
@@ -38,6 +38,7 @@ def check(db: sqlite3.Connection | None, content: Path) -> dict:
             if f.stem != s.id:
                 errors.append(f"{f.name}: nome do arquivo difere do id {s.id}")
             sources[s.id] = s
+            warnings.extend(s.warnings())
         except (ValidationError, KeyError) as e:
             errors.append(f"{f.name}: {e}")
 
@@ -86,7 +87,7 @@ def check(db: sqlite3.Connection | None, content: Path) -> dict:
             s = sources.get(sid)
             platform = s.platform if s else (db_sources.get(sid) or {}).get("platform")
             ingest = s.ingest if s else (db_sources.get(sid) or {}).get("ingest")
-            if platform != "user" and ingest != "allowed":
+            if not is_user_source(platform, sid) and ingest != "allowed":
                 errors.append(f"fonte {sid} não permite ingestão (ingest={ingest or 'forbidden'}) mas tem {r['n']} segmento(s) no knowledge.db: apague-os")
         for r in db.execute("SELECT id, source_id FROM segment WHERE length(trim(text)) = 0 OR (end_s IS NOT NULL AND start_s IS NOT NULL AND end_s < start_s)"):
             errors.append(f"segmento {r['id']} de {r['source_id']} vazio ou com tempo invertido")
