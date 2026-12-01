@@ -168,7 +168,7 @@
       "id": "plural",
       "title": "Ein Ei, zehn Eier: o plural",
       "newConceptId": "plural",
-      "body": "> Ein Tag, sieben Tage. Ein Markt, zwei Märkte.\n> Eine Tomate, drei Tomaten. Eine Zitrone, vier Zitronen.\n> Ein Glas, sechs Gläser. Ein Ei, zehn Eier.\n> Ein Auto, zwei Autos. Ein Brötchen, acht Brötchen.\n> Ein Apfel, neun Äpfel. Die Äpfel sind rot.\n\nNo nominativo, todo plural leva o artigo **die**, nos três gêneros: der Tag → die Tage, die Tomate → die Tomaten, das Ei → die Eier. O artigo indefinido ein/eine não tem plural: ein Ei, zehn Eier.\n\nO plural tem vários padrões. Há tendências úteis, mas guarde cada substantivo com artigo **e** plural:\n\n- **-e**, às vezes com trema: der Tag → Tage, der Markt → Märkte\n- **-n / -en**: femininos terminados em -e ganham -n (die Tomate → Tomaten, die Zitrone → Zitronen); muitos outros femininos ganham -en (die Uhr → Uhren)\n- **-er**, com trema quando a vogal é a, o ou u: das Glas → Gläser, das Buch → Bücher, das Ei → Eier\n- **-s**: muitas palavras estrangeiras e terminadas em vogal que não seja -e: das Auto → Autos, das Foto → Fotos\n- **sem mudança** (às vezes só com trema): masculinos e neutros terminados em -er, -el ou -chen: das Brötchen → Brötchen, das Fenster → Fenster, der Apfel → Äpfel\n\nDepois de um número, unidades de medida e moeda masculinas ou neutras (Kilo, Liter, Euro, Glas) ficam sem plural, na forma igual à do singular: zwei Kilo, vier Euro, zwei Glas Wasser. O verbo vai para o plural mesmo assim: Zwei Kilo kosten sieben Euro. Unidades femininas vão ao plural: zwei Flaschen.",
+      "body": "> Ein Tag, sieben Tage. Ein Markt, zwei Märkte.\n> Eine Tomate, drei Tomaten. Eine Zitrone, vier Zitronen.\n> Ein Glas, sechs Gläser. Ein Ei, zehn Eier.\n> Ein Auto, zwei Autos. Ein Brötchen, acht Brötchen.\n> Ein Apfel, neun Äpfel. Die Äpfel sind rot.\n\nNo nominativo, todo plural leva o artigo **die**, nos três gêneros: der Tag → die Tage, die Tomate → die Tomaten, das Ei → die Eier. O artigo indefinido ein/eine não tem plural: ein Ei, zehn Eier.\n\nO plural tem vários padrões. Há tendências úteis, mas guarde cada substantivo com artigo **e** plural:\n\n- **-e**, às vezes com trema: der Tag → Tage, der Markt → Märkte\n- **-n / -en**: femininos terminados em -e ganham -n (die Tomate → Tomaten, die Zitrone → Zitronen); muitos outros femininos ganham -en (die Uhr → Uhren)\n- **-er**, com trema quando a vogal é a, o ou u: das Glas → Gläser, das Buch → Bücher, das Ei → Eier\n- **-s**: muitas palavras estrangeiras e terminadas em vogal que não seja -e: das Auto → Autos, das Foto → Fotos\n- **sem mudança** (às vezes só com trema): masculinos e neutros terminados em -er, -el ou -chen: das Brötchen → Brötchen, das Fenster → Fenster, der Apfel → Äpfel\n\nDepois de um número, unidades de medida e moeda masculinas ou neutras (Kilo, Liter, Euro) costumam ficar na forma do singular: zwei Kilo, vier Euro, drei Liter. O verbo vai para o plural mesmo assim: Zwei Kilo kosten sieben Euro. Unidades femininas vão ao plural: zwei Flaschen.",
       "equationIds": [],
       "quickCheck": [
         {
@@ -659,7 +659,7 @@
               "Radios"
             ]
           },
-          "explanation": "Palavra estrangeira terminada em vogal que não é -e: plural com -s. das Radio → die Radios. Em partes do sul da Alemanha e na Suíça também se diz der Radio (o aparelho); o plural continua die Radios."
+          "explanation": "Palavra estrangeira terminada em vogal que não é -e: plural com -s. das Radio → die Radios. Em algumas regiões, sobretudo no sul da Alemanha, na Áustria e na Suíça, também se diz der Radio para o aparelho; o plural continua die Radios."
         },
         {
           "type": "cloze",
@@ -1356,7 +1356,7 @@
   "sourceRefs": [
     {
       "sourceId": "coe-cefr-companion-2020",
-      "locator": "Cap. 3, escala de obtenção de bens e serviços, nível A1 (descritor sobre lidar com números, quantidades, preço e horas); nome exato da escala e página a conferir no PDF do Companion Volume",
+      "locator": "Cap. 3, escala Obtaining goods and services, A1 (p. 78: lidar com números, quantidades, preço e horas); Information exchange, A1 (p. 79: expressar números, quantidades e preço de forma limitada). Conferido no PDF oficial em 2026-12-01",
       "summary": "Descritor can-do usado como objetivo da lição; o diálogo, a explicação e os exercícios foram escritos para o projeto."
     },
     {
@@ -1366,7 +1366,7 @@
     },
     {
       "sourceId": "de-wiktionary",
-      "locator": "Verbetes conferidos no site em 2026-12-01: Tomate, Ei, Zitrone, Apfel, Tag, Glas, Auto, Radio, Kind, Banane, Gurke, Birne, Schüler, Liter, Buch, Fenster, Haus, Kurs, Schule. Conferência no site pendente: Markt, Foto, Brötchen, Kilo, Euro, Jahr, Taxi, Sofa, Kino, Koffer, Flasche, Uhr, Lehrer, Bahnhof, kosten, machen, haben, warten",
+      "locator": "Verbetes (gênero e plural) conferidos no site em 2026-12-01: Tomate, Ei, Zitrone, Apfel, Tag, Glas, Auto, Radio, Kind, Banane, Gurke, Birne, Schüler, Liter, Buch, Fenster, Haus, Kurs, Schule, Markt, Foto, Brötchen, Kilo, Euro, Jahr, Taxi, Sofa, Kino, Koffer, Flasche, Uhr, Lehrer, Bahnhof. Verbos ainda não conferidos: kosten, machen, haben, warten",
       "summary": "Referência de gênero, plural e conjugação dos itens do vocabulário"
     }
   ]

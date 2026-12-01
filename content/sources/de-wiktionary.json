@@ -7,9 +7,9 @@
   "language": "de",
   "discipline": "german",
   "level": "referência lexical",
-  "license": "Provavelmente CC BY-SA 4.0 (edições desde 2023) e CC BY-SA 3.0 (anteriores), pelo anúncio da Creative Commons de 29/06/2023 sobre os projetos Wikimedia; página Wiktionary:Lizenzbestimmungen não conferida (não abriu em 2026-12-01). Uso: só referência de fatos lexicais (gênero, plural) com texto próprio, sem copiar verbetes",
+  "license": "CC BY-SA 4.0 (rodapé atual dos verbetes, conferido em 2026-12-01; a página Wiktionary:Lizenzbestimmungen está desatualizada e ainda cita CC BY-SA 3.0 e GFDL). Uso: só referência de fatos lexicais (gênero, plural) com texto próprio, sem copiar verbetes; cópia de texto exigiria atribuição e ShareAlike",
   "usageMode": "link-only",
   "reliability": "unknown",
-  "rightsCheckedAt": null,
+  "rightsCheckedAt": "2026-12-01",
   "validation": "draft"
 }

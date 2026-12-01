@@ -997,7 +997,7 @@
   "sourceRefs": [
     {
       "sourceId": "coe-cefr-companion-2020",
-      "locator": "Escalas ilustrativas, nível A1: troca de informações (fazer e responder perguntas simples sobre si e outras pessoas, onde moram, quem conhecem)",
+      "locator": "Cap. 3, escala Information exchange, A1 (p. 79: fazer e responder perguntas simples sobre si e outras pessoas, onde moram). Conferido no PDF oficial em 2026-12-01",
       "summary": "Descritor can-do usado como objetivo da lição; o diálogo, a explicação e os exercícios foram escritos para o projeto."
     },
     {
@@ -1007,7 +1007,7 @@
     },
     {
       "sourceId": "de-wiktionary",
-      "locator": "Verbetes conferidos no site em 2026-12-01: Kurs, Schule, Haus, Frage, Deutsch. Conferência no site pendente: Montag, Antwort, Bus, Bruder, Vater, heißen, kommen, wohnen, lernen, machen, beginnen, gehen, fragen, arbeiten, kochen, spielen, trinken",
+      "locator": "Verbetes (gênero e plural) conferidos no site em 2026-12-01: Kurs, Schule, Haus, Frage, Deutsch, Montag, Antwort, Bus, Bruder, Vater. Verbos ainda não conferidos: heißen, kommen, wohnen, lernen, machen, beginnen, gehen, fragen, arbeiten, kochen, spielen, trinken",
       "summary": "Referência de gênero, plural e conjugação dos itens do vocabulário"
     }
   ]
