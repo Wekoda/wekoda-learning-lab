@@ -164,7 +164,7 @@ main { min-width: 0; padding-block: 28px 96px; padding-left: max(16px, env(safe-
 .opt { display: flex; gap: 10px; align-items: flex-start; border: 1px solid var(--rule); border-radius: var(--r-s); padding: 12px; background: var(--sheet); cursor: pointer; }
 .opt:has(input:checked) { border-color: var(--lab); box-shadow: inset 0 0 0 1px var(--lab); }
 .opt input { margin-top: 4px; accent-color: var(--lab); width: 18px; height: 18px; }
-.feedback { border-radius: var(--r-s); padding: 12px 14px; display: flex; gap: 10px; align-items: flex-start; }
+.feedback { border-radius: var(--r-s); padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; }
 .feedback.ok { background: var(--ok-soft); color: var(--ok); }
 .feedback.bad { background: var(--bad-soft); color: var(--bad); }
 .feedback p { color: var(--ink); }
@@ -204,6 +204,65 @@ main { min-width: 0; padding-block: 28px 96px; padding-left: max(16px, env(safe-
 kbd { font-family: var(--font-ui); font-size: .75rem; border: 1px solid var(--rule); border-bottom-width: 2px; border-radius: 4px; padding: 0 5px; color: var(--ink-2); }
 .two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 
+/* ---------- Rodada 2: interação e motivação ---------- */
+/* Meta do dia (anel) e semana de estudo */
+.goal { display: flex; align-items: center; gap: 16px; }
+.ring { width: 92px; height: 92px; flex: none; transform: rotate(-90deg); }
+.ring circle { fill: none; stroke-width: 9; }
+.ring .bg { stroke: var(--grid); }
+.ring .fg { stroke: var(--ok); stroke-linecap: round; }
+.goal-num { font-size: 1.75rem; font-weight: 750; line-height: 1; }
+.week { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; text-align: center; font-size: var(--step--1); color: var(--ink-2); }
+.week li { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.week i { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--rule); display: grid; place-items: center; font-style: normal; font-size: .75rem; color: var(--sheet); }
+.week .on i { background: var(--ok); border-color: var(--ok); }
+.week .today i { border-color: var(--ok); border-style: dashed; color: var(--ok); }
+.week .today { color: var(--ink); font-weight: 600; }
+.next-unlock { font-size: var(--step--1); color: var(--ink-2); display: flex; gap: 8px; align-items: center; }
+.next-unlock svg { flex: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .track-line li[aria-current="step"] .node { animation: here 1.6s ease-out 3; border-radius: 50%; }
+  @keyframes here { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--lab) 45%, transparent); } 100% { box-shadow: 0 0 0 12px transparent; } }
+}
+
+/* Simulação: prever e lançar */
+.sim-stage { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.sim canvas { touch-action: none; cursor: crosshair; }
+.sim-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.sim-score { font-size: var(--step--1); color: var(--ink-2); }
+.state-pill { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--rule); background: var(--sheet); border-radius: 999px; padding: 4px 12px 4px 6px; font-size: var(--step--1); }
+.state-pill .node { width: 20px; height: 20px; }
+.state-pill.bump .node { animation: bump .6s ease-out; }
+@keyframes bump { 40% { transform: scale(1.45); } }
+.calib { font-size: .9375rem; color: var(--ink); margin-top: 6px; }
+
+/* Jogo der/die/das */
+.art-game { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.art-pile { display: flex; flex-wrap: wrap; gap: 8px; min-height: 52px; align-items: center; }
+.noun { font-family: var(--font-read); font-size: 1.125rem; min-height: 44px; padding: 0 16px; border: 1px solid var(--rule); border-radius: 999px; background: var(--sheet); cursor: grab; }
+.noun[aria-pressed="true"] { border-color: var(--deu); box-shadow: inset 0 0 0 2px var(--deu); background: var(--deu-soft); }
+.art-bins { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.bin { border: 2px dashed var(--rule); border-radius: var(--r-m); padding: 8px; display: flex; flex-direction: column; gap: 8px; min-height: 140px; background: var(--paper); }
+.bin.over { border-style: solid; background: var(--sheet); }
+.bin-der { --g: var(--der); } .bin-die { --g: var(--die); } .bin-das { --g: var(--das); }
+.bin-btn { border: 0; border-radius: var(--r-s); min-height: 48px; background: var(--sheet); box-shadow: inset 0 -3px 0 var(--g); font-weight: 750; font-size: 1.25rem; color: var(--g); display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.1; }
+.bin-btn small { font-size: .75rem; font-weight: 500; color: var(--ink-2); }
+.bin ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; font-family: var(--font-read); }
+.bin li { padding: 4px 8px; border-radius: var(--r-s); background: var(--sheet); }
+@media (prefers-reduced-motion: no-preference) {
+  .noun.shake { animation: shake .4s; }
+  @keyframes shake { 20%, 60% { transform: translateX(-5px); } 40%, 80% { transform: translateX(5px); } }
+  .bin li.new { animation: drop .35s ease-out; }
+  @keyframes drop { from { transform: translateY(-8px); opacity: 0; } }
+  .flash.turn { animation: turn .35s ease-out; }
+  @keyframes turn { from { transform: perspective(600px) rotateY(80deg); } }
+}
+.speak { border: 1px solid var(--rule); background: var(--sheet); border-radius: 999px; min-height: 44px; padding: 0 14px; display: inline-flex; align-items: center; gap: 6px; font-size: .875rem; align-self: flex-start; }
+.no-speech .speak { display: none; }
+.session-bar { height: 6px; border-radius: 999px; background: var(--grid); overflow: hidden; }
+.session-bar span { display: block; height: 100%; background: var(--deu); border-radius: inherit; }
+@media (prefers-reduced-motion: no-preference) { .session-bar span, .ring .fg { transition: width .4s ease, stroke-dashoffset .6s ease; } }
+
 /* ---------- Responsivo ---------- */
 @media (max-width: 1100px) {
   .today { grid-template-columns: 1fr 1fr; }
@@ -230,6 +289,9 @@ kbd { font-family: var(--font-ui); font-size: .75rem; border: 1px solid var(--ru
   h1 { font-size: 1.625rem; }
   .reader { font-size: 1.125rem; }
   .grades small { display: none; }
+  .art-bins { gap: 6px; }
+  .bin-btn { font-size: 1.0625rem; }
+  .goal { gap: 12px; }
 }
 .mobile-top { display: none; justify-content: space-between; align-items: center; margin-bottom: 16px; }
 @media (prefers-reduced-motion: no-preference) {
@@ -286,10 +348,15 @@ kbd { font-family: var(--font-ui); font-size: .75rem; border: 1px solid var(--ru
           <a class="btn btn-phys" href="#fisica" style="margin-top:auto">Continuar a lição</a>
         </div>
         <div class="panel">
-          <h2 style="font-size:var(--step-1)">Tempo de estudo</h2>
-          <p><span class="big num">32</span> <span class="muted">de 45 min hoje</span></p>
-          <div class="meter" role="meter" aria-valuemin="0" aria-valuemax="45" aria-valuenow="32" aria-label="Minutos estudados hoje"><span style="width:71%"></span></div>
-          <p class="split"><span>Semana: <b class="num">3 h 40</b> de 5 h</span></p>
+          <h2 style="font-size:var(--step-1)">Meta do dia</h2>
+          <div class="goal">
+            <svg class="ring" viewBox="0 0 92 92" role="meter" aria-valuemin="0" aria-valuemax="45" aria-valuenow="32" aria-label="Minutos de prática hoje: 32 de 45"><circle class="bg" cx="46" cy="46" r="38"/><circle class="fg" cx="46" cy="46" r="38" stroke-dasharray="238.8" stroke-dashoffset="69.2"/></svg>
+            <p><span class="goal-num num">32</span> <span class="muted">de 45 min de prática</span><br><span class="muted" style="font-size:var(--step--1)">Faltam 13 min: as revisões de hoje fecham a meta.</span></p>
+          </div>
+          <ol class="week" aria-label="Últimos 7 dias: estudou em 5. Meta da semana: 5 dias.">
+            <li class="on"><i aria-hidden="true">✓</i>T</li><li class="on"><i aria-hidden="true">✓</i>Q</li><li><i></i>Q</li><li class="on"><i aria-hidden="true">✓</i>S</li><li class="on"><i aria-hidden="true">✓</i>S</li><li><i></i>D</li><li class="today on"><i aria-hidden="true">●</i>Hoje</li>
+          </ol>
+          <p class="split"><span><b class="num">5</b> de 7 dias · meta da semana cumprida</span></p>
         </div>
       </div>
 
@@ -300,6 +367,7 @@ kbd { font-family: var(--font-ui); font-size: .75rem; border: 1px solid var(--ru
             <span class="muted num">5 de 18 conceitos dominados</span>
           </div>
           <ol class="track-line" tabindex="0" data-track="phys" aria-label="Conceitos da trilha de física, em ordem de pré-requisito"></ol>
+          <p class="next-unlock"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>Domine Lançamento oblíquo para abrir Movimento circular.</p>
         </article>
         <article class="panel lab-card lab-deu track" aria-labelledby="h-trk-deu">
           <div class="track-head">
@@ -349,7 +417,10 @@ kbd { font-family: var(--font-ui); font-size: .75rem; border: 1px solid var(--ru
               <p class="crumbs"><span>Física</span><span aria-hidden="true">/</span><span>Cinemática</span></p>
               <h1 id="h-fis">Lançamento oblíquo</h1>
             </div>
-            <span class="sample">Conteúdo de exemplo, não validado</span>
+            <div style="display:flex;flex-direction:column;gap:8px;align-items:flex-end">
+              <span class="state-pill" id="lesson-state" aria-live="polite"></span>
+              <span class="sample">Conteúdo de exemplo, não validado</span>
+            </div>
           </div>
 
           <div class="prose" id="s1">
@@ -396,20 +467,24 @@ kbd { font-family: var(--font-ui); font-size: .75rem; border: 1px solid var(--ru
           </figure>
 
           <section class="panel sim" id="s3" aria-labelledby="h-sim">
-            <div style="display:flex;flex-direction:column;gap:10px;min-width:0">
-              <h2 id="h-sim" style="font-size:var(--step-1)">Simulação: mude o ângulo e a velocidade</h2>
-              <canvas id="sim" width="640" height="360" role="img" aria-label="Trajetória do projétil. Os valores numéricos estão no painel ao lado."></canvas>
+            <div class="sim-stage">
+              <h2 id="h-sim" style="font-size:var(--step-1)">Simulação: preveja, depois lance</h2>
+              <p class="muted" style="font-size:.9375rem">Arraste a ponta da seta para mudar ângulo e velocidade. Toque no chão onde você acha que a bola vai cair.</p>
+              <canvas id="sim" width="640" height="360" role="img" aria-label="Lançador com a seta da velocidade inicial, sua previsão marcada no chão e, depois do lançamento, a trajetória. Os mesmos valores estão nos controles."></canvas>
+              <div class="sim-actions"><button class="btn btn-phys" id="launch" type="button">Lançar</button><span class="sim-score num" id="sim-score"></span></div>
+              <div id="sim-fb" aria-live="polite"></div>
             </div>
             <div class="controls">
               <div><label for="ang">Ângulo <span class="num" id="ang-v">45°</span></label><input id="ang" type="range" min="5" max="85" value="45" step="1"></div>
               <div><label for="vel">Velocidade inicial <span class="num" id="vel-v">20 m/s</span></label><input id="vel" type="range" min="5" max="30" value="20" step="1"></div>
+              <div><label for="pred">Sua previsão <span class="num" id="pred-v">não marcada</span></label><input id="pred" type="range" min="0" max="92" value="0" step="0.5" aria-describedby="pred-help"><span id="pred-help" class="visually-hidden">Distância em metros onde você acha que a bola cai</span></div>
               <dl class="readout num" aria-live="polite">
                 <dt>Alcance (fórmula)</dt><dd id="r-an">—</dd>
                 <dt>Alcance (simulado)</dt><dd id="r-sim">—</dd>
                 <dt>Altura máxima</dt><dd id="h-an">—</dd>
                 <dt>Tempo de voo</dt><dd id="t-an">—</dd>
               </dl>
-              <p class="muted" style="font-size:var(--step--1)">A simulação integra o movimento passo a passo (Δt = 1 ms). A diferença para a fórmula mostra o erro numérico.</p>
+              <p class="muted" style="font-size:var(--step--1)">Os valores aparecem depois do lançamento, para não entregar a resposta. A simulação integra o movimento passo a passo (Δt = 1 ms); a diferença para a fórmula mostra o erro numérico.</p>
             </div>
           </section>
 
@@ -461,6 +536,20 @@ kbd { font-family: var(--font-ui); font-size: .75rem; border: 1px solid var(--ru
         </section>
       </div>
 
+      <section class="panel" aria-labelledby="h-art">
+        <div class="track-head" style="margin-bottom:6px"><h2 id="h-art" style="font-size:var(--step-1)">der, die ou das?</h2><span class="muted num" id="art-score"></span></div>
+        <p class="muted" style="font-size:.9375rem;margin-bottom:14px">Toque numa palavra e depois no artigo. No computador, também dá para arrastar.</p>
+        <div class="art-game">
+          <div class="art-pile" id="art-pile" lang="de" aria-label="Palavras para classificar" role="group"></div>
+          <div class="art-bins">
+            <div class="bin bin-der" data-a="der"><button type="button" class="bin-btn" data-a="der" lang="de">der<small lang="pt-BR">masculino</small></button><ul lang="de" aria-label="Palavras com der"></ul></div>
+            <div class="bin bin-die" data-a="die"><button type="button" class="bin-btn" data-a="die" lang="de">die<small lang="pt-BR">feminino</small></button><ul lang="de" aria-label="Palavras com die"></ul></div>
+            <div class="bin bin-das" data-a="das"><button type="button" class="bin-btn" data-a="das" lang="de">das<small lang="pt-BR">neutro</small></button><ul lang="de" aria-label="Palavras com das"></ul></div>
+          </div>
+          <div id="art-fb" aria-live="polite"></div>
+        </div>
+      </section>
+
       <div class="two">
         <section class="panel" aria-labelledby="h-cloze">
           <h2 id="h-cloze" style="font-size:var(--step-1);margin-bottom:12px">Complete com o verbo conjugado</h2>
@@ -474,10 +563,12 @@ kbd { font-family: var(--font-ui); font-size: .75rem; border: 1px solid var(--ru
 
         <section class="panel card-wrap" aria-labelledby="h-flash">
           <div class="track-head"><h2 id="h-flash" style="font-size:var(--step-1)">Revisão</h2><span class="muted num" id="flash-count"></span></div>
+          <div class="session-bar" role="progressbar" aria-label="Progresso da sessão de revisão" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="session-bar"><span style="width:0%"></span></div>
           <div class="flash" id="flash" aria-live="polite">
             <p class="front" lang="de" id="flash-front"></p>
             <p class="ctx" lang="de" id="flash-ctx"></p>
             <p class="back" id="flash-back" hidden></p>
+            <button class="speak" type="button" id="flash-speak" style="align-self:center"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6h3l4-3v10l-4-3H2z" fill="currentColor"/><path d="M11 5.5a3.5 3.5 0 0 1 0 5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>Ouvir</button>
           </div>
           <button class="btn btn-quiet" id="reveal" type="button">Mostrar resposta <kbd>Espaço</kbd></button>
           <div class="grades" role="group" aria-label="Como foi lembrar?" id="grades" hidden>
@@ -576,6 +667,17 @@ kbd { font-family: var(--font-ui); font-size: .75rem; border: 1px solid var(--ru
   document.querySelector(".legend").innerHTML = Object.keys(STATES).map(s => `<li class="lab-phys">${nodeSvg(s)}${STATES[s].label}</li>`).join("");
   document.querySelectorAll(".chip[data-state]").forEach(c => { c.insertAdjacentHTML("afterbegin", nodeSvg(c.dataset.state)); c.insertAdjacentHTML("beforeend", `<span class="visually-hidden">: ${STATES[c.dataset.state].label}</span>`); });
 
+  // Estado de domínio do conceito da lição: sobe de "exposto" para "em prática" só com uma tentativa correta.
+  let lessonState = "exposed";
+  function setLessonState(st, bump) {
+    lessonState = st;
+    const el = document.getElementById("lesson-state");
+    el.innerHTML = `${nodeSvg(st)}<span>Lançamento oblíquo: ${STATES[st].label}</span>`;
+    el.classList.toggle("lab-phys", true);
+    if (bump) { el.classList.remove("bump"); void el.offsetWidth; el.classList.add("bump"); }
+  }
+  setLessonState("exposed");
+
   // ---------- Gráfico de retenção ----------
   const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
   window.drawChart = function () {
@@ -596,44 +698,114 @@ kbd { font-family: var(--font-ui); font-size: .75rem; border: 1px solid var(--ru
     svg.innerHTML = s;
   };
 
-  // ---------- Simulação ----------
+  // ---------- Simulação: prever, lançar, comparar ----------
+  // A previsão é obrigatória antes do lançamento (prever → observar → explicar). Os valores só aparecem depois.
   const g = 9.81, cv = document.getElementById("sim"), ctx = cv.getContext("2d");
-  const ang = document.getElementById("ang"), vel = document.getElementById("vel");
+  const ang = document.getElementById("ang"), vel = document.getElementById("vel"), predIn = document.getElementById("pred");
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)");
   const fmt = (n, u, d = 2) => n.toLocaleString("pt-BR", { minimumFractionDigits: d, maximumFractionDigits: d }) + " " + u;
   function simulate(v0, th) {
-    let x = 0, y = 0, vx = v0 * Math.cos(th), vy = v0 * Math.sin(th), t = 0, step = 0; const dt = 0.001, pts = [[0, 0]];
+    let x = 0, y = 0, vx = v0 * Math.cos(th), vy = v0 * Math.sin(th), t = 0, step = 0; const dt = 0.001, pts = [[0, 0, 0]];
     while (true) {
       const ny = y + vy * dt - 0.5 * g * dt * dt; vy -= g * dt; const nx = x + vx * dt; t += dt;
-      if (ny < 0) { const f = y / (y - ny); x = x + (nx - x) * f; pts.push([x, 0]); break; }
-      x = nx; y = ny; if (++step % 20 === 0) pts.push([x, y]);
+      if (ny < 0) { const f = y / (y - ny); x = x + (nx - x) * f; pts.push([x, 0, t]); break; }
+      x = nx; y = ny; if (++step % 20 === 0) pts.push([x, y, t]);
     }
     return { R: x, pts };
   }
+  const sim = { pred: null, phase: "aim", prog: 0, tries: 0, good: 0, raf: 0 };
+  const W = cv.width, H = cv.height, pad = 36, maxX = 30 * 30 / g, maxY = 30 * 30 / (2 * g) * 0.62;
+  const k = Math.min((W - 2 * pad) / maxX, (H - 2 * pad) / maxY);
+  const X = x => pad + x * k, Y = y => H - pad - y * k, ARROW = 7; // px por m/s
+  const phys = () => { const th = ang.value * Math.PI / 180, v0 = +vel.value; return { th, v0, R: v0 * v0 * Math.sin(2 * th) / g, Hm: (v0 * Math.sin(th)) ** 2 / (2 * g), T: 2 * v0 * Math.sin(th) / g }; };
+  function arrowHead() { const { th, v0 } = phys(); return [X(0) + Math.cos(th) * v0 * ARROW, Y(0) - Math.sin(th) * v0 * ARROW]; }
+  function setReadout(show) {
+    const { R, Hm, T, th, v0 } = phys(), s = show ? simulate(v0, th) : null;
+    document.getElementById("r-an").textContent = show ? fmt(R, "m") : "—";
+    document.getElementById("r-sim").textContent = show ? fmt(s.R, "m") : "—";
+    document.getElementById("h-an").textContent = show ? fmt(Hm, "m") : "—";
+    document.getElementById("t-an").textContent = show ? fmt(T, "s") : "—";
+  }
   window.drawSim = function () {
-    const th = ang.value * Math.PI / 180, v0 = +vel.value;
+    const { th, v0, R, Hm } = phys(), s = simulate(v0, th);
     document.getElementById("ang-v").textContent = ang.value + "°";
     document.getElementById("vel-v").textContent = v0 + " m/s";
-    const R = v0 * v0 * Math.sin(2 * th) / g, Hm = (v0 * Math.sin(th)) ** 2 / (2 * g), T = 2 * v0 * Math.sin(th) / g;
-    const s = simulate(v0, th);
-    document.getElementById("r-an").textContent = fmt(R, "m");
-    document.getElementById("r-sim").textContent = fmt(s.R, "m");
-    document.getElementById("h-an").textContent = fmt(Hm, "m");
-    document.getElementById("t-an").textContent = fmt(T, "s");
-    const W = cv.width, H = cv.height, pad = 36, maxX = 30 * 30 / g, maxY = 30 * 30 / (2 * g) * 0.62;
-    const sx = (W - 2 * pad) / maxX, sy = (H - 2 * pad) / maxY, k = Math.min(sx, sy);
-    const X = x => pad + x * k, Y = y => H - pad - y * k;
+    document.getElementById("pred-v").textContent = sim.pred == null ? "não marcada" : fmt(sim.pred, "m", 1);
     ctx.clearRect(0, 0, W, H);
     ctx.strokeStyle = css("--ink-2"); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(pad, Y(0)); ctx.lineTo(W - 12, Y(0)); ctx.stroke();
-    ctx.fillStyle = css("--ink-2"); ctx.font = "12px " + css("--font-ui");
-    for (let m = 0; m <= maxX; m += 10) { ctx.fillText(m + " m", X(m) - 8, Y(0) + 18); }
-    ctx.strokeStyle = css("--phys"); ctx.lineWidth = 3; ctx.beginPath();
-    s.pts.forEach(([x, y], i) => i ? ctx.lineTo(X(x), Y(y)) : ctx.moveTo(X(x), Y(y))); ctx.stroke();
-    ctx.setLineDash([5, 5]); ctx.strokeStyle = css("--ink-2"); ctx.lineWidth = 1;
-    ctx.beginPath(); ctx.moveTo(X(R / 2), Y(0)); ctx.lineTo(X(R / 2), Y(Hm)); ctx.stroke(); ctx.setLineDash([]);
-    ctx.fillStyle = css("--phys"); ctx.beginPath(); ctx.arc(X(s.R), Y(0), 5, 0, 7); ctx.fill();
-    ctx.fillStyle = css("--ink"); ctx.fillText("H = " + fmt(Hm, "m", 1), X(R / 2) + 6, Y(Hm) - 6);
+    ctx.fillStyle = css("--ink-2"); ctx.font = "13px " + css("--font-ui");
+    for (let m = 0; m <= maxX; m += 10) { ctx.fillRect(X(m) - .5, Y(0), 1, 5); ctx.fillText(m + " m", X(m) - 10, Y(0) + 20); }
+    // previsão: bandeira no chão
+    if (sim.pred != null) {
+      const px = X(sim.pred); ctx.strokeStyle = css("--warn"); ctx.fillStyle = css("--warn"); ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(px, Y(0)); ctx.lineTo(px, Y(0) - 34); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(px, Y(0) - 34); ctx.lineTo(px + 16, Y(0) - 28); ctx.lineTo(px, Y(0) - 22); ctx.fill();
+      ctx.fillText("previsão", px + 4, Y(0) - 40);
+    }
+    // trajetória até o ponto atual da animação
+    if (sim.phase !== "aim") {
+      const tEnd = s.pts[s.pts.length - 1][2] * sim.prog, shown = s.pts.filter(p => p[2] <= tEnd);
+      ctx.strokeStyle = css("--phys"); ctx.lineWidth = 3; ctx.beginPath();
+      shown.forEach(([x, y], i) => i ? ctx.lineTo(X(x), Y(y)) : ctx.moveTo(X(x), Y(y))); ctx.stroke();
+      const [bx, by] = shown[shown.length - 1] || [0, 0];
+      ctx.fillStyle = css("--phys"); ctx.beginPath(); ctx.arc(X(bx), Y(by), 7, 0, 7); ctx.fill();
+      if (sim.phase === "done") {
+        ctx.setLineDash([5, 5]); ctx.strokeStyle = css("--ink-2"); ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(X(R / 2), Y(0)); ctx.lineTo(X(R / 2), Y(Hm)); ctx.stroke(); ctx.setLineDash([]);
+        ctx.fillStyle = css("--ink"); ctx.fillText("H = " + fmt(Hm, "m", 1), X(R / 2) + 6, Y(Hm) - 6);
+        if (sim.pred != null) { // distância entre previsão e queda
+          ctx.strokeStyle = css("--warn"); ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(X(sim.pred), Y(0) + 8); ctx.lineTo(X(s.R), Y(0) + 8); ctx.stroke();
+        }
+      }
+    }
+    // seta da velocidade inicial (arrastável)
+    if (sim.phase !== "flying") {
+      const [hx, hy] = arrowHead(); ctx.strokeStyle = css("--ink"); ctx.fillStyle = css("--ink"); ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.moveTo(X(0), Y(0)); ctx.lineTo(hx, hy); ctx.stroke();
+      const a = Math.atan2(hy - Y(0), hx - X(0));
+      ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(hx - 12 * Math.cos(a - .4), hy - 12 * Math.sin(a - .4)); ctx.lineTo(hx - 12 * Math.cos(a + .4), hy - 12 * Math.sin(a + .4)); ctx.fill();
+      ctx.beginPath(); ctx.arc(hx, hy, 11, 0, 7); ctx.lineWidth = 1.5; ctx.strokeStyle = css("--phys"); ctx.stroke();
+      ctx.beginPath(); ctx.arc(X(0), Y(0), 6, 0, 7); ctx.fill();
+    }
   };
-  ang.addEventListener("input", drawSim); vel.addEventListener("input", drawSim);
+  function aimChanged() { cancelAnimationFrame(sim.raf); sim.phase = "aim"; sim.prog = 0; setReadout(false); document.getElementById("sim-fb").innerHTML = ""; drawSim(); }
+  const toCanvas = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; };
+  let dragging = false;
+  cv.addEventListener("pointerdown", e => {
+    const [x, y] = toCanvas(e), [hx, hy] = arrowHead();
+    if (Math.hypot(x - hx, y - hy) < 26 && sim.phase !== "flying") { dragging = true; cv.setPointerCapture(e.pointerId); return; }
+    if (sim.phase === "flying") return;
+    sim.pred = Math.max(0, Math.min(92, Math.round((x - pad) / k * 2) / 2)); predIn.value = sim.pred; aimChanged();
+  });
+  cv.addEventListener("pointermove", e => {
+    if (!dragging) return;
+    const [x, y] = toCanvas(e), dx = x - X(0), dy = Y(0) - y;
+    ang.value = Math.round(Math.max(5, Math.min(85, Math.atan2(dy, dx) * 180 / Math.PI)));
+    vel.value = Math.round(Math.max(5, Math.min(30, Math.hypot(dx, dy) / ARROW)));
+    aimChanged();
+  });
+  cv.addEventListener("pointerup", () => dragging = false);
+  ang.addEventListener("input", aimChanged); vel.addEventListener("input", aimChanged);
+  predIn.addEventListener("input", () => { sim.pred = +predIn.value; aimChanged(); });
+  function finishLaunch() {
+    sim.phase = "done"; sim.prog = 1; drawSim(); setReadout(true);
+    const { R } = phys(), err = Math.abs(sim.pred - R), rel = R ? err / R : 1, good = rel <= 0.1;
+    sim.tries++; if (good) sim.good++;
+    const hint = sim.pred < R ? "A bola foi mais longe do que você previu." : "A bola caiu antes do que você previu.";
+    document.getElementById("sim-fb").innerHTML = good
+      ? `<div class="feedback ok"><strong>✓ Boa previsão.</strong><p>Você errou por ${fmt(err, "m", 1)} (${Math.round(rel * 100)}%). Tente outro ângulo: qual outro dá o mesmo alcance?</p></div>`
+      : `<div class="feedback bad"><strong>✗ Diferença de ${fmt(err, "m", 1)}.</strong><p>${hint} Use R = v₀² sen(2θ)/g para estimar antes do próximo lançamento.</p></div>`;
+    document.getElementById("sim-score").textContent = `Previsões a menos de 10%: ${sim.good} de ${sim.tries}`;
+  }
+  document.getElementById("launch").addEventListener("click", () => {
+    if (sim.pred == null) { document.getElementById("sim-fb").innerHTML = `<div class="feedback bad"><strong>Marque primeiro onde acha que a bola cai.</strong><p>Toque no chão da simulação ou use o controle "Sua previsão".</p></div>`; return; }
+    if (sim.phase === "flying") return;
+    sim.phase = "flying"; sim.prog = 0;
+    if (reduce.matches) return finishLaunch();
+    const dur = Math.max(900, phys().T * 450), t0 = performance.now();
+    const tick = now => { sim.prog = Math.min(1, (now - t0) / dur); drawSim(); if (sim.prog < 1) sim.raf = requestAnimationFrame(tick); else finishLaunch(); };
+    sim.raf = requestAnimationFrame(tick);
+  });
 
   // ---------- Verificação (feedback por alternativa) ----------
   const fbText = {
@@ -651,9 +823,20 @@ kbd { font-family: var(--font-ui); font-size: .75rem; border: 1px solid var(--ru
     if (!v) { out.innerHTML = `<div class="feedback bad"><strong>Escolha uma alternativa.</strong></div>`; return; }
     // P10: a confiança é declarada antes do feedback, para comparar certeza e acerto depois.
     if (!conf) { out.innerHTML = `<div class="feedback bad"><strong>Antes de conferir, diga quão confiante você está.</strong></div>`; return; }
-    const [k, t, p] = fbText[v];
-    out.innerHTML = `<div class="feedback ${k}"><strong>${k === "ok" ? "✓" : "✗"} ${t}</strong><p>${p}</p></div>`;
+    const [k, t, p] = fbText[v], sure = ["Bastante", "Certeza"].includes(conf.textContent);
+    // Calibração: comparar a confiança declarada com o resultado é o que dá sentido à pergunta de confiança.
+    const calib = k === "ok"
+      ? (sure ? "Você tinha certeza e acertou: conhecimento firme." : "Você acertou com pouca confiança. Uma revisão em breve ajuda a fixar.")
+      : (sure ? "Você tinha certeza e errou. Esse é o erro que mais vale corrigir: a questão volta amanhã na revisão." : "Você estava em dúvida e errou. A questão volta amanhã, depois de rever a seção 2.");
+    out.innerHTML = `<div class="feedback ${k}"><strong>${k === "ok" ? "✓" : "✗"} ${t}</strong><p>${p}</p></div><p class="calib">${calib}</p>`;
+    if (k === "ok" && lessonState === "exposed") setLessonState("practicing", true);
   });
+
+  // ---------- Pronúncia (voz do próprio navegador, sem serviço externo) ----------
+  const canSpeak = "speechSynthesis" in window;
+  if (!canSpeak) document.documentElement.classList.add("no-speech");
+  const speak = t => { if (!canSpeak) return; speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = "de-DE"; u.rate = 0.9; speechSynthesis.speak(u); };
+  const speakBtn = `<button class="speak" type="button" data-speak><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6h3l4-3v10l-4-3H2z" fill="currentColor"/><path d="M11 5.5a3.5 3.5 0 0 1 0 5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>Ouvir</button>`;
 
   // ---------- Leitor ----------
   const LEX = {
@@ -718,7 +901,7 @@ kbd { font-family: var(--font-ui); font-size: .75rem; border: 1px solid var(--ru
       e.forms ? ["Presente", `<span lang="de">${e.forms}</span>`] : null,
       e.perf ? ["Perfekt", `<span lang="de">${e.perf}</span>`] : null,
     ].filter(Boolean);
-    detail.innerHTML = `<p class="lemma" lang="de">${head}</p>
+    detail.innerHTML = `<p class="lemma" lang="de">${head}</p>${speakBtn}
       <dl class="kv">${rows.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join("")}</dl>
       <div class="state-btns" role="group" aria-label="Estado desta palavra">
         ${[["new", "Nova"], ["learning", "Aprendendo"], ["known", "Conhecida"]].map(([v, l]) => `<button type="button" data-v="${v}" aria-pressed="${s === v}">${l}</button>`).join("")}
@@ -730,6 +913,7 @@ kbd { font-family: var(--font-ui); font-size: .75rem; border: 1px solid var(--ru
       if (b.dataset.v === "learning") addCard(k); else removeCard(k);
       coverage();
     }));
+    detail.querySelector("[data-speak]").addEventListener("click", () => speak((e.art && e.art !== "—" ? e.art + " " : "") + e.lemma));
   }
   reader.addEventListener("click", e => { const b = e.target.closest(".w"); if (b) showWord(b); });
 
@@ -757,12 +941,16 @@ kbd { font-family: var(--font-ui); font-size: .75rem; border: 1px solid var(--ru
     const head = e.art && e.art !== "—" ? `${e.art} ${e.lemma}` : e.lemma;
     return { k, front: head, ctx: ctxFor(k), back: e.tr + (e.pl && e.pl !== "—" ? ` · plural: <span lang="de">${e.pl}</span>` : "") + (e.perf ? ` · Perfekt: <span lang="de">${e.perf}</span>` : "") };
   };
-  let queue = ["buch", ...Object.keys(status).filter(k => status[k] === "learning")].map(cardFor).filter(Boolean), done = 0;
+  let queue = ["buch", ...Object.keys(status).filter(k => status[k] === "learning")].map(cardFor).filter(Boolean), done = 0, firstTry = 0;
+  const missed = new Set();
   function showCard() {
     back.hidden = true; grades.hidden = true;
     const c = queue[0];
     count.textContent = c ? `Cartão ${done + 1} de ${done + queue.length}` : `${done} cartões revisados`;
-    if (!c) { front.textContent = "Revisão concluída"; ctxEl.textContent = ""; reveal.hidden = true; return; }
+    const pct = Math.round(100 * done / Math.max(1, done + queue.length)), bar = document.getElementById("session-bar");
+    bar.setAttribute("aria-valuenow", pct); bar.firstElementChild.style.width = pct + "%";
+    document.getElementById("flash-speak").hidden = !c;
+    if (!c) { front.textContent = "Revisão concluída"; ctxEl.textContent = `${firstTry} de ${done} lembrados de primeira. As que voltaram com "De novo" aparecem de novo amanhã.`; reveal.hidden = true; return; }
     front.textContent = c.front; ctxEl.textContent = c.ctx ? `„${c.ctx}“` : ""; back.innerHTML = c.back; reveal.hidden = false;
   }
   const updateCount = () => { if (queue.length) count.textContent = `Cartão ${done + 1} de ${done + queue.length}`; };
@@ -774,8 +962,10 @@ kbd { font-family: var(--font-ui); font-size: .75rem; border: 1px solid var(--ru
   }
   // O cartão na tela (posição 0) fica até ser avaliado; os da fila podem sair.
   function removeCard(k) { const i = queue.findIndex(q => q.k === k); if (i > 0) { queue.splice(i, 1); updateCount(); } }
-  const doReveal = () => { if (!queue.length) return; back.hidden = false; grades.hidden = false; reveal.hidden = true; grades.querySelector("button").focus(); };
-  const doGrade = g => { const c = queue.shift(); if (g === 1) queue.push(c); else done++; showCard(); if (!reveal.hidden) reveal.focus(); };
+  const flashEl = document.getElementById("flash");
+  const doReveal = () => { if (!queue.length) return; back.hidden = false; grades.hidden = false; reveal.hidden = true; flashEl.classList.remove("turn"); void flashEl.offsetWidth; flashEl.classList.add("turn"); grades.querySelector("button").focus(); };
+  const doGrade = g => { const c = queue.shift(); if (g === 1) { missed.add(c.k); queue.push(c); } else { done++; if (!missed.has(c.k)) firstTry++; } showCard(); if (!reveal.hidden) reveal.focus(); };
+  document.getElementById("flash-speak").addEventListener("click", () => queue[0] && speak(queue[0].front));
   reveal.addEventListener("click", doReveal);
   grades.addEventListener("click", e => { const b = e.target.closest("button"); if (b) doGrade(+b.dataset.g); });
   document.addEventListener("keydown", e => {
@@ -786,6 +976,41 @@ kbd { font-family: var(--font-ui); font-size: .75rem; border: 1px solid var(--ru
   showCard();
 
   // ---------- KaTeX (saída MathML, sem fontes externas) ----------
+  // ---------- Jogo der/die/das ----------
+  // Recuperação com feedback imediato. Errou: a palavra volta para o fim da pilha (e no app vira cartão de revisão).
+  const NOUNS = [["Tisch", "der"], ["Lampe", "die"], ["Buch", "das"], ["Stuhl", "der"], ["Tür", "die"], ["Fenster", "das"], ["Apfel", "der"], ["Uhr", "die"]];
+  const pile = document.getElementById("art-pile"), artFb = document.getElementById("art-fb"), artScore = document.getElementById("art-score");
+  let artSel = null, artFirst = 0, artDone = 0; const artMiss = new Set();
+  const renderPile = () => { pile.innerHTML = artQueue.map(([w]) => `<button type="button" class="noun" draggable="true" data-w="${w}" aria-pressed="${w === artSel}">${w}</button>`).join(""); };
+  let artQueue = NOUNS.slice();
+  const artStatus = () => artScore.textContent = `${artDone} de ${NOUNS.length} no lugar · ${artFirst} de primeira`;
+  function place(w, a) {
+    const i = artQueue.findIndex(n => n[0] === w); if (i < 0) return;
+    const [, right] = artQueue[i];
+    if (a === right) {
+      artQueue.splice(i, 1); artDone++; if (!artMiss.has(w)) artFirst++;
+      document.querySelector(`.bin[data-a="${a}"] ul`).insertAdjacentHTML("beforeend", `<li class="new"><span class="art art-${a}">${a}</span> ${w}</li>`);
+      artFb.innerHTML = `<div class="feedback ok"><strong>✓ <span lang="de">${a} ${w}</span></strong></div>`;
+      speak(a + " " + w);
+    } else {
+      artMiss.add(w); artQueue.push(artQueue.splice(i, 1)[0]);
+      artFb.innerHTML = `<div class="feedback bad"><strong>✗ Não é ${a}.</strong><p>A palavra volta para o fim da pilha. Dica: olhe a terminação e tente lembrar uma frase com ela.</p></div>`;
+    }
+    artSel = null; renderPile(); artStatus();
+    if (a !== right) { const b = pile.querySelector(`[data-w="${w}"]`); b.classList.add("shake"); }
+    if (!artQueue.length) artFb.innerHTML = `<div class="feedback ok"><strong>✓ Todas no lugar.</strong><p>${artFirst} de ${NOUNS.length} de primeira.${artMiss.size ? ` As que você errou (${[...artMiss].join(", ")}) viram cartões de revisão.` : ""}</p></div>`;
+    else pile.querySelector(".noun").focus();
+  }
+  pile.addEventListener("click", e => { const b = e.target.closest(".noun"); if (!b) return; artSel = artSel === b.dataset.w ? null : b.dataset.w; renderPile(); pile.querySelector(`[data-w="${b.dataset.w}"]`).focus(); });
+  pile.addEventListener("dragstart", e => { const b = e.target.closest(".noun"); if (b) e.dataTransfer.setData("text/plain", b.dataset.w); });
+  document.querySelectorAll(".bin").forEach(bin => {
+    bin.querySelector(".bin-btn").addEventListener("click", () => { if (artSel) place(artSel, bin.dataset.a); else artFb.innerHTML = `<div class="feedback bad"><strong>Escolha uma palavra primeiro.</strong></div>`; });
+    bin.addEventListener("dragover", e => { e.preventDefault(); bin.classList.add("over"); });
+    bin.addEventListener("dragleave", () => bin.classList.remove("over"));
+    bin.addEventListener("drop", e => { e.preventDefault(); bin.classList.remove("over"); place(e.dataTransfer.getData("text/plain"), bin.dataset.a); });
+  });
+  renderPile(); artStatus();
+
   // O script do KaTeX é carregado com defer: mostramos o TeX como texto e trocamos por MathML quando ele chegar.
   const renderMath = () => {
     document.querySelectorAll("[data-tex]").forEach(el => {

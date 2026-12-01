@@ -61,6 +61,31 @@ const serveKatex = p => p.route('https://cdnjs.cloudflare.com/**', r => r.fulfil
   if (!skipKeepsView) failures.push('navegação: "Pular para o conteúdo" trocou de tela');
   await ctxN.close();
 
+  // Interações da rodada 2: lançar exige previsão; jogo der/die/das; confiança antes de conferir.
+  const ctxI = await b.newContext({ viewport: { width: 1440, height: 900 } }); const q = await ctxI.newPage(); const errsI = [];
+  q.on('pageerror', e => errsI.push(e.message));
+  await serveKatex(q);
+  await q.emulateMedia({ reducedMotion: 'reduce' });
+  await q.goto(pageUrl + '#fisica'); await q.waitForTimeout(400);
+  await q.click('#launch');
+  const needsPrediction = /Marque primeiro/.test(await q.textContent('#sim-fb')) && (await q.textContent('#r-an')).trim() === '—';
+  await q.fill('#pred', '40'); await q.dispatchEvent('#pred', 'input'); await q.click('#launch');
+  const launched = { fb: (await q.textContent('#sim-fb')).trim().slice(0, 40), range: await q.textContent('#r-an'), score: await q.textContent('#sim-score') };
+  await q.check('input[value=b]'); await q.click('.confidence button >> nth=3'); await q.click('#mc button[type=submit]');
+  const mastery = await q.textContent('#lesson-state');
+  await q.goto(pageUrl + '#alemao'); await q.waitForTimeout(300);
+  await q.click('.noun[data-w="Tisch"]'); await q.click('.bin-btn[data-a="die"]');
+  const wrongBack = await q.evaluate(() => [...document.querySelectorAll('.noun')].pop().dataset.w);
+  await q.click('.noun[data-w="Tisch"]'); await q.click('.bin-btn[data-a="der"]');
+  const placed = await q.textContent('.bin[data-a="der"] ul'), artScore = await q.textContent('#art-score');
+  const interactions = { needsPrediction, launched, mastery, wrongBack, placed, artScore, errsI };
+  if (!needsPrediction) failures.push('simulação: lançou sem previsão ou mostrou o alcance antes');
+  if (!/m$/.test(launched.range.trim()) || !/1$/.test(launched.score.trim())) failures.push(`simulação: lançamento não concluiu (${JSON.stringify(launched)})`);
+  if (!/em prática/.test(mastery)) failures.push(`domínio: acerto com confiança não levou a "em prática" (${mastery})`);
+  if (wrongBack !== 'Tisch' || !/der Tisch/.test(placed)) failures.push(`der/die/das: fluxo errado (${wrongBack}, ${placed})`);
+  if (errsI.length) failures.push('interações: erros de JS: ' + errsI.join(' | '));
+  await ctxI.close();
+
   // Teclado: ordem de Tab e atalhos do cartão.
   const ctx = await b.newContext({ viewport: { width: 1440, height: 900 } }); const p = await ctx.newPage();
   await serveKatex(p);
@@ -77,8 +102,8 @@ const serveKatex = p => p.route('https://cdnjs.cloudflare.com/**', r => r.fulfil
   if (!/^Cartão 2 de/.test(graded) || nextCard === firstCard) failures.push(`teclado: a tecla 3 não avançou para outro cartão (${graded}, ${firstCard} → ${nextCard})`);
   if (order.some(o => /outline=none/.test(o))) failures.push('teclado: elemento focado sem contorno visível');
 
-  fs.writeFileSync(path.join(out, 'results.json'), JSON.stringify({ results, navigation: { fragment, skipKeepsView }, keyboard: { order, revealed, graded, firstCard, nextCard }, failures }, null, 1));
+  fs.writeFileSync(path.join(out, 'results.json'), JSON.stringify({ results, navigation: { fragment, skipKeepsView }, interactions, keyboard: { order, revealed, graded, firstCard, nextCard }, failures }, null, 1));
   await b.close();
   if (failures.length) { console.error(failures.join('\n')); process.exit(1); }
-  console.log(`OK: ${results.length} combinações sem falhas; navegação e teclado conferidos.`);
+  console.log(`OK: ${results.length} combinações sem falhas; navegação, interações e teclado conferidos.`);
 })().catch(e => { console.error(e); process.exit(1); });

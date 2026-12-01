@@ -170,6 +170,19 @@
   },
   "skipKeepsView": true
  },
+ "interactions": {
+  "needsPrediction": true,
+  "launched": {
+   "fb": "✓ Boa previsão.Você errou por 0,8 m (2%)",
+   "range": "40,77 m",
+   "score": "Previsões a menos de 10%: 1 de 1"
+  },
+  "mastery": "Lançamento oblíquo: em prática",
+  "wrongBack": "Tisch",
+  "placed": "der Tisch",
+  "artScore": "1 de 8 no lugar · 0 de primeira",
+  "errsI": []
+ },
  "keyboard": {
   "order": [
    "Pular para o conteúdo | outline=solid 3px",

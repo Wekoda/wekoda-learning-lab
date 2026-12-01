@@ -1,6 +1,6 @@
 # Design system
 
-> Status: **proposto** (Fase 3, 2026-12-01). Protótipo navegável em `design/prototype/index.html` com dados de exemplo. Aguarda aprovação do Paulo antes da Fase 4.
+> Status: **aprovado pelo Paulo em 2026-12-01**, com pedido de mais interação e gatilhos de engajamento (rodada 2, abaixo). Protótipo navegável em `design/prototype/index.html` com dados de exemplo.
 
 ## Direção
 
@@ -41,7 +41,7 @@ O elemento-assinatura é o **trilho de conceitos**: cada trilha aparece como uma
 2. **Trilhos** de Física e Alemão com o estado de cada conceito, mais a legenda.
 3. **Retenção nas revisões** (linha com meta de 90%) e **Precisa de reforço** (conceitos com mais erros ou esquecimentos).
 
-Sem streaks, pontos ou ligas.
+Sem pontos nem ligas. Em vez de streak, a **semana de estudo** (decisão do Paulo em 2026-12-01): dias estudados nos últimos 7 e meta semanal; faltar um dia não zera nada.
 
 ### Physics Lab (lição)
 - Sumário lateral com seções vistas (✓) e a atual; vira faixa horizontal em telas estreitas.
@@ -54,6 +54,24 @@ Sem streaks, pontos ou ligas.
 - **Leitor**: cada palavra é um botão com estado nova / aprendendo / conhecida; o painel mostra artigo colorido e escrito, plural, presente, Perfekt e tradução. A cobertura de palavras conhecidas aparece no topo.
 - **Lacunas**: conjugação com correção explicada.
 - **Revisão**: cartão com frase de contexto, notas 1 a 4 pelo teclado; os intervalos virão do FSRS.
+
+## Rodada 2: engajamento que reforça aprendizagem
+
+Pedido do Paulo: deixar mais visual e interativo, com gatilhos usados em outros apps. Regra adotada: cada gatilho precisa empurrar para prática real, nunca recompensar só abrir ou ler (`LEARNING_DESIGN.md`).
+
+| Gatilho (de onde vem) | Como aparece | Por que ajuda a aprender |
+|---|---|---|
+| Meta que se fecha (anéis de atividade) | Anel da meta do dia em minutos de **prática** | Gradiente de meta: perto do fim, a pessoa termina; conta só prática |
+| Hábito visível (streak), sem punição | Semana de estudo: 5 de 7 dias | Constância sem o medo de perder a sequência |
+| Desbloqueio (jogos) | "Domine Lançamento oblíquo para abrir Movimento circular" | Pré-requisitos visíveis; avançar exige domínio |
+| Destaque do lugar atual | Estação atual do trilho pulsa 3 vezes ao abrir | Mostra onde continuar (só com movimento permitido) |
+| Aposta antes de ver (prever) | Simulação só lança depois de marcar a previsão; valores aparecem depois | Prever → observar → explicar; o erro de previsão vira feedback |
+| Subir de nível | Selo do conceito muda de "exposto" para "em prática" ao acertar | Progresso ligado a desempenho, não a leitura |
+| Feedback instantâneo | Jogo der/die/das com toque ou arraste, som e tremida no erro | Recuperação com correção imediata; erro volta para o fim da pilha |
+| Barra de sessão | Progresso da revisão e resumo final | Fim claro da sessão; mostra quantos lembrou de primeira |
+| Confiança × resultado | Mensagem de calibração depois de conferir | Ensina a perceber o que sabe de verdade |
+
+Pronúncia: botão "Ouvir" usa a voz do próprio navegador (`speechSynthesis`, `de-DE`), sem serviço externo; some se o navegador não tiver.
 
 ## Navegação
 

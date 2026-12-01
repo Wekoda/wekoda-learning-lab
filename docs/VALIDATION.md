@@ -16,6 +16,7 @@ Estados usados no projeto: **implementado** · **testado** · **parcial** · **p
 | 2026-11-30 | 2 | Testes no PC do Paulo (Node 26, Windows) | `npm test` 22/22; `tsc` sem erros; `db:migrate` criou os 2 bancos em D:\WekodaData | testado |
 | 2026-12-01 | 3 | Protótipo: acessibilidade e responsividade | `design/qa/validate.cjs` (Playwright + axe-core 4.10.3): 0 violações, 0 px de rolagem horizontal, 3 telas × 360/768/1440 px × claro/escuro; resultados em `design/qa/results-2026-12-01.json` | testado (automático) |
 | 2026-12-01 | 3 | Protótipo após revisão do PR #1 | mesmo script, agora com saída 1 em falha e checagens de navegação (#s3 abre a lição, pular para o conteúdo mantém a tela) e de fila de cartões: `OK: 18 combinações sem falhas; navegação e teclado conferidos.` | testado (automático) |
+| 2026-12-01 | 3 | Rodada 2 (interação e engajamento) | mesmo script, com checagens novas: lançar exige previsão, acerto com confiança leva a "em prática", jogo der/die/das devolve a palavra errada ao fim da pilha: `OK: 18 combinações sem falhas; navegação, interações e teclado conferidos.` | testado (automático) |
 
 ## Validação de conteúdo (obrigatória para status `validated`)
 
