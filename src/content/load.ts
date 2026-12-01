@@ -98,6 +98,14 @@ function crossCheck(c: Catalog): string[] {
         exerciseIds.add(id);
       }
     }
+    // Cadeado (ADR-0017 §4): dominar um conceito exige acertar um item transfer da avaliação publicada que o marca.
+    // Se esse item estiver na avaliação de uma lição que tem o conceito como PRÉ-REQUISITO, a lição fica bloqueada
+    // até o conceito ser dominado, e o conceito só se domina respondendo a lição bloqueada. Recusado aqui.
+    for (const e of l.assessment) {
+      if (e.level !== "transfer") continue;
+      for (const c of e.conceptIds.filter((x) => l.prerequisiteConceptIds.includes(x)))
+        errors.push(`${l.id}: item transfer de avaliação ${e.id} marca o conceito pré-requisito ${c} (o domínio de ${c} dependeria de uma lição que ${c} bloqueia)`);
+    }
     for (const k of l.cards) {
       if (cardIds.has(k.id)) errors.push(`${l.id}: cartão repetido ${k.id}`);
       cardIds.add(k.id);
