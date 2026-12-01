@@ -455,13 +455,13 @@
         "numeros-0-100"
       ],
       "level": "open",
-      "text": "Escreva em algarismos: „vierundsechzig“ = {{1}}",
+      "text": "Escreva em algarismos: „vierundfünfzig“ = {{1}}",
       "answers": {
         "1": [
-          "64"
+          "54"
         ]
       },
-      "explanation": "vier (4) + und + sechzig (60): a unidade vem primeiro na fala, mas o número é 64.",
+      "explanation": "vier (4) + und + fünfzig (50): a unidade vem primeiro na fala, mas o número é 54.",
       "variants": [
         {
           "type": "cloze",
@@ -574,13 +574,13 @@
             "numeros-0-100"
           ],
           "level": "open",
-          "text": "Ache o erro: no recibo está „sechszehn Euro“ (16 €). Escreva a forma correta: {{1}} Euro",
+          "text": "Ache o erro: no recibo está „sechsundsechszig Euro“ (66 €). Escreva a forma correta: {{1}} Euro",
           "answers": {
             "1": [
-              "sechzehn"
+              "sechsundsechzig"
             ]
           },
-          "explanation": "Em 16 o s de sechs cai: sechzehn, e não „sechszehn“."
+          "explanation": "Na dezena 60 o s de sechs cai (sechzig), mas a unidade 6 continua sechs: sechs + und + sechzig."
         }
       ]
     },
@@ -659,7 +659,7 @@
               "Radios"
             ]
           },
-          "explanation": "Palavra estrangeira terminada em vogal que não é -e: plural com -s. das Radio → die Radios."
+          "explanation": "Palavra estrangeira terminada em vogal que não é -e: plural com -s. das Radio → die Radios. No sul da Alemanha, na Áustria e na Suíça também se diz der Radio; o plural continua die Radios."
         },
         {
           "type": "cloze",
@@ -1356,7 +1356,7 @@
   "sourceRefs": [
     {
       "sourceId": "coe-cefr-companion-2020",
-      "locator": "Escalas ilustrativas, nível A1: troca de informações (lidar com números, quantidades, preço e hora; pedir e dar coisas)",
+      "locator": "Escala A1 „Transactions to obtain goods & services“: „Can handle numbers, quantities, cost and time“ (documento resumo do CoE, rm.coe.int/168045b15e; a conferir no Companion Volume)",
       "summary": "Descritor can-do usado como objetivo da lição; o diálogo, a explicação e os exercícios foram escritos para o projeto."
     },
     {
@@ -1366,7 +1366,7 @@
     },
     {
       "sourceId": "de-wiktionary",
-      "locator": "Verbetes: Tomate, Ei, Zitrone, Apfel, Markt, Tag, Glas, Auto, Foto, Brötchen, Kilo, Euro, Jahr, kosten, machen, haben, Taxi, Bahnhof, warten, Gurke, Birne, Radio, Sofa, Haus, Kurs, Schüler, Koffer (conferência no site pendente: o Wiktionary não abriu neste ambiente)",
+      "locator": "Verbetes conferidos no site em 2026-12-01: Tomate, Ei, Zitrone, Apfel, Tag, Glas, Auto, Radio, Kind, Banane, Gurke, Birne, Schüler, Liter, Buch, Fenster, Haus, Kurs, Schule. Conferência no site pendente: Markt, Foto, Brötchen, Kilo, Euro, Jahr, Taxi, Sofa, Kino, Koffer, Flasche, Uhr, Lehrer, Bahnhof, kosten, machen, haben, warten",
       "summary": "Referência de gênero, plural e conjugação dos itens do vocabulário"
     }
   ]
