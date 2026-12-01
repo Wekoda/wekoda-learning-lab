@@ -104,14 +104,12 @@ class Feed(unittest.TestCase):
 class Watch(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
         self.env = mock.patch.dict(os.environ, {"WEKODA_WATCH_OUT": self.tmp.name, "WEKODA_WATCH_CMD": "watch"})
         self.env.start()
+        self.addCleanup(self.env.stop)
         self.media = Path(self.tmp.name) / "aula.mp4"
         self.media.write_bytes(b"0")
-
-    def tearDown(self):
-        self.env.stop()
-        self.tmp.cleanup()
 
     def test_sempre_motor_local_e_pasta_descartavel(self):
         args = watch.build_args(str(self.media), lang="en")
@@ -249,6 +247,7 @@ class Banco(unittest.TestCase):
 class Check(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
         self.content = Path(self.tmp.name)
         (self.content / "sources").mkdir()
         (self.content / "german").mkdir()
@@ -258,9 +257,6 @@ class Check(unittest.TestCase):
         self.addCleanup(self.db.close)
         store.upsert_source(self.db, s)
         store.replace_segments(self.db, s.id, subtitle.segments_from_file(FX / "rolling.vtt", "youtube-captions:de"))
-
-    def tearDown(self):
-        self.tmp.cleanup()
 
     def lesson(self, **ref):
         r = {"sourceId": "dw-nicos-weg-a1", "summary": "Nico se apresenta", **ref}

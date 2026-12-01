@@ -41,12 +41,17 @@ def quiet(fn, *a, **kw):
 
 class Base(unittest.TestCase):
     def setUp(self):
+        # Limpezas rodam na ordem inversa do registro: a pasta é apagada por último,
+        # depois de fechar os bancos (no Windows não dá para apagar um .db aberto).
         self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
         self.dir = Path(self.tmp.name)
         self.runs = self.dir / "runs"
         self.env = mock.patch.dict(os.environ, {"WEKODA_WATCH_OUT": str(self.runs), "WEKODA_WATCH_CMD": "watch"})
         self.env.start()
-        for k in ("WEKODA_ASR_MODEL", "WEKODA_ASR_DEVICE", "WEKODA_ASR_COMPUTE_TYPE", "WEKODA_POPPLER_BIN"):
+        self.addCleanup(self.env.stop)
+        # WEKODA_POPPLER_BIN fica: no Windows ele aponta para o Poppler em vez do xpdf do Git.
+        for k in ("WEKODA_ASR_MODEL", "WEKODA_ASR_DEVICE", "WEKODA_ASR_COMPUTE_TYPE"):
             os.environ.pop(k, None)
         self.dbpath = str(self.dir / "knowledge.db")
         db = store.connect(self.dbpath)
@@ -54,10 +59,6 @@ class Base(unittest.TestCase):
         store.upsert_source(db, source(id="outra-fonte", url="https://example.org/outra"))
         store.upsert_source(db, source(id="sem-direitos", url="https://example.org/x", rights_checked_at=None, ingest="forbidden"))
         db.close()
-
-    def tearDown(self):
-        self.env.stop()
-        self.tmp.cleanup()
 
     def db(self):
         d = store.connect(self.dbpath)
@@ -513,6 +514,12 @@ class Benchmark(Base):
             self.assertTrue(out_md.read_text(encoding="utf-8").startswith("# Benchmark"))
             runs = self.db().execute("SELECT adapter, status, model FROM ingestion_run").fetchall()
             self.assertEqual([tuple(r) for r in runs], [("benchmark", "ok", "small"), ("benchmark", "failed", "small")])
+            # Cada medição guarda o hash do arquivo e o próprio início/fim (não o fim do lote todo).
+            rows = self.db().execute("SELECT content_sha256, started_at, finished_at FROM ingestion_run ORDER BY id").fetchall()
+            self.assertEqual(rows[0][0], transcribe.file_sha256(self.de))
+            self.assertEqual(rows[0][1], rep["results"][0]["started_at"])
+            self.assertEqual(rows[0][2], rep["results"][0]["finished_at"])
+            self.assertLessEqual(rows[0][2], rows[1][1])
             with self.assertRaises(SystemExit):
                 self.cli("benchmark", str(self.de), "--lang", "de", "--source", "sem-direitos", "--models", "small", "--json", str(out_json))
             self.assertIn("direitos", json.loads(out_json.read_text(encoding="utf-8"))["results"][0]["error"])
