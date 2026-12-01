@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import type { Exercise, Lesson, Vocab } from "../../../content/schemas";
 import { toPublic } from "../../../learning/grade";
 import { STATE_LABEL } from "../../../learning/mastery";
-import { buildLexicon, presentForms } from "../../../german/forms";
+import { buildLexicon, presentLine } from "../../../german/forms";
 import { catalog, conceptById, db, LAB, lessonById } from "../../../lib/data";
 import { assessmentLocks, masteryStates, viewedSections } from "../../../db/progress";
 import { articleGameNouns } from "../../../content/load";
@@ -30,8 +30,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 function wordInfo(v: Vocab): WordInfo {
   if (v.pos === "noun") return { lemma: v.lemma, pos: v.pos, gender: v.gender, plural: v.plural, translation: v.translation };
   if (v.pos === "verb") {
-    const f = presentForms(v.lemma);
-    return { lemma: v.lemma, pos: v.pos, translation: v.translation, forms: `ich ${f.ich} · du ${f.du} · er ${f.er} · wir ${f.wir}`, perfekt: `${v.perfektAux === "sein" ? "ist" : "hat"} ${v.partizip2}` };
+    return { lemma: v.lemma, pos: v.pos, translation: v.translation, forms: presentLine(v.lemma), perfekt: `${v.perfektAux === "sein" ? "ist" : "hat"} ${v.partizip2}` };
   }
   return { lemma: v.lemma, pos: v.pos, translation: v.translation };
 }

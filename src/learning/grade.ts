@@ -16,7 +16,8 @@ export type Graded = {
 
 /** Converte "19,86", "19.86", "1.234,5" ou "1e3" em número. */
 export function parseNumber(raw: string): number | null {
-  const s = raw.trim().replace(/\s/g, "");
+  // U+2212 (sinal de menos tipográfico) vira hífen: é comum em texto copiado e no autocorretor.
+  const s = raw.trim().replace(/\s/g, "").replace(/\u2212/g, "-");
   if (!s) return null;
   let t = s;
   if (t.includes(",") && t.includes(".")) t = t.replace(/\./g, "").replace(",", ".");
