@@ -1,0 +1,16 @@
+{
+  "id": "mecanica-classica",
+  "discipline": "physics",
+  "title": "Física: mecânica clássica",
+  "concepts": [
+    { "id": "unidades-si", "discipline": "physics", "name": "Unidades SI", "description": "Grandezas de base e unidades derivadas do Sistema Internacional.", "prerequisites": [] },
+    { "id": "vetores-2d", "discipline": "physics", "name": "Vetores 2D", "description": "Soma de vetores e decomposição em componentes x e y.", "prerequisites": ["unidades-si"] },
+    { "id": "mru", "discipline": "physics", "name": "MRU", "description": "Movimento com velocidade constante.", "prerequisites": ["unidades-si"] },
+    { "id": "mruv", "discipline": "physics", "name": "MRUV", "description": "Movimento com aceleração constante.", "prerequisites": ["mru"] },
+    { "id": "queda-livre", "discipline": "physics", "name": "Queda livre", "description": "MRUV vertical com aceleração g.", "prerequisites": ["mruv"] },
+    { "id": "componentes-velocidade", "discipline": "physics", "name": "Componentes da velocidade inicial", "description": "Separar a velocidade de lançamento em v0·cos θ e v0·sen θ e tratar cada eixo separadamente.", "prerequisites": ["vetores-2d", "queda-livre"] },
+    { "id": "alcance-lancamento", "discipline": "physics", "name": "Alcance e altura máxima", "description": "Calcular alcance, altura máxima e tempo de voo de um lançamento em solo plano.", "prerequisites": ["componentes-velocidade"] },
+    { "id": "movimento-circular", "discipline": "physics", "name": "Movimento circular", "description": "Velocidade angular e aceleração centrípeta.", "prerequisites": ["alcance-lancamento"] },
+    { "id": "primeira-lei-newton", "discipline": "physics", "name": "1ª lei de Newton", "description": "Inércia: sem força resultante, a velocidade não muda.", "prerequisites": ["mru"] }
+  ]
+}

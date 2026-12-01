@@ -1,0 +1,47 @@
+import type { Metadata, Viewport } from "next";
+import "@fontsource-variable/bricolage-grotesque/index.css";
+import "@fontsource-variable/source-serif-4/index.css";
+import "@fontsource-variable/source-serif-4/wght-italic.css";
+import "./globals.css";
+import "./app.css";
+import { NavLinks } from "../components/NavLinks";
+import { ThemeToggle, themeBootScript } from "../components/ThemeToggle";
+import { catalog, db } from "../lib/data";
+import { dashboard } from "../db/progress";
+
+export const dynamic = "force-dynamic";
+export const metadata: Metadata = { title: { default: "Wekoda Learning Lab", template: "%s · Wekoda Learning Lab" }, description: "Estudo de Física e Alemão com prática, revisão espaçada e domínio por conceito." };
+export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover" };
+
+function Brand() {
+  return (
+    <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><circle cx="7" cy="13" r="5" fill="none" stroke="var(--phys)" strokeWidth="2.5" /><circle cx="19" cy="13" r="5" fill="var(--deu)" /><path d="M12 13h2" stroke="var(--ink)" strokeWidth="2" /></svg>
+  );
+}
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  const due = dashboard(db()).due.total;
+  const lessonLab = Object.fromEntries(catalog().lessons.map((l) => [l.id, l.discipline === "physics" ? "phys" : "deu"])) as Record<string, "phys" | "deu">;
+  return (
+    <html lang="pt-BR" suppressHydrationWarning>
+      <head><script dangerouslySetInnerHTML={{ __html: themeBootScript }} /></head>
+      <body>
+        <a className="skip" href="#main">Pular para o conteúdo</a>
+        <div className="shell">
+          <nav className="rail" aria-label="Principal">
+            <div className="brand"><Brand />Wekoda Lab</div>
+            <NavLinks due={due} lessonLab={lessonLab} />
+            <div className="rail-foot">
+              <ThemeToggle />
+              <span>Seus dados ficam neste computador.</span>
+            </div>
+          </nav>
+          <main id="main" tabIndex={-1}>
+            <div className="mobile-top"><strong>Wekoda Lab</strong><ThemeToggle /></div>
+            {children}
+          </main>
+        </div>
+      </body>
+    </html>
+  );
+}

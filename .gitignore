@@ -17,3 +17,6 @@ runs/
 *.m4a
 *.mp3
 *.wav
+.e2e-data/
+next-env.d.ts
+*.tsbuildinfo

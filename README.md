@@ -2,7 +2,7 @@
 
 Plataforma pessoal para aprender **Física** (dos fundamentos ao nível universitário) e **Alemão** (A1→B2), com conteúdo real ligado às fontes, prática de recuperação, revisão espaçada (FSRS) e medição de domínio por conceito.
 
-> **Estado atual: Fase 3 — design (aguarda aprovação).** Há um protótipo navegável em `design/prototype/index.html`, com dados de exemplo; o app ainda não foi implementado. O que existe e está testado: schemas de conteúdo, verificador dimensional de equações, os bancos locais e a validação de acessibilidade do protótipo. Ver `docs/ROADMAP.md` e `docs/DESIGN_SYSTEM.md`.
+> **Estado atual: Fase 4 — MVP em revisão.** O app roda localmente com Painel, Physics Lab, Deutsch Lab e Revisões, gravando o progresso em SQLite no seu computador. Há 1 lição de exemplo de cada matéria, ainda em rascunho (fontes sem licença conferida). Ver `docs/ROADMAP.md`.
 
 ## Como rodar (Windows, PowerShell)
 
@@ -12,8 +12,21 @@ Requisitos: Node 24+ (recomendado 26), Git.
 cd D:\Projetos\wekoda-learning-lab
 npm install
 $env:WEKODA_DATA_DIR = "D:\WekodaData"
-npm test
-npm run db:migrate
+$env:WEKODA_USER_NAME = "Paulo"   # opcional: aparece na saudação do Painel
+npm run build
+npm start                          # abre em http://127.0.0.1:3000
+```
+
+O banco `progress.db` é criado e migrado sozinho na primeira abertura. Para desenvolver com recarga automática: `npm run dev`.
+
+Testes:
+
+```powershell
+npm test                     # unidade e integração (Vitest)
+npm run typecheck
+npm run content:check        # schemas, equações e referências do conteúdo
+npx playwright install chromium   # só na primeira vez
+npm run test:e2e             # ponta a ponta + acessibilidade (usa um banco novo em .e2e-data)
 ```
 
 Se `npm install` falhar com erro de certificado (Avast):
@@ -22,6 +35,8 @@ Se `npm install` falhar com erro de certificado (Avast):
 $env:NODE_EXTRA_CA_CERTS = "$HOME\.config\watch\ca-bundle-avast.pem"
 npm install
 ```
+
+O app não chama nenhum serviço externo: fontes, fórmulas e voz do botão "Ouvir" (do próprio navegador) funcionam offline.
 
 ## Documentação
 

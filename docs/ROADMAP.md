@@ -7,8 +7,8 @@ Legenda: ✅ concluído com evidência · 🟡 em andamento · ⬜ planejado
 | 0. Auditoria do ambiente | ✅ 2026-11-30 | Diagnóstico | Versões de Git/npm confirmadas no PC (pendente, ver VALIDATION) |
 | 1. Pesquisa e requisitos | ✅ 2026-11-30 | Plano aprovado pelo Paulo | Aprovação registrada nos ADRs 0002, 0004, 0006 |
 | 2. Arquitetura e dados | ✅ 2026-11-30 | `CLAUDE.md`, docs, schemas Zod, verificador dimensional, migrações, 9 agentes | Testes passando; revisão do Paulo |
-| 3. UI/UX | 🟡 2026-12-01 | Protótipo `design/prototype/`, `DESIGN_SYSTEM.md`, validação axe/responsiva | 0 violações axe em 18 combinações; aguarda aprovação do Paulo |
-| 4. MVP | ⬜ | App Next.js, fluxos completos, skills `create-*-lesson` e `validate-knowledge` | Unidade + e2e dos fluxos |
+| 3. UI/UX | ✅ 2026-12-01 | Protótipo `design/prototype/`, `DESIGN_SYSTEM.md`, validação axe/responsiva | 0 violações axe em 18 combinações; aprovado pelo Paulo (PR #1) |
+| 4. MVP | 🟡 2026-12-01 | App Next.js com persistência local, exercícios, revisões (ts-fsrs), leitor e jogo de artigos; 1+1 lições de exemplo | 48 testes de unidade + 10 e2e passando na nuvem; revisão independente feita e corrigida (ADR-0012); falta rodar no PC do Paulo. Skills `create-*-lesson` e `validate-knowledge` ficam para a Fase 5, junto com o conteúdo real |
 | 5. Ingestão | ⬜ | Adaptadores, `SOURCES.md` completo, 3+3 lições validadas, skill `ingest-source` | Revisão independente por lição |
 | 6. Motor de aprendizagem | ⬜ | ts-fsrs, domínio por conceito, metas, skill `generate-flashcards` | Testes do agendador com datas fixas |
 | 7. QA | ⬜ | Suíte completa, axe, responsivo, links; skill `audit-app` | Relatório com saídas reais |
@@ -16,6 +16,6 @@ Legenda: ✅ concluído com evidência · 🟡 em andamento · ⬜ planejado
 
 ## Próximos passos imediatos
 
-1. Paulo revisa `LEARNING_DESIGN.md` (o documento mais importante) e os agentes.
-2. Confirmar Git/npm no PC e mover o projeto para `D:\Projetos\wekoda-learning-lab`.
-3. Começar a Fase 3 só depois dessa revisão.
+1. Paulo roda o MVP no PC (`npm install`, `npm test`, `npm run build`, `npm start`) e revisa o PR da Fase 4.
+2. Conferir licenças de OpenStax e CEFR em `docs/SOURCES.md` para as lições saírem de `draft`.
+3. Fase 5: ingestão e 3+3 lições validadas.

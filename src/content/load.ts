@@ -1,0 +1,105 @@
+/**
+ * Carrega e valida todo o conteúdo de content/ (trilhas, lições, fontes) e confere as referências cruzadas.
+ * Usado pelo app (leitura no servidor), por `npm run content:check` e pelos testes.
+ */
+import { readdirSync, readFileSync, statSync } from "node:fs";
+import { join, resolve, relative } from "node:path";
+import { Lesson, Source, Track, type Exercise } from "./schemas";
+import { checkEquation } from "./dimensions";
+
+export const CONTENT_ROOT = resolve(/*turbopackIgnore: true*/ process.env.WEKODA_CONTENT_DIR ?? join(process.cwd(), "content"));
+
+export type Catalog = {
+  tracks: Track[];
+  lessons: Lesson[];
+  sources: Source[];
+};
+
+const walk = (d: string): string[] =>
+  readdirSync(d).flatMap((f) => (statSync(join(d, f)).isDirectory() ? walk(join(d, f)) : [join(d, f)]));
+
+export function loadCatalog(root = CONTENT_ROOT): { catalog: Catalog; errors: string[]; files: string[] } {
+  const catalog: Catalog = { tracks: [], lessons: [], sources: [] };
+  const errors: string[] = [];
+  const files = walk(root).filter((f) => f.endsWith(".json")).sort();
+  for (const file of files) {
+    const rel = relative(root, file);
+    let data: unknown;
+    try {
+      data = JSON.parse(readFileSync(file, "utf8"));
+    } catch (e) {
+      errors.push(`${rel}: JSON inválido (${(e as Error).message})`);
+      continue;
+    }
+    const kind = rel.startsWith("sources") ? "source" : rel.endsWith("track.json") ? "track" : "lesson";
+    const schema = kind === "source" ? Source : kind === "track" ? Track : Lesson;
+    const r = schema.safeParse(data);
+    if (!r.success) {
+      errors.push(...r.error.issues.map((i) => `${rel}: ${i.path.join(".")}: ${i.message}`));
+      continue;
+    }
+    if (kind === "source") catalog.sources.push(r.data as Source);
+    else if (kind === "track") catalog.tracks.push(r.data as Track);
+    else {
+      const lesson = r.data as Lesson;
+      for (const eq of lesson.equations) {
+        const c = checkEquation(eq);
+        if (!c.ok) errors.push(...c.errors.map((e) => `${rel}: ${eq.id}: ${e}`));
+      }
+      catalog.lessons.push(lesson);
+    }
+  }
+  errors.push(...crossCheck(catalog));
+  const disc = (d: string) => (d === "physics" ? 0 : 1);
+  catalog.tracks.sort((a, b) => disc(a.discipline) - disc(b.discipline));
+  catalog.lessons.sort((a, b) => disc(a.discipline) - disc(b.discipline) || a.order - b.order);
+  return { catalog, errors, files };
+}
+
+/**
+ * Substantivos do jogo der/die/das: os do vocabulário com plural, menos os que aparecem na avaliação
+ * (o jogo é prática e daria a resposta antes; "nenhum item de avaliação repete a prática").
+ */
+export function articleGameNouns(lesson: Lesson): string[] {
+  const assessed = JSON.stringify(lesson.assessment).toLocaleLowerCase("de-DE");
+  const word = (w: string) => new RegExp(`(^|[^\\p{L}])${w.toLocaleLowerCase("de-DE")}($|[^\\p{L}])`, "u");
+  return lesson.vocab.filter((v) => v.pos === "noun" && v.plural !== null && !word(v.lemma).test(assessed)).map((v) => v.lemma);
+}
+
+export function allExercises(lesson: Lesson): Exercise[] {
+  return [...lesson.activation, ...lesson.sections.flatMap((s) => s.quickCheck), ...lesson.practice, ...lesson.assessment];
+}
+
+function crossCheck(c: Catalog): string[] {
+  const errors: string[] = [];
+  const concepts = new Map(c.tracks.flatMap((t) => t.concepts.map((x) => [x.id, x] as const)));
+  const tracks = new Set(c.tracks.map((t) => t.id));
+  const sources = new Set(c.sources.map((s) => s.id));
+  const exerciseIds = new Set<string>();
+  const cardIds = new Set<string>();
+  for (const l of c.lessons) {
+    if (!tracks.has(l.trackId)) errors.push(`${l.id}: trilha inexistente ${l.trackId}`);
+    const ids = [
+      ...l.prerequisiteConceptIds,
+      ...l.sections.map((s) => s.newConceptId),
+      ...allExercises(l).flatMap((e) => e.conceptIds),
+      ...l.cards.flatMap((k) => k.conceptIds),
+    ];
+    for (const id of ids) if (!concepts.has(id)) errors.push(`${l.id}: conceito inexistente ${id}`);
+    for (const r of [...l.sourceRefs, ...l.cards.flatMap((k) => (k.sourceRef ? [k.sourceRef] : []))])
+      if (!sources.has(r.sourceId)) errors.push(`${l.id}: fonte inexistente ${r.sourceId}`);
+    for (const e of allExercises(l)) {
+      if (exerciseIds.has(e.id)) errors.push(`${l.id}: exercício repetido ${e.id}`);
+      exerciseIds.add(e.id);
+    }
+    for (const k of l.cards) {
+      if (cardIds.has(k.id)) errors.push(`${l.id}: cartão repetido ${k.id}`);
+      cardIds.add(k.id);
+    }
+    if (l.status === "validated") {
+      const bad = l.sourceRefs.filter((r) => c.sources.find((s) => s.id === r.sourceId)?.validation !== "validated");
+      if (bad.length) errors.push(`${l.id}: lição validated usa fonte não validada (${bad.map((b) => b.sourceId).join(", ")})`);
+    }
+  }
+  return errors;
+}

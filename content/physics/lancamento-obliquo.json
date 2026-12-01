@@ -1,0 +1,556 @@
+{
+  "id": "lancamento-obliquo",
+  "discipline": "physics",
+  "trackId": "mecanica-classica",
+  "moduleId": "cinematica",
+  "order": 1,
+  "title": "Lançamento oblíquo",
+  "version": 1,
+  "status": "draft",
+  "level": "intro",
+  "estimatedMinutes": 35,
+  "whyItMatters": "Uma bola chutada, um jato de água, um salto em distância: todos seguem a mesma curva quando a resistência do ar é pequena. Nesta lição você vai prever onde o objeto cai e quão alto ele sobe, só com a velocidade inicial e o ângulo.",
+  "objectives": [
+    "Decompor a velocidade inicial em componentes horizontal e vertical.",
+    "Calcular o alcance, a altura máxima e o tempo de voo de um lançamento.",
+    "Explicar por que 45° dá o maior alcance em solo plano."
+  ],
+  "prerequisiteConceptIds": [
+    "vetores-2d",
+    "queda-livre"
+  ],
+  "activation": [
+    {
+      "type": "multiple_choice",
+      "id": "ativ-queda-livre",
+      "conceptIds": [
+        "queda-livre"
+      ],
+      "level": "recognition",
+      "prompt": "Uma pedra é solta do repouso. Depois de 1 s, qual é a velocidade dela (g = 9,81 m/s²)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "9,81 m/s para baixo",
+          "correct": true,
+          "feedback": "Isso: em queda livre v = g·t, então 9,81 m/s depois de 1 s."
+        },
+        {
+          "id": "b",
+          "text": "4,9 m/s para baixo",
+          "correct": false,
+          "feedback": "4,9 m é a distância percorrida em 1 s (g·t²/2), não a velocidade."
+        },
+        {
+          "id": "c",
+          "text": "0 m/s",
+          "correct": false,
+          "feedback": "Só no instante em que é solta. A gravidade aumenta a velocidade 9,81 m/s a cada segundo."
+        }
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "duas-direcoes",
+      "title": "Movimento em duas direções",
+      "newConceptId": "componentes-velocidade",
+      "body": "Os movimentos horizontal e vertical são **independentes**. Decomponha a velocidade inicial:\n\n- horizontal: v₀ₓ = v₀ · cos θ, que fica constante (não há aceleração na horizontal);\n- vertical: v₀ᵧ = v₀ · sen θ, que a gravidade reduz até zero no ponto mais alto.\n\nO tempo é o mesmo nos dois eixos. É isso que liga as duas partes.",
+      "equationIds": [
+        "eq-componente-horizontal"
+      ],
+      "quickCheck": [
+        {
+          "type": "multiple_choice",
+          "id": "qc-componente-x",
+          "conceptIds": [
+            "componentes-velocidade"
+          ],
+          "level": "guided",
+          "prompt": "Uma bola sai a 10 m/s com 30° acima da horizontal. Qual é a componente horizontal da velocidade?",
+          "options": [
+            {
+              "id": "a",
+              "text": "8,66 m/s",
+              "correct": true,
+              "feedback": "Isso: v₀ₓ = 10 · cos 30° ≈ 8,66 m/s."
+            },
+            {
+              "id": "b",
+              "text": "5,00 m/s",
+              "correct": false,
+              "feedback": "5 m/s é a componente vertical (10 · sen 30°). A horizontal usa o cosseno do ângulo com a horizontal."
+            },
+            {
+              "id": "c",
+              "text": "10 m/s",
+              "correct": false,
+              "feedback": "10 m/s é a velocidade inteira. Só uma parte dela aponta na horizontal."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "alcance-altura",
+      "title": "Alcance e altura máxima",
+      "newConceptId": "alcance-lancamento",
+      "body": "Na vertical, a bola sobe até v_y = 0 e desce no mesmo tempo. O tempo de voo é T = 2 v₀ sen θ / g. Nesse tempo, a horizontal anda v₀ cos θ · T. Juntando e usando 2 sen θ cos θ = sen 2θ, o alcance em solo plano é R = v₀² sen 2θ / g.\n\nA altura máxima vem só da parte vertical: H = v₀² sen² θ / (2g).",
+      "equationIds": [
+        "eq-alcance",
+        "eq-altura-maxima",
+        "eq-tempo-voo"
+      ],
+      "quickCheck": [
+        {
+          "type": "multiple_choice",
+          "id": "qc-45-graus",
+          "conceptIds": [
+            "alcance-lancamento"
+          ],
+          "level": "recognition",
+          "prompt": "Com a mesma velocidade, qual ângulo leva a bola mais longe?",
+          "options": [
+            {
+              "id": "a",
+              "text": "30°, porque a bola fica menos tempo no ar e perde menos velocidade",
+              "correct": false,
+              "feedback": "Com 30° a bola vai rápido na horizontal, mas sobe pouco e cai cedo. O alcance depende do produto das duas componentes, que é máximo em 45°."
+            },
+            {
+              "id": "b",
+              "text": "45°, porque sen(2θ) é máximo quando 2θ = 90°",
+              "correct": true,
+              "feedback": "R = v₀² sen(2θ)/g, e sen(2θ) vale 1 (o máximo) quando θ = 45°. Isso vale só sem resistência do ar e em solo plano."
+            },
+            {
+              "id": "c",
+              "text": "60°, porque a bola sobe mais e por isso vai mais longe",
+              "correct": false,
+              "feedback": "Subir mais aumenta o tempo no ar, mas a componente horizontal cai. 60° e 30° dão o mesmo alcance, porque sen(120°) = sen(60°)."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "equations": [
+    {
+      "id": "eq-componente-horizontal",
+      "latex": "v_{0x} = v_0 \\cos\\theta",
+      "lhs": "v0x",
+      "rhs": "v0*cos(theta)",
+      "variables": [
+        {
+          "symbol": "v0x",
+          "name": "componente horizontal da velocidade inicial",
+          "unit": "m/s",
+          "dimension": {
+            "L": 1,
+            "T": -1
+          }
+        },
+        {
+          "symbol": "v0",
+          "name": "velocidade inicial",
+          "unit": "m/s",
+          "dimension": {
+            "L": 1,
+            "T": -1
+          }
+        },
+        {
+          "symbol": "theta",
+          "name": "ângulo de lançamento",
+          "unit": "rad",
+          "dimension": {}
+        }
+      ],
+      "assumptions": [
+        "θ medido a partir da horizontal"
+      ],
+      "testCases": [
+        {
+          "inputs": {
+            "v0": 10,
+            "theta": 1.0471975512
+          },
+          "expected": 5,
+          "tolerance": 1e-06
+        }
+      ]
+    },
+    {
+      "id": "eq-alcance",
+      "latex": "R = \\dfrac{v_0^{2}\\,\\sin(2\\theta)}{g}",
+      "lhs": "R",
+      "rhs": "v0^2*sin(2*theta)/g",
+      "variables": [
+        {
+          "symbol": "R",
+          "name": "alcance horizontal",
+          "unit": "m",
+          "dimension": {
+            "L": 1
+          }
+        },
+        {
+          "symbol": "v0",
+          "name": "velocidade inicial",
+          "unit": "m/s",
+          "dimension": {
+            "L": 1,
+            "T": -1
+          }
+        },
+        {
+          "symbol": "theta",
+          "name": "ângulo de lançamento",
+          "unit": "rad",
+          "dimension": {}
+        },
+        {
+          "symbol": "g",
+          "name": "aceleração da gravidade",
+          "unit": "m/s²",
+          "dimension": {
+            "L": 1,
+            "T": -2
+          }
+        }
+      ],
+      "assumptions": [
+        "sem resistência do ar",
+        "lançamento e chegada na mesma altura",
+        "g constante"
+      ],
+      "testCases": [
+        {
+          "inputs": {
+            "v0": 20,
+            "theta": 0.7853981634,
+            "g": 9.81
+          },
+          "expected": 40.7747,
+          "tolerance": 0.001
+        }
+      ]
+    },
+    {
+      "id": "eq-altura-maxima",
+      "latex": "H = \\dfrac{v_0^{2}\\,\\sin^{2}\\theta}{2g}",
+      "lhs": "H",
+      "rhs": "v0^2*sin(theta)^2/(2*g)",
+      "variables": [
+        {
+          "symbol": "H",
+          "name": "altura máxima",
+          "unit": "m",
+          "dimension": {
+            "L": 1
+          }
+        },
+        {
+          "symbol": "v0",
+          "name": "velocidade inicial",
+          "unit": "m/s",
+          "dimension": {
+            "L": 1,
+            "T": -1
+          }
+        },
+        {
+          "symbol": "theta",
+          "name": "ângulo de lançamento",
+          "unit": "rad",
+          "dimension": {}
+        },
+        {
+          "symbol": "g",
+          "name": "aceleração da gravidade",
+          "unit": "m/s²",
+          "dimension": {
+            "L": 1,
+            "T": -2
+          }
+        }
+      ],
+      "assumptions": [
+        "sem resistência do ar",
+        "g constante"
+      ],
+      "testCases": [
+        {
+          "inputs": {
+            "v0": 20,
+            "theta": 0.7853981634,
+            "g": 9.81
+          },
+          "expected": 10.1937,
+          "tolerance": 0.001
+        }
+      ]
+    },
+    {
+      "id": "eq-tempo-voo",
+      "latex": "T = \\dfrac{2\\,v_0 \\sin\\theta}{g}",
+      "lhs": "T",
+      "rhs": "2*v0*sin(theta)/g",
+      "variables": [
+        {
+          "symbol": "T",
+          "name": "tempo de voo",
+          "unit": "s",
+          "dimension": {
+            "T": 1
+          }
+        },
+        {
+          "symbol": "v0",
+          "name": "velocidade inicial",
+          "unit": "m/s",
+          "dimension": {
+            "L": 1,
+            "T": -1
+          }
+        },
+        {
+          "symbol": "theta",
+          "name": "ângulo de lançamento",
+          "unit": "rad",
+          "dimension": {}
+        },
+        {
+          "symbol": "g",
+          "name": "aceleração da gravidade",
+          "unit": "m/s²",
+          "dimension": {
+            "L": 1,
+            "T": -2
+          }
+        }
+      ],
+      "assumptions": [
+        "sem resistência do ar",
+        "lançamento e chegada na mesma altura"
+      ],
+      "testCases": [
+        {
+          "inputs": {
+            "v0": 20,
+            "theta": 0.7853981634,
+            "g": 9.81
+          },
+          "expected": 2.8832,
+          "tolerance": 0.001
+        }
+      ]
+    }
+  ],
+  "practice": [
+    {
+      "type": "numeric",
+      "id": "pr-componente-y",
+      "conceptIds": [
+        "componentes-velocidade"
+      ],
+      "level": "guided",
+      "prompt": "Uma bola sai a 20 m/s com 30° acima da horizontal. Qual é a componente vertical da velocidade inicial?",
+      "answer": 10,
+      "unit": "m/s",
+      "relativeTolerance": 0.02,
+      "solution": "v₀ᵧ = v₀ · sen θ = 20 · sen 30° = 20 · 0,5 = 10 m/s."
+    },
+    {
+      "type": "numeric",
+      "id": "pr-alcance-30",
+      "conceptIds": [
+        "alcance-lancamento"
+      ],
+      "level": "guided",
+      "prompt": "Uma bola sai do chão a 15 m/s com 30°. Qual é o alcance em solo plano? Use g = 9,81 m/s².",
+      "answer": 19.863,
+      "unit": "m",
+      "relativeTolerance": 0.02,
+      "solution": "R = v₀² sen 2θ / g = 225 · sen 60° / 9,81 = 225 · 0,866 / 9,81 ≈ 19,86 m."
+    },
+    {
+      "type": "numeric",
+      "id": "pr-altura-60",
+      "conceptIds": [
+        "alcance-lancamento"
+      ],
+      "level": "open",
+      "prompt": "Um jato de água sai a 12 m/s com 60°. Qual é a altura máxima? Use g = 9,81 m/s².",
+      "answer": 5.5046,
+      "unit": "m",
+      "relativeTolerance": 0.02,
+      "solution": "H = v₀² sen² θ / (2g) = 144 · 0,75 / 19,62 ≈ 5,50 m."
+    },
+    {
+      "type": "multiple_choice",
+      "id": "pr-complementares",
+      "conceptIds": [
+        "alcance-lancamento"
+      ],
+      "level": "transfer",
+      "prompt": "Um colega lança a 30° e você a 60°, com a mesma velocidade. Quem chega mais longe?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Os dois chegam no mesmo ponto",
+          "correct": true,
+          "feedback": "sen(60°) = sen(120°): ângulos complementares dão o mesmo alcance, com alturas e tempos diferentes."
+        },
+        {
+          "id": "b",
+          "text": "Você, porque a bola sobe mais",
+          "correct": false,
+          "feedback": "Subir mais aumenta o tempo no ar, mas reduz a velocidade horizontal na mesma proporção."
+        },
+        {
+          "id": "c",
+          "text": "O colega, porque a bola vai mais rápido na horizontal",
+          "correct": false,
+          "feedback": "Ela vai mais rápido, mas fica menos tempo no ar. Os dois efeitos se compensam exatamente."
+        }
+      ]
+    }
+  ],
+  "assessment": [
+    {
+      "type": "numeric",
+      "id": "av-alcance-40",
+      "conceptIds": [
+        "alcance-lancamento"
+      ],
+      "level": "open",
+      "prompt": "Um projétil sai do chão a 25 m/s com 40°. Qual é o alcance em solo plano? Use g = 9,81 m/s².",
+      "answer": 62.7426,
+      "unit": "m",
+      "relativeTolerance": 0.02,
+      "solution": "R = 625 · sen 80° / 9,81 = 625 · 0,9848 / 9,81 ≈ 62,74 m."
+    },
+    {
+      "type": "numeric",
+      "id": "av-tempo-50",
+      "conceptIds": [
+        "alcance-lancamento"
+      ],
+      "level": "open",
+      "prompt": "Uma bola sai a 18 m/s com 50°. Quanto tempo ela fica no ar até voltar à altura de saída? Use g = 9,81 m/s².",
+      "answer": 2.8112,
+      "unit": "s",
+      "relativeTolerance": 0.02,
+      "solution": "T = 2 v₀ sen θ / g = 36 · 0,766 / 9,81 ≈ 2,81 s."
+    },
+    {
+      "type": "numeric",
+      "id": "av-componente-x",
+      "conceptIds": [
+        "componentes-velocidade"
+      ],
+      "level": "open",
+      "prompt": "Um dardo sai a 30 m/s com 20°. Qual é a componente horizontal da velocidade?",
+      "answer": 28.1908,
+      "unit": "m/s",
+      "relativeTolerance": 0.02,
+      "solution": "v₀ₓ = 30 · cos 20° = 30 · 0,9397 ≈ 28,19 m/s."
+    },
+    {
+      "type": "multiple_choice",
+      "id": "av-topo",
+      "conceptIds": [
+        "componentes-velocidade"
+      ],
+      "level": "recognition",
+      "prompt": "No ponto mais alto da trajetória, como é a velocidade da bola?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Só horizontal, igual a v₀ cos θ",
+          "correct": true,
+          "feedback": "No topo v_y = 0, e a componente horizontal nunca mudou."
+        },
+        {
+          "id": "b",
+          "text": "Zero",
+          "correct": false,
+          "feedback": "Só a componente vertical zera. A horizontal continua v₀ cos θ."
+        },
+        {
+          "id": "c",
+          "text": "Igual a v₀",
+          "correct": false,
+          "feedback": "Parte da velocidade era vertical e foi perdida para a gravidade até o topo."
+        }
+      ]
+    },
+    {
+      "type": "multiple_choice",
+      "id": "av-dobro-velocidade",
+      "conceptIds": [
+        "alcance-lancamento"
+      ],
+      "level": "transfer",
+      "prompt": "Se você dobra a velocidade de lançamento e mantém o ângulo, o alcance fica:",
+      "options": [
+        {
+          "id": "a",
+          "text": "4 vezes maior",
+          "correct": true,
+          "feedback": "R é proporcional a v₀²: (2v₀)² = 4v₀²."
+        },
+        {
+          "id": "b",
+          "text": "2 vezes maior",
+          "correct": false,
+          "feedback": "O alcance depende do quadrado da velocidade: o tempo no ar e a velocidade horizontal dobram juntos."
+        },
+        {
+          "id": "c",
+          "text": "Igual, porque o ângulo não mudou",
+          "correct": false,
+          "feedback": "O ângulo define a forma da curva; a velocidade define o tamanho."
+        }
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "id": "card-alcance-formula",
+      "conceptIds": [
+        "alcance-lancamento"
+      ],
+      "front": "Alcance de um lançamento em solo plano",
+      "back": "R = v₀² sen(2θ) / g",
+      "context": "Bola chutada a 20 m/s com 45° cai a cerca de 40,8 m."
+    },
+    {
+      "id": "card-45-graus",
+      "conceptIds": [
+        "alcance-lancamento"
+      ],
+      "front": "Qual ângulo dá o maior alcance, sem resistência do ar?",
+      "back": "45°, porque sen(2θ) = 1",
+      "context": "30° e 60° dão o mesmo alcance (ângulos complementares)."
+    },
+    {
+      "id": "card-topo",
+      "conceptIds": [
+        "componentes-velocidade"
+      ],
+      "front": "Velocidade no ponto mais alto",
+      "back": "Só horizontal: v₀ cos θ (v_y = 0)",
+      "context": "Uma bola lançada a 30° segue andando para frente no topo."
+    }
+  ],
+  "sourceRefs": [
+    {
+      "sourceId": "openstax-university-physics-1",
+      "locator": "Seção 4.3 Projectile Motion",
+      "summary": "Independência dos movimentos horizontal e vertical, tempo de voo, altura máxima e alcance em solo plano."
+    }
+  ],
+  "simulationId": "lancamento"
+}

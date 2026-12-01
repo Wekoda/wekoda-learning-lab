@@ -1,0 +1,146 @@
+"use client";
+import { useRef, useState, type FormEvent } from "react";
+import { submitAttempt, type AttemptResult } from "../app/actions";
+import type { PublicExercise } from "../learning/grade";
+
+const CONF = ["Chutei", "Pouco", "Bastante", "Certeza"] as const;
+const STATE_TXT: Record<string, string> = { unseen: "não visto", exposed: "exposto", practicing: "em prática", mastered: "dominado", retained: "retido" };
+
+function calibration(correct: boolean, conf: number) {
+  const sure = conf >= 3;
+  if (correct) return sure ? "Você tinha certeza e acertou: conhecimento firme." : "Você acertou com pouca confiança. Uma revisão em breve ajuda a fixar.";
+  return sure
+    ? "Você tinha certeza e errou. Esse é o erro que mais vale corrigir: releia a explicação e tente de novo."
+    : "Você estava em dúvida e errou. Releia a seção e tente de novo.";
+}
+
+export function ExerciseCard({
+  lessonId, context, ex, lang, conceptNames, title, lockedUntil,
+}: {
+  lessonId: string;
+  context: "quick_check" | "practice" | "assessment";
+  ex: PublicExercise;
+  lang?: string;
+  conceptNames: Record<string, string>;
+  title?: string;
+  /** Item de avaliação já respondido: só pode ser refeito depois desta data (ISO). */
+  lockedUntil?: string;
+}) {
+  const [choice, setChoice] = useState<string>();
+  const [value, setValue] = useState("");
+  const [blanks, setBlanks] = useState<Record<string, string>>({});
+  const [conf, setConf] = useState<number | null>(null);
+  const [result, setResult] = useState<AttemptResult | null>(null);
+  const [msg, setMsg] = useState<string | null>(null);
+  const [pending, setPending] = useState(false);
+  const [lock, setLock] = useState<string | undefined>(lockedUntil);
+  const started = useRef<number>(Date.now());
+  const id = `ex-${ex.id}`;
+
+  async function onSubmit(e: FormEvent) {
+    e.preventDefault();
+    if (result) return;
+    const filled = ex.type === "multiple_choice" ? !!choice : ex.type === "numeric" ? value.trim() !== "" : ex.blanks.every((b) => (blanks[b] ?? "").trim());
+    if (!filled) return setMsg(ex.type === "multiple_choice" ? "Escolha uma alternativa." : "Preencha a resposta.");
+    // P10: a confiança vem antes do feedback.
+    if (!conf) return setMsg("Antes de conferir, diga quão confiante você está.");
+    setMsg(null);
+    setPending(true);
+    try {
+      const r = await submitAttempt({
+        lessonId, exerciseId: ex.id, confidence: conf, durationMs: Date.now() - started.current,
+        answer: ex.type === "multiple_choice" ? { choice } : ex.type === "numeric" ? { value } : { blanks },
+      });
+      if (r.ok) setResult(r.result);
+      else setLock(r.lockedUntil);
+    } catch {
+      setMsg("Não deu para salvar a resposta. Confira se o app ainda está rodando e tente de novo.");
+    } finally {
+      setPending(false);
+    }
+  }
+
+  function retry() {
+    setResult(null); setChoice(undefined); setValue(""); setBlanks({}); setConf(null); setMsg(null);
+    started.current = Date.now();
+  }
+
+  const locked = !!result || pending || !!lock;
+  // Avaliação: uma resposta por item por dia; refazer depois de ver o gabarito não mede nada.
+  const canRetry = context !== "assessment";
+  const lockText = lock && `Você já respondeu este item. Ele pode ser refeito a partir de ${new Date(lock).toLocaleString("pt-BR", { weekday: "long", hour: "2-digit", minute: "2-digit" })}.`;
+  return (
+    <form id={id} className="check exercise" onSubmit={onSubmit} noValidate aria-labelledby={`${id}-q`}>
+      {title && <p className="ex-kind">{title}</p>}
+      {ex.type === "multiple_choice" && (
+        <fieldset disabled={locked}>
+          <legend id={`${id}-q`}>{ex.prompt}</legend>
+          {ex.options.map((o) => (
+            <label className="opt" key={o.id}>
+              <input type="radio" name={id} value={o.id} checked={choice === o.id} onChange={() => setChoice(o.id)} /> <span>{o.text}</span>
+            </label>
+          ))}
+        </fieldset>
+      )}
+      {ex.type === "numeric" && (
+        <div className="numeric">
+          <label id={`${id}-q`} htmlFor={`${id}-v`} className="ex-prompt">{ex.prompt}</label>
+          <div className="numeric-row">
+            <input id={`${id}-v`} inputMode="decimal" autoComplete="off" value={value} disabled={locked} onChange={(e) => setValue(e.target.value)} aria-describedby={`${id}-u`} />
+            <span id={`${id}-u`}>{ex.unit}</span>
+          </div>
+        </div>
+      )}
+      {ex.type === "cloze" && (
+        <p className="cloze-line" id={`${id}-q`} lang={lang}>
+          {ex.text.split(/(\{\{\d+\}\})/).map((part, i) => {
+            const m = /^\{\{(\d+)\}\}$/.exec(part);
+            if (!m) return <span key={i}>{part}</span>;
+            const k = m[1];
+            const state = result?.blanks?.[k];
+            return (
+              <span key={i}>
+                <label className="visually-hidden" htmlFor={`${id}-b${k}`}>Lacuna {k}</label>
+                <input id={`${id}-b${k}`} autoComplete="off" spellCheck={false} disabled={locked} value={blanks[k] ?? ""}
+                  aria-invalid={state === undefined ? undefined : !state}
+                  onChange={(e) => setBlanks({ ...blanks, [k]: e.target.value })} />
+              </span>
+            );
+          })}
+        </p>
+      )}
+      <div className="confidence" role="group" aria-label="Quão confiante você está?">
+        <span>Antes de conferir, quão confiante você está?</span>
+        {CONF.map((c, i) => (
+          <button type="button" key={c} aria-pressed={conf === i + 1} disabled={locked} onClick={() => setConf(i + 1)}>{c}</button>
+        ))}
+      </div>
+      <div className="ex-actions">
+        {!result ? (
+          !lock && <button className="btn btn-lab" type="submit" disabled={pending}>{pending ? "Conferindo…" : "Conferir resposta"}</button>
+        ) : canRetry ? (
+          <button className="btn btn-quiet" type="button" onClick={retry}>Tentar de novo</button>
+        ) : (
+          <p className="ex-note">Item de avaliação: dá para refazer amanhã, quando a resposta não estiver fresca.</p>
+        )}
+      </div>
+      <div aria-live="polite">
+        {msg && <div className="feedback bad"><strong>{msg}</strong></div>}
+        {lock && !result && <p className="ex-note" suppressHydrationWarning>{lockText}</p>}
+        {result && (
+          <>
+            <div className={`feedback ${result.correct ? "ok" : "bad"}`}>
+              <strong>{result.correct ? "✓ Isso." : "✗ Ainda não."}</strong>
+              <p>{result.feedback}</p>
+              {!result.correct && <p>Resposta esperada: <span lang={ex.type === "cloze" ? lang : undefined}>{result.expected}</span></p>}
+            </div>
+            <p className="calib">{calibration(result.correct, conf ?? 1)}</p>
+            <p className="mastery-note">
+              {Object.entries(result.mastery).map(([k, s]) => `${conceptNames[k] ?? k}: ${STATE_TXT[s]}`).join(" · ")}
+            </p>
+          </>
+        )}
+      </div>
+    </form>
+  );
+}

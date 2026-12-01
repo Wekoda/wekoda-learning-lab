@@ -37,7 +37,7 @@ describe("knowledge.db", () => {
 describe("progress.db", () => {
   it("aplica migrações e separa exposição de tentativa", () => {
     const db = new DatabaseSync(":memory:");
-    expect(migrate(db, "progress")).toEqual(["0001_init.sql"]);
+    expect(migrate(db, "progress")).toEqual(["0001_init.sql", "0002_cards_mvp.sql"]);
     const tables = (db.prepare("SELECT name FROM sqlite_master WHERE type='table'").all() as { name: string }[])
       .map((t) => t.name);
     expect(tables).toEqual(expect.arrayContaining(["lesson_view", "attempt", "card_state", "review_log", "concept_mastery"]));
