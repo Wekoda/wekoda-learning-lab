@@ -83,3 +83,13 @@ Dados locais (fora do Git) ficam em `WEKODA_DATA_DIR` (recomendado `D:\WekodaDat
 - Toda Server Action que grava exige chave de idempotência (UUID por envio) gravada em `action_receipt` na mesma transação; revisão confere a versão do cartão que a tela mostrou. Botões ficam travados (`aria-disabled`/`aria-busy`) durante o envio. Ver `docs/DATA_MODEL.md`.
 - `npm run verify:persistence` grava e confere em processos separados, numa pasta temporária (nunca em `WEKODA_DATA_DIR`).
 - Lição não publicada nunca grava: a checagem é dupla e no servidor (Server Action pelo estado da lição; `src/db/progress.ts` pelo escopo de aprendizagem montado a partir do catálogo). A UI só reflete.
+
+## Preparação para a Fase 8 (celular na rede de casa) — documentado, não implementado
+
+Condição do Paulo na ADR-0015: preparar o acesso seguro pelo celular sem retrabalho estrutural. Nada abaixo está ligado na Fase 7; o app continua só em `localhost`.
+
+- **Um único portão de entrada.** Toda requisição passa por `src/proxy.ts` (hoje: lista de hosts). É ali que a Fase 8 acrescenta a verificação de sessão para hosts que não sejam `localhost`, sem tocar nas páginas.
+- **Um único caminho de gravação.** Toda gravação passa pelas Server Actions de `src/app/actions.ts`, que já validam entrada com Zod, exigem chave de idempotência e chamam `src/db/progress.ts`. Uma checagem de sessão entra no começo de cada ação (ou num wrapper comum), sem mudar o banco.
+- **Repetição segura de envios.** As chaves de idempotência (`action_receipt`) tornam seguro reenviar depois de queda de Wi-Fi ou de um PWA que tenta de novo. Fora de contexto seguro (`http://` pelo IP), `crypto.randomUUID` não existe; o cliente já usa `crypto.getRandomValues` como alternativa.
+- **Um aluno, um banco.** O celular usa o mesmo `progress.db` servido pelo PC; não há sincronização nem `user_id` a acrescentar. Gravações concorrentes de dois aparelhos já são serializadas por `BEGIN IMMEDIATE` + `busy_timeout`.
+- **Decisões que ficam para a Fase 8 (precisam de aprovação do Paulo):** forma de autenticação (ex.: senha local com cookie `HttpOnly`/`SameSite=Strict`), HTTPS na rede local (necessário para PWA e service worker; exige certificado local ou serviço de túnel, que é instalação nova), backup do `progress.db` e liberar o IP da máquina em `WEKODA_ALLOWED_HOSTS`.
