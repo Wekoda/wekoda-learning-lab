@@ -296,7 +296,7 @@
           "id": "das",
           "text": "das Uhr",
           "correct": false,
-          "feedback": "Não: das é o artigo neutro (como em das Fenster), mas Uhr é feminina: die Uhr, como no texto. Não há regra de terminação aqui; guarde „die Uhr“ inteiro."
+          "feedback": "Não: das é o artigo neutro, mas Uhr é feminina: die Uhr, como no texto. Não há regra de terminação aqui; guarde „die Uhr“ inteiro."
         }
       ]
     }
