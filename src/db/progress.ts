@@ -457,6 +457,23 @@ export function refreshMastery(db: DatabaseSync, conceptIds: string[], now = new
   return out;
 }
 
+/**
+ * Confere o domínio em cache (concept_mastery) contra o cálculo a partir da evidência (attempt + review_log).
+ * Devolve as diferenças em texto (vazio = tudo confere). Usado na verificação de persistência.
+ */
+export function computeStoredVsFresh(db: DatabaseSync, conceptIds: string[]): string[] {
+  ensureScope(db);
+  const out: string[] = [];
+  for (const id of conceptIds) {
+    const fresh = computeMastery(evidenceFor(db, id));
+    const stored = one<{ state: string; score: number; evidence_count: number }>(db, "SELECT state, score, evidence_count FROM concept_mastery WHERE concept_id = ?", id);
+    if (!stored || stored.state !== fresh.state || Math.abs(stored.score - fresh.score) > 1e-9 || stored.evidence_count !== fresh.evidence) {
+      out.push(`${id}: guardado ${stored ? `${stored.state}/${stored.score}/${stored.evidence_count}` : "nada"}, calculado ${fresh.state}/${fresh.score}/${fresh.evidence}`);
+    }
+  }
+  return out;
+}
+
 export function masteryStates(db: DatabaseSync): Record<string, MasteryState> {
   ensureScope(db);
   return Object.fromEntries(all<{ concept_id: string; state: MasteryState }>(db, `SELECT concept_id, state FROM concept_mastery WHERE ${IN_CONCEPT()}`).map((r) => [r.concept_id, r.state]));
