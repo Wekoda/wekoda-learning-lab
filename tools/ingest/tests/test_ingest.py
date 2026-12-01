@@ -128,6 +128,14 @@ class Watch(unittest.TestCase):
             watch.build_args("https://www.youtube.com/watch?v=abcdefghijk", lang="de")
         with self.assertRaises(FileNotFoundError):
             watch.build_args("nao-existe.mp4", lang="de")
+        for bad in [["--cookie=a.txt"], ["--cookies-from=chrome"], ["--user", "x"], ["-o", "/tmp"]]:
+            with self.assertRaises(PermissionError, msg=bad):
+                watch.build_args(str(self.media), lang="de", extra=bad)
+        for target in ["--cookies-from-browser=chrome", "www.youtube.com/watch?v=abc", "youtu.be/abc"]:
+            with self.assertRaises((PermissionError, FileNotFoundError), msg=target):
+                watch.build_args(target, lang="de")
+        with mock.patch.dict(os.environ, {"WEKODA_WATCH_CMD": "watch.cmd"}), self.assertRaises(PermissionError):
+            watch.build_args(str(self.media), lang="de")
         with self.assertRaises(PermissionError):
             watch.build_args("a.mp4", lang="de", extra=["--cookies-from-browser", "chrome"])
         with self.assertRaises(PermissionError):

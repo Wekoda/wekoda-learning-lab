@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import re
 import json
 import sys
 from pathlib import Path
@@ -16,6 +17,12 @@ from .check import check
 from .model import Source
 
 CONTENT = store.REPO / "content"
+
+
+def _kebab(v: str) -> str:
+    if not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", v):
+        raise argparse.ArgumentTypeError("id da fonte em kebab-case (ex.: coffee-break-german)")
+    return v
 
 
 def _db(a):
@@ -149,7 +156,7 @@ def main(argv: list[str] | None = None) -> None:
     sub = p.add_subparsers(dest="cmd", required=True)
 
     def src(sp, prov_default=None):
-        sp.add_argument("--source", required=True, help="id da fonte já registrada")
+        sp.add_argument("--source", required=True, type=_kebab, help="id da fonte já registrada")
         if prov_default is not None:
             sp.add_argument("--provenance", default=prov_default)
         return sp

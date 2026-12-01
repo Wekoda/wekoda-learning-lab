@@ -8,6 +8,7 @@ from __future__ import annotations
 import re
 import ipaddress
 import socket
+import time
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
@@ -48,7 +49,7 @@ def _duration(v: str | None) -> int | None:
 
 
 def parse_feed(xml_bytes: bytes) -> tuple[dict, list[Episode]]:
-    if b"<!ENTITY" in xml_bytes[:5000].upper():
+    if b"<!ENTITY" in xml_bytes.upper() or b"<!DOCTYPE" in xml_bytes.upper():  # feed RSS não precisa de DTD
         raise ValueError("feed com declaração de entidade: recusado por segurança")
     root = ET.fromstring(xml_bytes)
     ch = root.find("channel")
@@ -126,18 +127,21 @@ def fetch(url: str, max_bytes: int = MAX_FEED_BYTES) -> bytes:
     return data
 
 
-def download(url: str, dest_dir: Path, name: str, max_bytes: int = 2 * 1024**3) -> Path:
+def download(url: str, dest_dir: Path, name: str, max_bytes: int = 2 * 1024**3, max_seconds: int = 2 * 3600) -> Path:
     """Baixa o arquivo do <enclosure> para a pasta descartável da execução."""
     dest_dir.mkdir(parents=True, exist_ok=True)
     ext = re.sub(r"[^A-Za-z0-9.]", "", Path(urllib.parse.urlparse(url).path).suffix)[:6] or ".bin"
     dest = dest_dir / f"{name}{ext}"
     total = 0
+    deadline = time.monotonic() + max_seconds
     try:
         with _open(url, 120, ("https", "http")) as r, open(dest, "wb") as f:
             while chunk := r.read(1 << 20):
                 total += len(chunk)
                 if total > max_bytes:
                     raise ValueError("arquivo grande demais")
+                if time.monotonic() > deadline:
+                    raise TimeoutError(f"download passou de {max_seconds}s")
                 f.write(chunk)
     except BaseException:
         dest.unlink(missing_ok=True)  # não deixa mídia parcial para trás

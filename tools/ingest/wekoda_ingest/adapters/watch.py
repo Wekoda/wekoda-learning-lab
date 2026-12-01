@@ -26,11 +26,15 @@ from . import subtitle
 YOUTUBE_HOSTS = ("youtube.com", "youtu.be", "youtube-nocookie.com", "googlevideo.com")
 URLISH = re.compile(r"^[a-z][a-z0-9+.-]*://", re.I)
 TIMEOUT_S = int(os.environ.get("WEKODA_WATCH_TIMEOUT_S", str(4 * 3600)))
-FORBIDDEN = {"--cookies", "--cookies-from-browser", "--engine", "--out-dir", "--username", "--password"}
+FORBIDDEN_PREFIXES = ("--cook", "--engine", "--out", "--user", "--pass", "--netrc", "--config", "-o")
 
 
 def watch_cmd() -> list[str]:
-    return shlex.split(os.environ.get("WEKODA_WATCH_CMD", "watch"), posix=os.name != "nt")
+    cmd = shlex.split(os.environ.get("WEKODA_WATCH_CMD", "watch"), posix=os.name != "nt")
+    # No Windows, .cmd/.bat passam os argumentos pelo cmd.exe, que interpreta & | ^: só executável direto.
+    if cmd and cmd[0].lower().endswith((".cmd", ".bat")):
+        raise PermissionError("WEKODA_WATCH_CMD precisa apontar para um executável (.exe ou script Python), não .cmd/.bat")
+    return cmd
 
 
 def out_root() -> Path:
@@ -41,8 +45,12 @@ def build_args(target: str, *, lang: str, detail: str = "transcript", start: str
                timestamps: str | None = None, resolution: int | None = None, extra: list[str] | None = None,
                out_dir: Path | None = None) -> list[str]:
     for a in extra or []:
-        if a.split("=")[0] in FORBIDDEN:
+        opt = a.split("=")[0].lower()
+        # compara por prefixo: abreviações como --cookie, --user e --out também são recusadas
+        if any(opt.startswith(p) for p in FORBIDDEN_PREFIXES):
             raise PermissionError(f"opção não permitida no Wekoda: {a}")
+    if target.startswith("-"):
+        raise PermissionError("o alvo da Watch não pode começar com '-'")
     if URLISH.match(target) or target.startswith("//"):
         host = (urllib.parse.urlparse(target if "://" in target else "https:" + target).hostname or "").lower()
         if any(host == h or host.endswith("." + h) for h in YOUTUBE_HOSTS):
