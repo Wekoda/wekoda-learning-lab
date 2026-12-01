@@ -12,8 +12,9 @@ Estados usados no projeto: **implementado** · **testado** · **parcial** · **p
 | 2026-11-30 | 2 | Verificador dimensional e numérico | `tests/dimensions.test.ts` (6 testes) | testado |
 | 2026-11-30 | 2 | Migrações knowledge/progress + FTS5 | `tests/migrations.test.ts` (5 testes); `npm run db:migrate` aplicou `0001_init.sql` nos dois bancos | testado |
 | 2026-11-30 | 2 | Typecheck | `npx tsc --noEmit` sem erros | testado |
-| 2026-11-30 | 0 | Git e npm no PC | Pendente: rodar no PowerShell do Paulo | planejado |
-| 2026-11-30 | 2 | Testes no PC do Paulo (Node 26, Windows) | Pendente | planejado |
+| 2026-11-30 | 0 | Git e npm no PC | Git 2.56.0 → 2.56.1; npm 11.20.0 → 12.2.3; Node 26.13.0 | testado |
+| 2026-11-30 | 2 | Testes no PC do Paulo (Node 26, Windows) | `npm test` 22/22; `tsc` sem erros; `db:migrate` criou os 2 bancos em D:\WekodaData | testado |
+| 2026-12-01 | 3 | Protótipo: acessibilidade e responsividade | `design/qa/validate.cjs` (Playwright + axe-core 4.10.3): 0 violações, 0 px de rolagem horizontal, 3 telas × 360/768/1440 px × claro/escuro; resultados em `design/qa/results-2026-12-01.json` | testado (automático) |
 
 ## Validação de conteúdo (obrigatória para status `validated`)
 
