@@ -1,0 +1,116 @@
+"use server";
+/**
+ * Server Actions: toda gravação no progress.db passa por aqui, com entrada validada.
+ * A correção acontece no servidor; o navegador só recebe o gabarito depois de responder.
+ */
+import { revalidatePath } from "next/cache";
+import { z } from "zod";
+import { allExercises, articleGameNouns } from "../content/load";
+import { grade } from "../learning/grade";
+import type { MasteryState } from "../learning/mastery";
+import { preview } from "../learning/scheduler";
+import { assessmentLocks, assessmentResult, completeLesson, dueCards, recordAttempt, recordView, reviewCard, setWordStatus } from "../db/progress";
+import { db, lessonById } from "../lib/data";
+
+const AttemptInput = z.object({
+  lessonId: z.string(),
+  exerciseId: z.string(),
+  answer: z.object({ choice: z.string().optional(), value: z.string().max(40).optional(), blanks: z.record(z.string(), z.string().max(60)).optional() }),
+  confidence: z.number().int().min(1).max(4),
+  durationMs: z.number().int().nonnegative().nullable(),
+});
+
+export type AttemptResult = {
+  correct: boolean;
+  feedback: string;
+  expected: string;
+  blanks?: Record<string, boolean>;
+  mastery: Record<string, MasteryState>;
+};
+
+export type AttemptResponse = { ok: true; result: AttemptResult } | { ok: false; lockedUntil: string };
+
+export async function submitAttempt(raw: z.input<typeof AttemptInput>): Promise<AttemptResponse> {
+  const input = AttemptInput.parse(raw);
+  const lesson = lessonById(input.lessonId);
+  const ex = lesson && allExercises(lesson).find((e) => e.id === input.exerciseId);
+  if (!lesson || !ex) throw new Error("Exercício não encontrado.");
+  // O tipo de tentativa vem do conteúdo, nunca do navegador.
+  const context = lesson.assessment.some((e) => e.id === ex.id) ? "assessment" : lesson.practice.some((e) => e.id === ex.id) ? "practice" : "quick_check";
+  if (context === "assessment") {
+    const lock = assessmentLocks(db(), lesson)[ex.id];
+    if (lock) return { ok: false, lockedUntil: lock };
+  }
+  const g = grade(ex, input.answer);
+  const m = recordAttempt(db(), {
+    exerciseId: ex.id, conceptIds: ex.conceptIds, context, answer: input.answer,
+    correct: g.correct, confidence: input.confidence, durationMs: input.durationMs, contentVersion: lesson.version,
+  });
+  revalidatePath("/");
+  return { ok: true, result: { ...g, mastery: Object.fromEntries(Object.entries(m).map(([k, v]) => [k, v.state])) } };
+}
+
+export async function recordLessonView(lessonId: string, sectionId: string | null) {
+  const lesson = lessonById(lessonId);
+  if (!lesson) return;
+  if (sectionId && !lesson.sections.some((s) => s.id === sectionId)) sectionId = null;
+  recordView(db(), lesson, sectionId);
+}
+
+export async function finishLesson(lessonId: string) {
+  const lesson = lessonById(lessonId);
+  if (!lesson) throw new Error("Lição não encontrada.");
+  const r = assessmentResult(db(), lesson);
+  if (r.answered < r.total) return { ok: false as const, ...r, added: 0 };
+  const added = completeLesson(db(), lesson);
+  revalidatePath("/");
+  revalidatePath("/revisoes");
+  return { ok: true as const, ...r, added };
+}
+
+export async function rateCard(cardId: string, rating: number, durationMs: number | null) {
+  const r = z.object({ cardId: z.string(), rating: z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4)]), durationMs: z.number().int().nonnegative().nullable() })
+    .parse({ cardId, rating, durationMs });
+  const next = reviewCard(db(), r.cardId, r.rating, r.durationMs);
+  revalidatePath("/");
+  return { due: next.due };
+}
+
+/** Prévia dos intervalos (1–4) para os cartões que vencem agora. */
+export async function reviewQueue() {
+  const now = new Date();
+  return dueCards(db(), now).map((c) => ({ cardId: c.cardId, front: c.front, back: c.back, context: c.context, lang: c.lang, discipline: c.discipline, preview: preview(c.row, now) }));
+}
+
+const WordInput = z.object({ lessonId: z.string().max(120), lemma: z.string().max(80), status: z.enum(["new", "learning", "known"]) });
+
+export async function markWord(lessonId: string, lemma: string, status: "new" | "learning" | "known") {
+  ({ lessonId, lemma, status } = WordInput.parse({ lessonId, lemma, status }));
+  const lesson = lessonById(lessonId);
+  const v = lesson?.vocab.find((x) => x.lemma === lemma);
+  if (!lesson || !v) throw new Error("Palavra não encontrada.");
+  const front = v.pos === "noun" ? `${v.gender} ${v.lemma}` : v.lemma;
+  const back = v.pos === "noun" && v.plural ? `${v.translation} · plural: die ${v.plural}` : v.pos === "verb" ? `${v.translation} · Perfekt: ${v.perfektAux === "sein" ? "ist" : "hat"} ${v.partizip2}` : v.translation;
+  setWordStatus(db(), { lemma: v.lemma, status, front, back, context: v.example });
+  revalidatePath("/");
+  revalidatePath("/revisoes");
+}
+
+const ArticleInput = z.object({
+  lessonId: z.string().max(120), lemma: z.string().max(80), article: z.enum(["der", "die", "das"]),
+  durationMs: z.number().int().nonnegative().nullable(),
+});
+
+export async function answerArticle(lessonId: string, lemma: string, article: string, durationMs: number | null) {
+  ({ lessonId, lemma, article, durationMs } = ArticleInput.parse({ lessonId, lemma, article, durationMs }));
+  const lesson = lessonById(lessonId);
+  const v = lesson?.vocab.find((x) => x.lemma === lemma);
+  if (!lesson || !v || v.pos !== "noun" || !articleGameNouns(lesson).includes(v.lemma)) throw new Error("Palavra não encontrada.");
+  const correct = v.gender === article;
+  recordAttempt(db(), {
+    exerciseId: `artigo-${lemma.toLocaleLowerCase("de-DE")}`, conceptIds: ["genero-artigo-definido"], context: "practice",
+    answer: { article }, correct, confidence: null, durationMs, contentVersion: lesson.version,
+  });
+  revalidatePath("/");
+  return { correct, gender: v.gender };
+}

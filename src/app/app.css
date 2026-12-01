@@ -1,0 +1,54 @@
+/* Estilos do app que não existiam no protótipo. */
+.h-card { font-size: var(--step-1); font-weight: 650; }
+.h-ui { font-family: var(--font-ui); font-size: var(--step-2); }
+h3.h-ui { font-size: var(--step-1); }
+.h-card a, h3 a { text-decoration: none; }
+.h-card a:hover, h3 a:hover { text-decoration: underline; }
+.lab-phys .btn-lab { background: var(--phys); color: var(--sheet); }
+.lab-deu .btn-lab { background: var(--deu); color: var(--sheet); }
+.btn[disabled] { opacity: .6; cursor: progress; }
+.badge { margin-left: auto; min-width: 22px; padding: 0 6px; border-radius: 999px; background: var(--ink); color: var(--sheet); font-size: .75rem; text-align: center; font-weight: 650; }
+.nav a .badge + .soon { display: none; }
+
+.lesson-section { display: flex; flex-direction: column; gap: 18px; scroll-margin-top: 16px; }
+#por-que, #pratica, #avaliacao, #simulacao, #jogo-artigos { scroll-margin-top: 16px; }
+.reading > .panel, .lesson-section > .panel { display: flex; flex-direction: column; gap: 18px; }
+.exercise { display: flex; flex-direction: column; gap: 12px; padding-top: 4px; }
+.exercise + .exercise { border-top: 1px solid var(--rule); padding-top: 18px; }
+.ex-kind { font-size: var(--step--1); color: var(--ink-2); }
+.ex-prompt { font-weight: 600; font-size: var(--step-1); display: block; margin-bottom: 8px; }
+.numeric-row { display: flex; align-items: center; gap: 10px; }
+.numeric-row input { font: inherit; font-size: 1.125rem; width: 12ch; min-height: 44px; padding: 0 10px; border: 1px solid var(--rule); border-bottom: 2px solid var(--lab); border-radius: var(--r-s); background: var(--sheet); color: var(--ink); }
+.cloze-line input { min-height: 40px; }
+.cloze-line input[aria-invalid="true"] { border-bottom-color: var(--bad); background: var(--bad-soft); }
+.cloze-line input[aria-invalid="false"] { border-bottom-color: var(--ok); background: var(--ok-soft); }
+.ex-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.mastery-note { font-size: var(--step--1); color: var(--ink-2); }
+.ex-note { font-size: var(--step--1); color: var(--ink-2); margin: 0; }
+.head-pills { display: flex; flex-direction: column; gap: 8px; align-items: flex-end; }
+.lab-phys .state-pill .node, .lab-deu .state-pill .node { width: 20px; height: 20px; }
+.assessment { border-top: 4px solid var(--lab); }
+.finish { display: flex; flex-direction: column; gap: 12px; padding-top: 8px; border-top: 1px solid var(--rule); }
+.sources { font-size: var(--step--1); color: var(--ink-2); display: flex; flex-direction: column; gap: 6px; }
+.sources ul { margin: 0; padding-left: 1.2em; }
+blockquote { margin: 0; padding-left: 14px; border-left: 3px solid var(--lab); font-style: italic; }
+
+.lesson-list ul { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.lesson-item { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+.lesson-item > div { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.concept-chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; font-size: var(--step--1); }
+.concept-chips .node, .prereq .node { width: 14px; height: 14px; }
+.warn-line { color: var(--warn); font-size: var(--step--1); }
+.empty { display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
+.review-page { max-width: 720px; }
+.tag-lab { font-size: var(--step--1); color: var(--ink-2); }
+.flash .back { font-size: 1.125rem; }
+.deu-grid { margin: 6px 0; }
+.deu-grid h3 { font-size: var(--step-1); font-family: var(--font-ui); }
+.reader { font-style: normal; }
+@media (max-width: 760px) {
+  .head-pills { align-items: flex-start; }
+  .lesson-item .btn { width: 100%; }
+}
+.toc { min-width: 0; max-width: 100%; }
+.toc li a { position: relative; }

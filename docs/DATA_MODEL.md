@@ -63,6 +63,14 @@ Equações são verificadas por `src/content/dimensions.ts`: os dois lados preci
 
 `content_version` é gravado nas tentativas para que uma correção de lição não invalide o histórico.
 
+## Fase 4: o que mudou
+
+- Migração `progress/0002_cards_mvp.sql`: coluna `learning_steps` em `card_state` (ts-fsrs 6) e tabela `card` com o texto de cada cartão (`kind` = `lesson` ou `word`, `concept_ids` em JSON). Cartões de lição são copiados de `content/` quando a lição é concluída; cartões de palavra nascem no leitor.
+- `content/<disciplina>/track.json`: trilha com os conceitos em ordem de pré-requisito (schema `Track`).
+- `Source.rightsCheckedAt` pode ser `null` enquanto a fonte está em `draft`; fonte `validated` exige a data.
+- `SourceRef.locator`: localizador textual ("Seção 4.3") quando não há página nem tempo.
+- Convenção de conteúdo do alemão: linhas que começam com `> ` no `body` de uma seção são o texto do leitor (palavras tocáveis).
+
 ## Migrações
 
 `npm run db:migrate` aplica em `WEKODA_DATA_DIR` cada arquivo `.sql` uma única vez (tabela `_migration`), dentro de transação. Nunca editar uma migração já aplicada: criar `0002_…sql`.

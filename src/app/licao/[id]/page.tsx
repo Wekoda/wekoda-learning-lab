@@ -1,0 +1,170 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import type { Exercise, Lesson, Vocab } from "../../../content/schemas";
+import { toPublic } from "../../../learning/grade";
+import { STATE_LABEL } from "../../../learning/mastery";
+import { buildLexicon, presentForms } from "../../../german/forms";
+import { catalog, conceptById, db, LAB, lessonById } from "../../../lib/data";
+import { assessmentLocks, masteryStates, viewedSections } from "../../../db/progress";
+import { articleGameNouns } from "../../../content/load";
+import { lessonGate } from "../../../lib/plan";
+import { EquationBlock } from "../../../components/Equation";
+import { Markdown, parseBlocks } from "../../../components/Markdown";
+import { MasteryNode } from "../../../components/MasteryNode";
+import { ExerciseCard } from "../../../components/ExerciseCard";
+import { ViewTracker } from "../../../components/ViewTracker";
+import { FinishLesson } from "../../../components/FinishLesson";
+import { Simulation } from "../../../components/Simulation";
+import { Reader, type WordInfo } from "../../../components/Reader";
+import { ArticleGame } from "../../../components/ArticleGame";
+import { wordStatuses } from "../../../db/progress";
+
+type Props = { params: Promise<{ id: string }> };
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const l = lessonById((await params).id);
+  return { title: l ? `${LAB[l.discipline].name}: ${l.title}` : "Lição não encontrada" };
+}
+
+function wordInfo(v: Vocab): WordInfo {
+  if (v.pos === "noun") return { lemma: v.lemma, pos: v.pos, gender: v.gender, plural: v.plural, translation: v.translation };
+  if (v.pos === "verb") {
+    const f = presentForms(v.lemma);
+    return { lemma: v.lemma, pos: v.pos, translation: v.translation, forms: `ich ${f.ich} · du ${f.du} · er ${f.er} · wir ${f.wir}`, perfekt: `${v.perfektAux === "sein" ? "ist" : "hat"} ${v.partizip2}` };
+  }
+  return { lemma: v.lemma, pos: v.pos, translation: v.translation };
+}
+
+export default async function LessonPage({ params }: Props) {
+  const lesson = lessonById((await params).id);
+  if (!lesson) notFound();
+  const states = masteryStates(db());
+  const seen = new Set(viewedSections(db(), lesson.id));
+  const gate = lessonGate(lesson, catalog().lessons, states);
+  const lab = LAB[lesson.discipline];
+  const lang = lesson.discipline === "german" ? "de" : undefined;
+  const names: Record<string, string> = Object.fromEntries(catalog().tracks.flatMap((t) => t.concepts.map((c) => [c.id, c.name])));
+  const ex = (e: Exercise, context: "quick_check" | "practice" | "assessment", title?: string) => (
+    <ExerciseCard key={e.id} lessonId={lesson.id} context={context} ex={toPublic(e)} lang={lang} conceptNames={names} title={title}
+      lockedUntil={context === "assessment" ? locks[e.id] : undefined} />
+  );
+
+  // Alemão: léxico do leitor (forma → lema) e verbetes.
+  const lex = buildLexicon(lesson.vocab);
+  const forms = Object.fromEntries([...lex.entries()].map(([f, v]) => [f, v.lemma]));
+  const words = Object.fromEntries(lesson.vocab.map((v) => [v.lemma, wordInfo(v)]));
+  const initialWords = lesson.discipline === "german" ? wordStatuses(db()) : {};
+  const nouns = articleGameNouns(lesson);
+  const locks = assessmentLocks(db(), lesson);
+
+  const toc = [
+    { id: "por-que", title: "Por que importa" },
+    ...lesson.sections.map((s) => ({ id: s.id, title: s.title, seen: seen.has(s.id) })),
+    ...(lesson.simulationId === "lancamento" ? [{ id: "simulacao", title: "Simulação" }] : []),
+    ...(lesson.discipline === "german" && nouns.length ? [{ id: "jogo-artigos", title: "der, die, das" }] : []),
+    { id: "pratica", title: "Prática" },
+    { id: "avaliacao", title: "Avaliação" },
+  ];
+
+  return (
+    <div className={`page ${lab.cls}`}>
+      <ViewTracker lessonId={lesson.id} sectionIds={lesson.sections.map((s) => s.id)} />
+      <div className="lesson">
+        <nav className="toc" aria-label="Seções da lição">
+          <span className="muted" style={{ fontSize: "var(--step--1)" }}>{lesson.estimatedMinutes} min</span>
+          <ol>
+            {toc.map((t) => <li key={t.id} className={"seen" in t && t.seen ? "seen" : ""}><a href={`#${t.id}`}>{t.title}{"seen" in t && t.seen && <span className="visually-hidden"> (vista)</span>}</a></li>)}
+          </ol>
+        </nav>
+
+        <article className="reading">
+          <div className="page-head">
+            <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+              <p className="crumbs"><Link href={`/${lab.slug}`}>{lab.name}</Link><span aria-hidden="true">/</span><span>{lesson.level}</span></p>
+              <h1>{lesson.title}</h1>
+            </div>
+            <div className="head-pills">
+              {lesson.sections.map((s) => {
+                const st = states[s.newConceptId] ?? "unseen";
+                return <span key={s.id} className="state-pill"><MasteryNode state={st} /><span>{names[s.newConceptId]}: {STATE_LABEL[st]}</span></span>;
+              })}
+              {lesson.status !== "validated" && <span className="sample">Rascunho: ainda não revisado com as fontes</span>}
+            </div>
+          </div>
+
+          {gate.locked && (
+            <div className="feedback bad" role="note"><strong>Esta lição depende de conceitos que você ainda não dominou.</strong>
+              <p>Domine antes: {gate.blocking.map((c) => names[c]).join(", ")}. Você pode ler, mas o ideal é voltar a eles primeiro.</p></div>
+          )}
+
+          <section className="prose" id="por-que" aria-labelledby="h-por-que">
+            <h2 id="h-por-que" className="h-ui">Por que importa</h2>
+            <p>{lesson.whyItMatters}</p>
+            <h3 className="h-ui">Ao final, você consegue</h3>
+            <ol className="objectives">{lesson.objectives.map((o) => <li key={o}>{o}</li>)}</ol>
+            {lesson.prerequisiteConceptIds.length > 0 && (
+              <div className="prereq" role="group" aria-label="Pré-requisitos"><span className="muted">Pré-requisitos:</span>
+                {lesson.prerequisiteConceptIds.map((c) => {
+                  const st = states[c] ?? "unseen";
+                  return <span className="chip" key={c}><MasteryNode state={st} />{names[c]}<span className="visually-hidden">: {STATE_LABEL[st]}</span></span>;
+                })}
+              </div>
+            )}
+            {gate.unmeasured.length > 0 && <p className="muted" style={{ fontSize: "var(--step--1)" }}>O app ainda não tem lições para {gate.unmeasured.map((c) => names[c]).join(", ")}; se tiver dúvida neles, revise antes.</p>}
+          </section>
+
+          {lesson.activation.length > 0 && (
+            <section className="panel" aria-labelledby="h-ativ">
+              <h2 id="h-ativ" className="h-card">Aquecimento: lembre antes de começar</h2>
+              {lesson.activation.map((e) => ex(e, "quick_check"))}
+            </section>
+          )}
+
+          {lesson.sections.map((s) => (
+            <section key={s.id} id={s.id} className="lesson-section" aria-labelledby={`h-${s.id}`}>
+              <div className="prose">
+                <h2 id={`h-${s.id}`} className="h-ui">{s.title}</h2>
+                <Markdown blocks={parseBlocks(s.body)} renderQuote={lesson.discipline === "german" ? (lines, i) => (
+                  <Reader uid={`${s.id}-${i}`} name={s.title} lessonId={lesson.id} paragraphs={lines} forms={forms} words={words} initial={initialWords} />
+                ) : undefined} />
+              </div>
+              {s.equationIds.map((id) => <EquationBlock key={id} eq={lesson.equations.find((e) => e.id === id)!} />)}
+              <div className="panel">
+                <h3 className="h-card">Verificação rápida</h3>
+                {s.quickCheck.map((e) => ex(e, "quick_check"))}
+              </div>
+            </section>
+          ))}
+
+          {lesson.simulationId === "lancamento" && <Simulation />}
+          {lesson.discipline === "german" && nouns.length > 0 && <div id="jogo-artigos"><ArticleGame lessonId={lesson.id} nouns={nouns} /></div>}
+
+          <section className="panel" id="pratica" aria-labelledby="h-pratica">
+            <h2 id="h-pratica" className="h-card">Prática</h2>
+            <p className="muted">Com explicação depois de cada resposta. Pode tentar de novo quantas vezes quiser.</p>
+            {lesson.practice.map((e, i) => ex(e, "practice", `Exercício ${i + 1} de ${lesson.practice.length}`))}
+          </section>
+
+          <section className="panel assessment" id="avaliacao" aria-labelledby="h-aval">
+            <h2 id="h-aval" className="h-card">Avaliação de domínio</h2>
+            <p className="muted">Itens novos, que não apareceram na prática. Vale a última resposta de cada item; a meta é 80% ou mais.</p>
+            {lesson.assessment.map((e, i) => ex(e, "assessment", `Item ${i + 1} de ${lesson.assessment.length}`))}
+            <FinishLesson lessonId={lesson.id} cards={lesson.cards.length} />
+          </section>
+
+          <footer className="sources">
+            <h2 className="h-card">Fontes</h2>
+            <ul>
+              {lesson.sourceRefs.map((r) => {
+                const s = catalog().sources.find((x) => x.id === r.sourceId)!;
+                return <li key={r.sourceId}><a href={s.url} rel="noreferrer" target="_blank">{s.title}</a>{r.locator ? `, ${r.locator}` : ""}. {r.summary}</li>;
+              })}
+            </ul>
+          </footer>
+        </article>
+      </div>
+    </div>
+  );
+}
+

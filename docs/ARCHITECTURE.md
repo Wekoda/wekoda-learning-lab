@@ -1,6 +1,6 @@
 # Arquitetura
 
-> Status: **proposto e parcialmente implementado** (Fase 2). Implementado: schemas de conteúdo, verificador dimensional, migrações dos dois bancos, testes. Planejado: app Next.js (Fase 4), adaptadores de ingestão (Fase 5), motor FSRS (Fase 6).
+> Status: **implementado até a Fase 4 (MVP)**. Implementado: schemas, verificador dimensional, migrações, app Next.js com persistência local, correção no servidor, domínio por conceito e revisões com ts-fsrs. Planejado: adaptadores de ingestão (Fase 5), ajuste do FSRS e sessão diária intercalada (Fase 6).
 
 ## Visão geral
 
@@ -33,8 +33,10 @@ O app **nunca** chama APIs externas nem a Watch. Toda geração acontece no dese
 | `db/migrations/{knowledge,progress}/` | SQL versionado | Feito |
 | `src/content/` | Schemas Zod, verificador dimensional, `check.ts` | Feito |
 | `src/db/` | Migrações e abertura dos bancos | Feito |
-| `src/learning/` | Domínio, FSRS, seleção da sessão diária | Fase 6 |
-| `src/app/` | Next.js App Router | Fase 4 |
+| `src/learning/` | Correção (`grade.ts`), domínio (`mastery.ts`), agendador ts-fsrs (`scheduler.ts`); sessão diária intercalada na Fase 6 | Feito (MVP) |
+| `src/app/` | Next.js App Router: Painel, Física, Alemão, lição, Revisões; Server Actions em `actions.ts` | Feito (MVP) |
+| `src/components/` | Exercícios, simulação, leitor, jogo de artigos, revisão | Feito (MVP) |
+| `e2e/` | Playwright + axe | Feito |
 | `tools/ingest/` | Adaptadores Python | Fase 5 |
 | `tests/` | Vitest (unidade, integração); Playwright na Fase 4 | Parcial |
 
@@ -55,8 +57,8 @@ Dados locais (fora do Git) ficam em `WEKODA_DATA_DIR` (recomendado `D:\WekodaDat
 | Validação | Zod 4 | Em uso |
 | Banco | SQLite via `node:sqlite` (ADR-0003) | Em uso |
 | Testes | Vitest 4 (unidade/integração); Playwright + axe-core (e2e/acessibilidade, Fase 4) | Parcial |
-| UI | Next.js 16, Tailwind, shadcn/ui, KaTeX, Recharts | Fase 3–4 |
-| Revisão | ts-fsrs 6 | Fase 6 |
+| UI | Next.js 16.4, React 19.3, CSS próprio (ADR-0008), KaTeX 0.19 no servidor, fontes locais (ADR-0010) | Em uso |
+| Revisão | ts-fsrs 6.0.1 (ADR-0009) | Em uso |
 | Ingestão | Python 3.14 + uv, yt-dlp, Watch 0.3.2 | Fase 5 |
 
 ## Segurança e privacidade
