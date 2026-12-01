@@ -52,7 +52,8 @@ Já está assim no seu PC (`~/.config/watch/.env`): motor `local`, transcrição
 ### Limites conhecidos
 
 - WhisperX roda em CPU: um vídeo de 20 min sem legenda pode levar vários minutos.
-- O modelo `small` pode errar em alemão rápido; `large-v3` é a alternativa para conteúdo definitivo. O tamanho, a RAM e o tempo reais no PC do Paulo saem do comando `benchmark` (ainda não executado no PC); a escolha definitiva depende desse resultado.
+- Benchmark no PC do Paulo (2026-12-01, CPU int8; ADR-0018): inglês técnico, small e large-v3 empatam em WER (1,3% × 1,2%) e o small é 2,4× mais rápido; alemão misturado com inglês, o small traduz e entra em repetição, o large-v3 acerta. Use **`--model large-v3` para alemão e áudio misto** que vire conteúdo (RTF ~1,35, pico ~6,3 GB de RAM: feche programas pesados) e `small` para testes. Resultado completo em `D:\ClaudeWatch\bench\resultado.md` (PC) e em `docs/VALIDATION.md`.
+- No Windows o cache do Hugging Face pode falhar ao criar symlink (`WinError 1314`) no fim do download; o conteúdo já está em `blobs/`: copie o blob para o nome que faltou em `snapshots/` (não é preciso ativar o Modo de Desenvolvedor).
 - A Watch baixa mídia com yt-dlp; isso é feito só para estudo pessoal e o arquivo é descartado (ver `CONTENT_POLICY.md`).
 - Watch não funciona no app em produção nem em sessões de nuvem sem o seu PC.
 
@@ -72,7 +73,7 @@ Já está assim no seu PC (`~/.config/watch/.env`): motor `local`, transcrição
 | `rss-list` | feed oficial | Lista episódios, arquivo oferecido e transcrição publicada | testado (feed de exemplo) |
 | `rss-episode` | feed + episódio(s) | Usa a transcrição publicada no feed se houver (VTT/SRT/JSON/HTML/texto; `asr` salvo se a ficha a declarar oficial); senão baixa o arquivo do `<enclosure>`, roda a Watch local e grava; apaga a mídia. `--index 0,1,2` processa vários | versão anterior testada no PC (2026-12-01, 1 episódio); mudanças da Fase 7b e da revisão de 2026-12-01 **não verificadas no PC** |
 | `watch` | arquivo(s) local(is) | Watch com `--engine local`, `--out-dir` descartável, `--detail transcript`, modelo configurável e cache; recusa URLs, cookies e fonte sem ingestão permitida | idem |
-| `benchmark` | áudios locais + referências | Compara modelos nos mesmos arquivos: tempo, memória de pico, segmentos, WER, timestamps | testado com executor simulado; **não executado no PC** |
+| `benchmark` | áudios locais + referências | Compara modelos nos mesmos arquivos: tempo, memória de pico, segmentos, WER, timestamps | testado; **executado no PC em 2026-12-01** (small × large-v3) |
 | `trace` | id do segmento | Fonte, licença, atribuição e execução (modelo, arquivo, sha256) do segmento | testado |
 | `youtube-meta` | URL do YouTube | Título e canal via oEmbed, sem baixar | implementado |
 | `note`, `search`, `stats` | — | Notas de curadoria, busca FTS5 (acentos e ß/ss), contagens | testado |
