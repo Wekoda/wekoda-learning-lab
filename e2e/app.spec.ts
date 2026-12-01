@@ -3,7 +3,15 @@ import AxeBuilder from "@axe-core/playwright";
 import { DatabaseSync } from "node:sqlite";
 
 // Os testes compartilham um banco novo e rodam em ordem: cada um continua o progresso do anterior.
+// Conteúdo: cópia de teste gerada por e2e/prepare-content.ts (queda-livre não publicada; numeros-e-plural arquivada; o resto publicado).
 test.describe.configure({ mode: "serial" });
+const DEV = "http://127.0.0.1:3211"; // mesmo build com WEKODA_DEV_MODE=1 e banco próprio (.e2e-data/dev)
+const rows = (file: string, sql: string, ...p: string[]) => {
+  const db = new DatabaseSync(file, { readOnly: true });
+  const n = (db.prepare(sql).get(...p) as { n: number }).n;
+  db.close();
+  return n;
+};
 
 async function axe(page: Page) {
   const r = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "best-practice"]).analyze();
@@ -163,6 +171,58 @@ test("Hoje: recomendações com motivo e prática intercalada grava como interca
   expect(row.context).toBe("interleaved");
 });
 
+test("Catálogo: rascunhos visíveis com o estado escrito, planejados na ordem da trilha e filtro na URL", async ({ page }) => {
+  await page.goto("/fisica");
+  const items = page.locator(".lesson-list > ul > li");
+  await expect(items.first()).toContainText("Unidades SI");
+  await expect(items.first()).toContainText("Planejado");
+  await expect(items.filter({ hasText: "Queda livre e lançamento vertical" })).toContainText("Em revisão");
+  await expect(items.filter({ hasText: "Queda livre e lançamento vertical" }).getByRole("link", { name: "Ver resumo" })).toBeVisible();
+  await expect(items.filter({ hasText: "Movimento uniformemente variado" })).toContainText("Publicada");
+  const titles = await items.locator("h3").allTextContents();
+  expect(titles.indexOf("MRU")).toBeLessThan(titles.indexOf("Movimento uniformemente variado (MRUV)"));
+  expect(titles.indexOf("Queda livre e lançamento vertical")).toBeLessThan(titles.indexOf("Lançamento oblíquo"));
+
+  await page.getByRole("navigation", { name: "Filtrar por estado" }).getByRole("link", { name: /^Em revisão/ }).click();
+  await expect(page).toHaveURL(/\/fisica\?status=in_review$/);
+  await expect(page.getByRole("link", { name: /^Em revisão/ })).toHaveAttribute("aria-current", "page");
+  await expect(items).toHaveCount(1);
+  await expect(items.first()).toContainText("Queda livre e lançamento vertical");
+
+  await page.goto("/alemao");
+  await expect(page.getByText("Auf dem Markt: números e plural")).toHaveCount(0); // arquivada: oculta por padrão
+  await page.getByRole("link", { name: /^Arquivada/ }).click();
+  await expect(page).toHaveURL(/\/alemao\?status=archived$/);
+  await expect(items).toHaveCount(1);
+  await expect(items.first()).toContainText("Arquivada");
+  await expect(items.first()).toContainText("Auf dem Markt: números e plural");
+});
+
+test("Lição não publicada: abre com aviso, sem exercícios e sem gravar a visita", async ({ page }) => {
+  await page.goto("/licao/queda-livre");
+  await expect(page.getByText("Esta lição ainda não está publicada.")).toBeVisible();
+  await expect(page.locator(".head-pills, .page-head")).toContainText("Em revisão");
+  await expect(page.locator("form.exercise")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Conferir resposta" })).toHaveCount(0);
+  expect(rows(".e2e-data/progress.db", "SELECT COUNT(*) n FROM lesson_view WHERE lesson_id = ?", "queda-livre")).toBe(0);
+});
+
+test("Modo prévia (WEKODA_DEV_MODE=1): lição inteira, exercício corrigido e nada gravado", async ({ page }) => {
+  await page.goto(`${DEV}/licao/queda-livre`);
+  await expect(page.getByText("Modo prévia: nada é gravado.")).toBeVisible();
+  await answerChoice(page, "ql-qc-velocidade-3s", "a");
+  await expect(ex(page, "ql-qc-velocidade-3s").locator(".feedback.ok")).toBeVisible();
+  await expect(ex(page, "ql-qc-velocidade-3s").locator(".mastery-note")).toHaveText("Modo prévia: resposta corrigida, nada foi gravado.");
+  await expect(page.getByRole("button", { name: "Concluir lição e criar cartões de revisão" })).toHaveCount(0);
+  await page.reload();
+  for (const t of ["attempt", "lesson_view", "lesson_progress", "concept_mastery", "card"]) {
+    expect(rows(".e2e-data/dev/progress.db", `SELECT COUNT(*) n FROM ${t}`), t).toBe(0);
+  }
+  // lição publicada no mesmo servidor não mostra o selo de prévia
+  await page.goto(`${DEV}/licao/movimento-uniformemente-variado`);
+  await expect(page.getByText("Modo prévia: nada é gravado.")).toHaveCount(0);
+});
+
 test("Histórico mostra critérios, autoavaliação e eventos; Ajustes valida e salva", async ({ page }) => {
   await page.goto("/historico");
   await expect(page.getByRole("heading", { name: "Está funcionando?" })).toBeVisible();
@@ -186,7 +246,7 @@ for (const width of [360, 1440]) {
     test(`acessibilidade e layout a ${width}px, tema ${scheme}`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
       await page.emulateMedia({ colorScheme: scheme });
-      for (const path of ["/", "/fisica", "/alemao", "/licao/lancamento-obliquo", "/licao/movimento-uniformemente-variado", "/licao/queda-livre", "/licao/sich-vorstellen", "/licao/perguntas-w", "/licao/numeros-e-plural", "/revisoes", "/hoje", "/historico", "/ajustes"]) {
+      for (const path of ["/", "/fisica", "/alemao", "/fisica?status=in_review", "/alemao?status=archived", "/fisica?status=planned", "/licao/lancamento-obliquo", "/licao/movimento-uniformemente-variado", "/licao/queda-livre", "/licao/sich-vorstellen", "/licao/perguntas-w", "/licao/numeros-e-plural", `${DEV}/licao/queda-livre`, "/revisoes", "/hoje", "/historico", "/ajustes"]) {
         await page.goto(path);
         expect(await axe(page), `${path}`).toEqual([]);
         expect(await overflow(page), `${path}: rolagem horizontal`).toBe(0);
