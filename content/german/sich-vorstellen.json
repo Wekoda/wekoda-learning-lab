@@ -201,7 +201,7 @@
         "presente-ich-du-wir"
       ],
       "level": "open",
-      "text": "Er {{1}} Lukas.",
+      "text": "Er {{1}} Lukas. (heißen)",
       "answers": {
         "1": [
           "heißt",
@@ -217,7 +217,7 @@
         "presente-ich-du-wir"
       ],
       "level": "open",
-      "text": "Woher {{1}} du?",
+      "text": "Woher {{1}} du? (kommen)",
       "answers": {
         "1": [
           "kommst"
@@ -232,7 +232,7 @@
         "presente-ich-du-wir"
       ],
       "level": "open",
-      "text": "Ich {{1}} in Berlin.",
+      "text": "Ich {{1}} in Berlin. (wohnen)",
       "answers": {
         "1": [
           "wohne"
