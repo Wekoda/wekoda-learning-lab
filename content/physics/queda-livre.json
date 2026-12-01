@@ -980,11 +980,11 @@
             "queda-livre"
           ],
           "level": "transfer",
-          "prompt": "Uma mergulhadora se deixa cair de uma plataforma, partindo do repouso, e entra na água a 9,8 m/s. A que altura acima da água estava a plataforma? Trate a mergulhadora como um ponto, despreze o ar e use g = 9,8 m/s².",
-          "answer": 4.9,
+          "prompt": "Uma mergulhadora se deixa cair de uma plataforma, partindo do repouso, e entra na água a 11,2 m/s. A que altura acima da água estava a plataforma? Trate a mergulhadora como um ponto, despreze o ar e use g = 9,8 m/s².",
+          "answer": 6.4,
           "unit": "m",
           "relativeTolerance": 0.02,
-          "solution": "De v² = 2gh: h = v²/(2g) = 9,8² / 19,6 = 96,04/19,6 = 4,9 m. Conferência: t = 9,8/9,8 = 1 s; v_m = 4,9 m/s; 4,9 · 1 = 4,9 m."
+          "solution": "De v² = 2gh: h = v²/(2g) = 11,2²/19,6 = 125,44/19,6 = 6,4 m. Conferência: t = 11,2/9,8 ≈ 1,143 s; v_m = 5,6 m/s; 5,6 · 1,143 ≈ 6,4 m."
         },
         {
           "type": "numeric",
@@ -1236,34 +1236,34 @@
             "queda-livre"
           ],
           "level": "transfer",
-          "prompt": "Uma bola é lançada para cima e apanhada na mesma altura. Com o eixo para cima positivo, como é o gráfico aceleração × tempo (a×t) do voo inteiro (sem ar)?",
+          "prompt": "Uma bola é lançada para cima e apanhada na mesma altura. Agora tome o eixo para baixo como positivo. Como é o gráfico v×t do voo inteiro (sem ar)?",
           "options": [
             {
               "id": "a",
-              "text": "Uma reta horizontal em a = −9,8 m/s², do lançamento até a bola ser apanhada",
+              "text": "Uma única reta ascendente, de inclinação +9,8 m/s², que vai de −v₀ a +v₀ e cruza v = 0 no topo",
               "correct": true,
-              "feedback": "Isso: durante todo o voo só a gravidade age, então a aceleração é −g o tempo todo, na subida, no topo e na descida."
+              "feedback": "Isso: com o eixo para baixo, a aceleração é +g o tempo todo. A velocidade começa negativa (−v₀, a bola sobe), zera no topo e termina em +v₀ (a bola desce)."
             },
             {
               "id": "b",
-              "text": "Uma reta horizontal em −9,8 m/s² na subida e outra em +9,8 m/s² na descida",
+              "text": "Uma única reta descendente, de inclinação −9,8 m/s², que cruza v = 0 no topo",
               "correct": false,
-              "feedback": "Na descida a velocidade fica cada vez mais negativa (para baixo e mais rápida): isso é aceleração negativa. O sentido da aceleração não acompanha o sentido do movimento.",
-              "misconception": "achar que a aceleração troca de sinal quando o corpo passa a cair"
+              "feedback": "Essa é a resposta com o eixo para cima positivo. Aqui o eixo aponta para baixo, no mesmo sentido de g: a aceleração vale +9,8 m/s² e a reta sobe.",
+              "misconception": "achar que g é sempre negativa, qualquer que seja o eixo"
             },
             {
               "id": "c",
-              "text": "Uma reta horizontal em −9,8 m/s², mas com a = 0 no instante do topo",
+              "text": "Uma reta que desce até v = 0 e depois sobe de novo, em forma de V",
               "correct": false,
-              "feedback": "No topo é a velocidade que vale zero, não a aceleração. A velocidade continua mudando ao passar pelo topo, então a aceleração continua −9,8 m/s².",
-              "misconception": "no ponto mais alto a aceleração é zero"
+              "feedback": "Esse desenho mostra a rapidez (sem sinal), não a velocidade. Com o eixo para baixo, na subida a velocidade é negativa e vai de −v₀ a 0; na descida fica positiva e continua crescendo: a inclinação é +9,8 m/s² o tempo todo.",
+              "misconception": "confundir rapidez e velocidade"
             },
             {
               "id": "d",
-              "text": "Uma reta inclinada que desce e cruza o zero no topo",
+              "text": "Uma reta que sobe até v = 0, fica horizontal por um tempo no topo e depois continua subindo",
               "correct": false,
-              "feedback": "Essa é a forma do gráfico da velocidade (v×t), não da aceleração. A aceleração é a inclinação desse gráfico, que é constante.",
-              "misconception": "confundir velocidade com aceleração"
+              "feedback": "O trecho horizontal significaria aceleração zero, com a bola parada no topo por um tempo. A velocidade só passa por zero num instante: como a aceleração continua +9,8 m/s², a reta atravessa v = 0 sem parar.",
+              "misconception": "a bola fica parada no topo"
             }
           ]
         },
