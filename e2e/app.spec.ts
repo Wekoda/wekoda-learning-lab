@@ -1,8 +1,8 @@
 import { test, expect, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { DatabaseSync } from "node:sqlite";
-import { spawn, type ChildProcess } from "node:child_process";
 import { createRequire } from "node:module";
+import { startServer, stopServer, type ServerProcess } from "./server-process";
 
 // Os testes compartilham um banco novo e rodam em ordem: cada um continua o progresso do anterior.
 // Conteúdo: cópia de teste gerada por e2e/prepare-content.ts (queda-livre não publicada; numeros-e-plural arquivada; o resto publicado).
@@ -267,36 +267,23 @@ test("Histórico mostra critérios, autoavaliação e eventos; Ajustes valida e 
 
 test("reiniciar o servidor não perde o progresso", async ({ page }) => {
   test.setTimeout(180_000);
-  // servidor próprio (mesmo build), banco próprio em .e2e-data/restart; é parado e iniciado de novo no meio do teste
+  // servidor próprio (mesmo build), banco próprio em .e2e-data/restart; é parado e iniciado de novo no meio do teste.
+  // startServer recusa porta ocupada e falha na hora se o filho sair; stopServer não trava com filho já morto.
   const PORT = 3212, URL = `http://127.0.0.1:${PORT}`, DATA = ".e2e-data/restart";
   const nextBin = createRequire(import.meta.url).resolve("next/dist/bin/next");
-  const start = async (): Promise<ChildProcess> => {
-    const child = spawn(process.execPath, [nextBin, "start", "--hostname", "127.0.0.1", "--port", String(PORT)], {
-      env: { ...process.env, WEKODA_DATA_DIR: DATA, WEKODA_CONTENT_DIR: ".e2e-data/content", WEKODA_DEV_MODE: "" }, stdio: "ignore",
-    });
-    for (let i = 0; i < 120; i++) {
-      try { if ((await fetch(URL)).ok) return child; } catch { /* ainda subindo */ }
-      await new Promise((r) => setTimeout(r, 500));
-    }
-    child.kill();
-    throw new Error("servidor de reinício não subiu");
-  };
-  const stop = async (child: ChildProcess) => {
-    const gone = new Promise((r) => child.once("exit", r));
-    child.kill();
-    await gone;
-    for (let i = 0; i < 40; i++) { // porta livre de novo
-      try { await fetch(URL); } catch { return; }
-      await new Promise((r) => setTimeout(r, 250));
-    }
-  };
+  const start = () => startServer({
+    port: PORT, command: process.execPath, args: [nextBin, "start", "--hostname", "127.0.0.1", "--port", String(PORT)],
+    env: { ...process.env, WEKODA_DATA_DIR: DATA, WEKODA_CONTENT_DIR: ".e2e-data/content", WEKODA_DEV_MODE: "" },
+  });
 
-  let server = await start();
+  let server: ServerProcess | undefined;
   try {
+    server = await start();
     await page.goto(`${URL}/licao/lancamento-obliquo`);
     await answerChoice(page, "qc-componente-x", "a");
     await expect(ex(page, "qc-componente-x").locator(".mastery-note")).toContainText("Componentes da velocidade inicial: em prática");
-    await stop(server);
+    await stopServer(server, PORT);
+    server = undefined;
     server = await start();
     await page.goto(`${URL}/licao/lancamento-obliquo`);
     await expect(page.locator(".head-pills")).toContainText("Componentes da velocidade inicial: em prática");
@@ -305,7 +292,7 @@ test("reiniciar o servidor não perde o progresso", async ({ page }) => {
     expect(rows(`${DATA}/progress.db`, "SELECT COUNT(*) n FROM attempt WHERE exercise_id = ?", "qc-componente-x")).toBe(1);
     expect(rows(`${DATA}/progress.db`, "SELECT COUNT(*) n FROM action_receipt")).toBeGreaterThanOrEqual(1);
   } finally {
-    await stop(server);
+    await stopServer(server, PORT); // garantida: filho vivo é parado (SIGKILL se preciso); filho morto não trava
   }
 });
 
