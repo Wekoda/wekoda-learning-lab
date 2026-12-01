@@ -1,0 +1,15 @@
+{
+  "id": "alemao-a1",
+  "discipline": "german",
+  "title": "Alemão: A1",
+  "concepts": [
+    { "id": "alfabeto-sons", "discipline": "german", "name": "Alfabeto e sons", "description": "Letras, ä ö ü ß e pronúncia básica.", "prerequisites": [] },
+    { "id": "verbo-sein", "discipline": "german", "name": "sein: ich bin…", "description": "Presente do verbo sein.", "prerequisites": ["alfabeto-sons"] },
+    { "id": "presente-ich-du-wir", "discipline": "german", "name": "Presente: ich, du, wir", "description": "Terminações -e, -st, -t, -en no presente de verbos como heißen, kommen e wohnen.", "prerequisites": ["verbo-sein"] },
+    { "id": "genero-artigo-definido", "discipline": "german", "name": "der, die, das", "description": "Todo substantivo tem gênero; o artigo definido mostra qual.", "prerequisites": ["verbo-sein"] },
+    { "id": "plural", "discipline": "german", "name": "Plural", "description": "Formas de plural (-e, -en, -er, trema, sem mudança).", "prerequisites": ["genero-artigo-definido"] },
+    { "id": "w-fragen", "discipline": "german", "name": "W-Fragen", "description": "Perguntas com wer, was, wo, woher, wie.", "prerequisites": ["presente-ich-du-wir"] },
+    { "id": "akkusativ", "discipline": "german", "name": "Akkusativ", "description": "den/einen no objeto direto masculino.", "prerequisites": ["genero-artigo-definido"] },
+    { "id": "numeros-0-100", "discipline": "german", "name": "Números 0–100", "description": "Contar e dizer idade e telefone.", "prerequisites": ["alfabeto-sons"] }
+  ]
+}

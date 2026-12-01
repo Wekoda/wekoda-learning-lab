@@ -26,8 +26,11 @@ export const Source = z.object({
   license: z.string().min(1),
   usageMode: UsageMode,
   reliability: z.enum(["academic", "institutional", "creator", "unknown"]),
-  rightsCheckedAt: z.iso.date(),
+  /** Data em que licença e termos foram conferidos na fonte. Obrigatória para usar em conteúdo `validated`. */
+  rightsCheckedAt: z.iso.date().nullable(),
   validation: ValidationStatus,
+}).refine((s) => s.validation !== "validated" || s.rightsCheckedAt !== null, {
+  message: "fonte validated precisa de rightsCheckedAt",
 });
 export type Source = z.infer<typeof Source>;
 
@@ -38,11 +41,13 @@ export const SourceRef = z
     startS: z.number().nonnegative().optional(),
     endS: z.number().nonnegative().optional(),
     page: z.number().int().positive().optional(),
+    /** Localizador textual quando não há página nem tempo (ex.: "Seção 4.3"). */
+    locator: z.string().min(1).optional(),
     summary: z.string().min(1),
     quote: z.string().max(300).optional(),
   })
-  .refine((r) => r.startS !== undefined || r.page !== undefined, {
-    message: "SourceRef precisa de startS (tempo) ou page (página)",
+  .refine((r) => r.startS !== undefined || r.page !== undefined || r.locator !== undefined, {
+    message: "SourceRef precisa de startS (tempo), page (página) ou locator",
   })
   .refine((r) => r.startS === undefined || r.endS === undefined || r.endS >= r.startS, {
     message: "endS deve ser >= startS",
@@ -235,3 +240,23 @@ export const Lesson = z
     }
   });
 export type Lesson = z.infer<typeof Lesson>;
+
+/** Trilha: conceitos em ordem de pré-requisito (o "trilho de conceitos" do Painel). */
+export const Track = z
+  .object({
+    id: Id,
+    discipline: Discipline,
+    title: z.string().min(1),
+    concepts: z.array(Concept).min(1),
+  })
+  .superRefine((t, ctx) => {
+    const seen = new Set<string>();
+    for (const c of t.concepts) {
+      for (const p of c.prerequisites) {
+        if (!seen.has(p)) ctx.addIssue({ code: "custom", message: `conceito ${c.id}: pré-requisito ${p} precisa vir antes na trilha` });
+      }
+      if (seen.has(c.id)) ctx.addIssue({ code: "custom", message: `conceito repetido: ${c.id}` });
+      seen.add(c.id);
+    }
+  });
+export type Track = z.infer<typeof Track>;
