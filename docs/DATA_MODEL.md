@@ -71,6 +71,16 @@ Equações são verificadas por `src/content/dimensions.ts`: os dois lados preci
 - `SourceRef.locator`: localizador textual ("Seção 4.3") quando não há página nem tempo.
 - Convenção de conteúdo do alemão: linhas que começam com `> ` no `body` de uma seção são o texto do leitor (palavras tocáveis).
 
+## Fase 6: o que mudou
+
+- Migração `progress/0003_motor.sql`:
+  - `setting(key, value, updated_at)`: retenção desejada e limite diário de revisões.
+  - `mastery_event(concept_id, from_state, to_state, at)`: cada mudança de estado de domínio (histórico).
+  - `reflection(lesson_id, text, self_rating 1–3, created_at)`: autoavaliação ao concluir a lição. **Não conta para domínio.**
+  - Índices em `attempt(attempted_at)` e `review_log(reviewed_at)`.
+- Metas (`goal`): `minutes_per_day`, `concepts_per_week`, `reviews_per_day`.
+- Tentativas da prática intercalada usam `context = 'interleaved'` (já previsto na 0001).
+
 ## Migrações
 
 `npm run db:migrate` aplica em `WEKODA_DATA_DIR` cada arquivo `.sql` uma única vez (tabela `_migration`), dentro de transação. Nunca editar uma migração já aplicada: criar `0002_…sql`.

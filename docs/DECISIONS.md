@@ -79,3 +79,15 @@ Formato: contexto → decisão → consequências. Status: `proposta`, `aceita`,
 **Contexto.** A conferência de licenças da Fase 5 mostrou que os Termos do YouTube proíbem baixar conteúdo e acessar o serviço por meios automatizados sem permissão, e que o OpenStax é CC BY-NC-SA 4.0 e pede que o texto não alimente IA generativa. O Paulo escolheu "só downloads oficiais" e pediu o Coffee Break German como base.
 **Decisão.** Os adaptadores (`tools/ingest`, Python com uv e só biblioteca padrão) gravam evidência apenas de: arquivos do `<enclosure>` de feeds RSS oficiais, downloads oferecidos pelo próprio autor (ex.: MIT OCW), legendas/arquivos locais e texto do usuário. YouTube entra só como link ou player oficial, com metadados via oEmbed. O texto do OpenStax não entra no banco. A Watch roda sempre com `--engine local`.
 **Consequências.** Menos fontes de vídeo no começo; o Coffee Break German e o MIT OCW cobrem alemão e física. Liberar o YouTube exige nova decisão.
+
+## ADR-0014 — Motor de aprendizagem: fila diária, ajustes e recomendações explicadas — proposta (2026-12-01, aguarda aprovação do Paulo no PR da Fase 6)
+
+**Contexto.** A Fase 6 pede revisão espaçada, histórico de desempenho e recomendações a partir de resultados reais. O desenho pedagógico (§6, P4, P8, P9, §8) exige ciclo diário curto, intercalação, nenhuma métrica de exposição e critérios de sucesso medidos.
+**Decisão.**
+1. **Retenção desejada ajustável** (80–97%, padrão 90%) em `setting`; o ts-fsrs usa um agendador por valor de retenção. Mudança vale para as próximas notas; vencimentos já marcados não são recalculados.
+2. **Fila diária com limite** (`reviewCap`, padrão 60, conta revisões já feitas hoje). O excedente fica para o dia seguinte, sem castigo. A fila alterna disciplina e evita dois cartões seguidos da mesma lição.
+3. **Recomendações por regras, sem modelo opaco** (`src/learning/recommend.ts`, função pura): revisões vencidas → reforço (esquecimentos ou ≥ 3 tentativas com ≥ 40% de erro em 14 dias) → avaliação incompleta → próxima lição liberada ou o que falta para liberar → prática intercalada → equilíbrio entre laboratórios → calibração. Toda recomendação mostra o motivo com os números.
+4. **Prática intercalada** só com itens de prática e verificação rápida de conceitos já praticados (nunca avaliação), no máximo 2 por conceito, gravada com contexto `interleaved`. Conta como prática, não como avaliação para domínio.
+5. **Histórico** registra mudanças de estado em `mastery_event`; autoavaliação em `reflection` não é evidência de domínio.
+6. **Critérios do §8** calculados no app: retenção espaçada em 4 semanas × alvo, acerto de primeira na avaliação dos conceitos dominados (meta 70%), lições concluídas com autoavaliação.
+**Consequências.** Sem dependência nova. As regras são simples e testáveis; um otimizador de parâmetros do FSRS fica para depois de existir histórico suficiente (o `review_log` já guarda o necessário).
