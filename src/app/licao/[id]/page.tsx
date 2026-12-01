@@ -5,7 +5,9 @@ import type { Exercise, Lesson, Vocab } from "../../../content/schemas";
 import { toPublic } from "../../../learning/grade";
 import { STATE_LABEL } from "../../../learning/mastery";
 import { buildLexicon, presentLine } from "../../../german/forms";
-import { catalog, conceptById, db, LAB, lessonById } from "../../../lib/data";
+import { catalog, db, LAB, learnableLessons, lessonById } from "../../../lib/data";
+import { LESSON_STATUS_HELP, lessonMode } from "../../../content/lifecycle";
+import { LessonStatusBadge } from "../../../components/LessonStatusBadge";
 import { assessmentLocks, masteryStates, viewedSections } from "../../../db/progress";
 import { articleGameNouns } from "../../../content/load";
 import { lessonGate } from "../../../lib/plan";
@@ -35,28 +37,72 @@ function wordInfo(v: Vocab): WordInfo {
   return { lemma: v.lemma, pos: v.pos, translation: v.translation };
 }
 
+/** Lição não publicada fora do modo de desenvolvimento: aviso, objetivos, roteiro e fontes; sem exercícios. */
+function LessonSummary({ lesson }: { lesson: Lesson }) {
+  const lab = LAB[lesson.discipline];
+  return (
+    <div className={`page ${lab.cls}`}>
+      <article className="reading lesson-summary">
+        <div className="page-head">
+          <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+            <p className="crumbs"><Link href={`/${lab.slug}`}>{lab.name}</Link><span aria-hidden="true">/</span><span>{lesson.level}</span></p>
+            <h1>{lesson.title}</h1>
+            <p className="item-meta"><LessonStatusBadge status={lesson.status} /> <span className="muted">{LESSON_STATUS_HELP[lesson.status]}</span></p>
+          </div>
+        </div>
+        <div className="preview-banner" role="note">
+          <strong>Esta lição ainda não está publicada.</strong>
+          <p>Ela aparece no catálogo para você acompanhar a construção do currículo, mas fica fora do estudo: sem exercícios, sem progresso, sem cartões de revisão. Só lições publicadas contam.</p>
+        </div>
+        <section className="prose" aria-labelledby="h-por-que">
+          <h2 id="h-por-que" className="h-ui">Por que importa</h2>
+          <p>{lesson.whyItMatters}</p>
+          <h3 className="h-ui">Objetivos planejados</h3>
+          <ol className="objectives">{lesson.objectives.map((o) => <li key={o}>{o}</li>)}</ol>
+          <h3 className="h-ui">Roteiro</h3>
+          <ol>{lesson.sections.map((s) => <li key={s.id}>{s.title}</li>)}</ol>
+          <p className="muted">{lesson.practice.length} exercícios de prática e {lesson.assessment.length} itens de avaliação, disponíveis quando a lição for publicada.</p>
+        </section>
+        <footer className="sources">
+          <h2 className="h-card">Fontes</h2>
+          <ul>
+            {lesson.sourceRefs.map((r) => {
+              const s = catalog().sources.find((x) => x.id === r.sourceId)!;
+              return <li key={r.sourceId}><a href={s.url} rel="noreferrer" target="_blank">{s.title}</a>{r.locator ? `, ${r.locator}` : ""}. {r.summary}</li>;
+            })}
+          </ul>
+        </footer>
+      </article>
+    </div>
+  );
+}
+
 export default async function LessonPage({ params }: Props) {
   const lesson = lessonById((await params).id);
   if (!lesson) notFound();
+  const mode = lessonMode(lesson);
+  if (mode === "blocked") return <LessonSummary lesson={lesson} />;
+  // Modo prévia (WEKODA_DEV_MODE=1, lição não publicada): tudo visível e corrigido, nada gravado.
+  const preview = mode === "preview";
   const states = masteryStates(db());
   const today = new Date().toLocaleDateString("sv-SE"); // muda a ordem das alternativas da avaliação a cada dia
-  const seen = new Set(viewedSections(db(), lesson.id));
-  const gate = lessonGate(lesson, catalog().lessons, states);
+  const seen = new Set(preview ? [] : viewedSections(db(), lesson.id));
+  const gate = lessonGate(lesson, learnableLessons(), states);
   const lab = LAB[lesson.discipline];
   const lang = lesson.discipline === "german" ? "de" : undefined;
   const names: Record<string, string> = Object.fromEntries(catalog().tracks.flatMap((t) => t.concepts.map((c) => [c.id, c.name])));
   const ex = (e: Exercise, context: "quick_check" | "practice" | "assessment", title?: string) => (
     <ExerciseCard key={e.id} lessonId={lesson.id} context={context} ex={toPublic(e, context === "assessment" ? today : "")} lang={lang} conceptNames={names} title={title}
-      lockedUntil={context === "assessment" ? locks[e.id] : undefined} />
+      lockedUntil={context === "assessment" && !preview ? locks[e.id] : undefined} />
   );
 
   // Alemão: léxico do leitor (forma → lema) e verbetes.
   const lex = buildLexicon(lesson.vocab);
   const forms = Object.fromEntries([...lex.entries()].map(([f, v]) => [f, v.lemma]));
   const words = Object.fromEntries(lesson.vocab.map((v) => [v.lemma, wordInfo(v)]));
-  const initialWords = lesson.discipline === "german" ? wordStatuses(db()) : {};
+  const initialWords = lesson.discipline === "german" && !preview ? wordStatuses(db()) : {};
   const nouns = articleGameNouns(lesson);
-  const locks = assessmentLocks(db(), lesson);
+  const locks = preview ? {} : assessmentLocks(db(), lesson);
 
   const toc = [
     { id: "por-que", title: "Por que importa" },
@@ -69,7 +115,7 @@ export default async function LessonPage({ params }: Props) {
 
   return (
     <div className={`page ${lab.cls}`}>
-      <ViewTracker lessonId={lesson.id} sectionIds={lesson.sections.map((s) => s.id)} />
+      {!preview && <ViewTracker lessonId={lesson.id} sectionIds={lesson.sections.map((s) => s.id)} />}
       <div className="lesson">
         <nav className="toc" aria-label="Seções da lição">
           <span className="muted" style={{ fontSize: "var(--step--1)" }}>{lesson.estimatedMinutes} min</span>
@@ -89,12 +135,18 @@ export default async function LessonPage({ params }: Props) {
                 const st = states[s.newConceptId] ?? "unseen";
                 return <span key={s.id} className="state-pill"><MasteryNode state={st} /><span>{names[s.newConceptId]}: {STATE_LABEL[st]}</span></span>;
               })}
-              {lesson.status === "draft" && <span className="sample">Rascunho: ainda não revisado com as fontes</span>}
-              {lesson.status === "in_review" && <span className="sample">Em revisão: conteúdo conferido, aguardando aprovação final</span>}
+              {lesson.status !== "published" && <span className="item-meta"><LessonStatusBadge status={lesson.status} /> <span className="muted">{LESSON_STATUS_HELP[lesson.status]}</span></span>}
             </div>
           </div>
 
-          {gate.locked && (
+          {preview && (
+            <div className="preview-banner" role="note">
+              <strong>Modo prévia: nada é gravado.</strong>
+              <p>Esta lição não está publicada. As respostas são corrigidas, mas não contam para progresso, domínio, cartões nem indicadores.</p>
+            </div>
+          )}
+
+          {gate.locked && !preview && (
             <div className="feedback bad" role="note"><strong>Esta lição depende de conceitos que você ainda não dominou.</strong>
               <p>Domine antes: {gate.blocking.map((c) => names[c]).join(", ")}. Você pode ler, mas o ideal é voltar a eles primeiro.</p></div>
           )}
@@ -127,7 +179,7 @@ export default async function LessonPage({ params }: Props) {
               <div className="prose">
                 <h2 id={`h-${s.id}`} className="h-ui">{s.title}</h2>
                 <Markdown blocks={parseBlocks(s.body)} renderQuote={lesson.discipline === "german" ? (lines, i) => (
-                  <Reader uid={`${s.id}-${i}`} name={s.title} lessonId={lesson.id} paragraphs={lines} forms={forms} words={words} initial={initialWords} />
+                  <Reader uid={`${s.id}-${i}`} name={s.title} lessonId={lesson.id} paragraphs={lines} forms={forms} words={words} initial={initialWords} preview={preview} />
                 ) : undefined} />
               </div>
               {s.equationIds.map((id) => <EquationBlock key={id} eq={lesson.equations.find((e) => e.id === id)!} />)}
@@ -139,7 +191,7 @@ export default async function LessonPage({ params }: Props) {
           ))}
 
           {lesson.simulationId === "lancamento" && <Simulation />}
-          {lesson.discipline === "german" && nouns.length > 0 && <div id="jogo-artigos"><ArticleGame lessonId={lesson.id} nouns={nouns} /></div>}
+          {lesson.discipline === "german" && nouns.length > 0 && <div id="jogo-artigos"><ArticleGame lessonId={lesson.id} nouns={nouns} preview={preview} /></div>}
 
           <section className="panel" id="pratica" aria-labelledby="h-pratica">
             <h2 id="h-pratica" className="h-card">Prática</h2>
@@ -151,7 +203,9 @@ export default async function LessonPage({ params }: Props) {
             <h2 id="h-aval" className="h-card">Avaliação de domínio</h2>
             <p className="muted">Situações novas sobre os mesmos conceitos. Cada item aceita uma resposta por dia e vale a última; a meta é 80% ou mais em cada conceito.</p>
             {lesson.assessment.map((e, i) => ex(e, "assessment", `Item ${i + 1} de ${lesson.assessment.length}`))}
-            <FinishLesson lessonId={lesson.id} cards={lesson.cards.length} />
+            {preview
+              ? <p className="ex-note">Modo prévia: concluir a lição e criar cartões só é possível depois de publicada.</p>
+              : <FinishLesson lessonId={lesson.id} cards={lesson.cards.length} />}
           </section>
 
           <footer className="sources">

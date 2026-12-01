@@ -8,6 +8,7 @@ import { NavLinks } from "../components/NavLinks";
 import { ThemeToggle, themeBootScript } from "../components/ThemeToggle";
 import { catalog, db } from "../lib/data";
 import { dailyQueue } from "../db/progress";
+import { isDevMode } from "../content/lifecycle";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: { default: "Wekoda Learning Lab", template: "%s · Wekoda Learning Lab" }, description: "Estudo de Física e Alemão com prática, revisão espaçada e domínio por conceito." };
@@ -33,6 +34,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <NavLinks due={due} lessonLab={lessonLab} />
             <div className="rail-foot">
               <ThemeToggle />
+              {isDevMode() && <span className="dev-flag">Modo de desenvolvimento: lições não publicadas abrem em prévia</span>}
               <span>Seus dados ficam neste computador.</span>
             </div>
           </nav>
