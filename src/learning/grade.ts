@@ -1,7 +1,7 @@
 /**
  * Correção de exercícios (lado do servidor). O cliente nunca recebe a resposta antes de responder.
  */
-import type { Exercise } from "../content/schemas";
+import type { ExerciseVariant } from "../content/schemas";
 
 export type Answer = { choice?: string; value?: string; blanks?: Record<string, string> };
 export type Graded = {
@@ -30,7 +30,8 @@ export function parseNumber(raw: string): number | null {
 const fmt = (n: number) => n.toLocaleString("pt-BR", { maximumFractionDigits: 4 });
 const norm = (s: string) => s.trim().replace(/\s+/g, " ").toLocaleLowerCase("de-DE");
 
-export function grade(ex: Exercise, a: Answer): Graded {
+/** Corrige pela versão mostrada (base ou variante); um Exercise inteiro também serve (vale a base). */
+export function grade(ex: ExerciseVariant, a: Answer): Graded {
   switch (ex.type) {
     case "multiple_choice": {
       const right = ex.options.find((o) => o.correct)!;
@@ -58,10 +59,11 @@ export function grade(ex: Exercise, a: Answer): Graded {
 }
 
 /** Versão do exercício que pode ir para o navegador: sem gabarito nem explicações. */
+/** `id` é sempre o do item base; `variantId` diz qual variante foi mostrada (ausente = a base). */
 export type PublicExercise =
-  | { type: "multiple_choice"; id: string; prompt: string; options: { id: string; text: string }[] }
-  | { type: "numeric"; id: string; prompt: string; unit: string }
-  | { type: "cloze"; id: string; text: string; blanks: string[] };
+  | { type: "multiple_choice"; id: string; variantId?: string; prompt: string; options: { id: string; text: string }[] }
+  | { type: "numeric"; id: string; variantId?: string; prompt: string; unit: string }
+  | { type: "cloze"; id: string; variantId?: string; text: string; blanks: string[] };
 
 /** Embaralhamento estável por exercício (mesma ordem no servidor e no navegador, sem depender da posição no JSON). */
 export function stableShuffle<T>(items: T[], seed: string): T[] {
@@ -81,7 +83,7 @@ export function stableShuffle<T>(items: T[], seed: string): T[] {
 }
 
 /** `seed` extra (ex.: a data) muda a ordem das alternativas entre tentativas da avaliação. */
-export function toPublic(ex: Exercise, seed = ""): PublicExercise {
+export function toPublic(ex: ExerciseVariant, seed = ""): PublicExercise {
   switch (ex.type) {
     case "multiple_choice":
       return { type: ex.type, id: ex.id, prompt: ex.prompt, options: stableShuffle(ex.options, seed ? `${ex.id}:${seed}` : ex.id).map(({ id, text }) => ({ id, text })) };
@@ -90,4 +92,10 @@ export function toPublic(ex: Exercise, seed = ""): PublicExercise {
     case "cloze":
       return { type: ex.type, id: ex.id, text: ex.text, blanks: Object.keys(ex.answers) };
   }
+}
+
+/** Versão escolhida (base ou variante) para o navegador, com o id do item base e o id da variante. */
+export function toPublicVersion(baseId: string, version: ExerciseVariant, variantId: string | null, seed = ""): PublicExercise {
+  const p = toPublic(version, seed);
+  return variantId ? { ...p, id: baseId, variantId } : p;
 }

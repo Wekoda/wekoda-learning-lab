@@ -44,11 +44,22 @@
       ] }
   ],
   "assessment": [
-    { "type": "numeric", "id": "t-av-aberto", "conceptIds": ["conceito-teste"], "level": "open", "prompt": "Distância a 4 m/s por 5 s?", "answer": 20, "unit": "m", "relativeTolerance": 0.01, "solution": "d = 4 · 5 = 20 m." },
+    { "type": "numeric", "id": "t-av-aberto", "conceptIds": ["conceito-teste"], "level": "open", "prompt": "Distância a 4 m/s por 5 s?", "answer": 20, "unit": "m", "relativeTolerance": 0.01, "solution": "d = 4 · 5 = 20 m.",
+      "variants": [
+        { "type": "numeric", "id": "t-av-aberto-v2", "conceptIds": ["conceito-teste"], "level": "open", "prompt": "Distância a 6 m/s por 5 s?", "answer": 30, "unit": "m", "relativeTolerance": 0.01, "solution": "d = 6 · 5 = 30 m." },
+        { "type": "numeric", "id": "t-av-aberto-v3", "conceptIds": ["conceito-teste"], "level": "open", "prompt": "Distância a 3 m/s por 4 s?", "answer": 12, "unit": "m", "relativeTolerance": 0.01, "solution": "d = 3 · 4 = 12 m." }
+      ] },
     { "type": "multiple_choice", "id": "t-av-transfer", "conceptIds": ["conceito-teste"], "level": "transfer", "prompt": "Situação nova: o que acontece?",
       "options": [
         { "id": "a", "text": "Resposta certa", "correct": true, "feedback": "Certo." },
         { "id": "b", "text": "Resposta errada", "correct": false, "feedback": "Não." }
+      ],
+      "variants": [
+        { "type": "multiple_choice", "id": "t-av-transfer-v2", "conceptIds": ["conceito-teste"], "level": "transfer", "prompt": "Outra situação nova: o que acontece?",
+          "options": [
+            { "id": "a", "text": "Errada na variante", "correct": false, "feedback": "Não, na variante é a outra." },
+            { "id": "b", "text": "Certa na variante", "correct": true, "feedback": "Certo (variante)." }
+          ] }
       ] },
     { "type": "numeric", "id": "t-av-sem-transfer", "conceptIds": ["conceito-sem-transfer"], "level": "open", "prompt": "Triplo de 3?", "answer": 9, "unit": "m", "relativeTolerance": 0.01, "solution": "3 × 3 = 9." }
   ],

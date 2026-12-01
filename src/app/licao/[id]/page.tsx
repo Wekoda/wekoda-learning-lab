@@ -2,13 +2,15 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Exercise, Lesson, Vocab } from "../../../content/schemas";
-import { toPublic } from "../../../learning/grade";
+import { toPublicVersion } from "../../../learning/grade";
+import { selectVersion } from "../../../learning/variants";
 import { STATE_LABEL } from "../../../learning/mastery";
 import { buildLexicon, presentLine } from "../../../german/forms";
 import { catalog, db, LAB, learnableLessons, lessonById } from "../../../lib/data";
 import { LESSON_STATUS_HELP, lessonMode } from "../../../content/lifecycle";
 import { LessonStatusBadge } from "../../../components/LessonStatusBadge";
-import { assessmentLocks, masteryStates, viewedSections } from "../../../db/progress";
+import { assessmentLocks, lastVariants, masteryStates, viewedSections } from "../../../db/progress";
+import { allExercises } from "../../../content/load";
 import { articleGameNouns } from "../../../content/load";
 import { lessonGate } from "../../../lib/plan";
 import { EquationBlock } from "../../../components/Equation";
@@ -91,10 +93,15 @@ export default async function LessonPage({ params }: Props) {
   const lab = LAB[lesson.discipline];
   const lang = lesson.discipline === "german" ? "de" : undefined;
   const names: Record<string, string> = Object.fromEntries(catalog().tracks.flatMap((t) => t.concepts.map((c) => [c.id, c.name])));
-  const ex = (e: Exercise, context: "quick_check" | "practice" | "assessment", title?: string) => (
-    <ExerciseCard key={e.id} lessonId={lesson.id} context={context} ex={toPublic(e, context === "assessment" ? today : "")} lang={lang} conceptNames={names} title={title}
-      lockedUntil={context === "assessment" && !preview ? locks[e.id] : undefined} />
-  );
+  // Reavaliação: item já tentado mostra uma versão diferente da última (semente = id + data); primeira vez, a base.
+  const lastVersion = preview ? new Map<string, string | null>() : lastVariants(db(), allExercises(lesson).filter((e) => e.variants?.length).map((e) => e.id));
+  const ex = (e: Exercise, context: "quick_check" | "practice" | "assessment", title?: string) => {
+    const { version, variantId } = selectVersion(e, lastVersion.get(e.id), today);
+    return (
+      <ExerciseCard key={e.id} lessonId={lesson.id} context={context} ex={toPublicVersion(e.id, version, variantId, context === "assessment" ? today : "")} lang={lang} conceptNames={names} title={title}
+        lockedUntil={context === "assessment" && !preview ? locks[e.id] : undefined} />
+    );
+  };
 
   // Alemão: léxico do leitor (forma → lema) e verbetes.
   const lex = buildLexicon(lesson.vocab);

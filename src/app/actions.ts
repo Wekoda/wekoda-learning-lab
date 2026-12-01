@@ -13,6 +13,7 @@ import { z } from "zod";
 import { allExercises, articleGameNouns } from "../content/load";
 import { articleExerciseId, ARTICLE_CONCEPT, isPublished, lessonMode } from "../content/lifecycle";
 import { grade } from "../learning/grade";
+import { versionById } from "../learning/variants";
 import type { MasteryState } from "../learning/mastery";
 import { preview } from "../learning/scheduler";
 import {
@@ -44,6 +45,8 @@ const AttemptInput = z.object({
   durationMs: z.number().int().nonnegative().nullable(),
   /** Veio da prática intercalada (/hoje). Só vale para prática e verificação rápida. */
   interleaved: z.boolean().optional(),
+  /** Variante que a tela mostrou (null/ausente = versão base). O servidor confere que é do item e corrige por ela. */
+  variantId: IdIn.nullable().optional(),
 });
 
 export type AttemptResult = {
@@ -72,21 +75,26 @@ export async function submitAttempt(raw: z.input<typeof AttemptInput>): Promise<
   // Itens de avaliação nunca entram na prática intercalada: seriam vistos antes da avaliação.
   if (input.interleaved && (base === "assessment" || activation)) throw new Error("Item de avaliação não pode ser praticado fora da lição.");
   const context = input.interleaved ? "interleaved" : base;
-  // grava só as lacunas que o exercício tem
-  if (input.answer.blanks && ex.type === "cloze") input.answer.blanks = Object.fromEntries(Object.entries(input.answer.blanks).filter(([k]) => k in ex.answers));
+  // Corrige pela versão que a tela mostrou; o navegador só diz qual foi, nunca a resposta. Id que não é a base nem
+  // variante deste item é recusado.
+  const version = versionById(ex, input.variantId);
+  if (!version) throw new Error("Versão do exercício inválida.");
+  const variantId = input.variantId ?? null;
+  // grava só as lacunas que a versão tem
+  if (input.answer.blanks && version.type === "cloze") input.answer.blanks = Object.fromEntries(Object.entries(input.answer.blanks).filter(([k]) => k in version.answers));
   // Prévia: a avaliação fica oculta e o servidor não corrige item de avaliação. Ver o gabarito antes de a lição ser
   // publicada destruiria o sinal "acertou item de avaliação não visto" (LEARNING_DESIGN §5 e §8).
   if (mode === "preview" && base === "assessment") throw new Error(PREVIEW_ASSESSMENT);
-  if (mode === "preview") return { ok: true, result: { ...grade(ex, input.answer), mastery: {}, preview: true } };
+  if (mode === "preview") return { ok: true, result: { ...grade(version, input.answer), mastery: {}, preview: true } };
   const d = db();
   const { result } = idempotent<AttemptResponse>(d, { key: input.key, action: "submitAttempt", subject: `${lesson.id}/${ex.id}` }, () => {
     if (context === "assessment") {
       const lock = assessmentLocks(d, lesson)[ex.id];
       if (lock) return { ok: false, lockedUntil: lock };
     }
-    const g = grade(ex, input.answer);
+    const g = grade(version, input.answer);
     const m = recordAttempt(d, {
-      exerciseId: ex.id, conceptIds: activation ? [] : ex.conceptIds, context, answer: input.answer,
+      exerciseId: ex.id, conceptIds: activation ? [] : ex.conceptIds, context, answer: input.answer, variantId,
       correct: g.correct, confidence: activation ? null : input.confidence, durationMs: input.durationMs, contentVersion: lesson.version,
     });
     return { ok: true, result: { ...g, mastery: Object.fromEntries(Object.entries(m).map(([k, v]) => [k, v.state])) } };

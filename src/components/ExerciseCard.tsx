@@ -58,9 +58,9 @@ export function ExerciseCard({
     setPending(true);
     try {
       const answer = ex.type === "multiple_choice" ? { choice } : ex.type === "numeric" ? { value } : { blanks };
-      const key = keys.key(JSON.stringify([ex.id, answer, conf]));
+      const key = keys.key(JSON.stringify([ex.id, ex.variantId ?? null, answer, conf]));
       const r = await submitAttempt({
-        key, lessonId, exerciseId: ex.id, interleaved, confidence: conf, durationMs: Date.now() - started.current, answer,
+        key, lessonId, exerciseId: ex.id, variantId: ex.variantId ?? null, interleaved, confidence: conf, durationMs: Date.now() - started.current, answer,
       });
       keys.done();
       if (r.ok) setResult(r.result);

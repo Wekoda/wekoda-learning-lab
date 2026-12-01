@@ -167,21 +167,40 @@ function recordViewTx(db: DatabaseSync, lesson: Lesson, sectionId: string | null
 
 export function recordAttempt(
   db: DatabaseSync,
-  a: { exerciseId: string; conceptIds: string[]; context: Context; answer: unknown; correct: boolean; confidence: number | null; durationMs: number | null; contentVersion: number },
+  a: {
+    exerciseId: string; conceptIds: string[]; context: Context; answer: unknown; correct: boolean; confidence: number | null; durationMs: number | null; contentVersion: number;
+    /** Variante mostrada e corrigida (null/ausente = versão base). A tentativa conta sempre para o item base. */
+    variantId?: string | null;
+  },
   now = new Date(),
 ): Record<string, Mastery> {
   if (!exerciseInScope(db, a.exerciseId)) throw new NotPublishedError("a tentativa");
   return tx(db, () => {
   db.prepare(
-    `INSERT INTO attempt(exercise_id, concept_ids, context, answer, correct, confidence, duration_ms, content_version, attempted_at)
-     VALUES (?,?,?,?,?,?,?,?,?)`,
+    `INSERT INTO attempt(exercise_id, concept_ids, context, answer, correct, confidence, duration_ms, content_version, attempted_at, variant_id)
+     VALUES (?,?,?,?,?,?,?,?,?,?)`,
   ).run(
     a.exerciseId, JSON.stringify(a.conceptIds), a.context, JSON.stringify(a.answer), a.correct ? 1 : 0,
     a.confidence, a.durationMs === null ? null : Math.min(Math.max(0, Math.round(a.durationMs)), 5 * 60_000),
-    a.contentVersion, iso(now),
+    a.contentVersion, iso(now), a.variantId ?? null,
   );
   return refreshMastery(db, a.conceptIds, now);
   });
+}
+
+/**
+ * Versão usada na tentativa mais recente de cada item (só itens do escopo): id → variant_id (null = base).
+ * Item sem tentativa não aparece no mapa (primeira tentativa: versão base).
+ */
+export function lastVariants(db: DatabaseSync, exerciseIds: string[]): Map<string, string | null> {
+  ensureScope(db);
+  const out = new Map<string, string | null>();
+  const st = db.prepare(`SELECT variant_id FROM attempt WHERE exercise_id = ? AND ${IN_EX()} ORDER BY attempted_at DESC, id DESC LIMIT 1`);
+  for (const id of new Set(exerciseIds)) {
+    const r = st.get(id) as { variant_id: string | null } | undefined;
+    if (r) out.set(id, r.variant_id);
+  }
+  return out;
 }
 
 function assessmentAttempts(db: DatabaseSync, exerciseId: string) {

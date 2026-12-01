@@ -91,9 +91,12 @@ function crossCheck(c: Catalog): string[] {
     for (const id of ids) if (!concepts.has(id)) errors.push(`${l.id}: conceito inexistente ${id}`);
     for (const r of [...l.sourceRefs, ...l.cards.flatMap((k) => (k.sourceRef ? [k.sourceRef] : []))])
       if (!sources.has(r.sourceId)) errors.push(`${l.id}: fonte inexistente ${r.sourceId}`);
+    // ids de exercícios e de variantes são únicos no catálogo inteiro (a tentativa grava o item base e a variante)
     for (const e of allExercises(l)) {
-      if (exerciseIds.has(e.id)) errors.push(`${l.id}: exercício repetido ${e.id}`);
-      exerciseIds.add(e.id);
+      for (const id of [e.id, ...(e.variants ?? []).map((v) => v.id)]) {
+        if (exerciseIds.has(id)) errors.push(`${l.id}: exercício repetido ${id}`);
+        exerciseIds.add(id);
+      }
     }
     for (const k of l.cards) {
       if (cardIds.has(k.id)) errors.push(`${l.id}: cartão repetido ${k.id}`);
