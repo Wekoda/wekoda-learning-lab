@@ -50,7 +50,7 @@ Formato: contexto → decisão → consequências. Status: `proposta`, `aceita`,
 **Decisão.** O app reaproveita esse CSS (`src/app/globals.css`) e desenha gráficos em SVG próprio. Dependências de UI: só Next.js, React e KaTeX. Dependências só de desenvolvimento: `@playwright/test` 1.63.0 e `@axe-core/playwright` 4.14.1 (testes e2e e de acessibilidade previstos na Fase 4 da arquitetura; não vão para o app).
 **Consequências.** Menos pacotes para auditar e atualizar; mudanças visuais começam no protótipo e passam pela mesma validação.
 
-## ADR-0009 — ts-fsrs entra já na Fase 4 — proposta (2026-12-01, aguarda aprovação do Paulo no PR da Fase 4)
+## ADR-0009 — ts-fsrs entra já na Fase 4 — aceita (aprovada pelo Paulo em 2026-12-01)
 
 **Contexto.** O roadmap previa o FSRS na Fase 6, mas o MVP precisa de revisões funcionando e a tabela `card_state` já tem o formato do ts-fsrs.
 **Decisão.** `src/learning/scheduler.ts` usa ts-fsrs 6.0.1 (MIT) com parâmetros padrão e sem fuzz. A migração `0002` adiciona `learning_steps` (campo novo do ts-fsrs 6) e a tabela `card` (texto do cartão no banco local, necessário para cartões criados no leitor).
@@ -62,13 +62,13 @@ Formato: contexto → decisão → consequências. Status: `proposta`, `aceita`,
 **Decisão.** Fontes via `@fontsource-variable/*` (OFL-1.1, arquivos servidos pelo próprio app) e KaTeX 0.19.1 renderizado no servidor com saída MathML. O navegador não faz nenhum pedido externo.
 **Consequências.** O app funciona offline; `npm audit` sem vulnerabilidades em 2026-12-01.
 
-## ADR-0011 — Pré-requisitos: bloqueiam só o que o app consegue medir — proposta (2026-12-01, aguarda aprovação do Paulo no PR da Fase 4)
+## ADR-0011 — Pré-requisitos: bloqueiam só o que o app consegue medir — aceita (aprovada pelo Paulo em 2026-12-01)
 
 **Contexto.** P1 pede domínio antes de avançar, mas os primeiros conceitos das trilhas ainda não têm lição no app; bloquear por eles travaria tudo.
 **Decisão.** Um pré-requisito bloqueia (aviso forte na lição e na lista) só quando é ensinado por uma lição do catálogo e ainda não está dominado. Pré-requisitos sem lição aparecem como aviso de revisão. A leitura nunca é impedida.
 **Consequências.** Quando a Fase 5 trouxer lições de base, o bloqueio passa a valer para elas automaticamente (`src/lib/plan.ts`).
 
-## ADR-0012 — Regras contra domínio sem evidência — proposta (2026-12-01, aguarda aprovação do Paulo no PR da Fase 4)
+## ADR-0012 — Regras contra domínio sem evidência — aceita (aprovada pelo Paulo em 2026-12-01)
 
 **Contexto.** A revisão independente da Fase 4 mostrou três atalhos para "dominado": refazer a avaliação logo depois de ver o gabarito, um lapso apagado por uma revisão minutos depois, e duas revisões espaçadas de cartões diferentes na mesma sessão.
 **Decisão.** (1) Cada item de avaliação aceita uma resposta por dia; o app trava o item e mostra quando libera, e só tentativas com ≥ 1 dia da anterior contam. (2) Uma revisão "De novo" zera as revisões espaçadas anteriores do conceito. (3) As 2 revisões espaçadas exigidas precisam estar em sessões separadas por ≥ 20 h. Também: o tipo de tentativa é decidido no servidor, as alternativas são embaralhadas de forma estável por exercício, o jogo der/die/das não usa substantivos da avaliação e a retenção do Painel ignora os passos de aprendizagem do mesmo dia.
