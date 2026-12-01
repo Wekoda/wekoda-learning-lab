@@ -1,10 +1,12 @@
-"""CLI de ingestão: `uv run wekoda-ingest <comando>` (rodar em tools/ingest, com WEKODA_DATA_DIR definido).
+"""CLI de ingestão: `uv run python -m wekoda_ingest <comando>` (rodar em tools/ingest, com WEKODA_DATA_DIR definido).
 
 Fluxo (docs/INGESTION.md): registrar fonte → evidência (legenda, documento, Watch) → knowledge.db → check.
 """
 from __future__ import annotations
 
 import argparse
+import hashlib
+import re
 import json
 import sys
 from pathlib import Path
@@ -15,6 +17,12 @@ from .check import check
 from .model import Source
 
 CONTENT = store.REPO / "content"
+
+
+def _kebab(v: str) -> str:
+    if not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", v):
+        raise argparse.ArgumentTypeError("id da fonte em kebab-case (ex.: coffee-break-german)")
+    return v
 
 
 def _db(a):
@@ -93,24 +101,27 @@ def cmd_rss_episode(a):
     meta, eps = podcast_rss.parse_feed(podcast_rss.fetch(a.feed))
     ep = eps[a.index] if a.guid is None else next(e for e in eps if e.guid == a.guid)
     print(f"episódio: {ep.title} ({ep.published_at})", file=sys.stderr)
+    # cada episódio tem a própria proveniência: reingerir um não apaga a evidência dos outros
+    ep_key = hashlib.sha1((ep.guid or ep.media_url or ep.title).encode("utf-8")).hexdigest()[:12]
     if ep.transcript_url and (ep.transcript_type or "").endswith(("vtt", "srt", "subrip")):
         text = podcast_rss.fetch(ep.transcript_url, 5_000_000).decode("utf-8", errors="replace")
-        prov = f"podcast-transcript:{a.lang}"
+        prov = f"podcast-transcript:{a.lang}:ep-{ep_key}"
         print(store.dumps(_ingest(db, a.source, "podcast_rss", subtitle.segments_from_text(text, prov), prov)))
         return
     if not ep.media_url:
         raise SystemExit("episódio sem arquivo de mídia no feed")
-    tmp = watch.out_root() / f"rss-{a.source}"
-    path = podcast_rss.download(ep.media_url, tmp, "episodio")
+    tmp = watch.new_run_dir(f"rss-{a.source}")
     try:
-        print(store.dumps(_watch_and_ingest(db, str(path), a, f"watch-local:whisperx:{a.lang}", "podcast_rss+watch")))
+        path = podcast_rss.download(ep.media_url, tmp, "episodio")
+        print(store.dumps(_watch_and_ingest(db, str(path), a, f"watch-local:whisperx:{a.lang}:ep-{ep_key}", "podcast_rss+watch")))
     finally:
         if not a.keep:
             watch.cleanup(tmp)
 
 
 def cmd_watch(a):
-    prov = a.provenance or f"watch-local:{a.lang}"
+    # a Watch local transcreve com WhisperX: a evidência é ASR, não legenda
+    prov = a.provenance or f"watch-local:whisperx:{a.lang}:{Path(a.target).stem[:40]}"
     print(store.dumps(_watch_and_ingest(_db(a), a.target, a, prov, "watch")))
 
 
@@ -140,12 +151,12 @@ def cmd_check(a):
 
 
 def main(argv: list[str] | None = None) -> None:
-    p = argparse.ArgumentParser(prog="wekoda-ingest", description=__doc__)
+    p = argparse.ArgumentParser(prog="python -m wekoda_ingest", description=__doc__)
     p.add_argument("--db", help="caminho do knowledge.db (padrão: $WEKODA_DATA_DIR/knowledge.db)")
     sub = p.add_subparsers(dest="cmd", required=True)
 
     def src(sp, prov_default=None):
-        sp.add_argument("--source", required=True, help="id da fonte já registrada")
+        sp.add_argument("--source", required=True, type=_kebab, help="id da fonte já registrada")
         if prov_default is not None:
             sp.add_argument("--provenance", default=prov_default)
         return sp

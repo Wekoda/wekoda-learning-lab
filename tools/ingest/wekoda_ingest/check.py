@@ -85,26 +85,46 @@ def check(db: sqlite3.Connection | None, content: Path) -> dict:
 def _check_ref(db, lid, r, src, errors, warnings):
     sid = r["sourceId"]
     has_segments = db.execute("SELECT COUNT(*) FROM segment WHERE source_id = ?", (sid,)).fetchone()[0]
+    loc_sql, loc_args = "", ()
     if r.get("startS") is not None:
-        if src.get("duration_s") and r["startS"] > src["duration_s"]:
-            errors.append(f"{lid}: tempo {r['startS']}s além da duração de {sid} ({src['duration_s']}s)")
+        end = r.get("endS", r["startS"])
+        if src.get("duration_s") and max(r["startS"], end) > src["duration_s"]:
+            errors.append(f"{lid}: tempo {r['startS']}–{end}s além da duração de {sid} ({src['duration_s']}s)")
+        loc_sql, loc_args = " AND start_s IS NOT NULL AND start_s <= ? AND COALESCE(end_s, start_s) >= ?", (end, r["startS"])
         if has_segments:
-            end = r.get("endS", r["startS"])
-            hit = db.execute(
-                "SELECT 1 FROM segment WHERE source_id = ? AND start_s IS NOT NULL AND start_s <= ? AND COALESCE(end_s, start_s) >= ? LIMIT 1",
-                (sid, end, r["startS"])).fetchone()
-            if not hit:
+            covered = _coverage(db, sid, r["startS"], end)
+            if covered is None:
                 errors.append(f"{lid}: nenhum segmento de {sid} cobre {r['startS']}s")
+            elif covered < end:
+                errors.append(f"{lid}: a evidência de {sid} cobre só até {covered:.0f}s do trecho {r['startS']}–{end}s")
     if r.get("page") is not None and has_segments:
+        loc_sql, loc_args = " AND page = ?", (r["page"],)
         if not db.execute("SELECT 1 FROM segment WHERE source_id = ? AND page = ? LIMIT 1", (sid, r["page"])).fetchone():
             warnings.append(f"{lid}: página {r['page']} de {sid} sem segmento no banco")
     if r.get("quote") and has_segments:
+        # a citação precisa estar no trecho citado (tempo/página), não em qualquer lugar da fonte
         q = _norm(r["quote"])
-        texts = (_norm(t[0]) for t in db.execute("SELECT text FROM segment WHERE source_id = ?", (sid,)))
-        if not any(q in t for t in texts):
-            # a citação pode atravessar dois segmentos: tenta a concatenação
-            joined = " ".join(_norm(t[0]) for t in db.execute("SELECT text FROM segment WHERE source_id = ? ORDER BY start_s, page, id", (sid,)))
-            if q not in joined:
-                errors.append(f"{lid}: citação não encontrada na evidência de {sid}: {r['quote'][:60]}…")
+        rows = [t[0] for t in db.execute(f"SELECT text FROM segment WHERE source_id = ?{loc_sql} ORDER BY start_s, page, id", (sid, *loc_args))]
+        if not any(q in _norm(t) for t in rows) and q not in " ".join(_norm(t) for t in rows):
+            where = " no trecho citado" if loc_sql else ""
+            errors.append(f"{lid}: citação não encontrada{where} na evidência de {sid}: {r['quote'][:60]}…")
     if not has_segments:
         warnings.append(f"{lid}: {sid} ainda sem evidência no knowledge.db")
+
+
+def _coverage(db, sid, start, end):
+    """Até onde a evidência cobre [start, end] sem buracos (> 2 s). None se nada cobre o início."""
+    segs = db.execute(
+        "SELECT start_s, COALESCE(end_s, start_s) e FROM segment WHERE source_id = ? AND start_s IS NOT NULL AND COALESCE(end_s, start_s) >= ? AND start_s <= ? ORDER BY start_s",
+        (sid, start, end)).fetchall()
+    reach = None
+    for s_, e in segs:
+        if reach is None:
+            if s_ > start + 2:
+                return None
+            reach = e
+        elif s_ <= reach + 2:
+            reach = max(reach, e)
+        else:
+            break
+    return reach

@@ -42,11 +42,11 @@ Já está assim no seu PC (`~/.config/watch/.env`): motor `local`, transcrição
 ### Procedimento em duas passadas
 
 1. **Passada de texto** (todo vídeo):
-   `watch "<url>" --engine local --detail transcript --sub-lang de --out-dir D:\ClaudeWatch\runs`
+   `uv run python -m wekoda_ingest watch "<arquivo baixado do autor>" --source <id> --lang de` (chama `watch <arquivo> --engine local --detail transcript --sub-lang de --out-dir D:\ClaudeWatch\runs\watch-xxxx`, numa pasta própria por execução)
    → salvar a transcrição segmentada no `knowledge.db` → apagar a pasta da execução.
 2. **Passada visual** (só quando o visual importa, ex.: física no quadro):
    ler a transcrição, escolher os momentos, e rodar
-   `watch "<url>" --engine local --start 4:00 --end 12:00 --timestamps 4:32,7:10 --resolution 1024 --out-dir D:\ClaudeWatch\runs`
+   `watch "<arquivo>" --engine local --start 4:00 --end 12:00 --timestamps 4:32,7:10 --resolution 1024 --out-dir D:\ClaudeWatch\runs` (só arquivo local, nunca URL)
    → descrever em texto o que os quadros mostram (equação em LaTeX, diagrama) e salvar como `segment` do tipo `visual_note` → apagar a pasta.
 
 ### Limites conhecidos
@@ -76,7 +76,7 @@ Todo segmento passa por `safety.suspicious`: frases que parecem ordens a uma IA 
 
 ## Regras de fonte decididas na Fase 5
 
-- **YouTube**: só link ou player oficial. Nada de yt-dlp nem Watch em URL do YouTube (Termos do YouTube; decisão do Paulo em 2026-12-01). O wrapper recusa essas URLs, a não ser com `WEKODA_ALLOW_YOUTUBE_DOWNLOAD=1`, que exige nova decisão do Paulo.
+- **YouTube**: só link ou player oficial. Nada de yt-dlp nem Watch em URL do YouTube (Termos do YouTube; decisão do Paulo em 2026-12-01). O wrapper da Watch só aceita arquivo local e recusa qualquer URL (inclusive do YouTube); liberar exige nova decisão do Paulo e mudança de código.
 - **Podcasts**: só o arquivo do feed RSS oficial. Transcrições pagas não são usadas.
 - **OpenStax**: o texto não entra no banco (o livro pede que não alimente IA). Fica como referência por seção.
 
@@ -87,11 +87,11 @@ $env:WEKODA_DATA_DIR = "D:\WekodaData"
 $env:WEKODA_WATCH_OUT = "D:\ClaudeWatch\runs"
 $env:WEKODA_WATCH_CMD = "watch"     # ou o comando que chama a skill Watch no seu PC
 cd tools\ingest
-uv run wekoda-ingest register-all
-uv run wekoda-ingest rss-list https://feeds.acast.com/public/shows/coffeebreakgerman --limit 5
-uv run wekoda-ingest rss-episode https://feeds.acast.com/public/shows/coffeebreakgerman --index 0 --source coffee-break-german --lang de
-uv run wekoda-ingest stats
-uv run wekoda-ingest check
+uv run python -m wekoda_ingest register-all
+uv run python -m wekoda_ingest rss-list https://feeds.acast.com/public/shows/coffeebreakgerman --limit 5
+uv run python -m wekoda_ingest rss-episode https://feeds.acast.com/public/shows/coffeebreakgerman --index 0 --source coffee-break-german --lang de
+uv run python -m wekoda_ingest stats
+uv run python -m wekoda_ingest check
 python -m unittest discover -s tests -t .
 ```
 
