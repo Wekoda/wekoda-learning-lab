@@ -26,4 +26,12 @@ describe("Concept.refs", () => {
     const { errors } = loadCatalog(dir);
     expect(errors).toContain(`mecanica-classica: conceito ${track.concepts[0].id}: fonte inexistente fonte-que-nao-existe`);
   });
+  it("a trilha real de física só cita fontes registradas", () => {
+    const { catalog, errors } = loadCatalog();
+    expect(errors).toEqual([]);
+    const sources = new Set(catalog.sources.map((s) => s.id));
+    const refs = catalog.tracks.flatMap((t) => t.concepts.flatMap((c) => c.refs ?? []));
+    expect(refs.length).toBeGreaterThan(0);
+    for (const r of refs) expect(sources.has(r.sourceId)).toBe(true);
+  });
 });

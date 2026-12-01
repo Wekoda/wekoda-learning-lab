@@ -86,10 +86,18 @@ describe("catálogo", () => {
   it("mostra lições e conceitos planejados na ordem da trilha", () => {
     const e = curriculum(track, mine);
     const ids = e.map((x) => (x.kind === "lesson" ? `L:${x.lesson.id}` : `P:${x.concept.id}`));
-    expect(ids).toEqual([
-      "P:unidades-si", "P:vetores-2d", "P:mru", "L:movimento-uniformemente-variado", "L:queda-livre", "L:lancamento-obliquo",
-      "P:movimento-circular", "P:primeira-lei-newton",
+    // começo da trilha: cada lição na posição do primeiro conceito que ensina, entre os planejados
+    expect(ids.slice(0, 18)).toEqual([
+      "P:unidades-si", "P:analise-dimensional", "P:vetores-2d", "P:mat-derivada", "P:mat-regras-derivacao",
+      "P:posicao-deslocamento", "P:velocidade-media", "P:mru", "P:velocidade-instantanea", "P:aceleracao-1d",
+      "L:movimento-uniformemente-variado", "L:queda-livre",
+      "P:mat-antiderivada", "P:mat-integral-definida", "P:cinematica-por-integracao", "P:cinematica-2d",
+      "L:lancamento-obliquo", "P:primeira-lei-newton",
     ]);
+    // lições na ordem existente, uma vez cada; todo conceito não ensinado aparece planejado, na ordem da trilha
+    expect(ids.filter((x) => x.startsWith("L:"))).toEqual(["L:movimento-uniformemente-variado", "L:queda-livre", "L:lancamento-obliquo"]);
+    const taught = new Set(mine.flatMap((l) => l.sections.map((s) => s.newConceptId)));
+    expect(ids.filter((x) => x.startsWith("P:"))).toEqual(track.concepts.filter((c) => !taught.has(c.id)).map((c) => `P:${c.id}`));
   });
 
   it("arquivadas ficam ocultas por padrão e aparecem pelo filtro; o conceito delas volta a ser planejado", () => {
