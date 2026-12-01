@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
-import { Lesson, Vocab, Exercise, SourceRef } from "../src/content/schemas";
+import { Lesson, Vocab, Exercise, Source, SourceRef } from "../src/content/schemas";
 
 const fixture = JSON.parse(readFileSync(new URL("./fixtures/example-lesson.json", import.meta.url), "utf8"));
 
@@ -66,5 +66,29 @@ describe("SourceRef", () => {
   });
   it("rejeita fim antes do início", () => {
     expect(SourceRef.safeParse({ sourceId: "x", startS: 10, endS: 5, summary: "s" }).success).toBe(false);
+  });
+});
+
+describe("Source.ingest", () => {
+  const base = {
+    id: "fonte-x", url: "https://example.org/x", title: "X", platform: "podcast", language: "de", discipline: "german",
+    license: "© X", usageMode: "link-only", reliability: "creator", rightsCheckedAt: "2026-12-01", validation: "validated",
+  };
+  it("é opcional (ausente = proibida na ingestão)", () => {
+    expect(Source.safeParse(base).success).toBe(true);
+  });
+  it("aceita allowed em fonte link-only com direitos conferidos", () => {
+    expect(Source.safeParse({ ...base, ingest: "allowed", feedTranscript: "official" }).success).toBe(true);
+  });
+  it("rejeita allowed sem rightsCheckedAt e valores fora da lista", () => {
+    expect(Source.safeParse({ ...base, validation: "draft", rightsCheckedAt: null, ingest: "allowed" }).success).toBe(false);
+    expect(Source.safeParse({ ...base, ingest: "talvez" }).success).toBe(false);
+    expect(Source.safeParse({ ...base, feedTranscript: "humana" }).success).toBe(false);
+  });
+  it("as fichas do content/ declaram o que a ingestão pode fazer", () => {
+    const ficha = (id: string) => JSON.parse(readFileSync(new URL(`../content/sources/${id}.json`, import.meta.url), "utf8"));
+    expect(ficha("openstax-university-physics-1").ingest).toBe("forbidden");
+    expect(ficha("coffee-break-german")).toMatchObject({ usageMode: "link-only", ingest: "allowed" });
+    expect(ficha("phet-colorado").ingest).toBeUndefined();
   });
 });

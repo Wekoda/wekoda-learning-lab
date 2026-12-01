@@ -9,6 +9,8 @@ ID_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 PLATFORMS = {"youtube", "podcast", "book", "article", "course", "document", "user", "other"}
 DISCIPLINES = {"physics", "german", "general"}
 USAGE = {"embed", "quote", "link-only"}
+INGEST = {"allowed", "forbidden"}  # ingestão no knowledge.db; ausente na ficha = "forbidden" (padrão seguro)
+FEED_TRANSCRIPT = {"official", "unverified"}
 RELIABILITY = {"academic", "institutional", "creator", "unknown"}
 VALIDATION = {"draft", "in_review", "validated", "deprecated"}
 SEGMENT_KINDS = {"caption", "asr", "document", "visual_note", "user_text"}
@@ -36,6 +38,10 @@ class Source:
     rights_checked_at: str | None = None
     validation: str = "draft"
     notes: str | None = None
+    # Separado de usage_mode (uso no conteúdo publicado): pode gravar texto/áudio da fonte no knowledge.db?
+    ingest: str = "forbidden"
+    # Transcrição publicada no feed (podcast:transcript): "official" = do autor/humana (vira caption); senão asr.
+    feed_transcript: str | None = None
 
     def validate(self) -> "Source":
         errs = []
@@ -66,6 +72,12 @@ class Source:
                 errs.append("rights_checked_at precisa ser AAAA-MM-DD")
         if self.validation == "validated" and not self.rights_checked_at:
             errs.append("fonte validated precisa de rights_checked_at")
+        if self.ingest not in INGEST:
+            errs.append(f"ingest inválido: {self.ingest} (allowed ou forbidden)")
+        if self.ingest == "allowed" and not self.rights_checked_at:
+            errs.append("ingest allowed precisa de rights_checked_at")
+        if self.feed_transcript is not None and self.feed_transcript not in FEED_TRANSCRIPT:
+            errs.append(f"feed_transcript inválido: {self.feed_transcript}")
         if errs:
             raise ValidationError("; ".join(errs))
         return self
@@ -76,7 +88,7 @@ class Source:
             "id": self.id, "url": self.url, "title": self.title, "author": self.author, "platform": self.platform,
             "language": self.language, "discipline": self.discipline, "level": self.level, "license": self.license,
             "usageMode": self.usage_mode, "reliability": self.reliability, "rightsCheckedAt": self.rights_checked_at,
-            "validation": self.validation,
+            "validation": self.validation, "ingest": self.ingest, "feedTranscript": self.feed_transcript,
         }
         return {k: v for k, v in d.items() if v is not None or k == "rightsCheckedAt"}
 
@@ -87,6 +99,7 @@ class Source:
             language=d["language"], discipline=d["discipline"], level=d.get("level"), license=d["license"],
             usage_mode=d.get("usageMode", "link-only"), reliability=d.get("reliability", "unknown"),
             rights_checked_at=d.get("rightsCheckedAt"), validation=d.get("validation", "draft"),
+            ingest=d.get("ingest", "forbidden"), feed_transcript=d.get("feedTranscript"),
         ).validate()
 
 

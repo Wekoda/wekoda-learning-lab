@@ -37,8 +37,19 @@ export const Source = z.object({
   /** Data em que licença e termos foram conferidos na fonte. Obrigatória para usar em conteúdo `validated`. */
   rightsCheckedAt: z.iso.date().nullable(),
   validation: ValidationStatus,
+  /**
+   * Se o texto/áudio da fonte pode ser gravado no knowledge.db para curadoria local (tools/ingest).
+   * Independe de `usageMode` (o que o conteúdo publicado faz). Ausente = "forbidden" (padrão seguro).
+   * Ex.: Coffee Break German é link-only no conteúdo, mas "allowed" (áudio do feed oficial transcrito localmente);
+   * OpenStax é "forbidden". Ver docs/INGESTION.md.
+   */
+  ingest: z.enum(["allowed", "forbidden"]).optional(),
+  /** Transcrição publicada no feed (podcast:transcript): "official" = do autor/humana; ausente = origem não verificada (ASR). */
+  feedTranscript: z.enum(["official", "unverified"]).optional(),
 }).refine((s) => s.validation !== "validated" || s.rightsCheckedAt !== null, {
   message: "fonte validated precisa de rightsCheckedAt",
+}).refine((s) => s.ingest !== "allowed" || s.rightsCheckedAt !== null, {
+  message: "ingest allowed precisa de rightsCheckedAt",
 });
 export type Source = z.infer<typeof Source>;
 

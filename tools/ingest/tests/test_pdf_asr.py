@@ -503,7 +503,7 @@ class Migracao(unittest.TestCase):
             db = store.connect(":memory:", migrations=only1)
             db.execute("INSERT INTO source(id,url,title,platform,language,discipline,retrieved_at) VALUES ('s','https://e.org','t','podcast','de','german','x')")
             db.execute("INSERT INTO ingestion_run(source_id, adapter, status, message, started_at) VALUES ('s','watch','ok','m','2026-12-01')")
-            self.assertEqual(store.migrate(db), ["0002_pdf_transcricao.sql"])
+            self.assertEqual(store.migrate(db), ["0002_pdf_transcricao.sql", "0003_ingestao_permitida.sql"])
             r = db.execute("SELECT source_id, adapter, status, model FROM ingestion_run").fetchone()
             self.assertEqual(tuple(r), ("s", "watch", "ok", None))
             self.assertEqual(db.execute("PRAGMA foreign_key_check").fetchall(), [])
