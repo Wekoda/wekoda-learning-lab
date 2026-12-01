@@ -1,0 +1,1166 @@
+{
+  "id": "queda-livre",
+  "discipline": "physics",
+  "trackId": "mecanica-classica",
+  "moduleId": "cinematica",
+  "order": 2,
+  "title": "Queda livre e lançamento vertical",
+  "version": 1,
+  "status": "in_review",
+  "level": "intro",
+  "estimatedMinutes": 40,
+  "whyItMatters": "Uma chave que escorrega da janela, uma bola jogada para cima, uma pedra largada num poço para estimar a profundidade: todos são MRUV na vertical, com uma aceleração que você já conhece de antemão. Nesta lição você vai prever quanto tempo algo leva para cair, com que velocidade chega ao chão e até onde sobe quando é lançado para cima.",
+  "objectives": [
+    "Explicar por que, sem resistência do ar, corpos de massas diferentes caem com a mesma aceleração.",
+    "Calcular o tempo de queda e a velocidade de chegada ao solo de um corpo solto de uma altura h.",
+    "Calcular o tempo de subida, a altura máxima e o tempo total de um lançamento vertical para cima.",
+    "Descrever a velocidade e a aceleração no ponto mais alto de um lançamento vertical."
+  ],
+  "prerequisiteConceptIds": [
+    "mruv"
+  ],
+  "activation": [
+    {
+      "type": "multiple_choice",
+      "id": "ql-ativ-mruv-velocidade",
+      "conceptIds": [
+        "mruv"
+      ],
+      "level": "recognition",
+      "prompt": "Um carrinho parte do repouso com aceleração constante de 2 m/s². Qual é a velocidade dele depois de 3 s?",
+      "options": [
+        {
+          "id": "a",
+          "text": "6 m/s",
+          "correct": true,
+          "feedback": "Isso: v = v₀ + a·t = 0 + 2 · 3 = 6 m/s."
+        },
+        {
+          "id": "b",
+          "text": "9 m/s",
+          "correct": false,
+          "feedback": "9 é a distância percorrida em metros (a·t²/2 = 2 · 9/2), não a velocidade."
+        },
+        {
+          "id": "c",
+          "text": "2 m/s",
+          "correct": false,
+          "feedback": "2 é a aceleração: quanto a velocidade ganha por segundo. Em 3 s o ganho total é 3 vezes isso.",
+          "misconception": "confundir velocidade e aceleração"
+        }
+      ]
+    },
+    {
+      "type": "multiple_choice",
+      "id": "ql-ativ-mruv-distancia",
+      "conceptIds": [
+        "mruv"
+      ],
+      "level": "recognition",
+      "prompt": "Partindo do repouso com aceleração constante a, que distância um objeto percorre em um tempo t?",
+      "options": [
+        {
+          "id": "a",
+          "text": "a·t²/2",
+          "correct": true,
+          "feedback": "Isso: com v₀ = 0, x − x₀ = a·t²/2."
+        },
+        {
+          "id": "b",
+          "text": "a·t",
+          "correct": false,
+          "feedback": "a·t é a velocidade alcançada, não a distância. Repare nas unidades: (m/s²)·s = m/s."
+        },
+        {
+          "id": "c",
+          "text": "a·t²",
+          "correct": false,
+          "feedback": "Faltou o fator 1/2. O objeto começou parado, então a velocidade média é só metade da velocidade final."
+        }
+      ]
+    },
+    {
+      "type": "multiple_choice",
+      "id": "ql-ativ-previsao-boliche-tenis",
+      "conceptIds": [
+        "queda-livre"
+      ],
+      "level": "recognition",
+      "prompt": "Previsão (responda antes de ler): uma bola de boliche (7 kg) e uma bola de tênis (0,06 kg) são soltas juntas da mesma altura, num lugar onde o ar quase não atrapalha. Qual chega primeiro ao chão?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Chegam juntas",
+          "correct": true,
+          "feedback": "Boa previsão. A seção 1 explica por quê: sem ar, as duas têm a mesma aceleração g, partem do repouso e caem a mesma altura."
+        },
+        {
+          "id": "b",
+          "text": "A de boliche, porque é mais pesada",
+          "correct": false,
+          "feedback": "É a intuição mais comum, e vale a pena guardá-la para testar na seção 1. Sem ar, a aceleração de queda não depende da massa.",
+          "misconception": "corpo mais pesado cai mais rápido"
+        },
+        {
+          "id": "c",
+          "text": "A de tênis, porque é mais leve",
+          "correct": false,
+          "feedback": "Ser leve não acelera a queda. Guarde a previsão: a seção 1 mostra que, sem ar, a massa não muda a aceleração."
+        }
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "aceleracao-da-gravidade",
+      "title": "Todos caem com a mesma aceleração",
+      "newConceptId": "queda-livre",
+      "body": "**Queda livre** é o movimento de um corpo sob a ação apenas da gravidade. Perto da superfície da Terra, e **desprezando a resistência do ar**, todo corpo em queda livre tem a mesma aceleração, apontando para baixo:\n\ng = 9,8 m/s²\n\nO valor medido perto da superfície é cerca de 9,81 m/s² e varia um pouco com o lugar. Aqui usamos 9,8 m/s². Isso vale para uma pedra, uma bola de tênis ou uma bigorna: a massa não entra na conta. Uma prévia do que a dinâmica vai mostrar: um corpo mais pesado é puxado com mais força, mas também tem mais massa (mais inércia, mais resistência a mudar de velocidade), e as duas coisas crescem na mesma proporção. O efeito se cancela, e a aceleração é a mesma. Uma pena cai devagar no dia a dia por causa do ar, cujo efeito é grande para um corpo tão leve e largo, e não por ser leve em si; sem ar, ela acompanharia o martelo.\n\nComo a aceleração é constante, queda livre é um MRUV na vertical, com a = g. Para um corpo **solto do repouso**, tomando o sentido para baixo como positivo:\n\n- velocidade depois de t segundos: v = g · t;\n- distância caída: d = g · t² / 2.\n\nNão confunda: g é quanto a velocidade **ganha** por segundo (9,8 m/s a cada segundo), não a velocidade em si.\n\nVolte à sua previsão do início: sem ar, a bola de boliche e a de tênis chegam **juntas**. As duas ganham 9,8 m/s a cada segundo, partem do repouso e caem a mesma altura.",
+      "equationIds": [
+        "eq-ql-velocidade-repouso",
+        "eq-ql-distancia-repouso"
+      ],
+      "quickCheck": [
+        {
+          "type": "multiple_choice",
+          "id": "ql-qc-velocidade-3s",
+          "conceptIds": [
+            "queda-livre"
+          ],
+          "level": "guided",
+          "prompt": "Uma pedra é solta do repouso. Qual é a velocidade dela depois de 3 s de queda livre (g = 9,8 m/s²)?",
+          "options": [
+            {
+              "id": "a",
+              "text": "29,4 m/s para baixo",
+              "correct": true,
+              "feedback": "Isso: v = g·t = 9,8 · 3 = 29,4 m/s."
+            },
+            {
+              "id": "b",
+              "text": "9,8 m/s para baixo",
+              "correct": false,
+              "feedback": "9,8 é a aceleração, o ganho de velocidade em cada segundo. Depois de 3 s o ganho acumulado é 3 vezes isso.",
+              "misconception": "confundir velocidade e aceleração"
+            },
+            {
+              "id": "c",
+              "text": "44,1 m/s para baixo",
+              "correct": false,
+              "feedback": "44,1 é a distância caída em metros (g·t²/2 = 9,8 · 9/2), não a velocidade."
+            }
+          ]
+        },
+        {
+          "type": "multiple_choice",
+          "id": "ql-qc-folha-pedra",
+          "conceptIds": [
+            "queda-livre"
+          ],
+          "level": "guided",
+          "prompt": "No dia a dia, uma folha de papel aberta cai bem mais devagar que uma pedra. Qual é a explicação?",
+          "options": [
+            {
+              "id": "a",
+              "text": "O ar freia muito mais a folha, que é leve e larga",
+              "correct": true,
+              "feedback": "Isso: o efeito do ar é grande para um corpo leve e largo. Sem ar, a folha cairia junto com a pedra."
+            },
+            {
+              "id": "b",
+              "text": "Corpos leves caem mais devagar mesmo sem ar",
+              "correct": false,
+              "feedback": "Sem ar, todos caem com a mesma aceleração g. A diferença do dia a dia vem do ar, não do peso.",
+              "misconception": "corpo mais pesado cai mais rápido"
+            },
+            {
+              "id": "c",
+              "text": "A gravidade só age com força total sobre corpos pesados",
+              "correct": false,
+              "feedback": "A gravidade dá a mesma aceleração a qualquer corpo perto da superfície. O que muda entre folha e pedra é o quanto o ar atrapalha.",
+              "misconception": "corpo mais pesado cai mais rápido"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tempo-e-velocidade-de-queda",
+      "title": "Tempo de queda e velocidade ao chegar ao solo",
+      "newConceptId": "queda-livre",
+      "body": "Se um corpo é solto do repouso de uma altura h, basta igualar a distância caída a h:\n\nh = g · t² / 2  →  t = √(2h / g)\n\nPara a velocidade ao tocar o solo, a equação do MRUV sem o tempo (v² = v₀² + 2aΔx, com v₀ = 0, a = g e Δx = h) dá:\n\nv = √(2 g h)\n\n**Exemplo resolvido.** Uma pedra é solta de 45 m de altura (g = 9,8 m/s², sem ar).\n\n1. Tempo: t = √(2 · 45 / 9,8) = √9,184 ≈ 3,03 s.\n2. Velocidade final: v = √(2 · 9,8 · 45) = √882 ≈ 29,7 m/s.\n3. Conferência: v = g·t = 9,8 · 3,03 ≈ 29,7 m/s. Bate.\n\nRepare que o tempo cresce com a raiz da altura: para cair o dobro do tempo, a altura precisa ser quatro vezes maior.",
+      "equationIds": [
+        "eq-ql-tempo-queda",
+        "eq-ql-velocidade-chegada"
+      ],
+      "quickCheck": [
+        {
+          "type": "multiple_choice",
+          "id": "ql-qc-altura-quadruplica",
+          "conceptIds": [
+            "queda-livre"
+          ],
+          "level": "guided",
+          "prompt": "Uma bolinha é solta de uma altura h e leva um certo tempo para cair. Se for solta de uma altura 4h, o tempo de queda:",
+          "options": [
+            {
+              "id": "a",
+              "text": "Dobra",
+              "correct": true,
+              "feedback": "Isso: t = √(2h/g), então multiplicar h por 4 multiplica t por √4 = 2."
+            },
+            {
+              "id": "b",
+              "text": "Fica 4 vezes maior",
+              "correct": false,
+              "feedback": "O tempo não é proporcional à altura, e sim à raiz dela: a bolinha vai cada vez mais rápido, então cobre os metros finais em menos tempo."
+            },
+            {
+              "id": "c",
+              "text": "Fica igual, porque a aceleração é a mesma",
+              "correct": false,
+              "feedback": "A aceleração é a mesma, mas há mais distância a percorrer. Mais altura, mais tempo."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lancamento-vertical",
+      "title": "Lançamento vertical para cima",
+      "newConceptId": "queda-livre",
+      "body": "Quando um corpo é **lançado para cima** com velocidade v₀, ele continua em queda livre: a única aceleração é g, para baixo, durante toda a subida e toda a descida. Tomando agora o sentido **para cima como positivo**, a aceleração vale −g:\n\n- velocidade: v = v₀ − g · t;\n- altura: y = y₀ + v₀ · t − g · t² / 2.\n\nNa subida a velocidade diminui 9,8 m/s a cada segundo até chegar a zero no **ponto mais alto**. Nesse instante a velocidade é zero, mas a aceleração **continua sendo g para baixo**: é ela que faz o corpo começar a descer.\n\nFazendo v = 0:\n\n- tempo de subida: t_s = v₀ / g;\n- altura máxima (acima do ponto de lançamento): H = v₀² / (2g).\n\nSem resistência do ar, o movimento é **simétrico**: a descida até a altura de lançamento dura o mesmo que a subida (tempo total 2v₀/g), e o corpo volta a essa altura com a mesma rapidez v₀, agora para baixo.",
+      "equationIds": [
+        "eq-ql-velocidade-vertical",
+        "eq-ql-posicao-vertical",
+        "eq-ql-tempo-subida",
+        "eq-ql-altura-maxima"
+      ],
+      "quickCheck": [
+        {
+          "type": "multiple_choice",
+          "id": "ql-qc-aceleracao-topo",
+          "conceptIds": [
+            "queda-livre"
+          ],
+          "level": "recognition",
+          "prompt": "Uma bola é lançada verticalmente para cima. No ponto mais alto, qual é a aceleração dela?",
+          "options": [
+            {
+              "id": "a",
+              "text": "9,8 m/s², para baixo",
+              "correct": true,
+              "feedback": "Isso: a gravidade não desliga no topo. A velocidade é zero por um instante, mas continua mudando, então a aceleração é g."
+            },
+            {
+              "id": "b",
+              "text": "Zero, porque a bola parou",
+              "correct": false,
+              "feedback": "Equívoco clássico. Velocidade zero não significa aceleração zero. Se a aceleração fosse zero no topo, a velocidade ficaria zero e a bola flutuaria ali.",
+              "misconception": "no ponto mais alto a aceleração é zero"
+            },
+            {
+              "id": "c",
+              "text": "9,8 m/s², para cima",
+              "correct": false,
+              "feedback": "A aceleração da gravidade aponta sempre para baixo, na subida, no topo e na descida. É por isso que a bola freia ao subir."
+            }
+          ]
+        },
+        {
+          "type": "multiple_choice",
+          "id": "ql-qc-tempo-total",
+          "conceptIds": [
+            "queda-livre"
+          ],
+          "level": "guided",
+          "prompt": "Uma bola é lançada para cima a 19,6 m/s e apanhada na mesma altura. Quanto tempo ela fica no ar (g = 9,8 m/s², sem ar)?",
+          "options": [
+            {
+              "id": "a",
+              "text": "4 s",
+              "correct": true,
+              "feedback": "Isso: subida t_s = 19,6/9,8 = 2 s; a descida dura o mesmo; total 4 s."
+            },
+            {
+              "id": "b",
+              "text": "2 s",
+              "correct": false,
+              "feedback": "2 s é só a subida. Sem ar, a descida até a mesma altura dura o mesmo tempo."
+            },
+            {
+              "id": "c",
+              "text": "0,5 s",
+              "correct": false,
+              "feedback": "Aqui g foi dividido por v₀. O tempo de subida é v₀/g = 19,6/9,8; confira as unidades: (m/s)/(m/s²) = s."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "equations": [
+    {
+      "id": "eq-ql-velocidade-repouso",
+      "latex": "v = g\\,t",
+      "lhs": "v",
+      "rhs": "g*t",
+      "variables": [
+        {
+          "symbol": "v",
+          "name": "rapidez após t segundos de queda (para baixo)",
+          "unit": "m/s",
+          "dimension": {
+            "L": 1,
+            "T": -1
+          }
+        },
+        {
+          "symbol": "g",
+          "name": "aceleração da gravidade",
+          "unit": "m/s²",
+          "dimension": {
+            "L": 1,
+            "T": -2
+          }
+        },
+        {
+          "symbol": "t",
+          "name": "tempo de queda",
+          "unit": "s",
+          "dimension": {
+            "T": 1
+          }
+        }
+      ],
+      "assumptions": [
+        "corpo solto do repouso",
+        "sentido positivo para baixo",
+        "sem resistência do ar",
+        "g constante, g = 9,8 m/s²"
+      ],
+      "testCases": [
+        {
+          "inputs": {
+            "g": 9.8,
+            "t": 3
+          },
+          "expected": 29.4,
+          "tolerance": 1e-09
+        },
+        {
+          "inputs": {
+            "g": 9.8,
+            "t": 1
+          },
+          "expected": 9.8,
+          "tolerance": 1e-09
+        }
+      ]
+    },
+    {
+      "id": "eq-ql-distancia-repouso",
+      "latex": "d = \\dfrac{g\\,t^{2}}{2}",
+      "lhs": "d",
+      "rhs": "g*t^2/2",
+      "variables": [
+        {
+          "symbol": "d",
+          "name": "distância caída",
+          "unit": "m",
+          "dimension": {
+            "L": 1
+          }
+        },
+        {
+          "symbol": "g",
+          "name": "aceleração da gravidade",
+          "unit": "m/s²",
+          "dimension": {
+            "L": 1,
+            "T": -2
+          }
+        },
+        {
+          "symbol": "t",
+          "name": "tempo de queda",
+          "unit": "s",
+          "dimension": {
+            "T": 1
+          }
+        }
+      ],
+      "assumptions": [
+        "corpo solto do repouso",
+        "sentido positivo para baixo",
+        "sem resistência do ar",
+        "g constante, g = 9,8 m/s²"
+      ],
+      "testCases": [
+        {
+          "inputs": {
+            "g": 9.8,
+            "t": 3
+          },
+          "expected": 44.1,
+          "tolerance": 1e-09
+        },
+        {
+          "inputs": {
+            "g": 9.8,
+            "t": 1
+          },
+          "expected": 4.9,
+          "tolerance": 1e-09
+        }
+      ]
+    },
+    {
+      "id": "eq-ql-tempo-queda",
+      "latex": "t = \\sqrt{\\dfrac{2h}{g}}",
+      "lhs": "t",
+      "rhs": "sqrt(2*h/g)",
+      "variables": [
+        {
+          "symbol": "t",
+          "name": "tempo de queda",
+          "unit": "s",
+          "dimension": {
+            "T": 1
+          }
+        },
+        {
+          "symbol": "h",
+          "name": "altura de queda",
+          "unit": "m",
+          "dimension": {
+            "L": 1
+          }
+        },
+        {
+          "symbol": "g",
+          "name": "aceleração da gravidade",
+          "unit": "m/s²",
+          "dimension": {
+            "L": 1,
+            "T": -2
+          }
+        }
+      ],
+      "assumptions": [
+        "corpo solto do repouso",
+        "sem resistência do ar",
+        "g constante, g = 9,8 m/s² perto da superfície da Terra"
+      ],
+      "testCases": [
+        {
+          "inputs": {
+            "h": 20,
+            "g": 9.8
+          },
+          "expected": 2.020305,
+          "tolerance": 1e-05
+        },
+        {
+          "inputs": {
+            "h": 78.4,
+            "g": 9.8
+          },
+          "expected": 4,
+          "tolerance": 1e-06
+        }
+      ]
+    },
+    {
+      "id": "eq-ql-velocidade-chegada",
+      "latex": "v = \\sqrt{2\\,g\\,h}",
+      "lhs": "v",
+      "rhs": "sqrt(2*g*h)",
+      "variables": [
+        {
+          "symbol": "v",
+          "name": "rapidez ao chegar ao solo",
+          "unit": "m/s",
+          "dimension": {
+            "L": 1,
+            "T": -1
+          }
+        },
+        {
+          "symbol": "g",
+          "name": "aceleração da gravidade",
+          "unit": "m/s²",
+          "dimension": {
+            "L": 1,
+            "T": -2
+          }
+        },
+        {
+          "symbol": "h",
+          "name": "altura de queda",
+          "unit": "m",
+          "dimension": {
+            "L": 1
+          }
+        }
+      ],
+      "assumptions": [
+        "corpo solto do repouso",
+        "sem resistência do ar",
+        "g constante, g = 9,8 m/s²"
+      ],
+      "testCases": [
+        {
+          "inputs": {
+            "g": 9.8,
+            "h": 20
+          },
+          "expected": 19.79899,
+          "tolerance": 0.0001
+        },
+        {
+          "inputs": {
+            "g": 9.8,
+            "h": 10
+          },
+          "expected": 14,
+          "tolerance": 1e-06
+        }
+      ]
+    },
+    {
+      "id": "eq-ql-velocidade-vertical",
+      "latex": "v = v_0 - g\\,t",
+      "lhs": "v",
+      "rhs": "v0 - g*t",
+      "variables": [
+        {
+          "symbol": "v",
+          "name": "velocidade vertical (positiva para cima)",
+          "unit": "m/s",
+          "dimension": {
+            "L": 1,
+            "T": -1
+          }
+        },
+        {
+          "symbol": "v0",
+          "name": "velocidade inicial (positiva para cima)",
+          "unit": "m/s",
+          "dimension": {
+            "L": 1,
+            "T": -1
+          }
+        },
+        {
+          "symbol": "g",
+          "name": "aceleração da gravidade",
+          "unit": "m/s²",
+          "dimension": {
+            "L": 1,
+            "T": -2
+          }
+        },
+        {
+          "symbol": "t",
+          "name": "tempo desde o lançamento",
+          "unit": "s",
+          "dimension": {
+            "T": 1
+          }
+        }
+      ],
+      "assumptions": [
+        "eixo vertical com sentido positivo para cima",
+        "sem resistência do ar",
+        "g constante, g = 9,8 m/s²"
+      ],
+      "testCases": [
+        {
+          "inputs": {
+            "v0": 19.6,
+            "g": 9.8,
+            "t": 2
+          },
+          "expected": 0,
+          "tolerance": 1e-09
+        },
+        {
+          "inputs": {
+            "v0": 19.6,
+            "g": 9.8,
+            "t": 4
+          },
+          "expected": -19.6,
+          "tolerance": 1e-09
+        }
+      ]
+    },
+    {
+      "id": "eq-ql-posicao-vertical",
+      "latex": "y = y_0 + v_0\\,t - \\dfrac{g\\,t^{2}}{2}",
+      "lhs": "y",
+      "rhs": "y0 + v0*t - g*t^2/2",
+      "variables": [
+        {
+          "symbol": "y",
+          "name": "altura no instante t",
+          "unit": "m",
+          "dimension": {
+            "L": 1
+          }
+        },
+        {
+          "symbol": "y0",
+          "name": "altura inicial",
+          "unit": "m",
+          "dimension": {
+            "L": 1
+          }
+        },
+        {
+          "symbol": "v0",
+          "name": "velocidade inicial (positiva para cima)",
+          "unit": "m/s",
+          "dimension": {
+            "L": 1,
+            "T": -1
+          }
+        },
+        {
+          "symbol": "g",
+          "name": "aceleração da gravidade",
+          "unit": "m/s²",
+          "dimension": {
+            "L": 1,
+            "T": -2
+          }
+        },
+        {
+          "symbol": "t",
+          "name": "tempo desde o lançamento",
+          "unit": "s",
+          "dimension": {
+            "T": 1
+          }
+        }
+      ],
+      "assumptions": [
+        "eixo vertical com sentido positivo para cima",
+        "sem resistência do ar",
+        "g constante, g = 9,8 m/s²"
+      ],
+      "testCases": [
+        {
+          "inputs": {
+            "y0": 0,
+            "v0": 10,
+            "g": 9.8,
+            "t": 1
+          },
+          "expected": 5.1,
+          "tolerance": 1e-09
+        },
+        {
+          "inputs": {
+            "y0": 0,
+            "v0": 19.6,
+            "g": 9.8,
+            "t": 4
+          },
+          "expected": 0,
+          "tolerance": 1e-09
+        }
+      ]
+    },
+    {
+      "id": "eq-ql-tempo-subida",
+      "latex": "t_s = \\dfrac{v_0}{g}",
+      "lhs": "ts",
+      "rhs": "v0/g",
+      "variables": [
+        {
+          "symbol": "ts",
+          "name": "tempo de subida até o ponto mais alto",
+          "unit": "s",
+          "dimension": {
+            "T": 1
+          }
+        },
+        {
+          "symbol": "v0",
+          "name": "velocidade de lançamento (para cima)",
+          "unit": "m/s",
+          "dimension": {
+            "L": 1,
+            "T": -1
+          }
+        },
+        {
+          "symbol": "g",
+          "name": "aceleração da gravidade",
+          "unit": "m/s²",
+          "dimension": {
+            "L": 1,
+            "T": -2
+          }
+        }
+      ],
+      "assumptions": [
+        "lançamento vertical para cima",
+        "sem resistência do ar",
+        "g constante, g = 9,8 m/s²"
+      ],
+      "testCases": [
+        {
+          "inputs": {
+            "v0": 14.7,
+            "g": 9.8
+          },
+          "expected": 1.5,
+          "tolerance": 1e-09
+        },
+        {
+          "inputs": {
+            "v0": 24.5,
+            "g": 9.8
+          },
+          "expected": 2.5,
+          "tolerance": 1e-09
+        }
+      ]
+    },
+    {
+      "id": "eq-ql-altura-maxima",
+      "latex": "H = \\dfrac{v_0^{2}}{2g}",
+      "lhs": "H",
+      "rhs": "v0^2/(2*g)",
+      "variables": [
+        {
+          "symbol": "H",
+          "name": "altura máxima acima do ponto de lançamento",
+          "unit": "m",
+          "dimension": {
+            "L": 1
+          }
+        },
+        {
+          "symbol": "v0",
+          "name": "velocidade de lançamento (para cima)",
+          "unit": "m/s",
+          "dimension": {
+            "L": 1,
+            "T": -1
+          }
+        },
+        {
+          "symbol": "g",
+          "name": "aceleração da gravidade",
+          "unit": "m/s²",
+          "dimension": {
+            "L": 1,
+            "T": -2
+          }
+        }
+      ],
+      "assumptions": [
+        "lançamento vertical para cima",
+        "sem resistência do ar",
+        "g constante, g = 9,8 m/s²"
+      ],
+      "testCases": [
+        {
+          "inputs": {
+            "v0": 14.7,
+            "g": 9.8
+          },
+          "expected": 11.025,
+          "tolerance": 1e-06
+        },
+        {
+          "inputs": {
+            "v0": 19.6,
+            "g": 9.8
+          },
+          "expected": 19.6,
+          "tolerance": 1e-06
+        }
+      ]
+    }
+  ],
+  "practice": [
+    {
+      "type": "multiple_choice",
+      "id": "ql-pr-sentidos-subida",
+      "conceptIds": [
+        "queda-livre"
+      ],
+      "level": "recognition",
+      "prompt": "Uma bola foi lançada para cima e ainda está subindo. Como são os sentidos da velocidade e da aceleração?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Velocidade para cima, aceleração para baixo",
+          "correct": true,
+          "feedback": "Isso: a bola anda para cima, mas a gravidade a freia o tempo todo, com aceleração g para baixo."
+        },
+        {
+          "id": "b",
+          "text": "As duas para cima",
+          "correct": false,
+          "feedback": "Se a aceleração apontasse para cima, a bola subiria cada vez mais rápido. Ela está perdendo velocidade, então a aceleração é para baixo.",
+          "misconception": "achar que a aceleração tem sempre o sentido do movimento"
+        },
+        {
+          "id": "c",
+          "text": "Velocidade para cima, aceleração zero até chegar ao topo",
+          "correct": false,
+          "feedback": "A gravidade age desde o instante em que a bola deixa a mão. É por isso que a velocidade diminui ao longo de toda a subida.",
+          "misconception": "confundir velocidade e aceleração"
+        }
+      ]
+    },
+    {
+      "type": "numeric",
+      "id": "ql-pr-tempo-20m",
+      "conceptIds": [
+        "queda-livre"
+      ],
+      "level": "guided",
+      "prompt": "Uma pedra é solta do repouso de 20 m de altura (g = 9,8 m/s², sem ar). Quanto tempo leva para chegar ao chão? Use t = √(2h/g).",
+      "answer": 2.0203,
+      "unit": "s",
+      "relativeTolerance": 0.02,
+      "solution": "t = √(2h/g) = √(2 · 20 / 9,8) = √(40/9,8) = √4,082 ≈ 2,02 s."
+    },
+    {
+      "type": "numeric",
+      "id": "ql-pr-velocidade-20m",
+      "conceptIds": [
+        "queda-livre"
+      ],
+      "level": "guided",
+      "prompt": "A mesma pedra (solta de 20 m, sem ar). Com que velocidade ela chega ao chão? Use g = 9,8 m/s².",
+      "answer": 19.799,
+      "unit": "m/s",
+      "relativeTolerance": 0.02,
+      "solution": "v = √(2gh) = √(2 · 9,8 · 20) = √392 ≈ 19,8 m/s. Conferência: v = g·t = 9,8 · 2,02 ≈ 19,8 m/s."
+    },
+    {
+      "type": "numeric",
+      "id": "ql-pr-altura-maxima-14-7",
+      "conceptIds": [
+        "queda-livre"
+      ],
+      "level": "open",
+      "prompt": "Uma bola é lançada verticalmente para cima a 14,7 m/s. Até que altura acima do ponto de lançamento ela sobe? Use g = 9,8 m/s² e despreze o ar.",
+      "answer": 11.025,
+      "unit": "m",
+      "relativeTolerance": 0.02,
+      "solution": "No topo v = 0. H = v₀²/(2g) = 14,7² / 19,6 = 216,09 / 19,6 ≈ 11,0 m. Conferência: t_s = 14,7/9,8 = 1,5 s; v_m na subida = 7,35 m/s; 7,35 · 1,5 ≈ 11,0 m."
+    },
+    {
+      "type": "multiple_choice",
+      "id": "ql-pr-planeta-g-metade",
+      "conceptIds": [
+        "queda-livre"
+      ],
+      "level": "transfer",
+      "prompt": "Num planeta sem atmosfera em que g é a metade do valor da Terra, uma pedra é solta da mesma altura. Comparado à Terra (sem ar), o tempo de queda é:",
+      "options": [
+        {
+          "id": "a",
+          "text": "√2 ≈ 1,41 vezes maior",
+          "correct": true,
+          "feedback": "Isso: t = √(2h/g). Dividir g por 2 multiplica o tempo por √2."
+        },
+        {
+          "id": "b",
+          "text": "2 vezes maior",
+          "correct": false,
+          "feedback": "O tempo depende de 1/√g, não de 1/g. Com metade da aceleração, o tempo cresce √2 vezes, não 2."
+        },
+        {
+          "id": "c",
+          "text": "Metade, porque a pedra fica mais leve",
+          "correct": false,
+          "feedback": "Aceleração menor faz a pedra ganhar velocidade mais devagar, então ela demora mais. E a massa não entra na conta do tempo de queda.",
+          "misconception": "corpo mais leve cai mais rápido"
+        }
+      ]
+    }
+  ],
+  "assessment": [
+    {
+      "type": "numeric",
+      "id": "ql-av-lancada-para-baixo",
+      "conceptIds": [
+        "queda-livre"
+      ],
+      "level": "open",
+      "prompt": "Do alto de um penhasco de 20 m, uma pedra é lançada verticalmente para baixo a 5 m/s. Com que velocidade ela chega à água? Despreze o ar e use g = 9,8 m/s².",
+      "answer": 20.421,
+      "unit": "m/s",
+      "relativeTolerance": 0.02,
+      "solution": "Agora v₀ ≠ 0. Com o sentido para baixo positivo, v² = v₀² + 2gh = 5² + 2 · 9,8 · 20 = 25 + 392 = 417, então v = √417 ≈ 20,4 m/s. Conferência: 20 = 5t + 4,9t² dá t ≈ 1,573 s; v = 5 + 9,8 · 1,573 ≈ 20,4 m/s."
+    },
+    {
+      "type": "numeric",
+      "id": "ql-av-metade-final",
+      "conceptIds": [
+        "queda-livre"
+      ],
+      "level": "transfer",
+      "prompt": "Uma pedra é solta do repouso de 19,6 m de altura (sem ar, g = 9,8 m/s²). Quanto tempo ela leva para percorrer a segunda metade da queda (os últimos 9,8 m)? Use √2 ≈ 1,414.",
+      "answer": 0.5858,
+      "unit": "s",
+      "relativeTolerance": 0.03,
+      "solution": "Tempo total: t = √(2 · 19,6/9,8) = √4 = 2 s. Tempo da primeira metade (9,8 m): t₁ = √(2 · 9,8/9,8) = √2 ≈ 1,414 s. Segunda metade: 2 − 1,414 ≈ 0,586 s. Ela leva menos tempo porque já chega rápida à metade."
+    },
+    {
+      "type": "numeric",
+      "id": "ql-av-altura-14ms",
+      "conceptIds": [
+        "queda-livre"
+      ],
+      "level": "transfer",
+      "prompt": "Uma pedra é solta do repouso num poço e atinge a água a 14 m/s. De que altura acima da água ela caiu? Despreze o ar e use g = 9,8 m/s².",
+      "answer": 10,
+      "unit": "m",
+      "relativeTolerance": 0.02,
+      "solution": "De v² = 2gh: h = v²/(2g) = 14² / 19,6 = 196/19,6 = 10 m. Conferência: t = 14/9,8 ≈ 1,43 s; v_m = 7 m/s; 7 · 1,43 ≈ 10 m."
+    },
+    {
+      "type": "numeric",
+      "id": "ql-av-velocidade-para-5m",
+      "conceptIds": [
+        "queda-livre"
+      ],
+      "level": "open",
+      "prompt": "Com que velocidade mínima uma bola precisa ser lançada verticalmente para cima para subir 5 m acima da mão? Despreze o ar e use g = 9,8 m/s².",
+      "answer": 9.8995,
+      "unit": "m/s",
+      "relativeTolerance": 0.02,
+      "solution": "No topo v = 0: H = v₀²/(2g) → v₀ = √(2gH) = √(2 · 9,8 · 5) = √98 ≈ 9,90 m/s. Conferência: H = 9,8995²/19,6 = 98/19,6 = 5 m."
+    },
+    {
+      "type": "numeric",
+      "id": "ql-av-altura-descendo",
+      "conceptIds": [
+        "queda-livre"
+      ],
+      "level": "open",
+      "prompt": "Uma bola é lançada verticalmente para cima a 15 m/s, a partir de y₀ = 0 (eixo para cima). Qual é a altura dela em t = 2,5 s? Despreze o ar e use g = 9,8 m/s².",
+      "answer": 6.875,
+      "unit": "m",
+      "relativeTolerance": 0.02,
+      "solution": "y = y₀ + v₀·t − g·t²/2 = 15 · 2,5 − 9,8 · 6,25/2 = 37,5 − 30,625 ≈ 6,88 m. Nesse instante ela já desce: o topo foi em t = 15/9,8 ≈ 1,53 s e v = 15 − 9,8 · 2,5 = −9,5 m/s. Atenção ao sinal: com +g·t²/2 sairia 68,1 m, o que é impossível (a altura máxima é 15²/19,6 ≈ 11,5 m)."
+    },
+    {
+      "type": "numeric",
+      "id": "ql-av-v0-tempo-total",
+      "conceptIds": [
+        "queda-livre"
+      ],
+      "level": "open",
+      "prompt": "Uma bola é lançada verticalmente para cima e volta à mesma altura 3 s depois. Com que velocidade ela foi lançada? Despreze o ar e use g = 9,8 m/s².",
+      "answer": 14.7,
+      "unit": "m/s",
+      "relativeTolerance": 0.02,
+      "solution": "Por simetria, a subida dura metade do tempo total: t_s = 1,5 s. No topo v = 0, então 0 = v₀ − g·t_s → v₀ = 9,8 · 1,5 = 14,7 m/s. Conferência: tempo total 2v₀/g = 29,4/9,8 = 3 s."
+    },
+    {
+      "type": "multiple_choice",
+      "id": "ql-av-topo-afirmacao",
+      "conceptIds": [
+        "queda-livre"
+      ],
+      "level": "transfer",
+      "prompt": "Um colega diz: \"no ponto mais alto de um lançamento vertical a bola fica parada, então a gravidade deixa de atuar por um instante\". O que está certo?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A velocidade é zero naquele instante, mas a aceleração continua g = 9,8 m/s² para baixo",
+          "correct": true,
+          "feedback": "Isso: a gravidade atua o tempo todo. Por isso a velocidade, que vale zero só naquele instante, logo passa a apontar para baixo."
+        },
+        {
+          "id": "b",
+          "text": "O colega está certo: velocidade e aceleração são zero no topo",
+          "correct": false,
+          "feedback": "Se a aceleração fosse zero no topo, a velocidade continuaria zero e a bola ficaria flutuando. Velocidade zero não implica aceleração zero.",
+          "misconception": "no ponto mais alto a aceleração é zero"
+        },
+        {
+          "id": "c",
+          "text": "No topo a velocidade não é zero; a bola só muda de sentido",
+          "correct": false,
+          "feedback": "Para mudar de sentido em linha reta, a velocidade precisa passar por zero. O que não zera é a aceleração.",
+          "misconception": "confundir velocidade e aceleração"
+        }
+      ]
+    },
+    {
+      "type": "multiple_choice",
+      "id": "ql-av-grafico-vertical",
+      "conceptIds": [
+        "queda-livre"
+      ],
+      "level": "transfer",
+      "prompt": "Uma bola é lançada para cima e apanhada na mesma altura. Com o eixo para cima positivo, como é o gráfico v×t do voo inteiro (sem ar)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Uma única reta descendente, de inclinação −9,8 m/s², que cruza v = 0 no topo",
+          "correct": true,
+          "feedback": "Isso: a aceleração é −g o tempo todo, então a inclinação nunca muda. A velocidade vai de +v₀ a 0 (topo) e depois a −v₀."
+        },
+        {
+          "id": "b",
+          "text": "Uma reta que desce até v = 0 e depois sobe de novo, em forma de V",
+          "correct": false,
+          "feedback": "Esse desenho mostra a rapidez (sem sinal), não a velocidade. Na descida a velocidade é negativa e continua diminuindo: a inclinação continua −9,8 m/s².",
+          "misconception": "confundir rapidez e velocidade"
+        },
+        {
+          "id": "c",
+          "text": "Uma reta que desce até v = 0, fica horizontal por um tempo no topo e depois continua descendo",
+          "correct": false,
+          "feedback": "O trecho horizontal significaria aceleração zero, com a bola parada no topo por um tempo. A velocidade só passa por zero num instante: como a aceleração continua −9,8 m/s², a reta atravessa v = 0 sem parar.",
+          "misconception": "a bola fica parada no topo"
+        }
+      ]
+    },
+    {
+      "type": "multiple_choice",
+      "id": "ql-av-explicacao-massa",
+      "conceptIds": [
+        "queda-livre"
+      ],
+      "level": "transfer",
+      "prompt": "Sem ar, uma esfera de aço maciça e uma bola de madeira do mesmo tamanho caem com a mesma aceleração, embora o peso da esfera de aço seja muito maior. Qual é a explicação?",
+      "options": [
+        {
+          "id": "a",
+          "text": "O peso da esfera de aço é maior, mas a massa dela, que resiste a mudanças de velocidade, também é maior na mesma proporção",
+          "correct": true,
+          "feedback": "Isso: o peso cresce na mesma proporção da massa. Mais força puxando, mas também mais massa para acelerar; o resultado é a mesma aceleração g."
+        },
+        {
+          "id": "b",
+          "text": "A gravidade puxa as duas com a mesma força",
+          "correct": false,
+          "feedback": "A força da gravidade (o peso) é maior na esfera de aço. O que é igual é a aceleração, porque a massa maior compensa a força maior."
+        },
+        {
+          "id": "c",
+          "text": "Porque têm o mesmo tamanho; se a de aço fosse menor, cairia mais rápido",
+          "correct": false,
+          "feedback": "Sem ar, tamanho e forma não importam: qualquer corpo cai com aceleração g. O tamanho só pesa quando há resistência do ar.",
+          "misconception": "corpo mais pesado cai mais rápido"
+        }
+      ]
+    },
+    {
+      "type": "multiple_choice",
+      "id": "ql-av-volta-mao",
+      "conceptIds": [
+        "queda-livre"
+      ],
+      "level": "guided",
+      "prompt": "Você lança uma bola para cima a 10 m/s e a apanha na mesma altura. Desprezando o ar, com que velocidade ela volta à sua mão?",
+      "options": [
+        {
+          "id": "a",
+          "text": "10 m/s, para baixo",
+          "correct": true,
+          "feedback": "Isso: sem ar o movimento é simétrico. A bola perde 10 m/s na subida e ganha os mesmos 10 m/s na descida, no mesmo tempo."
+        },
+        {
+          "id": "b",
+          "text": "Menos de 10 m/s, porque gastou energia subindo",
+          "correct": false,
+          "feedback": "Sem resistência do ar não há perda: a mesma aceleração g que a freou na subida a acelera na descida, pelo mesmo tempo."
+        },
+        {
+          "id": "c",
+          "text": "Zero, porque ela para no topo",
+          "correct": false,
+          "feedback": "Ela fica com velocidade zero só por um instante, no topo. Depois a gravidade a acelera para baixo de novo.",
+          "misconception": "no ponto mais alto a aceleração é zero"
+        }
+      ]
+    },
+    {
+      "type": "multiple_choice",
+      "id": "ql-av-ganho-por-segundo",
+      "conceptIds": [
+        "queda-livre"
+      ],
+      "level": "recognition",
+      "prompt": "O que significa dizer que, em queda livre (sem ar), a aceleração é g = 9,8 m/s²?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A velocidade muda 9,8 m/s a cada segundo",
+          "correct": true,
+          "feedback": "Isso: m/s² é (m/s) por segundo, ou seja, ganho de velocidade por segundo de queda."
+        },
+        {
+          "id": "b",
+          "text": "O corpo cai 9,8 m a cada segundo",
+          "correct": false,
+          "feedback": "A distância caída em cada segundo não é fixa: aumenta a cada segundo, porque o corpo vai cada vez mais rápido. No primeiro segundo, por exemplo, são só 4,9 m.",
+          "misconception": "confundir aceleração com distância por segundo"
+        },
+        {
+          "id": "c",
+          "text": "A aceleração aumenta 9,8 m/s² a cada segundo",
+          "correct": false,
+          "feedback": "A aceleração é constante na queda livre: é sempre g. Quem aumenta é a velocidade."
+        }
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "id": "card-ql-tempo-queda",
+      "conceptIds": [
+        "queda-livre"
+      ],
+      "front": "Tempo de queda de um corpo solto do repouso de uma altura h (sem ar)",
+      "back": "t = √(2h/g), com g = 9,8 m/s²",
+      "context": "Uma bola solta de 5 m leva cerca de 1,0 s para chegar ao chão."
+    },
+    {
+      "id": "card-ql-topo",
+      "conceptIds": [
+        "queda-livre"
+      ],
+      "front": "Velocidade e aceleração no ponto mais alto de um lançamento vertical",
+      "back": "Velocidade zero; aceleração continua g = 9,8 m/s² para baixo",
+      "context": "Uma moeda jogada para cima para por um instante no topo e já começa a descer."
+    },
+    {
+      "id": "card-ql-massa",
+      "conceptIds": [
+        "queda-livre"
+      ],
+      "front": "Sem resistência do ar, um corpo mais pesado cai mais rápido?",
+      "back": "Não: todos caem com a mesma aceleração g",
+      "context": "Sem ar, uma pena e uma bigorna soltas juntas chegariam juntas ao chão; no dia a dia, o ar atrasa a pena."
+    }
+  ],
+  "sourceRefs": [
+    {
+      "sourceId": "openstax-university-physics-1",
+      "locator": "Seção 3.5 Free Fall",
+      "summary": "Queda livre como movimento com aceleração constante g dirigida para baixo, independente da massa quando a resistência do ar é desprezível; equações para corpos soltos e lançados verticalmente."
+    },
+    {
+      "sourceId": "openstax-university-physics-1",
+      "locator": "Seção 3.4 Motion with Constant Acceleration",
+      "summary": "Equações do movimento com aceleração constante aplicadas aqui ao eixo vertical, inclusive a relação entre velocidades e deslocamento sem o tempo."
+    }
+  ]
+}

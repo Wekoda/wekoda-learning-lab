@@ -1,0 +1,864 @@
+{
+  "id": "movimento-uniformemente-variado",
+  "discipline": "physics",
+  "trackId": "mecanica-classica",
+  "moduleId": "cinematica",
+  "order": 1,
+  "title": "Movimento uniformemente variado (MRUV)",
+  "version": 1,
+  "status": "in_review",
+  "level": "intro",
+  "estimatedMinutes": 40,
+  "whyItMatters": "Um carro que arranca no sinal verde, um ônibus que freia no ponto, um avião acelerando na pista: em todos eles a velocidade muda. Quando ela muda sempre no mesmo ritmo, quatro equações curtas bastam para prever onde o objeto estará, com que velocidade e quanto espaço ele precisa para parar.",
+  "objectives": [
+    "Calcular a velocidade e a posição de um objeto em MRUV a partir de v₀, a e t.",
+    "Usar v² = v₀² + 2aΔx para resolver problemas em que o tempo não é dado.",
+    "Obter o deslocamento e a aceleração a partir de um gráfico v×t.",
+    "Distinguir velocidade de aceleração em situações de arrancada e de frenagem."
+  ],
+  "prerequisiteConceptIds": [
+    "mru"
+  ],
+  "activation": [
+    {
+      "type": "multiple_choice",
+      "id": "mruv-ativ-distancia-mru",
+      "conceptIds": [
+        "mru"
+      ],
+      "level": "recognition",
+      "prompt": "Um ciclista anda a 6 m/s constantes. Quanto ele percorre em 10 s?",
+      "options": [
+        {
+          "id": "a",
+          "text": "60 m",
+          "correct": true,
+          "feedback": "Isso: com velocidade constante, Δx = v · t = 6 · 10 = 60 m."
+        },
+        {
+          "id": "b",
+          "text": "0,6 m",
+          "correct": false,
+          "feedback": "Aqui a velocidade foi dividida pelo tempo. Distância é velocidade vezes tempo: 6 m a cada segundo, durante 10 s."
+        },
+        {
+          "id": "c",
+          "text": "16 m",
+          "correct": false,
+          "feedback": "Somar velocidade e tempo não faz sentido: as grandezas têm unidades diferentes. Multiplique: 6 m/s · 10 s = 60 m."
+        }
+      ]
+    },
+    {
+      "type": "multiple_choice",
+      "id": "mruv-ativ-velocidade-mru",
+      "conceptIds": [
+        "mru"
+      ],
+      "level": "recognition",
+      "prompt": "Em um movimento retilíneo uniforme (MRU), o que acontece com a velocidade ao longo do tempo?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Fica constante",
+          "correct": true,
+          "feedback": "Isso: no MRU a velocidade não muda, então a aceleração é zero."
+        },
+        {
+          "id": "b",
+          "text": "Aumenta um pouco a cada segundo",
+          "correct": false,
+          "feedback": "Isso descreve um movimento acelerado, que é justamente o assunto desta lição. No MRU a velocidade é sempre a mesma."
+        },
+        {
+          "id": "c",
+          "text": "É zero, porque não há aceleração",
+          "correct": false,
+          "feedback": "Aceleração zero significa que a velocidade não muda, não que ela seja zero. O objeto pode andar rápido sem acelerar."
+        }
+      ]
+    },
+    {
+      "type": "multiple_choice",
+      "id": "mruv-ativ-previsao-dobro-tempo",
+      "conceptIds": [
+        "mruv"
+      ],
+      "level": "recognition",
+      "prompt": "Previsão (responda antes de ler): um carro parte do repouso e acelera sempre no mesmo ritmo. Nos primeiros 2 s ele anda uma distância d. Quanto ele anda nos 2 s seguintes?",
+      "options": [
+        {
+          "id": "a",
+          "text": "3d",
+          "correct": true,
+          "feedback": "Boa previsão. Nos 2 s seguintes o carro já parte com velocidade e continua ganhando mais, então anda bem mais que d. A seção 2 mostra a conta: até 2 s são a·4/2 = 2a; até 4 s são a·16/2 = 8a; o segundo trecho tem 8a − 2a = 6a = 3d."
+        },
+        {
+          "id": "b",
+          "text": "d, porque o tempo é o mesmo",
+          "correct": false,
+          "feedback": "Isso valeria no MRU. Aqui a velocidade nos 2 s seguintes é maior do que nos primeiros, então a distância também é maior. Guarde a dúvida: a seção 2 resolve.",
+          "misconception": "achar que tempos iguais dão distâncias iguais mesmo com aceleração"
+        },
+        {
+          "id": "c",
+          "text": "2d, porque o tempo dobrou",
+          "correct": false,
+          "feedback": "Parece natural, mas a velocidade média no segundo trecho é a média de 2a e 4a, ou seja, 3a; no primeiro trecho é a média de 0 e 2a, ou seja, a (com t em segundos). Como os dois trechos duram o mesmo tempo, a distância triplica: 3d."
+        }
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "aceleracao-constante",
+      "title": "Aceleração constante: a velocidade muda no mesmo ritmo",
+      "newConceptId": "mruv",
+      "body": "**Aceleração** é quanto a velocidade muda a cada segundo. Uma aceleração de 2 m/s² quer dizer: a velocidade ganha 2 m/s a cada segundo que passa. Repare na diferença: velocidade diz *quão rápido* o objeto anda; aceleração diz *quão rápido a velocidade muda*.\n\nNo **MRUV** (movimento retilíneo uniformemente variado) essa aceleração é constante. Então, partindo de uma velocidade inicial v₀, depois de um tempo t a velocidade é:\n\nv = v₀ + a · t\n\nSinais importam. Escolha um sentido positivo (por exemplo, o sentido em que o carro anda). Se o carro está freando, a velocidade diminui e a aceleração aponta para trás: a é negativa, mesmo com o carro ainda andando para frente.",
+      "equationIds": [
+        "eq-mruv-velocidade"
+      ],
+      "quickCheck": [
+        {
+          "type": "multiple_choice",
+          "id": "mruv-qc-significado-a",
+          "conceptIds": [
+            "mruv"
+          ],
+          "level": "recognition",
+          "prompt": "Um carro tem aceleração constante de 2 m/s². O que isso significa?",
+          "options": [
+            {
+              "id": "a",
+              "text": "A velocidade aumenta 2 m/s a cada segundo",
+              "correct": true,
+              "feedback": "Isso: m/s² é (m/s) por segundo, ou seja, variação de velocidade por unidade de tempo."
+            },
+            {
+              "id": "b",
+              "text": "O carro percorre 2 m a cada segundo",
+              "correct": false,
+              "feedback": "Isso seria uma velocidade de 2 m/s. Aceleração não diz quanto o carro anda, e sim quanto a velocidade dele muda por segundo.",
+              "misconception": "confundir velocidade e aceleração"
+            },
+            {
+              "id": "c",
+              "text": "A velocidade do carro é 2 m/s",
+              "correct": false,
+              "feedback": "A aceleração não informa a velocidade em si. O carro pode estar a 2 m/s ou a 30 m/s; o que vale 2 é o ganho de velocidade por segundo.",
+              "misconception": "confundir velocidade e aceleração"
+            }
+          ]
+        },
+        {
+          "type": "multiple_choice",
+          "id": "mruv-qc-v-apos-2s",
+          "conceptIds": [
+            "mruv"
+          ],
+          "level": "guided",
+          "prompt": "Um carro anda a 4 m/s e passa a acelerar a 3 m/s². Qual é a velocidade dele 2 s depois?",
+          "options": [
+            {
+              "id": "a",
+              "text": "10 m/s",
+              "correct": true,
+              "feedback": "Isso: v = v₀ + a·t = 4 + 3 · 2 = 10 m/s."
+            },
+            {
+              "id": "b",
+              "text": "6 m/s",
+              "correct": false,
+              "feedback": "6 m/s é só o ganho de velocidade (a·t). Falta somar a velocidade que o carro já tinha: 4 + 6 = 10 m/s."
+            },
+            {
+              "id": "c",
+              "text": "7 m/s",
+              "correct": false,
+              "feedback": "Aqui a aceleração foi somada direto à velocidade, sem multiplicar pelo tempo. Em 2 s o ganho é 3 · 2 = 6 m/s."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "posicao-mruv",
+      "title": "Posição e velocidade média no MRUV",
+      "newConceptId": "mruv",
+      "body": "Como a velocidade varia de forma uniforme, a **velocidade média** num intervalo é simplesmente a média entre a velocidade do início e a do fim:\n\nv_m = (v₀ + v) / 2\n\nIsso só vale porque a aceleração é constante. O deslocamento é Δx = v_m · t. Substituindo v = v₀ + a·t e organizando, chega-se à posição em função do tempo:\n\nx = x₀ + v₀ · t + a · t² / 2\n\nO termo v₀·t é o que o objeto andaria em MRU; o termo a·t²/2 é o \"extra\" causado pela aceleração (negativo, se ele estiver freando).\n\nVolte à previsão do início: partindo do repouso, em 2 s o carro anda a·2²/2 = 2a; em 4 s, a·4²/2 = 8a. O trecho entre 2 s e 4 s mede 8a − 2a = 6a, o triplo do primeiro.",
+      "equationIds": [
+        "eq-mruv-velocidade-media",
+        "eq-mruv-posicao"
+      ],
+      "quickCheck": [
+        {
+          "type": "multiple_choice",
+          "id": "mruv-qc-distancia-repouso",
+          "conceptIds": [
+            "mruv"
+          ],
+          "level": "guided",
+          "prompt": "Um carrinho parte do repouso com aceleração de 4 m/s². Quanto ele percorre nos primeiros 3 s?",
+          "options": [
+            {
+              "id": "a",
+              "text": "18 m",
+              "correct": true,
+              "feedback": "Isso: com v₀ = 0, Δx = a·t²/2 = 4 · 9 / 2 = 18 m. Conferindo pela velocidade média: v = 12 m/s, v_m = 6 m/s, 6 · 3 = 18 m."
+            },
+            {
+              "id": "b",
+              "text": "36 m",
+              "correct": false,
+              "feedback": "Faltou dividir por 2. O carrinho não andou a 12 m/s o tempo todo: começou parado, então a velocidade média é só metade disso."
+            },
+            {
+              "id": "c",
+              "text": "12 m",
+              "correct": false,
+              "feedback": "12 é a velocidade ao final (a·t = 12 m/s), não a distância. Velocidade e deslocamento têm unidades diferentes.",
+              "misconception": "confundir velocidade e deslocamento"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "equacao-sem-tempo",
+      "title": "Quando o tempo não é dado",
+      "newConceptId": "mruv",
+      "body": "Muitos problemas falam de distância e velocidade, mas não de tempo (\"qual o comprimento mínimo da pista?\", \"em quantos metros o carro para?\"). Eliminando t entre as duas equações anteriores, obtém-se a **equação de Torricelli**:\n\nv² = v₀² + 2 · a · Δx\n\n**Exemplo resolvido.** Um carro anda a 10 m/s e acelera a 2 m/s² durante 5 s.\n\n1. Velocidade final: v = v₀ + a·t = 10 + 2 · 5 = 20 m/s.\n2. Deslocamento: Δx = v₀·t + a·t²/2 = 10 · 5 + 2 · 25 / 2 = 50 + 25 = 75 m.\n3. Conferência pela velocidade média: v_m = (10 + 20)/2 = 15 m/s; 15 · 5 = 75 m. Bate.\n4. Conferência sem o tempo: v² = 10² + 2 · 2 · 75 = 100 + 300 = 400, então v = 20 m/s. Bate.\n\nConferir o mesmo resultado por dois caminhos é um bom hábito: se não bater, há erro de conta ou de sinal.",
+      "equationIds": [
+        "eq-mruv-torricelli"
+      ],
+      "quickCheck": [
+        {
+          "type": "multiple_choice",
+          "id": "mruv-qc-escolher-equacao",
+          "conceptIds": [
+            "mruv"
+          ],
+          "level": "recognition",
+          "prompt": "Um problema dá a velocidade inicial, a aceleração e a distância percorrida, e pede a velocidade final. Qual equação resolve em um passo?",
+          "options": [
+            {
+              "id": "a",
+              "text": "v² = v₀² + 2aΔx",
+              "correct": true,
+              "feedback": "Isso: ela liga v, v₀, a e Δx sem precisar do tempo."
+            },
+            {
+              "id": "b",
+              "text": "v = v₀ + a·t",
+              "correct": false,
+              "feedback": "Essa precisa do tempo, que o problema não deu. Daria para achar t primeiro, mas seriam dois passos."
+            },
+            {
+              "id": "c",
+              "text": "Δx = v · t, como no MRU",
+              "correct": false,
+              "feedback": "No MRUV a velocidade muda, então não existe um único v para multiplicar pelo tempo. Essa forma só vale com velocidade constante."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "grafico-v-t",
+      "title": "Lendo o gráfico velocidade × tempo",
+      "newConceptId": "mruv",
+      "body": "No gráfico v×t (tempo no eixo horizontal, velocidade no vertical), o MRUV aparece como uma **reta inclinada**. Duas leituras resolvem quase tudo:\n\n- **Inclinação da reta = aceleração.** Quanto a velocidade subiu dividido pelo tempo que levou: a = Δv / Δt. Reta subindo: a positiva; descendo: a negativa; horizontal: a = 0 (MRU).\n- **Área entre a reta e o eixo do tempo = deslocamento.** Para uma reta que vai de v₀ a v em um tempo t, a figura é um trapézio de área (v₀ + v)/2 · t, que é exatamente velocidade média vezes tempo. Se o objeto parte do repouso, a figura é um triângulo: base × altura / 2. Se a reta passa para baixo do eixo do tempo (v < 0, objeto andando no sentido negativo), a área desse trecho conta como deslocamento **negativo**; o deslocamento total é a soma das áreas com sinal.\n\nCuidado para não ler o gráfico v×t como se fosse um gráfico de posição: uma reta horizontal no v×t significa velocidade constante, não objeto parado.",
+      "equationIds": [],
+      "quickCheck": [
+        {
+          "type": "multiple_choice",
+          "id": "mruv-qc-area-triangulo",
+          "conceptIds": [
+            "mruv"
+          ],
+          "level": "guided",
+          "prompt": "No gráfico v×t de um patinete, a velocidade sobe em linha reta de 0 a 12 m/s entre t = 0 e t = 4 s. Qual foi o deslocamento?",
+          "options": [
+            {
+              "id": "a",
+              "text": "24 m",
+              "correct": true,
+              "feedback": "Isso: a área é um triângulo de base 4 s e altura 12 m/s: 4 · 12 / 2 = 24 m."
+            },
+            {
+              "id": "b",
+              "text": "48 m",
+              "correct": false,
+              "feedback": "Base vezes altura dá a área do retângulo inteiro, como se o patinete andasse a 12 m/s desde o início. A área sob a reta é só metade."
+            },
+            {
+              "id": "c",
+              "text": "3 m",
+              "correct": false,
+              "feedback": "12/4 = 3 é a inclinação da reta, ou seja, a aceleração (3 m/s²). O deslocamento é a área, não a inclinação.",
+              "misconception": "confundir aceleração e deslocamento no gráfico"
+            }
+          ]
+        },
+        {
+          "type": "multiple_choice",
+          "id": "mruv-qc-inclinacao",
+          "conceptIds": [
+            "mruv"
+          ],
+          "level": "recognition",
+          "prompt": "Em um gráfico v×t, o que representa a inclinação da reta?",
+          "options": [
+            {
+              "id": "a",
+              "text": "A aceleração",
+              "correct": true,
+              "feedback": "Isso: inclinação é Δv/Δt, que é a definição de aceleração."
+            },
+            {
+              "id": "b",
+              "text": "O deslocamento",
+              "correct": false,
+              "feedback": "O deslocamento é a área sob a reta. A inclinação diz quão depressa a velocidade muda."
+            },
+            {
+              "id": "c",
+              "text": "A velocidade",
+              "correct": false,
+              "feedback": "A velocidade é lida direto no eixo vertical, ponto a ponto. A inclinação mede como ela muda: é a aceleração.",
+              "misconception": "confundir velocidade e aceleração"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "equations": [
+    {
+      "id": "eq-mruv-velocidade",
+      "latex": "v = v_0 + a\\,t",
+      "lhs": "v",
+      "rhs": "v0 + a*t",
+      "variables": [
+        {
+          "symbol": "v",
+          "name": "velocidade no instante t",
+          "unit": "m/s",
+          "dimension": {
+            "L": 1,
+            "T": -1
+          }
+        },
+        {
+          "symbol": "v0",
+          "name": "velocidade inicial",
+          "unit": "m/s",
+          "dimension": {
+            "L": 1,
+            "T": -1
+          }
+        },
+        {
+          "symbol": "a",
+          "name": "aceleração (constante)",
+          "unit": "m/s²",
+          "dimension": {
+            "L": 1,
+            "T": -2
+          }
+        },
+        {
+          "symbol": "t",
+          "name": "tempo decorrido",
+          "unit": "s",
+          "dimension": {
+            "T": 1
+          }
+        }
+      ],
+      "assumptions": [
+        "aceleração constante",
+        "movimento em linha reta",
+        "t medido a partir do instante em que a velocidade vale v₀"
+      ],
+      "testCases": [
+        {
+          "inputs": {
+            "v0": 2,
+            "a": 3,
+            "t": 4
+          },
+          "expected": 14,
+          "tolerance": 1e-09
+        },
+        {
+          "inputs": {
+            "v0": 20,
+            "a": -5,
+            "t": 4
+          },
+          "expected": 0,
+          "tolerance": 1e-09
+        }
+      ]
+    },
+    {
+      "id": "eq-mruv-posicao",
+      "latex": "x = x_0 + v_0\\,t + \\dfrac{a\\,t^{2}}{2}",
+      "lhs": "x",
+      "rhs": "x0 + v0*t + a*t^2/2",
+      "variables": [
+        {
+          "symbol": "x",
+          "name": "posição no instante t",
+          "unit": "m",
+          "dimension": {
+            "L": 1
+          }
+        },
+        {
+          "symbol": "x0",
+          "name": "posição inicial",
+          "unit": "m",
+          "dimension": {
+            "L": 1
+          }
+        },
+        {
+          "symbol": "v0",
+          "name": "velocidade inicial",
+          "unit": "m/s",
+          "dimension": {
+            "L": 1,
+            "T": -1
+          }
+        },
+        {
+          "symbol": "a",
+          "name": "aceleração (constante)",
+          "unit": "m/s²",
+          "dimension": {
+            "L": 1,
+            "T": -2
+          }
+        },
+        {
+          "symbol": "t",
+          "name": "tempo decorrido",
+          "unit": "s",
+          "dimension": {
+            "T": 1
+          }
+        }
+      ],
+      "assumptions": [
+        "aceleração constante",
+        "movimento em linha reta"
+      ],
+      "testCases": [
+        {
+          "inputs": {
+            "x0": 5,
+            "v0": 2,
+            "a": 3,
+            "t": 4
+          },
+          "expected": 37,
+          "tolerance": 1e-09
+        },
+        {
+          "inputs": {
+            "x0": 0,
+            "v0": 10,
+            "a": 2,
+            "t": 5
+          },
+          "expected": 75,
+          "tolerance": 1e-09
+        }
+      ]
+    },
+    {
+      "id": "eq-mruv-torricelli",
+      "latex": "v^{2} = v_0^{2} + 2\\,a\\,\\Delta x",
+      "lhs": "v^2",
+      "rhs": "v0^2 + 2*a*dx",
+      "variables": [
+        {
+          "symbol": "v",
+          "name": "velocidade final",
+          "unit": "m/s",
+          "dimension": {
+            "L": 1,
+            "T": -1
+          }
+        },
+        {
+          "symbol": "v0",
+          "name": "velocidade inicial",
+          "unit": "m/s",
+          "dimension": {
+            "L": 1,
+            "T": -1
+          }
+        },
+        {
+          "symbol": "a",
+          "name": "aceleração (constante)",
+          "unit": "m/s²",
+          "dimension": {
+            "L": 1,
+            "T": -2
+          }
+        },
+        {
+          "symbol": "dx",
+          "name": "deslocamento Δx",
+          "unit": "m",
+          "dimension": {
+            "L": 1
+          }
+        }
+      ],
+      "assumptions": [
+        "aceleração constante",
+        "movimento em linha reta",
+        "o caso de teste devolve v² (em m²/s²)"
+      ],
+      "testCases": [
+        {
+          "inputs": {
+            "v0": 2,
+            "a": 3,
+            "dx": 10
+          },
+          "expected": 64,
+          "tolerance": 1e-09
+        },
+        {
+          "inputs": {
+            "v0": 10,
+            "a": 2,
+            "dx": 75
+          },
+          "expected": 400,
+          "tolerance": 1e-09
+        }
+      ]
+    },
+    {
+      "id": "eq-mruv-velocidade-media",
+      "latex": "v_m = \\dfrac{v_0 + v}{2}",
+      "lhs": "vm",
+      "rhs": "(v0 + v)/2",
+      "variables": [
+        {
+          "symbol": "vm",
+          "name": "velocidade média no intervalo",
+          "unit": "m/s",
+          "dimension": {
+            "L": 1,
+            "T": -1
+          }
+        },
+        {
+          "symbol": "v0",
+          "name": "velocidade no início do intervalo",
+          "unit": "m/s",
+          "dimension": {
+            "L": 1,
+            "T": -1
+          }
+        },
+        {
+          "symbol": "v",
+          "name": "velocidade no fim do intervalo",
+          "unit": "m/s",
+          "dimension": {
+            "L": 1,
+            "T": -1
+          }
+        }
+      ],
+      "assumptions": [
+        "aceleração constante (fora do MRUV esta média simples não vale em geral)"
+      ],
+      "testCases": [
+        {
+          "inputs": {
+            "v0": 2,
+            "v": 14
+          },
+          "expected": 8,
+          "tolerance": 1e-09
+        },
+        {
+          "inputs": {
+            "v0": 10,
+            "v": 20
+          },
+          "expected": 15,
+          "tolerance": 1e-09
+        }
+      ]
+    }
+  ],
+  "practice": [
+    {
+      "type": "multiple_choice",
+      "id": "mruv-pr-reta-horizontal",
+      "conceptIds": [
+        "mruv"
+      ],
+      "level": "recognition",
+      "prompt": "Num gráfico v×t, o trecho é uma reta horizontal na altura de 8 m/s. O que o objeto está fazendo nesse trecho?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Andando a 8 m/s constantes (aceleração zero)",
+          "correct": true,
+          "feedback": "Isso: inclinação zero significa aceleração zero; a altura da reta é a velocidade, 8 m/s."
+        },
+        {
+          "id": "b",
+          "text": "Parado na posição 8 m",
+          "correct": false,
+          "feedback": "Essa seria a leitura de um gráfico de posição × tempo. No v×t, o eixo vertical é a velocidade: 8 m/s, não 8 m.",
+          "misconception": "ler o gráfico v×t como gráfico de posição"
+        },
+        {
+          "id": "c",
+          "text": "Acelerando a 8 m/s²",
+          "correct": false,
+          "feedback": "A aceleração é a inclinação da reta, não a altura. Reta horizontal tem inclinação zero.",
+          "misconception": "confundir velocidade e aceleração"
+        }
+      ]
+    },
+    {
+      "type": "numeric",
+      "id": "mruv-pr-onibus-velocidade",
+      "conceptIds": [
+        "mruv"
+      ],
+      "level": "guided",
+      "prompt": "Um ônibus anda a 5 m/s e acelera a 1,5 m/s² durante 6 s. Qual é a velocidade dele ao final? Use v = v₀ + a·t: substitua v₀ = 5, a = 1,5 e t = 6.",
+      "answer": 14,
+      "unit": "m/s",
+      "relativeTolerance": 0.02,
+      "solution": "v = v₀ + a·t = 5 + 1,5 · 6 = 5 + 9 = 14 m/s."
+    },
+    {
+      "type": "numeric",
+      "id": "mruv-pr-onibus-distancia",
+      "conceptIds": [
+        "mruv"
+      ],
+      "level": "guided",
+      "prompt": "O mesmo ônibus (de 5 m/s para 14 m/s em 6 s). Quantos metros ele percorre nesses 6 s? Dica: calcule primeiro a velocidade média.",
+      "answer": 57,
+      "unit": "m",
+      "relativeTolerance": 0.02,
+      "solution": "v_m = (v₀ + v)/2 = (5 + 14)/2 = 9,5 m/s. Δx = v_m · t = 9,5 · 6 = 57 m. Conferência: v₀·t + a·t²/2 = 5 · 6 + 1,5 · 36 / 2 = 30 + 27 = 57 m."
+    },
+    {
+      "type": "numeric",
+      "id": "mruv-pr-frenagem-20",
+      "conceptIds": [
+        "mruv"
+      ],
+      "level": "open",
+      "prompt": "Um carro a 20 m/s freia com desaceleração constante de 5 m/s² até parar. Qual é a distância de frenagem?",
+      "answer": 40,
+      "unit": "m",
+      "relativeTolerance": 0.02,
+      "solution": "O tempo não é dado: use v² = v₀² + 2aΔx com v = 0, v₀ = 20 m/s e a = −5 m/s² (freando). 0 = 400 − 10 · Δx, então Δx = 400/10 = 40 m. Conferência: o carro para em t = 20/5 = 4 s; v_m = 10 m/s; 10 · 4 = 40 m."
+    },
+    {
+      "type": "multiple_choice",
+      "id": "mruv-pr-dobro-frenagem",
+      "conceptIds": [
+        "mruv"
+      ],
+      "level": "transfer",
+      "prompt": "Um motorista dobra a velocidade em que costuma andar, e os freios fornecem a mesma desaceleração. A distância de frenagem fica:",
+      "options": [
+        {
+          "id": "a",
+          "text": "4 vezes maior",
+          "correct": true,
+          "feedback": "Isso: com v = 0, Δx = v₀²/(2|a|). A distância cresce com o quadrado da velocidade: (2v₀)² = 4v₀²."
+        },
+        {
+          "id": "b",
+          "text": "2 vezes maior",
+          "correct": false,
+          "feedback": "Parece intuitivo, mas o carro leva o dobro do tempo para parar e, nesse tempo, anda com o dobro da velocidade média: 2 × 2 = 4."
+        },
+        {
+          "id": "c",
+          "text": "Igual, porque os freios são os mesmos",
+          "correct": false,
+          "feedback": "Os freios definem a desaceleração, não a distância. Com mais velocidade para perder, o carro precisa de mais tempo e mais espaço."
+        }
+      ]
+    }
+  ],
+  "assessment": [
+    {
+      "type": "numeric",
+      "id": "mruv-av-inversao-sentido",
+      "conceptIds": [
+        "mruv"
+      ],
+      "level": "open",
+      "prompt": "Um carrinho passa por x₀ = 0 andando para a direita (sentido positivo) a 6 m/s, com aceleração constante de 2 m/s² para a esquerda. Qual é a posição dele em t = 5 s?",
+      "answer": 5,
+      "unit": "m",
+      "relativeTolerance": 0.02,
+      "solution": "x = x₀ + v₀·t + a·t²/2 com a = −2 m/s²: x = 0 + 6 · 5 − 2 · 25/2 = 30 − 25 = 5 m. O carrinho parou em t = 6/2 = 3 s, em x = 6 · 3 − 9 = 9 m, e voltou; em t = 5 s está em x = 5 m andando para a esquerda (v = 6 − 2 · 5 = −4 m/s). Conferência: v_m = (6 + (−4))/2 = 1 m/s; 1 · 5 = 5 m."
+    },
+    {
+      "type": "numeric",
+      "id": "mruv-av-aceleracao-dados",
+      "conceptIds": [
+        "mruv"
+      ],
+      "level": "open",
+      "prompt": "Um carro passa de 10 m/s para 30 m/s, com aceleração constante, ao longo de 200 m. Qual é a aceleração?",
+      "answer": 2,
+      "unit": "m/s²",
+      "relativeTolerance": 0.02,
+      "solution": "Sem tempo: v² = v₀² + 2aΔx → 900 = 100 + 2 · a · 200 → a = 800/400 = 2 m/s². Conferência: t = (30 − 10)/2 = 10 s; v_m = 20 m/s; 20 · 10 = 200 m."
+    },
+    {
+      "type": "numeric",
+      "id": "mruv-av-grafico-aceleracao",
+      "conceptIds": [
+        "mruv"
+      ],
+      "level": "guided",
+      "prompt": "No gráfico v×t de uma bicicleta freando, a velocidade cai em linha reta de 18 m/s (t = 0) para 6 m/s (t = 4 s). Qual é a aceleração, com sinal?",
+      "answer": -3,
+      "unit": "m/s²",
+      "relativeTolerance": 0.02,
+      "solution": "A aceleração é a inclinação: a = Δv/Δt = (6 − 18)/4 = −12/4 = −3 m/s². O sinal negativo indica que a velocidade está diminuindo (aceleração oposta ao movimento). Conferência: v = 18 − 3 · 4 = 6 m/s."
+    },
+    {
+      "type": "numeric",
+      "id": "mruv-av-ultrapassagem",
+      "conceptIds": [
+        "mruv"
+      ],
+      "level": "transfer",
+      "prompt": "No instante t = 0, um carro A parte do repouso com aceleração constante de 2 m/s² ao lado de um carro B que passa a 10 m/s constantes, no mesmo sentido. Depois de quanto tempo A alcança B?",
+      "answer": 10,
+      "unit": "s",
+      "relativeTolerance": 0.02,
+      "solution": "Mesma posição: x_A = a·t²/2 = t² e x_B = 10·t. t² = 10t → t = 0 (largada) ou t = 10 s. Conferência: x_A = 2 · 100/2 = 100 m; x_B = 10 · 10 = 100 m."
+    },
+    {
+      "type": "numeric",
+      "id": "mruv-av-pista-aviao",
+      "conceptIds": [
+        "mruv"
+      ],
+      "level": "open",
+      "prompt": "Um avião parte do repouso e precisa atingir 60 m/s para decolar. Com aceleração constante de 3 m/s², qual é o comprimento mínimo da pista?",
+      "answer": 600,
+      "unit": "m",
+      "relativeTolerance": 0.02,
+      "solution": "Sem tempo no enunciado: v² = v₀² + 2aΔx → 60² = 0 + 2 · 3 · Δx → 3600 = 6 · Δx → Δx = 600 m. Conferência: t = 60/3 = 20 s; v_m = 30 m/s; 30 · 20 = 600 m."
+    },
+    {
+      "type": "numeric",
+      "id": "mruv-av-grafico-trapezio",
+      "conceptIds": [
+        "mruv"
+      ],
+      "level": "transfer",
+      "prompt": "No gráfico v×t de um corredor, a velocidade sobe em linha reta de 4 m/s (em t = 0) até 10 m/s (em t = 6 s). Qual foi o deslocamento nesse intervalo?",
+      "answer": 42,
+      "unit": "m",
+      "relativeTolerance": 0.02,
+      "solution": "O deslocamento é a área sob a reta, um trapézio: (4 + 10)/2 · 6 = 7 · 6 = 42 m. (A inclinação, (10 − 4)/6 = 1 m/s², é a aceleração.) Conferência: 4 · 6 + 1 · 36/2 = 24 + 18 = 42 m."
+    },
+    {
+      "type": "multiple_choice",
+      "id": "mruv-av-sentidos-frenagem",
+      "conceptIds": [
+        "mruv"
+      ],
+      "level": "transfer",
+      "prompt": "Um carro anda para frente e está freando. Como são os sentidos da velocidade e da aceleração dele?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Velocidade para frente, aceleração para trás",
+          "correct": true,
+          "feedback": "Isso: a velocidade aponta para onde o carro vai; a aceleração aponta no sentido em que a velocidade está mudando. Como ela diminui, a aceleração é oposta ao movimento."
+        },
+        {
+          "id": "b",
+          "text": "As duas para frente, porque o carro anda para frente",
+          "correct": false,
+          "feedback": "A aceleração não precisa apontar para onde o objeto vai. Se apontasse para frente, a velocidade aumentaria, e o carro não estaria freando.",
+          "misconception": "achar que a aceleração tem sempre o sentido do movimento"
+        },
+        {
+          "id": "c",
+          "text": "Velocidade para frente, aceleração zero, porque a velocidade está diminuindo",
+          "correct": false,
+          "feedback": "Velocidade diminuindo também é velocidade mudando, e qualquer mudança de velocidade é aceleração. Aceleração zero só quando a velocidade fica constante.",
+          "misconception": "achar que só existe aceleração quando a velocidade aumenta"
+        }
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "id": "card-mruv-velocidade",
+      "conceptIds": [
+        "mruv"
+      ],
+      "front": "Velocidade no MRUV depois de um tempo t",
+      "back": "v = v₀ + a·t",
+      "context": "Um ônibus a 5 m/s que acelera a 1,5 m/s² chega a 14 m/s em 6 s."
+    },
+    {
+      "id": "card-mruv-torricelli",
+      "conceptIds": [
+        "mruv"
+      ],
+      "front": "Equação do MRUV que não usa o tempo",
+      "back": "v² = v₀² + 2aΔx",
+      "context": "Um carro a 20 m/s que freia a 5 m/s² para em 40 m."
+    },
+    {
+      "id": "card-mruv-grafico-vt",
+      "conceptIds": [
+        "mruv"
+      ],
+      "front": "No gráfico v×t, o que dão a inclinação e a área sob a reta?",
+      "back": "Inclinação = aceleração; área = deslocamento",
+      "context": "Velocidade subindo de 0 a 12 m/s em 4 s: a = 3 m/s² e Δx = 24 m."
+    }
+  ],
+  "sourceRefs": [
+    {
+      "sourceId": "openstax-university-physics-1",
+      "locator": "Seção 3.4 Motion with Constant Acceleration",
+      "summary": "Equações do movimento com aceleração constante (velocidade e posição em função do tempo, velocidade média como média simples, relação entre velocidades e deslocamento sem o tempo) e interpretação gráfica."
+    },
+    {
+      "sourceId": "openstax-university-physics-1",
+      "locator": "Seção 3.6 Finding Velocity and Displacement from Acceleration",
+      "summary": "Base para a leitura do gráfico v×t na seção grafico-v-t: deslocamento como área sob a curva de velocidade, com sinal."
+    },
+    {
+      "sourceId": "openstax-university-physics-1",
+      "locator": "Seção 3.3 Average and Instantaneous Acceleration",
+      "summary": "Aceleração como taxa de variação da velocidade, lida como inclinação do gráfico v×t (seção grafico-v-t)."
+    }
+  ]
+}

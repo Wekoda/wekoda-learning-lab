@@ -1,15 +1,15 @@
 {
   "id": "openstax-university-physics-1",
-  "url": "https://openstax.org/books/university-physics-volume-1/pages/4-3-projectile-motion",
-  "title": "University Physics Volume 1 — 4.3 Projectile Motion",
-  "author": "Ling, Sanny e Moebs (OpenStax)",
+  "url": "https://openstax.org/books/university-physics-volume-1/pages/preface",
+  "title": "University Physics Volume 1 (OpenStax)",
+  "author": "Ling, Sanny e Moebs (OpenStax, Rice University)",
   "platform": "book",
   "language": "en",
   "discipline": "physics",
   "level": "universitário introdutório",
-  "license": "CC BY 4.0 (a conferir na página do livro)",
+  "license": "CC BY-NC-SA 4.0; o prefácio proíbe uso do texto para treinar ou alimentar IA generativa sem permissão escrita",
   "usageMode": "link-only",
   "reliability": "institutional",
-  "rightsCheckedAt": null,
-  "validation": "draft"
+  "rightsCheckedAt": "2026-12-01",
+  "validation": "validated"
 }

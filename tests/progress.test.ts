@@ -29,7 +29,7 @@ describe("conteúdo publicado", () => {
   });
   it("passa nos schemas, equações e referências cruzadas", () => {
     expect(errors).toEqual([]);
-    expect(catalog.lessons.map((l) => l.id).sort()).toEqual(["lancamento-obliquo", "sich-vorstellen"]);
+    expect(catalog.lessons.map((l) => l.id).sort()).toEqual(["lancamento-obliquo", "movimento-uniformemente-variado", "numeros-e-plural", "perguntas-w", "queda-livre", "sich-vorstellen"]);
   });
 });
 

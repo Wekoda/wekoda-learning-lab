@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { grade, parseNumber, stableShuffle, toPublic } from "../src/learning/grade";
 import { computeMastery, type ConceptEvidence } from "../src/learning/mastery";
 import { newCardRow, review, preview } from "../src/learning/scheduler";
-import { buildLexicon, presentForms } from "../src/german/forms";
+import { buildLexicon, presentForms, presentLine } from "../src/german/forms";
 import type { Exercise } from "../src/content/schemas";
 
 const mc: Exercise = {
@@ -20,6 +20,7 @@ describe("correção", () => {
     expect(parseNumber("19,86")).toBe(19.86);
     expect(parseNumber("1.234,5")).toBe(1234.5);
     expect(parseNumber("2e3")).toBe(2000);
+    expect(parseNumber("\u22123,05")).toBe(-3.05);
     expect(parseNumber("abc")).toBeNull();
     expect(parseNumber("")).toBeNull();
   });
@@ -94,6 +95,16 @@ describe("domínio por conceito", () => {
     const reviews = [{ rating: 3, elapsedDays: 1, at: at(2) }, { rating: 3, elapsedDays: 22, at: at(24) }];
     expect(computeMastery({ ...base, attempts, reviews }).state).toBe("retained");
     expect(computeMastery({ ...base, attempts, reviews: [...reviews, { rating: 1, elapsedDays: 30, at: at(30) }] }).state).toBe("practicing");
+  });
+});
+
+describe("léxico do leitor", () => {
+  it("plural abre o verbete e o painel mostra as formas irregulares", () => {
+    const lex = buildLexicon([{ lemma: "Apfel", pos: "noun", gender: "der", plural: "Äpfel", translation: "maçã", example: "Der Apfel ist rot." } as never]);
+    expect(lex.get("äpfel")?.lemma).toBe("Apfel");
+    expect(presentLine("haben")).toBe("ich habe · du hast · er hat · wir haben");
+    expect(presentLine("möchten")).toBe("ich möchte · du möchtest · er möchte · wir möchten");
+    expect(presentLine("wohnen")).toBe("ich wohne · du wohnst · er wohnt · wir wohnen");
   });
 });
 
