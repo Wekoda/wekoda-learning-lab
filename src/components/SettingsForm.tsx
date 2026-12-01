@@ -1,6 +1,7 @@
 "use client";
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import { updateSettings } from "../app/actions";
+import { keyPerSubmission } from "../lib/idempotency";
 import type { Settings } from "../db/progress";
 
 const FIELD_ERR: Record<string, string> = {
@@ -14,17 +15,23 @@ export function SettingsForm({ initial }: { initial: Settings }) {
   const [s, setS] = useState(initial);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [pending, setPending] = useState(false);
+  const keys = useRef(keyPerSubmission()).current;
+  const inFlight = useRef(false);
   const num = (k: keyof Settings) => (e: React.ChangeEvent<HTMLInputElement>) => setS({ ...s, [k]: Number(e.target.value) });
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
+    if (inFlight.current) return;
+    inFlight.current = true;
     setPending(true);
     try {
-      const r = await updateSettings(s);
+      const r = await updateSettings(s, keys.key(JSON.stringify(s)));
+      keys.done();
       setMsg(r.ok ? { ok: true, text: "Ajustes salvos." } : { ok: false, text: r.errors.map((k) => FIELD_ERR[k] ?? k).join(" ") });
     } catch {
       setMsg({ ok: false, text: "Não deu para salvar. Confira se o app ainda está rodando e tente de novo." });
     } finally {
+      inFlight.current = false;
       setPending(false);
     }
   }

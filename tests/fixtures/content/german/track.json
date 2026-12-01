@@ -1,0 +1,9 @@
+{
+  "id": "trilha-teste-alemao",
+  "discipline": "german",
+  "title": "Trilha de teste (alemão)",
+  "concepts": [
+    { "id": "saudacao-teste", "discipline": "german", "name": "Saudação de teste", "description": "Fixture de teste.", "prerequisites": [] },
+    { "id": "genero-artigo-definido", "discipline": "german", "name": "Gênero e artigo definido", "description": "Fixture de teste.", "prerequisites": [] }
+  ]
+}

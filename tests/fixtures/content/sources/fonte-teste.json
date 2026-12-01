@@ -1,0 +1,13 @@
+{
+  "id": "fonte-teste",
+  "url": "https://example.org/fixture",
+  "title": "Fonte de teste (fixture, não é fonte real)",
+  "platform": "other",
+  "language": "pt",
+  "discipline": "general",
+  "license": "fixture de teste",
+  "usageMode": "link-only",
+  "reliability": "unknown",
+  "rightsCheckedAt": "2000-01-01",
+  "validation": "validated"
+}

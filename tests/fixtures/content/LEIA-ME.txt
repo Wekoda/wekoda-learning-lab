@@ -1,0 +1,2 @@
+Conteúdo de TESTE (fixture), escrito para os testes Vitest e para `npm run verify:persistence`.
+Não é conteúdo pedagógico, não foi revisado e nunca vai para content/. Estados e datas de direitos são artificiais.

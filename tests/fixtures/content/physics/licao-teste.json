@@ -1,0 +1,61 @@
+{
+  "id": "licao-teste",
+  "discipline": "physics",
+  "trackId": "trilha-teste-fisica",
+  "moduleId": "modulo-teste",
+  "order": 1,
+  "title": "Lição de teste (física)",
+  "version": 1,
+  "status": "published",
+  "level": "intro",
+  "estimatedMinutes": 10,
+  "whyItMatters": "Fixture de teste.",
+  "objectives": ["Calcular uma distância"],
+  "sections": [
+    {
+      "id": "secao-teste",
+      "title": "Seção de teste",
+      "newConceptId": "conceito-teste",
+      "body": "Fixture de teste.",
+      "quickCheck": [
+        { "type": "multiple_choice", "id": "t-qc", "conceptIds": ["conceito-teste"], "level": "recognition", "prompt": "Quanto é 1 + 1?",
+          "options": [
+            { "id": "a", "text": "2", "correct": true, "feedback": "Certo." },
+            { "id": "b", "text": "3", "correct": false, "feedback": "Não." }
+          ] }
+      ]
+    },
+    {
+      "id": "secao-sem-transfer",
+      "title": "Seção sem transferência",
+      "newConceptId": "conceito-sem-transfer",
+      "body": "Fixture de teste.",
+      "quickCheck": [
+        { "type": "numeric", "id": "t-qc-dobro", "conceptIds": ["conceito-sem-transfer"], "level": "recognition", "prompt": "Dobro de 3?", "answer": 6, "unit": "m", "relativeTolerance": 0.01, "solution": "2 × 3 = 6." }
+      ]
+    }
+  ],
+  "practice": [
+    { "type": "numeric", "id": "t-pr-guiado", "conceptIds": ["conceito-teste"], "level": "guided", "prompt": "Distância a 2 m/s por 3 s?", "answer": 6, "unit": "m", "relativeTolerance": 0.01, "solution": "d = v·t = 6 m." },
+    { "type": "multiple_choice", "id": "t-pr-transfer", "conceptIds": ["conceito-teste"], "level": "transfer", "prompt": "Contexto novo: qual lei usar?",
+      "options": [
+        { "id": "a", "text": "A mesma", "correct": true, "feedback": "Certo." },
+        { "id": "b", "text": "Outra", "correct": false, "feedback": "Não." }
+      ] }
+  ],
+  "assessment": [
+    { "type": "numeric", "id": "t-av-aberto", "conceptIds": ["conceito-teste"], "level": "open", "prompt": "Distância a 4 m/s por 5 s?", "answer": 20, "unit": "m", "relativeTolerance": 0.01, "solution": "d = 4 · 5 = 20 m." },
+    { "type": "multiple_choice", "id": "t-av-transfer", "conceptIds": ["conceito-teste"], "level": "transfer", "prompt": "Situação nova: o que acontece?",
+      "options": [
+        { "id": "a", "text": "Resposta certa", "correct": true, "feedback": "Certo." },
+        { "id": "b", "text": "Resposta errada", "correct": false, "feedback": "Não." }
+      ] },
+    { "type": "numeric", "id": "t-av-sem-transfer", "conceptIds": ["conceito-sem-transfer"], "level": "open", "prompt": "Triplo de 3?", "answer": 9, "unit": "m", "relativeTolerance": 0.01, "solution": "3 × 3 = 9." }
+  ],
+  "cards": [
+    { "id": "t-card-1", "conceptIds": ["conceito-teste"], "front": "d = ?", "back": "v·t", "context": "Fixture de teste." },
+    { "id": "t-card-2", "conceptIds": ["conceito-teste"], "front": "unidade de d?", "back": "m", "context": "Fixture de teste." },
+    { "id": "t-card-3", "conceptIds": ["conceito-sem-transfer"], "front": "dobro?", "back": "×2", "context": "Fixture de teste." }
+  ],
+  "sourceRefs": [{ "sourceId": "fonte-teste", "locator": "fixture", "summary": "Fixture de teste." }]
+}

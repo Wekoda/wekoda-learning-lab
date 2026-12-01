@@ -2,11 +2,14 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { rateCard } from "../app/actions";
+import { keyPerSubmission } from "../lib/idempotency";
 import { SpeakButton } from "./SpeakButton";
 
 export type QueueCard = {
   cardId: string; front: string; back: string; context: string; lang: string | null;
   discipline: "physics" | "german"; kind?: "lesson" | "word"; preview?: Record<1 | 2 | 3 | 4, string>;
+  /** Versão do cartão que esta tela mostrou: o servidor só grava a nota se o cartão ainda estiver nela. */
+  version: { reps: number; lastReview: string | null };
 };
 const GRADES = [[1, "De novo"], [2, "Difícil"], [3, "Bom"], [4, "Fácil"]] as const;
 
@@ -26,6 +29,8 @@ export function ReviewSession({ initial, capped = false }: { initial: QueueCard[
   const gradeBox = useRef<HTMLDivElement>(null);
   const doneRef = useRef<HTMLParagraphElement>(null);
   const busy = useRef(false); // uma nota por vez: tecla repetida não grava duas vezes nem pula cartão
+  const [pending, setPending] = useState(false);
+  const keys = useRef(keyPerSubmission()).current;
   const [said, setSaid] = useState("");
   const card = queue[0];
   const total = done + queue.length;
@@ -40,19 +45,30 @@ export function ReviewSession({ initial, capped = false }: { initial: QueueCard[
   const gradeIt = useCallback(async (g: 1 | 2 | 3 | 4) => {
     if (!card || !shown || busy.current) return;
     busy.current = true;
+    setPending(true);
     setErr(null);
+    let r: Awaited<ReturnType<typeof rateCard>>;
     try {
-      await rateCard(card.cardId, g, Date.now() - t0.current);
+      // mesma nota reenviada para a mesma versão do cartão reaproveita a chave
+      r = await rateCard(card.cardId, g, Date.now() - t0.current, card.version, keys.key(JSON.stringify([card.cardId, card.version, g])));
+      keys.done();
     } catch {
       setErr("Não deu para salvar a nota. Tente de novo.");
       busy.current = false;
+      setPending(false);
       return;
     }
     t0.current = Date.now();
     setShown(false);
-    if (g === 1) {
+    setPending(false);
+    if (!r.ok) {
+      // o cartão já tinha sido avaliado (outra aba ou envio repetido): nada foi gravado agora; segue para o próximo
+      setErr("Este cartão já tinha sido avaliado. Nada foi gravado de novo.");
+      setQueue((q) => q.slice(1));
+    } else if (g === 1) {
+      const version = r.version;
       setMissed((m) => (m.includes(card.cardId) ? m : [...m, card.cardId]));
-      setQueue((q) => [...q.slice(1), { ...q[0], preview: undefined }]);
+      setQueue((q) => [...q.slice(1), { ...q[0], preview: undefined, version }]);
     } else {
       setDone((d) => d + 1);
       if (!missed.includes(card.cardId)) setFirstTry((f) => f + 1);
@@ -115,9 +131,9 @@ export function ReviewSession({ initial, capped = false }: { initial: QueueCard[
       </div>
       {card && !shown && <button ref={revealBtn} className="btn btn-quiet" type="button" onClick={reveal}>Mostrar resposta <kbd>Espaço</kbd></button>}
       {card && shown && (
-        <div className="grades" role="group" aria-label="Como foi lembrar?" ref={gradeBox}>
+        <div className="grades" role="group" aria-label="Como foi lembrar?" ref={gradeBox} aria-busy={pending || undefined}>
           {GRADES.map(([g, l]) => (
-            <button type="button" key={g} onClick={() => gradeIt(g)} aria-keyshortcuts={String(g)}
+            <button type="button" key={g} onClick={() => gradeIt(g)} aria-keyshortcuts={String(g)} aria-disabled={pending || undefined}
               aria-label={`${l}${card.preview ? `, volta em ${card.preview[g]}` : ""}`}>
               {l}<small><kbd aria-hidden="true">{g}</kbd>{card.preview ? ` ${card.preview[g]}` : ""}</small>
             </button>

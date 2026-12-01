@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { submitAttempt, type AttemptResult } from "../app/actions";
 import type { PublicExercise } from "../learning/grade";
+import { keyPerSubmission } from "../lib/idempotency";
 
 const CONF = ["Chutei", "Pouco", "Bastante", "Certeza"] as const;
 const STATE_TXT: Record<string, string> = { unseen: "não visto", exposed: "exposto", practicing: "em prática", mastered: "dominado", retained: "retido" };
@@ -37,6 +38,9 @@ export function ExerciseCard({
   const [pending, setPending] = useState(false);
   const [lock, setLock] = useState<string | undefined>(lockedUntil);
   const started = useRef<number>(Date.now());
+  // uma chave por envio: duplo clique ou reenvio da mesma resposta não grava duas vezes
+  const keys = useRef(keyPerSubmission()).current;
+  const inFlight = useRef(false); // trava síncrona: o segundo clique chega antes de o botão desabilitar
   const id = `ex-${ex.id}`;
   const resultRef = useRef<HTMLDivElement>(null);
   // o botão "Conferir" some com o resultado: o foco vai para o feedback, não para o topo da página
@@ -44,23 +48,27 @@ export function ExerciseCard({
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
-    if (result) return;
+    if (result || inFlight.current) return;
     const filled = ex.type === "multiple_choice" ? !!choice : ex.type === "numeric" ? value.trim() !== "" : ex.blanks.every((b) => (blanks[b] ?? "").trim());
     if (!filled) return setMsg(ex.type === "multiple_choice" ? "Escolha uma alternativa." : "Preencha a resposta.");
     // P10: a confiança vem antes do feedback.
     if (!conf) return setMsg("Antes de conferir, diga quão confiante você está.");
     setMsg(null);
+    inFlight.current = true;
     setPending(true);
     try {
+      const answer = ex.type === "multiple_choice" ? { choice } : ex.type === "numeric" ? { value } : { blanks };
+      const key = keys.key(JSON.stringify([ex.id, answer, conf]));
       const r = await submitAttempt({
-        lessonId, exerciseId: ex.id, interleaved, confidence: conf, durationMs: Date.now() - started.current,
-        answer: ex.type === "multiple_choice" ? { choice } : ex.type === "numeric" ? { value } : { blanks },
+        key, lessonId, exerciseId: ex.id, interleaved, confidence: conf, durationMs: Date.now() - started.current, answer,
       });
+      keys.done();
       if (r.ok) setResult(r.result);
       else setLock(r.lockedUntil);
     } catch {
       setMsg("Não deu para salvar a resposta. Confira se o app ainda está rodando e tente de novo.");
     } finally {
+      inFlight.current = false;
       setPending(false);
     }
   }
@@ -75,7 +83,7 @@ export function ExerciseCard({
   const canRetry = context !== "assessment";
   const lockText = lock && `Você já respondeu este item. Ele pode ser refeito a partir de ${new Date(lock).toLocaleString("pt-BR", { weekday: "long", hour: "2-digit", minute: "2-digit" })}.`;
   return (
-    <form id={id} className="check exercise" onSubmit={onSubmit} noValidate aria-labelledby={`${id}-q`}>
+    <form id={id} className="check exercise" onSubmit={onSubmit} noValidate aria-labelledby={`${id}-q`} aria-busy={pending || undefined}>
       {title && <p className="ex-kind">{title}</p>}
       {ex.type === "multiple_choice" && (
         <fieldset disabled={locked}>

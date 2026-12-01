@@ -1,0 +1,9 @@
+{
+  "id": "trilha-teste-fisica",
+  "discipline": "physics",
+  "title": "Trilha de teste (física)",
+  "concepts": [
+    { "id": "conceito-teste", "discipline": "physics", "name": "Conceito de teste", "description": "Fixture de teste.", "prerequisites": [] },
+    { "id": "conceito-sem-transfer", "discipline": "physics", "name": "Conceito sem transferência", "description": "Fixture de teste: a avaliação não tem item transfer.", "prerequisites": [] }
+  ]
+}
