@@ -1,0 +1,1079 @@
+{
+  "id": "numeros-e-plural",
+  "discipline": "german",
+  "trackId": "alemao-a1",
+  "moduleId": "primeiros-passos",
+  "order": 3,
+  "title": "Auf dem Markt: números e plural",
+  "version": 1,
+  "status": "draft",
+  "level": "A1",
+  "estimatedMinutes": 35,
+  "whyItMatters": "Na feira ou no mercado você precisa de números, e quase toda compra pede o plural (zwei Tomaten, zehn Eier). As duas coisas juntas já bastam para uma compra simples.",
+  "objectives": [
+    "Entender e dizer números de 0 a 100, preços e quantidades (CEFR A1: lidar com números, quantidades, preço e hora).",
+    "Formar 21–99 com a unidade antes da dezena (einundzwanzig) e escrever dreißig, sechzehn e siebzehn corretamente.",
+    "Reconhecer os padrões de plural (-e, -en/-n, -er, -s, sem mudança) e usar die como artigo de todo plural no nominativo."
+  ],
+  "prerequisiteConceptIds": [
+    "alfabeto-sons",
+    "genero-artigo-definido"
+  ],
+  "activation": [
+    {
+      "type": "multiple_choice",
+      "id": "at-np-der-apfel",
+      "conceptIds": [
+        "genero-artigo-definido"
+      ],
+      "level": "recognition",
+      "prompt": "Qual é o artigo de „Apfel“?",
+      "options": [
+        {
+          "id": "der",
+          "text": "der Apfel",
+          "correct": true,
+          "feedback": "Isso: der Apfel (a maçã). Hoje você vai ver também o plural dele."
+        },
+        {
+          "id": "die",
+          "text": "die Apfel",
+          "correct": false,
+          "feedback": "Não: é der Apfel, masculino, embora maçã seja feminino em português."
+        },
+        {
+          "id": "das",
+          "text": "das Apfel",
+          "correct": false,
+          "feedback": "Não: é der Apfel. Vale guardar a palavra junto com o artigo."
+        }
+      ]
+    },
+    {
+      "type": "multiple_choice",
+      "id": "at-np-previsao-31",
+      "conceptIds": [
+        "numeros-0-100"
+      ],
+      "level": "recognition",
+      "prompt": "Antes de ler, arrisque: como você acha que se diz 31 em alemão?",
+      "options": [
+        {
+          "id": "a",
+          "text": "einunddreißig",
+          "correct": true,
+          "feedback": "Isso: em alemão a unidade vem antes da dezena (um e trinta). Você vai ver a regra na lição."
+        },
+        {
+          "id": "b",
+          "text": "dreißigeins",
+          "correct": false,
+          "feedback": "Não: o alemão não cola a unidade depois da dezena. A unidade vem antes, ligada por und: einunddreißig.",
+          "misconception": "ordem do português"
+        },
+        {
+          "id": "c",
+          "text": "dreißigundein",
+          "correct": false,
+          "feedback": "Quase: há und, mas a ordem é a inversa. Primeiro a unidade: einunddreißig."
+        }
+      ]
+    },
+    {
+      "type": "multiple_choice",
+      "id": "at-np-ss",
+      "conceptIds": [
+        "alfabeto-sons"
+      ],
+      "level": "recognition",
+      "prompt": "Sem a tecla ß, como se escreve „dreißig“ (30)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "dreissig",
+          "correct": true,
+          "feedback": "Isso: ß pode ser substituído por ss quando não há ß no teclado."
+        },
+        {
+          "id": "b",
+          "text": "dreisig",
+          "correct": false,
+          "feedback": "Não: ß equivale a ss, não a um s só."
+        },
+        {
+          "id": "c",
+          "text": "dreibig",
+          "correct": false,
+          "feedback": "Não: ß não é um b, apesar da aparência. Equivale a ss: dreissig."
+        }
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "numeros",
+      "title": "Zahlen: de null a hundert",
+      "newConceptId": "numeros-0-100",
+      "body": "Leia a compra na feira e toque nas palavras que não conhece.\n\n> – Guten Tag! Was kosten die Tomaten?\n> – Ein Kilo kostet drei Euro fünfzig.\n> – Ich möchte zwei Kilo, bitte. Und was kosten die Eier?\n> – Zehn Eier kosten vier Euro.\n> – Gut, zehn Eier. Haben Sie auch Zitronen?\n> – Ja. Vier Zitronen kosten zwei Euro.\n> – Dann vier Zitronen, bitte. Wie viel kostet das?\n> – Das macht dreizehn Euro.\n> – Hier sind fünfzig Euro.\n> – Danke. Und siebenunddreißig Euro zurück. Tschüss!\n\n**0 a 12** são palavras próprias: null, eins, zwei, drei, vier, fünf, sechs, sieben, acht, neun, zehn, elf, zwölf.\n\n**13 a 19**: unidade + zehn: dreizehn, vierzehn, fünfzehn, achtzehn, neunzehn. Atenção a duas formas curtas: **sechzehn** (16) perde o -s de sechs e **siebzehn** (17) perde o -en de sieben.\n\n**Dezenas**: unidade + -zig: vierzig (40), fünfzig (50), sechzig (60, sem s), siebzig (70, sem -en), achtzig (80), neunzig (90). Duas formas são especiais: **zwanzig** (20), em que zwei vira zwan-, e **dreißig** (30), com -ßig em vez de -zig. 100 = hundert (ou einhundert).\n\n**21 a 99**: a unidade vem **antes** da dezena, ligada por und, tudo numa palavra só: einundzwanzig = „um e vinte“ = 21; siebenunddreißig = 37. Antes de und, eins vira ein: einundzwanzig.\n\nPreços: drei Euro fünfzig = 3,50 €.",
+      "equationIds": [],
+      "quickCheck": [
+        {
+          "type": "multiple_choice",
+          "id": "qc-np-37",
+          "conceptIds": [
+            "numeros-0-100"
+          ],
+          "level": "recognition",
+          "prompt": "No diálogo, a feirante devolve „siebenunddreißig Euro“. Quanto é?",
+          "options": [
+            {
+              "id": "37",
+              "text": "37 €",
+              "correct": true,
+              "feedback": "Isso: sieben (7) und dreißig (30) = 37. A unidade vem primeiro. E a conta fecha: 50 − 13 = 37."
+            },
+            {
+              "id": "73",
+              "text": "73 €",
+              "correct": false,
+              "feedback": "Não: em alemão a unidade vem antes da dezena. sieben-und-dreißig = 7 + 30 = 37.",
+              "misconception": "ler na ordem do português (dezena primeiro)"
+            },
+            {
+              "id": "17",
+              "text": "17 €",
+              "correct": false,
+              "feedback": "Não: 17 é siebzehn. Aqui há und + dreißig (30): 7 + 30 = 37."
+            }
+          ]
+        },
+        {
+          "type": "cloze",
+          "id": "qc-np-dreizehn",
+          "conceptIds": [
+            "numeros-0-100"
+          ],
+          "level": "guided",
+          "text": "Das macht {{1}} Euro. (13)",
+          "answers": {
+            "1": [
+              "dreizehn"
+            ]
+          },
+          "explanation": "De 13 a 19: unidade + zehn. drei + zehn = dreizehn."
+        }
+      ]
+    },
+    {
+      "id": "plural",
+      "title": "Ein Ei, zehn Eier: o plural",
+      "newConceptId": "plural",
+      "body": "> Ein Tag, sieben Tage. Ein Markt, zwei Märkte.\n> Eine Tomate, drei Tomaten. Eine Zitrone, vier Zitronen.\n> Ein Glas, sechs Gläser. Ein Ei, zehn Eier.\n> Ein Auto, zwei Autos. Ein Brötchen, acht Brötchen.\n> Ein Apfel, neun Äpfel. Die Äpfel sind rot.\n\nNo nominativo, todo plural leva o artigo **die**, nos três gêneros: der Tag → die Tage, die Tomate → die Tomaten, das Ei → die Eier. O artigo indefinido ein/eine não tem plural: ein Ei, zehn Eier.\n\nO plural tem vários padrões. Há tendências úteis, mas guarde cada substantivo com artigo **e** plural:\n\n- **-e**, às vezes com trema: der Tag → Tage, der Markt → Märkte\n- **-n / -en**: femininos terminados em -e ganham -n (die Tomate → Tomaten, die Zitrone → Zitronen); muitos outros femininos ganham -en (die Uhr → Uhren)\n- **-er**, com trema quando a vogal é a, o ou u: das Glas → Gläser, das Buch → Bücher, das Ei → Eier\n- **-s**: muitas palavras estrangeiras e terminadas em vogal que não seja -e: das Auto → Autos, das Foto → Fotos\n- **sem mudança** (às vezes só com trema): masculinos e neutros terminados em -er, -el ou -chen: das Brötchen → Brötchen, das Fenster → Fenster, der Apfel → Äpfel\n\nDepois de um número, unidades de medida e moeda masculinas ou neutras (Kilo, Liter, Euro, Glas) ficam sem plural, na forma igual à do singular: zwei Kilo, vier Euro, zwei Glas Wasser. O verbo vai para o plural mesmo assim: Zwei Kilo kosten sieben Euro. Unidades femininas vão ao plural: zwei Flaschen.",
+      "equationIds": [],
+      "quickCheck": [
+        {
+          "type": "multiple_choice",
+          "id": "qc-np-die-eier",
+          "conceptIds": [
+            "plural"
+          ],
+          "level": "recognition",
+          "prompt": "das Ei → Eier. Qual é o artigo definido de „Eier“ no nominativo?",
+          "options": [
+            {
+              "id": "der",
+              "text": "der Eier",
+              "correct": false,
+              "feedback": "Não: no nominativo, todo plural leva die, qualquer que seja o gênero no singular."
+            },
+            {
+              "id": "die",
+              "text": "die Eier",
+              "correct": true,
+              "feedback": "Isso: no nominativo, todo plural leva die, mesmo quando o singular é das Ei."
+            },
+            {
+              "id": "das",
+              "text": "das Eier",
+              "correct": false,
+              "feedback": "Não: das é do singular (das Ei). No nominativo, todo plural leva die.",
+              "misconception": "manter o artigo do singular no plural"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "practice": [
+    {
+      "type": "cloze",
+      "id": "pr-np-dreissig",
+      "conceptIds": [
+        "numeros-0-100"
+      ],
+      "level": "guided",
+      "text": "30 = {{1}}",
+      "answers": {
+        "1": [
+          "dreißig",
+          "dreissig"
+        ]
+      },
+      "explanation": "30 é a exceção das dezenas: dreißig, com ß (ou ss quando não há ß no teclado), e não „dreizig“."
+    },
+    {
+      "type": "multiple_choice",
+      "id": "pr-np-einundzwanzig",
+      "conceptIds": [
+        "numeros-0-100"
+      ],
+      "level": "recognition",
+      "prompt": "Como se escreve 21?",
+      "options": [
+        {
+          "id": "a",
+          "text": "einundzwanzig",
+          "correct": true,
+          "feedback": "Isso: unidade (ein) + und + dezena (zwanzig), numa palavra só."
+        },
+        {
+          "id": "b",
+          "text": "zwanzigundein",
+          "correct": false,
+          "feedback": "Não: em alemão a unidade vem antes da dezena: einundzwanzig.",
+          "misconception": "ordem do português (vinte e um)"
+        },
+        {
+          "id": "c",
+          "text": "einsundzwanzig",
+          "correct": false,
+          "feedback": "Quase: antes de und, eins perde o -s: einundzwanzig."
+        }
+      ]
+    },
+    {
+      "type": "cloze",
+      "id": "pr-np-siebzehn",
+      "conceptIds": [
+        "numeros-0-100"
+      ],
+      "level": "guided",
+      "text": "17 = {{1}}",
+      "answers": {
+        "1": [
+          "siebzehn"
+        ]
+      },
+      "explanation": "sieben perde o -en: siebzehn (e não „siebenzehn“)."
+    },
+    {
+      "type": "cloze",
+      "id": "pr-np-alter",
+      "conceptIds": [
+        "numeros-0-100"
+      ],
+      "level": "open",
+      "text": "Ich bin {{1}} Jahre alt. (36)",
+      "answers": {
+        "1": [
+          "sechsunddreißig",
+          "sechsunddreissig"
+        ]
+      },
+      "explanation": "Unidade + und + dezena: sechs + und + dreißig = sechsunddreißig (aqui sechs mantém o s)."
+    },
+    {
+      "type": "cloze",
+      "id": "pr-np-tomaten",
+      "conceptIds": [
+        "plural"
+      ],
+      "level": "guided",
+      "text": "die Tomate → drei {{1}}",
+      "answers": {
+        "1": [
+          "Tomaten"
+        ]
+      },
+      "explanation": "Feminino terminado em -e ganha -n no plural: Tomate → Tomaten."
+    },
+    {
+      "type": "multiple_choice",
+      "id": "pr-np-glaeser",
+      "conceptIds": [
+        "plural"
+      ],
+      "level": "recognition",
+      "prompt": "Qual é o plural de „das Glas“?",
+      "options": [
+        {
+          "id": "a",
+          "text": "die Gläser",
+          "correct": true,
+          "feedback": "Isso: padrão -er com trema (a → ä), como das Buch → die Bücher."
+        },
+        {
+          "id": "b",
+          "text": "die Glasen",
+          "correct": false,
+          "feedback": "Não: -en é típico de femininos (die Uhr → Uhren). Glas é neutro e faz Gläser."
+        },
+        {
+          "id": "c",
+          "text": "die Glase",
+          "correct": false,
+          "feedback": "Não: Glas segue o padrão -er com trema: die Gläser."
+        }
+      ]
+    },
+    {
+      "type": "cloze",
+      "id": "pr-np-autos",
+      "conceptIds": [
+        "plural"
+      ],
+      "level": "guided",
+      "text": "das Auto → zwei {{1}}",
+      "answers": {
+        "1": [
+          "Autos"
+        ]
+      },
+      "explanation": "Palavra estrangeira terminada em vogal (que não é -e): plural com -s, Autos."
+    },
+    {
+      "type": "cloze",
+      "id": "pr-np-die-aepfel",
+      "conceptIds": [
+        "plural"
+      ],
+      "level": "open",
+      "text": "{{1}} Äpfel sind rot.",
+      "answers": {
+        "1": [
+          "Die"
+        ]
+      },
+      "explanation": "No singular é der Apfel, mas no nominativo todo plural leva die: die Äpfel."
+    }
+  ],
+  "assessment": [
+    {
+      "type": "multiple_choice",
+      "id": "av-np-nota-troco",
+      "conceptIds": [
+        "numeros-0-100"
+      ],
+      "level": "transfer",
+      "prompt": "Leia a nota da feira: „Kartoffeln, zwei Kilo: vier Euro · Milch: ein Euro zwanzig · Käse: sechs Euro achtzig“. O cliente paga com zwanzig Euro. Qual é o troco?",
+      "options": [
+        {
+          "id": "a",
+          "text": "acht Euro",
+          "correct": true,
+          "feedback": "Isso: 4,00 + 1,20 + 6,80 = 12,00 €; 20 − 12 = 8 € (acht Euro)."
+        },
+        {
+          "id": "b",
+          "text": "zwölf Euro",
+          "correct": false,
+          "feedback": "Não: zwölf Euro (12 €) é o total da compra. O troco é 20 − 12 = 8 € (acht Euro)."
+        },
+        {
+          "id": "c",
+          "text": "achtzehn Euro",
+          "correct": false,
+          "feedback": "Não: achtzehn é 18. Some 4,00 + 1,20 + 6,80 = 12,00 € e tire de 20: sobram 8 € (acht Euro)."
+        }
+      ]
+    },
+    {
+      "type": "cloze",
+      "id": "av-np-64-algarismos",
+      "conceptIds": [
+        "numeros-0-100"
+      ],
+      "level": "open",
+      "text": "Escreva em algarismos: „vierundsechzig“ = {{1}}",
+      "answers": {
+        "1": [
+          "64"
+        ]
+      },
+      "explanation": "vier (4) + und + sechzig (60): a unidade vem primeiro na fala, mas o número é 64."
+    },
+    {
+      "type": "cloze",
+      "id": "av-np-etiqueta-72",
+      "conceptIds": [
+        "numeros-0-100"
+      ],
+      "level": "open",
+      "text": "Na etiqueta está „72 €“. Escreva o preço por extenso: {{1}} Euro",
+      "answers": {
+        "1": [
+          "zweiundsiebzig"
+        ]
+      },
+      "explanation": "Unidade primeiro, depois und e a dezena: zwei + und + siebzig. Atenção: siebzig perde o -en de sieben."
+    },
+    {
+      "type": "cloze",
+      "id": "av-np-teens-30",
+      "conceptIds": [
+        "numeros-0-100"
+      ],
+      "level": "open",
+      "text": "Escreva por extenso: 17 = {{1}} · 30 = {{2}}",
+      "answers": {
+        "1": [
+          "siebzehn"
+        ],
+        "2": [
+          "dreißig",
+          "dreissig"
+        ]
+      },
+      "explanation": "17 é siebzehn (sieben perde o -en); 30 é dreißig, com ß (dreissig quando não há ß no teclado), e não termina em -zig."
+    },
+    {
+      "type": "cloze",
+      "id": "av-np-corrigir-sechzig",
+      "conceptIds": [
+        "numeros-0-100"
+      ],
+      "level": "open",
+      "text": "Ache o erro: numa etiqueta está „sechszig Euro“ (60 €). Escreva a forma correta: {{1}} Euro",
+      "answers": {
+        "1": [
+          "sechzig"
+        ]
+      },
+      "explanation": "Em 60 o s de sechs cai: sechzig (como em sechzehn, 16)."
+    },
+    {
+      "type": "cloze",
+      "id": "av-np-compra-bananen",
+      "conceptIds": [
+        "plural"
+      ],
+      "level": "transfer",
+      "text": "Na feira: „Ich möchte drei {{1}}, bitte.“ (die Banane)",
+      "answers": {
+        "1": [
+          "Bananen"
+        ]
+      },
+      "explanation": "Feminino terminado em -e ganha -n no plural: Banane → Bananen."
+    },
+    {
+      "type": "cloze",
+      "id": "av-np-hunde",
+      "conceptIds": [
+        "plural"
+      ],
+      "level": "transfer",
+      "text": "„Mein Nachbar hat zwei {{1}}.“ (der Hund)",
+      "answers": {
+        "1": [
+          "Hunde"
+        ]
+      },
+      "explanation": "Plural em -e, sem trema: der Hund → die Hunde."
+    },
+    {
+      "type": "multiple_choice",
+      "id": "av-np-singular-kinder",
+      "conceptIds": [
+        "plural"
+      ],
+      "level": "open",
+      "prompt": "„Die Kinder spielen.“ Qual é o singular de „Kinder“, com o artigo?",
+      "options": [
+        {
+          "id": "a",
+          "text": "das Kind",
+          "correct": true,
+          "feedback": "Isso: das Kind → die Kinder, plural em -er (sem trema, porque i não leva trema)."
+        },
+        {
+          "id": "b",
+          "text": "der Kinder",
+          "correct": false,
+          "feedback": "Não: Kinder já é o plural. O singular perde o -er: Kind, e o artigo é das."
+        },
+        {
+          "id": "c",
+          "text": "die Kind",
+          "correct": false,
+          "feedback": "Não: die aqui é o artigo do plural. No singular o artigo é das: das Kind.",
+          "misconception": "tomar o die do plural como gênero do singular"
+        }
+      ]
+    },
+    {
+      "type": "multiple_choice",
+      "id": "av-np-corrigir-kinos",
+      "conceptIds": [
+        "plural"
+      ],
+      "level": "open",
+      "prompt": "Esta frase tem um erro: „Das Kinos sind groß.“ Qual é a correção?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Die Kinos sind groß.",
+          "correct": true,
+          "feedback": "Isso: no nominativo, todo plural leva die, mesmo quando o singular é das Kino."
+        },
+        {
+          "id": "b",
+          "text": "Das Kino sind groß.",
+          "correct": false,
+          "feedback": "Não: assim o sujeito fica no singular, e o verbo precisaria ser ist. Com Kinos (plural), o artigo é die."
+        },
+        {
+          "id": "c",
+          "text": "Der Kinos sind groß.",
+          "correct": false,
+          "feedback": "Não: no nominativo, o plural não leva der. Todo plural leva die: Die Kinos sind groß."
+        }
+      ]
+    },
+    {
+      "type": "cloze",
+      "id": "av-np-lehrer",
+      "conceptIds": [
+        "plural"
+      ],
+      "level": "transfer",
+      "text": "„In der Schule arbeiten drei {{1}}.“ (der Lehrer)",
+      "answers": {
+        "1": [
+          "Lehrer"
+        ]
+      },
+      "explanation": "Masculinos em -er geralmente não mudam no plural: der Lehrer → die Lehrer."
+    }
+  ],
+  "cards": [
+    {
+      "id": "card-np-21-99",
+      "conceptIds": [
+        "numeros-0-100"
+      ],
+      "front": "Como se forma 21–99 em alemão?",
+      "back": "Unidade + und + dezena, numa palavra só: einundzwanzig (21), siebenunddreißig (37)",
+      "context": "Danke. Und siebenunddreißig Euro zurück."
+    },
+    {
+      "id": "card-np-dreissig",
+      "conceptIds": [
+        "numeros-0-100"
+      ],
+      "front": "As formas especiais de 16, 17, 20 e 30",
+      "back": "sechzehn (sem s), siebzehn (sem -en), zwanzig (zwei → zwan-), dreißig (com ß)",
+      "context": "Ich bin dreißig Jahre alt."
+    },
+    {
+      "id": "card-np-plural-die",
+      "conceptIds": [
+        "plural"
+      ],
+      "front": "Qual é o artigo definido do plural no nominativo?",
+      "back": "Sempre die: der Tag → die Tage, das Ei → die Eier, die Tomate → die Tomaten",
+      "context": "Was kosten die Eier?"
+    }
+  ],
+  "vocab": [
+    {
+      "pos": "noun",
+      "lemma": "Tomate",
+      "gender": "die",
+      "plural": "Tomaten",
+      "level": "A1",
+      "translation": "tomate",
+      "example": "Was kosten die Tomaten?"
+    },
+    {
+      "pos": "noun",
+      "lemma": "Ei",
+      "gender": "das",
+      "plural": "Eier",
+      "level": "A1",
+      "translation": "ovo",
+      "example": "Zehn Eier kosten vier Euro."
+    },
+    {
+      "pos": "noun",
+      "lemma": "Zitrone",
+      "gender": "die",
+      "plural": "Zitronen",
+      "level": "A1",
+      "translation": "limão-siciliano",
+      "example": "Vier Zitronen kosten zwei Euro."
+    },
+    {
+      "pos": "noun",
+      "lemma": "Apfel",
+      "gender": "der",
+      "plural": "Äpfel",
+      "level": "A1",
+      "translation": "maçã",
+      "example": "Die Äpfel sind rot."
+    },
+    {
+      "pos": "noun",
+      "lemma": "Markt",
+      "gender": "der",
+      "plural": "Märkte",
+      "level": "A1",
+      "translation": "feira, mercado",
+      "example": "Ein Markt, zwei Märkte."
+    },
+    {
+      "pos": "noun",
+      "lemma": "Tag",
+      "gender": "der",
+      "plural": "Tage",
+      "level": "A1",
+      "translation": "dia",
+      "example": "Guten Tag!"
+    },
+    {
+      "pos": "noun",
+      "lemma": "Glas",
+      "gender": "das",
+      "plural": "Gläser",
+      "level": "A1",
+      "translation": "copo, vidro",
+      "example": "Ein Glas, sechs Gläser."
+    },
+    {
+      "pos": "noun",
+      "lemma": "Auto",
+      "gender": "das",
+      "plural": "Autos",
+      "level": "A1",
+      "translation": "carro",
+      "example": "Ein Auto, zwei Autos."
+    },
+    {
+      "pos": "noun",
+      "lemma": "Foto",
+      "gender": "das",
+      "plural": "Fotos",
+      "level": "A1",
+      "translation": "foto",
+      "example": "Ein Foto, zwei Fotos."
+    },
+    {
+      "pos": "noun",
+      "lemma": "Brötchen",
+      "gender": "das",
+      "plural": "Brötchen",
+      "level": "A1",
+      "translation": "pãozinho",
+      "example": "Ein Brötchen, acht Brötchen."
+    },
+    {
+      "pos": "noun",
+      "lemma": "Kilo",
+      "gender": "das",
+      "plural": "Kilos",
+      "level": "A1",
+      "translation": "quilo (plural Kilo ou Kilos; depois de número fica sem -s, igual ao singular, e o verbo vai para o plural: Zwei Kilo kosten…)",
+      "example": "Ein Kilo kostet drei Euro fünfzig."
+    },
+    {
+      "pos": "noun",
+      "lemma": "Euro",
+      "gender": "der",
+      "plural": "Euros",
+      "level": "A1",
+      "translation": "euro (plural Euro ou Euros; depois de número fica sem -s: vier Euro)",
+      "example": "Zehn Eier kosten vier Euro."
+    },
+    {
+      "pos": "noun",
+      "lemma": "Jahr",
+      "gender": "das",
+      "plural": "Jahre",
+      "level": "A1",
+      "translation": "ano",
+      "example": "Ich bin dreißig Jahre alt."
+    },
+    {
+      "pos": "verb",
+      "lemma": "kosten",
+      "separable": false,
+      "irregular": false,
+      "perfektAux": "haben",
+      "partizip2": "gekostet",
+      "level": "A1",
+      "translation": "custar",
+      "example": "Ein Kilo kostet drei Euro fünfzig."
+    },
+    {
+      "pos": "verb",
+      "lemma": "machen",
+      "separable": false,
+      "irregular": false,
+      "perfektAux": "haben",
+      "partizip2": "gemacht",
+      "level": "A1",
+      "translation": "fazer; dar (total de uma conta: Das macht…)",
+      "example": "Das macht dreizehn Euro."
+    },
+    {
+      "pos": "other",
+      "lemma": "möchte",
+      "level": "A1",
+      "translation": "gostaria de, quero (de möchten)",
+      "example": "Ich möchte zwei Kilo, bitte."
+    },
+    {
+      "pos": "verb",
+      "lemma": "haben",
+      "separable": false,
+      "irregular": true,
+      "perfektAux": "haben",
+      "partizip2": "gehabt",
+      "level": "A1",
+      "translation": "ter",
+      "example": "Haben Sie auch Zitronen?"
+    },
+    {
+      "pos": "other",
+      "lemma": "sind",
+      "level": "A1",
+      "translation": "são, estão (de sein, plural)",
+      "example": "Hier sind fünfzig Euro."
+    },
+    {
+      "pos": "pronoun",
+      "lemma": "Sie",
+      "level": "A1",
+      "translation": "o senhor, a senhora (formal)",
+      "example": "Haben Sie auch Zitronen?"
+    },
+    {
+      "pos": "pronoun",
+      "lemma": "ich",
+      "level": "A1",
+      "translation": "eu",
+      "example": "Ich möchte zwei Kilo, bitte."
+    },
+    {
+      "pos": "pronoun",
+      "lemma": "was",
+      "level": "A1",
+      "translation": "o quê, que",
+      "example": "Was kosten die Tomaten?"
+    },
+    {
+      "pos": "adverb",
+      "lemma": "wie",
+      "level": "A1",
+      "translation": "como; wie viel = quanto",
+      "example": "Wie viel kostet das?"
+    },
+    {
+      "pos": "adverb",
+      "lemma": "viel",
+      "level": "A1",
+      "translation": "muito; wie viel = quanto",
+      "example": "Wie viel kostet das?"
+    },
+    {
+      "pos": "other",
+      "lemma": "die",
+      "level": "A1",
+      "translation": "a (feminino); os, as (todo plural)",
+      "example": "Was kosten die Eier?"
+    },
+    {
+      "pos": "pronoun",
+      "lemma": "das",
+      "level": "A1",
+      "translation": "isso; o (artigo neutro)",
+      "example": "Das macht dreizehn Euro."
+    },
+    {
+      "pos": "other",
+      "lemma": "ein",
+      "level": "A1",
+      "translation": "um (artigo indefinido masculino/neutro)",
+      "example": "Ein Kilo kostet drei Euro fünfzig."
+    },
+    {
+      "pos": "other",
+      "lemma": "eine",
+      "level": "A1",
+      "translation": "uma (artigo indefinido feminino)",
+      "example": "Eine Tomate, drei Tomaten."
+    },
+    {
+      "pos": "other",
+      "lemma": "guten",
+      "level": "A1",
+      "translation": "bom (em Guten Tag! = bom dia, boa tarde)",
+      "example": "Guten Tag!"
+    },
+    {
+      "pos": "adjective",
+      "lemma": "gut",
+      "level": "A1",
+      "translation": "bom; certo, combinado",
+      "example": "Gut, zehn Eier."
+    },
+    {
+      "pos": "adjective",
+      "lemma": "rot",
+      "level": "A1",
+      "translation": "vermelho",
+      "example": "Die Äpfel sind rot."
+    },
+    {
+      "pos": "adjective",
+      "lemma": "alt",
+      "level": "A1",
+      "translation": "velho; (com idade) de idade",
+      "example": "Ich bin dreißig Jahre alt."
+    },
+    {
+      "pos": "phrase",
+      "lemma": "bitte",
+      "level": "A1",
+      "translation": "por favor",
+      "example": "Ich möchte zwei Kilo, bitte."
+    },
+    {
+      "pos": "phrase",
+      "lemma": "danke",
+      "level": "A1",
+      "translation": "obrigado(a)",
+      "example": "Danke. Und siebenunddreißig Euro zurück."
+    },
+    {
+      "pos": "phrase",
+      "lemma": "tschüss",
+      "level": "A1",
+      "translation": "tchau",
+      "example": "Danke. Tschüss!"
+    },
+    {
+      "pos": "other",
+      "lemma": "ja",
+      "level": "A1",
+      "translation": "sim",
+      "example": "Ja. Vier Zitronen kosten zwei Euro."
+    },
+    {
+      "pos": "conjunction",
+      "lemma": "und",
+      "level": "A1",
+      "translation": "e",
+      "example": "Und was kosten die Eier?"
+    },
+    {
+      "pos": "adverb",
+      "lemma": "auch",
+      "level": "A1",
+      "translation": "também",
+      "example": "Haben Sie auch Zitronen?"
+    },
+    {
+      "pos": "adverb",
+      "lemma": "dann",
+      "level": "A1",
+      "translation": "então",
+      "example": "Dann vier Zitronen, bitte."
+    },
+    {
+      "pos": "adverb",
+      "lemma": "hier",
+      "level": "A1",
+      "translation": "aqui",
+      "example": "Hier sind fünfzig Euro."
+    },
+    {
+      "pos": "adverb",
+      "lemma": "zurück",
+      "level": "A1",
+      "translation": "de volta (troco: … Euro zurück)",
+      "example": "Und siebenunddreißig Euro zurück."
+    },
+    {
+      "pos": "other",
+      "lemma": "null",
+      "level": "A1",
+      "translation": "zero",
+      "example": "null, eins, zwei, drei"
+    },
+    {
+      "pos": "other",
+      "lemma": "eins",
+      "level": "A1",
+      "translation": "um (contando; antes de und vira ein: einundzwanzig)",
+      "example": "null, eins, zwei, drei"
+    },
+    {
+      "pos": "other",
+      "lemma": "zwei",
+      "level": "A1",
+      "translation": "dois",
+      "example": "Ich möchte zwei Kilo, bitte."
+    },
+    {
+      "pos": "other",
+      "lemma": "drei",
+      "level": "A1",
+      "translation": "três",
+      "example": "Ein Kilo kostet drei Euro fünfzig."
+    },
+    {
+      "pos": "other",
+      "lemma": "vier",
+      "level": "A1",
+      "translation": "quatro",
+      "example": "Zehn Eier kosten vier Euro."
+    },
+    {
+      "pos": "other",
+      "lemma": "fünf",
+      "level": "A1",
+      "translation": "cinco",
+      "example": "fünf, sechs, sieben"
+    },
+    {
+      "pos": "other",
+      "lemma": "sechs",
+      "level": "A1",
+      "translation": "seis",
+      "example": "Ein Glas, sechs Gläser."
+    },
+    {
+      "pos": "other",
+      "lemma": "sieben",
+      "level": "A1",
+      "translation": "sete",
+      "example": "Ein Tag, sieben Tage."
+    },
+    {
+      "pos": "other",
+      "lemma": "acht",
+      "level": "A1",
+      "translation": "oito",
+      "example": "Ein Brötchen, acht Brötchen."
+    },
+    {
+      "pos": "other",
+      "lemma": "neun",
+      "level": "A1",
+      "translation": "nove",
+      "example": "Ein Apfel, neun Äpfel."
+    },
+    {
+      "pos": "other",
+      "lemma": "zehn",
+      "level": "A1",
+      "translation": "dez",
+      "example": "Zehn Eier kosten vier Euro."
+    },
+    {
+      "pos": "other",
+      "lemma": "elf",
+      "level": "A1",
+      "translation": "onze",
+      "example": "zehn, elf, zwölf"
+    },
+    {
+      "pos": "other",
+      "lemma": "zwölf",
+      "level": "A1",
+      "translation": "doze",
+      "example": "zehn, elf, zwölf"
+    },
+    {
+      "pos": "other",
+      "lemma": "dreizehn",
+      "level": "A1",
+      "translation": "treze",
+      "example": "Das macht dreizehn Euro."
+    },
+    {
+      "pos": "other",
+      "lemma": "sechzehn",
+      "level": "A1",
+      "translation": "dezesseis (sem o s de sechs)",
+      "example": "fünfzehn, sechzehn, siebzehn"
+    },
+    {
+      "pos": "other",
+      "lemma": "siebzehn",
+      "level": "A1",
+      "translation": "dezessete (sem o -en de sieben)",
+      "example": "fünfzehn, sechzehn, siebzehn"
+    },
+    {
+      "pos": "other",
+      "lemma": "zwanzig",
+      "level": "A1",
+      "translation": "vinte (forma especial: zwei vira zwan-)",
+      "example": "neunzehn, zwanzig, einundzwanzig"
+    },
+    {
+      "pos": "other",
+      "lemma": "einundzwanzig",
+      "level": "A1",
+      "translation": "vinte e um (literalmente: um e vinte)",
+      "example": "neunzehn, zwanzig, einundzwanzig"
+    },
+    {
+      "pos": "other",
+      "lemma": "dreißig",
+      "level": "A1",
+      "translation": "trinta (com ß)",
+      "example": "Ich bin dreißig Jahre alt."
+    },
+    {
+      "pos": "other",
+      "lemma": "siebenunddreißig",
+      "level": "A1",
+      "translation": "trinta e sete (literalmente: sete e trinta)",
+      "example": "Und siebenunddreißig Euro zurück."
+    },
+    {
+      "pos": "other",
+      "lemma": "fünfzig",
+      "level": "A1",
+      "translation": "cinquenta",
+      "example": "Hier sind fünfzig Euro."
+    },
+    {
+      "pos": "other",
+      "lemma": "hundert",
+      "level": "A1",
+      "translation": "cem",
+      "example": "neunundneunzig, hundert"
+    }
+  ],
+  "sourceRefs": [
+    {
+      "sourceId": "coe-cefr-companion-2020",
+      "locator": "Escalas ilustrativas, nível A1: troca de informações (lidar com números, quantidades, preço e hora; pedir e dar coisas)",
+      "summary": "Descritor can-do usado como objetivo da lição; o diálogo, a explicação e os exercícios foram escritos para o projeto."
+    },
+    {
+      "sourceId": "coffee-break-german",
+      "locator": "Podcast Coffee Break German (feed oficial); trechos com tempo serão ligados depois da ingestão local",
+      "summary": "Fonte de escuta complementar; episódios e trechos serão definidos depois da ingestão local."
+    },
+    {
+      "sourceId": "de-wiktionary",
+      "locator": "Verbetes: Tomate, Ei, Zitrone, Apfel, Markt, Tag, Glas, Auto, Foto, Brötchen, Kilo, Euro, Jahr, kosten, machen, haben (conferência no site pendente: o Wiktionary não abriu neste ambiente)",
+      "summary": "Referência de gênero, plural e conjugação dos itens do vocabulário"
+    }
+  ]
+}
