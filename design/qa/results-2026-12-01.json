@@ -1,6 +1,4 @@
 {
- "date": "2026-12-01",
- "axe": "4.10.3",
  "results": [
   {
    "view": "painel",
@@ -165,6 +163,13 @@
    "ax": []
   }
  ],
+ "navigation": {
+  "fragment": {
+   "fisicaVisible": true,
+   "toc": "#s3"
+  },
+  "skipKeepsView": true
+ },
  "keyboard": {
   "order": [
    "Pular para o conteúdo | outline=solid 3px",
@@ -178,11 +183,15 @@
    "Ich | outline=solid 3px",
    "komme | outline=solid 3px",
    "aus | outline=solid 3px",
+   "Brasilien | outline=solid 3px",
    "und | outline=solid 3px",
-   "wohne | outline=solid 3px",
-   "in | outline=solid 3px"
+   "wohne | outline=solid 3px"
   ],
   "revealed": true,
-  "graded": "Cartão 2 de 9"
- }
+  "graded": "Cartão 2 de 5",
+  "firstCard": "das Buch",
+  "nextCard": "heißen"
+ },
+ "failures": [],
+ "command": "QA_PROXY=$HTTPS_PROXY node design/qa/validate.cjs design/prototype/index.html <saida>"
 }

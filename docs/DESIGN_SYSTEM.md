@@ -82,6 +82,8 @@ Script: Playwright (Chromium) + axe-core 4.10.3, regras WCAG 2.0/2.1 A e AA + bo
 | Erros de JavaScript | nenhum |
 | Teclado | ordem de Tab: pular → navegação → tema → conteúdo; foco visível (3 px) em todos os elementos testados; Espaço revelou o cartão e a tecla 3 avançou para o cartão 2 |
 
+**Reexecução após a revisão do PR #1 (mesmo dia):** corrigidos navegação por trechos (sumário e "pular para o conteúdo" não voltam mais ao Painel), seções 1b e 5 que faltavam, `aria-current` do sumário, confiança obrigatória antes de conferir (P10), fila de cartões real (palavras em "Aprendendo" viram cartões; "De novo" volta para o fim), toda palavra do leitor selecionável, alvos de toque de 44 px (controles da simulação, confiança, sumário), tema sincronizado entre abas e KaTeX com `defer`. O script agora termina com erro em qualquer falha. Resultado: 0 falhas nas 18 combinações.
+
 **Limites desta validação:** contraste verificado por ferramenta automática, não por inspeção manual de todos os estados (hover, selecionado); sem teste com leitor de tela real (NVDA/VoiceOver); a simulação no celular tem rótulos pequenos (12 px no canvas reduzido); fontes do Google e KaTeX vieram de rede, e na validação o KaTeX foi servido localmente com a mesma versão (0.16.11).
 
 ## Decisões que pedem aprovação

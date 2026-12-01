@@ -3,7 +3,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,650;12..96,750&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script>
+<!-- Arquivo-fragmento: publicado como Artifact (que adiciona doctype, lang e viewport) ou envolvido por design/qa/validate.cjs.
+     Aberto sozinho, o script abaixo completa lang e viewport. Na Fase 4 fontes e KaTeX vêm empacotados, sem CDN. -->
+<script defer id="katex-js" src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script>
 <style>
 /* Layout: caderno de laboratório — trilho lateral (desktop) / barra inferior (celular);
    coluna de leitura de ~68ch; o "trilho de conceitos" é o único elemento ousado. */
@@ -127,7 +129,7 @@ main { min-width: 0; padding-block: 28px 96px; padding-left: max(16px, env(safe-
 .lesson { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 32px; align-items: start; }
 .toc { position: sticky; top: 20px; display: flex; flex-direction: column; gap: 12px; }
 .toc ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; counter-reset: s; }
-.toc li a { display: grid; grid-template-columns: 22px 1fr; gap: 8px; padding: 7px 8px; border-radius: var(--r-s); text-decoration: none; color: var(--ink-2); font-size: .9375rem; }
+.toc li a { display: grid; grid-template-columns: 22px 1fr; align-items: center; gap: 8px; min-height: 44px; padding: 7px 8px; border-radius: var(--r-s); text-decoration: none; color: var(--ink-2); font-size: .9375rem; }
 .toc li a::before { counter-increment: s; content: counter(s); font-variant-numeric: tabular-nums; color: var(--ink-2); }
 .toc li a[aria-current="true"] { background: var(--lab-soft); color: var(--ink); font-weight: 600; }
 .toc li.seen a::before { content: "✓"; color: var(--lab); }
@@ -152,7 +154,7 @@ main { min-width: 0; padding-block: 28px 96px; padding-left: max(16px, env(safe-
 .sim canvas { width: 100%; height: auto; aspect-ratio: 16 / 9; max-width: 100%; background-color: var(--sheet); background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px); background-size: 24px 24px; border: 1px solid var(--rule); border-radius: var(--r-m); display: block; }
 .controls { display: flex; flex-direction: column; gap: 14px; }
 .controls label { display: flex; justify-content: space-between; font-weight: 600; font-size: .9375rem; }
-.controls input[type=range] { width: 100%; accent-color: var(--lab); min-height: 32px; }
+.controls input[type=range] { width: 100%; accent-color: var(--lab); min-height: 44px; }
 .readout { display: grid; grid-template-columns: auto auto; gap: 4px 12px; font-size: .9375rem; padding: 12px; border-radius: var(--r-s); background: var(--lab-soft); }
 .readout dt { color: var(--ink-2); }
 .readout dd { margin: 0; text-align: right; font-weight: 600; }
@@ -167,7 +169,7 @@ main { min-width: 0; padding-block: 28px 96px; padding-left: max(16px, env(safe-
 .feedback.bad { background: var(--bad-soft); color: var(--bad); }
 .feedback p { color: var(--ink); }
 .confidence { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: var(--step--1); color: var(--ink-2); }
-.confidence button { border: 1px solid var(--rule); background: var(--sheet); border-radius: 999px; padding: 4px 12px; min-height: 36px; }
+.confidence button { border: 1px solid var(--rule); background: var(--sheet); border-radius: 999px; padding: 4px 14px; min-height: 44px; }
 .confidence button[aria-pressed="true"] { border-color: var(--lab); color: var(--lab); font-weight: 600; }
 
 /* ---------- Deutsch Lab ---------- */
@@ -177,7 +179,7 @@ main { min-width: 0; padding-block: 28px 96px; padding-left: max(16px, env(safe-
 .w { border: 0; background: none; padding: 0 1px; border-radius: 3px; font: inherit; color: inherit; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
 .w[data-s="new"] { text-decoration-color: var(--deu); text-decoration-style: dotted; }
 .w[data-s="learning"] { background: var(--deu-soft); text-decoration-color: var(--deu); }
-.w[data-s="known"] { text-decoration: none; }
+.w[data-s="known"], .w[data-s="none"] { text-decoration: none; }
 .w[aria-expanded="true"] { outline: 2px solid var(--deu); outline-offset: 1px; }
 .word-panel { position: sticky; top: 20px; display: flex; flex-direction: column; gap: 12px; }
 .lemma { font-family: var(--font-read); font-size: 1.75rem; font-weight: 600; }
@@ -334,7 +336,7 @@ kbd { font-family: var(--font-ui); font-size: .75rem; border: 1px solid var(--ru
           <ol>
             <li class="seen"><a href="#s1">Por que importa</a></li>
             <li class="seen"><a href="#s1b">Movimento em duas direções</a></li>
-            <li><a href="#s2" aria-current="true">Alcance e altura máxima</a></li>
+            <li><a href="#s2">Alcance e altura máxima</a></li>
             <li><a href="#s3">Simulação</a></li>
             <li><a href="#s4">Verificação</a></li>
             <li><a href="#s5">Prática e avaliação</a></li>
@@ -363,6 +365,11 @@ kbd { font-family: var(--font-ui); font-size: .75rem; border: 1px solid var(--ru
               <span class="chip" data-state="practicing">Vetores 2D</span>
               <span class="chip" data-state="retained">Seno e cosseno</span>
             </div>
+          </div>
+
+          <div class="prose" id="s1b">
+            <h2 style="font-family:var(--font-ui)">Movimento em duas direções</h2>
+            <p>Decomponha a velocidade inicial: a parte horizontal é v₀·cos θ e a vertical é v₀·sen θ. Cada parte segue sua própria regra, e o tempo é o mesmo para as duas.</p>
           </div>
 
           <div class="prose" id="s2">
@@ -423,6 +430,11 @@ kbd { font-family: var(--font-ui); font-size: .75rem; border: 1px solid var(--ru
               <div id="mc-fb" aria-live="polite" style="margin-top:12px"></div>
             </form>
           </section>
+
+          <section class="panel" id="s5" aria-labelledby="h-prat">
+            <h2 id="h-prat" style="font-size:var(--step-1)">Prática e avaliação</h2>
+            <p class="muted" style="margin-top:6px">Aqui entram exercícios mistos (com conceitos anteriores intercalados) e a avaliação de domínio, que exige 80% ou mais. No protótipo esta seção é só o lugar reservado.</p>
+          </section>
         </article>
       </div>
     </section>
@@ -461,11 +473,11 @@ kbd { font-family: var(--font-ui); font-size: .75rem; border: 1px solid var(--ru
         </section>
 
         <section class="panel card-wrap" aria-labelledby="h-flash">
-          <div class="track-head"><h2 id="h-flash" style="font-size:var(--step-1)">Revisão</h2><span class="muted num" id="flash-count">Cartão 1 de 9</span></div>
+          <div class="track-head"><h2 id="h-flash" style="font-size:var(--step-1)">Revisão</h2><span class="muted num" id="flash-count"></span></div>
           <div class="flash" id="flash" aria-live="polite">
-            <p class="front" lang="de">das Buch</p>
-            <p class="ctx" lang="de">„Das Buch liegt auf dem Tisch.“</p>
-            <p class="back" id="flash-back" hidden>o livro · plural: <span lang="de">die Bücher</span></p>
+            <p class="front" lang="de" id="flash-front"></p>
+            <p class="ctx" lang="de" id="flash-ctx"></p>
+            <p class="back" id="flash-back" hidden></p>
           </div>
           <button class="btn btn-quiet" id="reveal" type="button">Mostrar resposta <kbd>Espaço</kbd></button>
           <div class="grades" role="group" aria-label="Como foi lembrar?" id="grades" hidden>
@@ -485,6 +497,10 @@ kbd { font-family: var(--font-ui); font-size: .75rem; border: 1px solid var(--ru
 (() => {
   // ---------- Tema ----------
   const root = document.documentElement;
+  if (!root.lang) root.lang = "pt-BR";
+  if (!document.querySelector('meta[name="viewport"]')) {
+    const m = document.createElement("meta"); m.name = "viewport"; m.content = "width=device-width, initial-scale=1, viewport-fit=cover"; document.head.appendChild(m);
+  }
   const order = ["auto", "light", "dark"], label = { auto: "automático", light: "claro", dark: "escuro" };
   let theme = "auto";
   try { theme = localStorage.getItem("wk-theme") || "auto"; } catch (e) {}
@@ -499,20 +515,42 @@ kbd { font-family: var(--font-ui); font-size: .75rem; border: 1px solid var(--ru
     try { localStorage.setItem("wk-theme", theme); } catch (e) {}
     applyTheme();
   }));
+  window.addEventListener("storage", e => { if (e.key === "wk-theme") { theme = e.newValue || "auto"; applyTheme(); } });
 
   // ---------- Rotas ----------
   const views = ["painel", "fisica", "alemao"];
   const titles = { painel: "Painel", fisica: "Física: lançamento oblíquo", alemao: "Alemão A1: Ich heiße Paulo" };
-  let first = true;
+  // O hash pode ser uma tela (#fisica) ou um trecho dentro dela (#s3, #main). Um trecho abre a tela que o contém
+  // e rola até ele; "Pular para o conteúdo" (#main) mantém a tela atual.
+  let first = true, current = null;
+  const tocLinks = [...document.querySelectorAll(".toc a")];
+  function markToc(id) {
+    if (!tocLinks.some(a => a.hash === "#" + id)) return;
+    tocLinks.forEach(a => a.hash === "#" + id ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current"));
+  }
   function route() {
-    const v = views.includes(location.hash.slice(1)) ? location.hash.slice(1) : "painel";
+    const h = decodeURIComponent(location.hash.slice(1));
+    let v = views.includes(h) ? h : null, target = null;
+    if (!v && h) {
+      target = document.getElementById(h);
+      const owner = target && target.closest("[data-view]");
+      if (owner) v = owner.dataset.view;
+    }
+    v = v || current || "painel";
+    const changed = v !== current;
+    current = v;
     document.querySelectorAll("[data-view]").forEach(s => s.hidden = s.dataset.view !== v);
     document.querySelectorAll(".nav a[data-route]").forEach(a => a.dataset.route === v ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
     document.title = titles[v] + " · Wekoda Learning Lab";
-    if (!first) document.getElementById("main").focus({ preventScroll: true });
+    if (v === "fisica") { drawSim(); if (!target) markToc("s2"); }
+    if (target) {
+      target.scrollIntoView();
+      markToc(h);
+    } else if (changed) {
+      if (!first) document.getElementById("main").focus({ preventScroll: true });
+      window.scrollTo(0, 0);
+    }
     first = false;
-    window.scrollTo(0, 0);
-    if (v === "fisica") drawSim();
   }
   window.addEventListener("hashchange", route);
 
@@ -609,7 +647,10 @@ kbd { font-family: var(--font-ui); font-size: .75rem; border: 1px solid var(--ru
   document.getElementById("mc").addEventListener("submit", e => {
     e.preventDefault();
     const v = new FormData(e.target).get("mc"), out = document.getElementById("mc-fb");
+    const conf = e.target.querySelector('.confidence [aria-pressed="true"]');
     if (!v) { out.innerHTML = `<div class="feedback bad"><strong>Escolha uma alternativa.</strong></div>`; return; }
+    // P10: a confiança é declarada antes do feedback, para comparar certeza e acerto depois.
+    if (!conf) { out.innerHTML = `<div class="feedback bad"><strong>Antes de conferir, diga quão confiante você está.</strong></div>`; return; }
     const [k, t, p] = fbText[v];
     out.innerHTML = `<div class="feedback ${k}"><strong>${k === "ok" ? "✓" : "✗"} ${t}</strong><p>${p}</p></div>`;
   });
@@ -643,7 +684,9 @@ kbd { font-family: var(--font-ui); font-size: .75rem; border: 1px solid var(--ru
     liegt: { lemma: "liegen", pos: "verbo", tr: "estar deitado, estar (sobre)", forms: "ich liege · du liegst · er liegt", perf: "hat gelegen" },
     auf: { lemma: "auf", pos: "preposição", tr: "sobre, em cima de" },
     dem: { lemma: "der", pos: "artigo (Dativ)", tr: "o" },
+    brasilien: { lemma: "Brasilien", art: "—", pos: "nome de país (sem artigo)", tr: "Brasil" },
   };
+  const NAMES = new Set(["paulo", "são"]); // nomes próprios ficam como texto
   const status = { hallo: "known", ich: "known", und: "known", in: "known", ist: "known", aus: "known", mein: "known", meine: "known", das: "known", heiße: "learning", komme: "learning", wohne: "learning", tisch: "learning" };
   const text = [
     "Hallo! Ich heiße Paulo. Ich komme aus Brasilien und wohne in São Paulo.",
@@ -651,9 +694,10 @@ kbd { font-family: var(--font-ui); font-size: .75rem; border: 1px solid var(--ru
     "Mein Tisch ist klein, aber meine Lampe ist groß. Das Buch liegt auf dem Tisch.",
   ];
   const reader = document.getElementById("reader");
-  reader.innerHTML = text.map(p => "<p>" + p.replace(/[A-Za-zÄÖÜäöüß]+/g, w => {
+  // Toda palavra (menos nomes próprios) é um botão; sem verbete, o painel diz isso em vez de ignorar o toque.
+  reader.innerHTML = text.map(p => "<p>" + p.replace(/\p{L}+/gu, w => {
     const k = w.toLowerCase();
-    if (!LEX[k]) return w;
+    if (NAMES.has(k)) return w;
     return `<button type="button" class="w" data-k="${k}" data-s="${status[k] || "new"}" aria-expanded="false">${w}</button>`;
   }) + "</p>").join("");
   const coverage = () => {
@@ -664,7 +708,7 @@ kbd { font-family: var(--font-ui); font-size: .75rem; border: 1px solid var(--ru
   const detail = document.getElementById("word-detail");
   function showWord(btn) {
     reader.querySelectorAll(".w").forEach(b => b.setAttribute("aria-expanded", String(b === btn)));
-    const k = btn.dataset.k, e = LEX[k], s = btn.dataset.s;
+    const k = btn.dataset.k, e = LEX[k] || { lemma: btn.textContent, pos: "sem verbete no protótipo", tr: "— (no app virá do dicionário local)" }, s = btn.dataset.s;
     const head = e.art && e.art !== "—" ? `<span class="art art-${e.art}">${e.art}</span> ${e.lemma}` : e.lemma;
     const rows = [
       ["Tradução", e.tr],
@@ -683,6 +727,7 @@ kbd { font-family: var(--font-ui); font-size: .75rem; border: 1px solid var(--ru
     detail.querySelectorAll(".state-btns button").forEach(b => b.addEventListener("click", () => {
       reader.querySelectorAll(`.w[data-k="${k}"]`).forEach(w => w.dataset.s = b.dataset.v);
       detail.querySelectorAll(".state-btns button").forEach(o => o.setAttribute("aria-pressed", String(o === b)));
+      if (b.dataset.v === "learning") addCard(k); else removeCard(k);
       coverage();
     }));
   }
@@ -701,25 +746,57 @@ kbd { font-family: var(--font-ui); font-size: .75rem; border: 1px solid var(--ru
   });
 
   // ---------- Flashcard ----------
+  // Fila de exemplo: as palavras em "Aprendendo" viram cartões, com a frase do texto como contexto.
+  // "De novo" (1) devolve o cartão ao fim da fila; os demais o tiram da sessão.
   const back = document.getElementById("flash-back"), grades = document.getElementById("grades"), reveal = document.getElementById("reveal");
-  let n = 1;
-  const doReveal = () => { back.hidden = false; grades.hidden = false; reveal.hidden = true; grades.querySelector("button").focus(); };
-  const doGrade = () => { n = Math.min(n + 1, 9); document.getElementById("flash-count").textContent = `Cartão ${n} de 9`; back.hidden = true; grades.hidden = true; reveal.hidden = false; reveal.focus(); };
+  const front = document.getElementById("flash-front"), ctxEl = document.getElementById("flash-ctx"), count = document.getElementById("flash-count");
+  const sentences = text.flatMap(p => p.match(/[^.!?]+[.!?]/g)).map(x => x.trim());
+  const ctxFor = k => sentences.find(x => x.toLowerCase().split(/[^\p{L}]+/u).includes(k)) || "";
+  const cardFor = k => {
+    const e = LEX[k]; if (!e) return null;
+    const head = e.art && e.art !== "—" ? `${e.art} ${e.lemma}` : e.lemma;
+    return { k, front: head, ctx: ctxFor(k), back: e.tr + (e.pl && e.pl !== "—" ? ` · plural: <span lang="de">${e.pl}</span>` : "") + (e.perf ? ` · Perfekt: <span lang="de">${e.perf}</span>` : "") };
+  };
+  let queue = ["buch", ...Object.keys(status).filter(k => status[k] === "learning")].map(cardFor).filter(Boolean), done = 0;
+  function showCard() {
+    back.hidden = true; grades.hidden = true;
+    const c = queue[0];
+    count.textContent = c ? `Cartão ${done + 1} de ${done + queue.length}` : `${done} cartões revisados`;
+    if (!c) { front.textContent = "Revisão concluída"; ctxEl.textContent = ""; reveal.hidden = true; return; }
+    front.textContent = c.front; ctxEl.textContent = c.ctx ? `„${c.ctx}“` : ""; back.innerHTML = c.back; reveal.hidden = false;
+  }
+  const updateCount = () => { if (queue.length) count.textContent = `Cartão ${done + 1} de ${done + queue.length}`; };
+  function addCard(k) {
+    const c = !queue.some(q => q.k === k) && cardFor(k);
+    if (!c) return;
+    queue.push(c);
+    if (queue.length === 1) showCard(); else updateCount();
+  }
+  // O cartão na tela (posição 0) fica até ser avaliado; os da fila podem sair.
+  function removeCard(k) { const i = queue.findIndex(q => q.k === k); if (i > 0) { queue.splice(i, 1); updateCount(); } }
+  const doReveal = () => { if (!queue.length) return; back.hidden = false; grades.hidden = false; reveal.hidden = true; grades.querySelector("button").focus(); };
+  const doGrade = g => { const c = queue.shift(); if (g === 1) queue.push(c); else done++; showCard(); if (!reveal.hidden) reveal.focus(); };
   reveal.addEventListener("click", doReveal);
-  grades.addEventListener("click", e => { if (e.target.closest("button")) doGrade(); });
+  grades.addEventListener("click", e => { const b = e.target.closest("button"); if (b) doGrade(+b.dataset.g); });
   document.addEventListener("keydown", e => {
-    if (location.hash !== "#alemao" || e.target.matches("input, textarea")) return;
+    if (current !== "alemao" || e.target.matches("input, textarea")) return;
     if (e.code === "Space" && !reveal.hidden && document.activeElement === document.body) { e.preventDefault(); doReveal(); }
-    if (/^[1-4]$/.test(e.key) && !grades.hidden) doGrade();
+    if (/^[1-4]$/.test(e.key) && !grades.hidden) doGrade(+e.key);
   });
+  showCard();
 
   // ---------- KaTeX (saída MathML, sem fontes externas) ----------
-  document.querySelectorAll("[data-tex]").forEach(el => {
-    if (window.katex) katex.render(el.dataset.tex, el, { output: "mathml", throwOnError: false, displayMode: el.classList.contains("eq-main") });
-    else el.textContent = el.dataset.tex;
-  });
-  // A equação principal fica visível; o MathML já é lido por leitores de tela, então removemos aria-hidden.
-  document.querySelector(".eq-main").removeAttribute("aria-hidden");
+  // O script do KaTeX é carregado com defer: mostramos o TeX como texto e trocamos por MathML quando ele chegar.
+  const renderMath = () => {
+    document.querySelectorAll("[data-tex]").forEach(el => {
+      try { katex.render(el.dataset.tex, el, { output: "mathml", throwOnError: false, displayMode: el.classList.contains("eq-main") }); }
+      catch (err) { el.textContent = el.dataset.tex; } // sem KaTeX, ou arquivo aberto sem doctype (modo quirks)
+    });
+    // A equação principal fica visível; o MathML já é lido por leitores de tela, então removemos aria-hidden.
+    if (document.querySelector(".eq-main math")) document.querySelector(".eq-main").removeAttribute("aria-hidden");
+  };
+  renderMath();
+  if (!window.katex) document.getElementById("katex-js").addEventListener("load", renderMath);
 
   applyTheme();
   route();
