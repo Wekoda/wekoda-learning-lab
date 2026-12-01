@@ -5,7 +5,7 @@
   "moduleId": "primeiros-passos",
   "order": 1,
   "title": "Ich heiße Paulo",
-  "version": 1,
+  "version": 2,
   "status": "draft",
   "level": "A1",
   "estimatedMinutes": 30,
@@ -23,7 +23,7 @@
       "id": "apresentar-se",
       "title": "Ich heiße…, ich komme aus…",
       "newConceptId": "presente-ich-du-wir",
-      "body": "Leia o texto e toque nas palavras que não conhece.\n\n> Hallo! Ich heiße Paulo. Ich komme aus Brasilien und wohne in São Paulo.\n> Ich lerne Deutsch, weil ich in Deutschland arbeiten möchte.\n\nNo presente, o verbo muda a terminação conforme a pessoa: **ich** → -e (ich wohne), **du** → -st (du wohnst), **er/sie** → -t (er wohnt), **wir** → igual ao infinitivo (wir wohnen). Se o radical termina em s, ß ou z, o du leva só -t: du heißt.",
+      "body": "Leia o texto e toque nas palavras que não conhece.\n\n> Hallo! Ich heiße Paulo. Ich komme aus Brasilien und wohne in São Paulo.\n> Ich lerne Deutsch, weil ich in Deutschland arbeiten möchte.\n\nNo presente, o verbo muda a terminação conforme a pessoa: **ich** → -e (ich wohne), **du** → -st (du wohnst), **er/sie** → -t (er wohnt), **wir** → igual ao infinitivo, quase sempre -en (wir wohnen). A exceção é sein: wir sind.\n\nDois ajustes de pronúncia com du e er/sie:\n\n- Radical terminado em **-t** ou **-d**: entra um -e- antes da terminação: du arbeit**est**, er arbeit**et**.\n- Radical terminado em **-s, -ß, -z** ou **-x**: o du leva só -t, e fica igual ao er: du heißt, er heißt.",
       "equationIds": [],
       "quickCheck": [
         {
@@ -47,7 +47,7 @@
       "id": "der-die-das",
       "title": "der, die, das",
       "newConceptId": "genero-artigo-definido",
-      "body": "> Mein Tisch ist klein, aber meine Lampe ist groß. Das Buch liegt auf dem Tisch.\n\nEm alemão, todo substantivo tem gênero: masculino (**der**), feminino (**die**) ou neutro (**das**). O gênero quase nunca dá para adivinhar pelo significado, então guarde cada palavra **com o artigo**: der Tisch, die Lampe, das Buch. Os substantivos sempre começam com letra maiúscula.",
+      "body": "> Mein Tisch ist klein, aber meine Lampe ist groß. Das Buch liegt auf dem Tisch.\n> Das Fenster ist groß, aber die Uhr ist klein.\n\nEm alemão, todo substantivo tem gênero: masculino (**der**), feminino (**die**) ou neutro (**das**). O gênero quase nunca dá para adivinhar pelo significado, então guarde cada palavra **com o artigo**: der Tisch, die Lampe, das Buch. Os substantivos sempre começam com letra maiúscula.",
       "equationIds": [],
       "quickCheck": [
         {
@@ -63,7 +63,7 @@
               "id": "der",
               "text": "der Lampe",
               "correct": false,
-              "feedback": "Não: é die Lampe. Vale guardar a palavra junto com o artigo."
+              "feedback": "Não: der é o artigo masculino, e Lampe é feminina: die Lampe. Pista: muitos substantivos terminados em -e são femininos, como die Lampe (é tendência, não regra: der Name é masculino)."
             },
             {
               "id": "die",
@@ -75,7 +75,7 @@
               "id": "das",
               "text": "das Lampe",
               "correct": false,
-              "feedback": "Não: é die Lampe. Vale guardar a palavra junto com o artigo."
+              "feedback": "Não: das é o artigo neutro, e Lampe é feminina: die Lampe. Pista: muitos substantivos terminados em -e são femininos (tendência com exceções). Guarde a palavra com o artigo."
             }
           ]
         }
@@ -99,7 +99,7 @@
           "lernst"
         ]
       },
-      "explanation": "Com wir o verbo fica igual ao infinitivo (wohnen); com du, radical + -st (lern + st)."
+      "explanation": "Com wir o verbo fica igual ao infinitivo (wohnen; a exceção é sein: wir sind); com du, radical + -st (lern + st)."
     },
     {
       "type": "cloze",
@@ -130,13 +130,14 @@
           "id": "der",
           "text": "der Buch",
           "correct": false,
-          "feedback": "Não: é das Buch. Vale guardar a palavra junto com o artigo."
+          "feedback": "Não: em português „o livro“ é masculino, mas o gênero não passa do português para o alemão: é das Buch. Aqui não há terminação que indique o gênero; guarde „das Buch“ inteiro.",
+          "misconception": "gênero do português"
         },
         {
           "id": "die",
           "text": "die Buch",
           "correct": false,
-          "feedback": "Não: é das Buch. Vale guardar a palavra junto com o artigo."
+          "feedback": "Não: die é o artigo feminino (como em die Lampe), mas Buch é neutro: das Buch. Não há terminação que ajude aqui; guarde „das Buch“ inteiro."
         },
         {
           "id": "das",
@@ -165,13 +166,14 @@
           "id": "die",
           "text": "die Tisch",
           "correct": false,
-          "feedback": "Não: é der Tisch. Vale guardar a palavra junto com o artigo."
+          "feedback": "Não: em português „a mesa“ é feminino, mas o gênero não passa do português para o alemão: é der Tisch. Não há terminação que indique o gênero; guarde „der Tisch“ inteiro.",
+          "misconception": "gênero do português"
         },
         {
           "id": "das",
           "text": "das Tisch",
           "correct": false,
-          "feedback": "Não: é der Tisch. Vale guardar a palavra junto com o artigo."
+          "feedback": "Não: das é o artigo neutro (como em das Buch), mas Tisch é masculino: der Tisch. Não há terminação que ajude aqui; guarde „der Tisch“ inteiro."
         }
       ]
     },
@@ -251,13 +253,14 @@
           "id": "der",
           "text": "der Fenster",
           "correct": false,
-          "feedback": "Não: é das Fenster. Vale guardar a palavra junto com o artigo."
+          "feedback": "Não: é das Fenster. A terminação -er não indica o gênero (der Lehrer, das Fenster e die Mutter terminam em -er e têm gêneros diferentes); guarde „das Fenster“ inteiro, como no texto: Das Fenster ist groß."
         },
         {
           "id": "die",
           "text": "die Fenster",
           "correct": false,
-          "feedback": "Não: é das Fenster. Vale guardar a palavra junto com o artigo."
+          "feedback": "Não: em português „a janela“ é feminino, mas o gênero não passa para o alemão: é das Fenster. Não há regra de terminação aqui; guarde „das Fenster“ inteiro.",
+          "misconception": "gênero do português"
         },
         {
           "id": "das",
@@ -280,7 +283,8 @@
           "id": "der",
           "text": "der Uhr",
           "correct": false,
-          "feedback": "Não: é die Uhr. Vale guardar a palavra junto com o artigo."
+          "feedback": "Não: em português „o relógio“ é masculino, mas o gênero não passa para o alemão: é die Uhr. Não há terminação que indique o gênero; guarde „die Uhr“ inteiro.",
+          "misconception": "gênero do português"
         },
         {
           "id": "die",
@@ -292,7 +296,7 @@
           "id": "das",
           "text": "das Uhr",
           "correct": false,
-          "feedback": "Não: é die Uhr. Vale guardar a palavra junto com o artigo."
+          "feedback": "Não: das é o artigo neutro (como em das Fenster), mas Uhr é feminina: die Uhr, como no texto. Não há regra de terminação aqui; guarde „die Uhr“ inteiro."
         }
       ]
     }
@@ -305,7 +309,7 @@
       ],
       "front": "Como se diz „eu me chamo Paulo“?",
       "back": "Ich heiße Paulo.",
-      "context": "Hallo! Ich heiße Paulo."
+      "context": "Situação: primeiro dia no curso de alemão; você se apresenta à turma."
     },
     {
       "id": "card-du-endung",
@@ -313,17 +317,26 @@
         "presente-ich-du-wir"
       ],
       "front": "Terminação do verbo com du no presente",
-      "back": "-st (du wohnst, du kommst); depois de s/ß/z só -t (du heißt)",
-      "context": "Woher kommst du?"
+      "back": "-st (du wohnst); radical em -t/-d: -est (du arbeitest); radical em -s/-ß/-z/-x: só -t (du heißt)",
+      "context": "Situação: você quer perguntar a uma colega onde ela mora (wohnen) e se ela trabalha (arbeiten)."
     },
     {
-      "id": "card-genero",
+      "id": "card-artigo-lampe",
       "conceptIds": [
         "genero-artigo-definido"
       ],
-      "front": "Como guardar um substantivo novo?",
-      "back": "Sempre com o artigo: der Tisch, die Lampe, das Buch",
-      "context": "Das Buch liegt auf dem Tisch."
+      "front": "___ Lampe (luminária)",
+      "back": "die Lampe · plural die Lampen",
+      "context": "Situação: você diz que a luminária do seu quarto é grande."
+    },
+    {
+      "id": "card-artigo-buch",
+      "conceptIds": [
+        "genero-artigo-definido"
+      ],
+      "front": "___ Buch (livro)",
+      "back": "das Buch · plural die Bücher",
+      "context": "Situação: você diz onde está o livro: em cima da mesa."
     }
   ],
   "vocab": [
@@ -599,6 +612,11 @@
       "sourceId": "coe-cefr-companion-2020",
       "locator": "Escalas ilustrativas, nível A1 (apresentar-se, perguntas e respostas simples sobre si)",
       "summary": "Descritor can-do usado como objetivo da lição; o texto e os exercícios foram escritos para o projeto."
+    },
+    {
+      "sourceId": "de-wiktionary",
+      "locator": "Verbetes: arbeiten, heißen, wohnen, sein, Lampe, Buch, Tisch, Fenster, Uhr, Name (conferência no site pendente: o Wiktionary não abriu neste ambiente)",
+      "summary": "Referência de gênero, plural e conjugação usados na lição e nos cartões"
     }
   ]
 }

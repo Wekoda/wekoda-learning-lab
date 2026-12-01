@@ -5,7 +5,7 @@
   "moduleId": "primeiros-passos",
   "order": 2,
   "title": "Wer? Wo? Woher? Perguntas com W",
-  "version": 1,
+  "version": 2,
   "status": "draft",
   "level": "A1",
   "estimatedMinutes": 30,
@@ -404,7 +404,7 @@
       ],
       "front": "Pergunta com W: onde fica o verbo conjugado?",
       "back": "Na 2ª posição, logo depois da palavra W: Woher kommst du?",
-      "context": "Woher kommst du? – Ich komme aus Brasilien."
+      "context": "Situação: num curso, você quer perguntar a um colega de onde ele vem."
     },
     {
       "id": "card-wf-sim-nao",
@@ -413,7 +413,7 @@
       ],
       "front": "Pergunta de sim/não: onde fica o verbo conjugado?",
       "back": "Na 1ª posição, sem palavra W: Wohnst du hier? – Ja.",
-      "context": "Wohnst du hier in Köln? – Ja, ich wohne hier."
+      "context": "Situação: você quer saber se um vizinho novo mora no prédio; ele só precisa responder ja ou nein."
     },
     {
       "id": "card-wf-wo-woher-wohin",

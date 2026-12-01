@@ -5,7 +5,7 @@
   "moduleId": "cinematica",
   "order": 2,
   "title": "Queda livre e lançamento vertical",
-  "version": 1,
+  "version": 2,
   "status": "in_review",
   "level": "intro",
   "estimatedMinutes": 40,
@@ -115,7 +115,7 @@
       "id": "aceleracao-da-gravidade",
       "title": "Todos caem com a mesma aceleração",
       "newConceptId": "queda-livre",
-      "body": "**Queda livre** é o movimento de um corpo sob a ação apenas da gravidade. Perto da superfície da Terra, e **desprezando a resistência do ar**, todo corpo em queda livre tem a mesma aceleração, apontando para baixo:\n\ng = 9,8 m/s²\n\nO valor medido perto da superfície é cerca de 9,81 m/s² e varia um pouco com o lugar. Aqui usamos 9,8 m/s². Isso vale para uma pedra, uma bola de tênis ou uma bigorna: a massa não entra na conta. Uma prévia do que a dinâmica vai mostrar: um corpo mais pesado é puxado com mais força, mas também tem mais massa (mais inércia, mais resistência a mudar de velocidade), e as duas coisas crescem na mesma proporção. O efeito se cancela, e a aceleração é a mesma. Uma pena cai devagar no dia a dia por causa do ar, cujo efeito é grande para um corpo tão leve e largo, e não por ser leve em si; sem ar, ela acompanharia o martelo.\n\nComo a aceleração é constante, queda livre é um MRUV na vertical, com a = g. Para um corpo **solto do repouso**, tomando o sentido para baixo como positivo:\n\n- velocidade depois de t segundos: v = g · t;\n- distância caída: d = g · t² / 2.\n\nNão confunda: g é quanto a velocidade **ganha** por segundo (9,8 m/s a cada segundo), não a velocidade em si.\n\nVolte à sua previsão do início: sem ar, a bola de boliche e a de tênis chegam **juntas**. As duas ganham 9,8 m/s a cada segundo, partem do repouso e caem a mesma altura.",
+      "body": "**Queda livre** é o movimento de um corpo sob a ação apenas da gravidade. Perto da superfície da Terra, e **desprezando a resistência do ar**, todo corpo em queda livre tem a mesma aceleração, apontando para baixo:\n\ng = 9,8 m/s²\n\nO valor medido perto da superfície é cerca de 9,81 m/s² e varia um pouco com o lugar. Aqui usamos 9,8 m/s². Isso vale para uma pedra, uma bola de tênis ou uma bigorna: a massa não entra na conta.\n\n**Prévia das leis de Newton (sem fonte nesta lição).** A fonte citada nesta lição sustenta o fato (sem ar, a aceleração de queda não depende da massa), não a explicação abaixo; o *porquê* será estudado, com fonte própria, no módulo de dinâmica. A ideia, adiantada: um corpo mais pesado é puxado com mais força, mas também tem mais massa (mais inércia, mais resistência a mudar de velocidade), e as duas coisas crescem na mesma proporção. O efeito se cancela, e a aceleração é a mesma.\n\nUma pena cai devagar no dia a dia por causa do ar, cujo efeito é grande para um corpo tão leve e largo, e não por ser leve em si; sem ar, ela acompanharia a bigorna.\n\nComo a aceleração é constante, queda livre é um MRUV na vertical, com a = g. Para um corpo **solto do repouso**, tomando o sentido para baixo como positivo:\n\n- velocidade depois de t segundos: v = g · t;\n- distância caída: d = g · t² / 2.\n\nNão confunda: g é quanto a velocidade **ganha** por segundo (9,8 m/s a cada segundo), não a velocidade em si.\n\nVolte à sua previsão do início: sem ar, a bola de boliche e a de tênis chegam **juntas**. As duas ganham 9,8 m/s a cada segundo, partem do repouso e caem a mesma altura.",
       "equationIds": [
         "eq-ql-velocidade-repouso",
         "eq-ql-distancia-repouso"
@@ -971,32 +971,38 @@
     },
     {
       "type": "multiple_choice",
-      "id": "ql-av-topo-afirmacao",
+      "id": "ql-av-topo-sensor",
       "conceptIds": [
         "queda-livre"
       ],
       "level": "transfer",
-      "prompt": "Um colega diz: \"no ponto mais alto de um lançamento vertical a bola fica parada, então a gravidade deixa de atuar por um instante\". O que está certo?",
+      "prompt": "Um sensor mede a velocidade de uma bola lançada verticalmente para cima (eixo para cima positivo, sem ar): em t = 1,0 s, v = +4,9 m/s; em t = 1,5 s, v = 0; em t = 2,0 s, v = −4,9 m/s. Qual é a aceleração da bola em t = 1,5 s?",
       "options": [
         {
           "id": "a",
-          "text": "A velocidade é zero naquele instante, mas a aceleração continua g = 9,8 m/s² para baixo",
+          "text": "−9,8 m/s², a mesma de antes e de depois desse instante",
           "correct": true,
-          "feedback": "Isso: a gravidade atua o tempo todo. Por isso a velocidade, que vale zero só naquele instante, logo passa a apontar para baixo."
+          "feedback": "Isso: a velocidade cai 4,9 m/s a cada 0,5 s, também ao atravessar o topo. A taxa é −4,9/0,5 = −9,8 m/s² o tempo todo, inclusive no instante em que v = 0."
         },
         {
           "id": "b",
-          "text": "O colega está certo: velocidade e aceleração são zero no topo",
+          "text": "Zero, porque a velocidade é zero em t = 1,5 s",
           "correct": false,
-          "feedback": "Se a aceleração fosse zero no topo, a velocidade continuaria zero e a bola ficaria flutuando. Velocidade zero não implica aceleração zero.",
+          "feedback": "A tabela mostra o contrário: a velocidade continua mudando ao passar por t = 1,5 s (de +4,9 para −4,9 m/s). Aceleração é a taxa de variação da velocidade, não a velocidade.",
           "misconception": "no ponto mais alto a aceleração é zero"
         },
         {
           "id": "c",
-          "text": "No topo a velocidade não é zero; a bola só muda de sentido",
+          "text": "−4,9 m/s², porque a velocidade cai 4,9 m/s entre um registro e o seguinte",
           "correct": false,
-          "feedback": "Para mudar de sentido em linha reta, a velocidade precisa passar por zero. O que não zera é a aceleração.",
-          "misconception": "confundir velocidade e aceleração"
+          "feedback": "Os registros estão separados por 0,5 s, não por 1 s. Uma variação de −4,9 m/s em 0,5 s corresponde a −9,8 m/s²."
+        },
+        {
+          "id": "d",
+          "text": "Não dá para calcular, porque no topo a bola muda de sentido",
+          "correct": false,
+          "feedback": "A mudança de sentido não interrompe a aceleração: a velocidade varia do mesmo jeito antes e depois do topo, e a tabela permite calcular essa taxa.",
+          "misconception": "mudança de sentido interrompe a aceleração"
         }
       ]
     },
@@ -1044,7 +1050,7 @@
           "id": "a",
           "text": "O peso da esfera de aço é maior, mas a massa dela, que resiste a mudanças de velocidade, também é maior na mesma proporção",
           "correct": true,
-          "feedback": "Isso: o peso cresce na mesma proporção da massa. Mais força puxando, mas também mais massa para acelerar; o resultado é a mesma aceleração g."
+          "feedback": "Isso: o peso cresce na mesma proporção da massa. Mais força puxando, mas também mais massa para acelerar; o resultado é a mesma aceleração g. (É a prévia das leis de Newton da seção 1; a justificativa completa vem no módulo de dinâmica.)"
         },
         {
           "id": "b",
@@ -1097,27 +1103,33 @@
       "conceptIds": [
         "queda-livre"
       ],
-      "level": "recognition",
-      "prompt": "O que significa dizer que, em queda livre (sem ar), a aceleração é g = 9,8 m/s²?",
+      "level": "transfer",
+      "prompt": "Do alto de um prédio de 80 m, uma bola é lançada verticalmente para baixo a 3 m/s (sem ar, g = 9,8 m/s²). Quanto a velocidade dela aumenta entre t = 2 s e t = 3 s de voo?",
       "options": [
         {
           "id": "a",
-          "text": "A velocidade muda 9,8 m/s a cada segundo",
+          "text": "9,8 m/s",
           "correct": true,
-          "feedback": "Isso: m/s² é (m/s) por segundo, ou seja, ganho de velocidade por segundo de queda."
+          "feedback": "Isso: g é o ganho de velocidade por segundo, qualquer que seja a velocidade inicial ou o segundo escolhido. Conferência: v(2) = 3 + 19,6 = 22,6 m/s; v(3) = 3 + 29,4 = 32,4 m/s; diferença 9,8 m/s."
         },
         {
           "id": "b",
-          "text": "O corpo cai 9,8 m a cada segundo",
+          "text": "29,4 m/s",
           "correct": false,
-          "feedback": "A distância caída em cada segundo não é fixa: aumenta a cada segundo, porque o corpo vai cada vez mais rápido. No primeiro segundo, por exemplo, são só 4,9 m.",
-          "misconception": "confundir aceleração com distância por segundo"
+          "feedback": "29,4 m/s é o ganho acumulado em 3 s (g · 3). A pergunta pede só o ganho dentro de um segundo, de t = 2 s a t = 3 s."
         },
         {
           "id": "c",
-          "text": "A aceleração aumenta 9,8 m/s² a cada segundo",
+          "text": "12,8 m/s",
           "correct": false,
-          "feedback": "A aceleração é constante na queda livre: é sempre g. Quem aumenta é a velocidade."
+          "feedback": "A velocidade inicial de 3 m/s já estava na bola nos dois instantes, então não entra no ganho. O ganho em 1 s é só g · 1 s."
+        },
+        {
+          "id": "d",
+          "text": "27,5 m/s",
+          "correct": false,
+          "feedback": "27,5 é, em metros, a distância percorrida nesse segundo (3 · 1 + 4,9 · (3² − 2²)), não o ganho de velocidade.",
+          "misconception": "confundir aceleração com distância por segundo"
         }
       ]
     }
@@ -1148,7 +1160,7 @@
       ],
       "front": "Sem resistência do ar, um corpo mais pesado cai mais rápido?",
       "back": "Não: todos caem com a mesma aceleração g",
-      "context": "Sem ar, uma pena e uma bigorna soltas juntas chegariam juntas ao chão; no dia a dia, o ar atrasa a pena."
+      "context": "Num tubo de vácuo de laboratório, um estudante vai soltar ao mesmo tempo, da mesma altura, uma pena e uma moeda."
     }
   ],
   "sourceRefs": [

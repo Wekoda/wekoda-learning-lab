@@ -5,7 +5,7 @@
   "moduleId": "cinematica",
   "order": 3,
   "title": "Lançamento oblíquo",
-  "version": 1,
+  "version": 2,
   "status": "draft",
   "level": "intro",
   "estimatedMinutes": 35,
@@ -27,25 +27,25 @@
         "queda-livre"
       ],
       "level": "recognition",
-      "prompt": "Uma pedra é solta do repouso. Depois de 1 s, qual é a velocidade dela (g = 9,81 m/s²)?",
+      "prompt": "Uma pedra é solta do repouso. Depois de 1 s, qual é a velocidade dela (g = 9,8 m/s², sem ar)?",
       "options": [
         {
           "id": "a",
-          "text": "9,81 m/s para baixo",
+          "text": "9,8 m/s para baixo",
           "correct": true,
-          "feedback": "Isso: em queda livre v = g·t, então 9,81 m/s depois de 1 s."
+          "feedback": "Isso: em queda livre v = g·t = 9,8 · 1 = 9,8 m/s depois de 1 s."
         },
         {
           "id": "b",
           "text": "4,9 m/s para baixo",
           "correct": false,
-          "feedback": "4,9 m é a distância percorrida em 1 s (g·t²/2), não a velocidade."
+          "feedback": "4,9 é, em metros, a distância percorrida em 1 s (g·t²/2 = 9,8 · 1²/2), não a velocidade."
         },
         {
           "id": "c",
           "text": "0 m/s",
           "correct": false,
-          "feedback": "Só no instante em que é solta. A gravidade aumenta a velocidade 9,81 m/s a cada segundo."
+          "feedback": "Só no instante em que é solta. A gravidade aumenta a velocidade 9,8 m/s a cada segundo."
         }
       ]
     }
@@ -95,7 +95,7 @@
       "id": "alcance-altura",
       "title": "Alcance e altura máxima",
       "newConceptId": "alcance-lancamento",
-      "body": "Na vertical, a bola sobe até v_y = 0 e desce no mesmo tempo. O tempo de voo é T = 2 v₀ sen θ / g. Nesse tempo, a horizontal anda v₀ cos θ · T. Juntando e usando 2 sen θ cos θ = sen 2θ, o alcance em solo plano é R = v₀² sen 2θ / g.\n\nA altura máxima vem só da parte vertical: H = v₀² sen² θ / (2g).",
+      "body": "Na vertical, a bola sobe até v_y = 0 e desce no mesmo tempo. O tempo de voo é T = 2 v₀ sen θ / g. Nesse tempo, a horizontal anda v₀ cos θ · T. Juntando e usando 2 sen θ cos θ = sen 2θ, o alcance em solo plano é R = v₀² sen 2θ / g.\n\nA altura máxima vem só da parte vertical: H = v₀² sen² θ / (2g).\n\nNesta lição usamos g = 9,8 m/s², o mesmo valor da lição de queda livre, sem resistência do ar e com saída e chegada na mesma altura.",
       "equationIds": [
         "eq-alcance",
         "eq-altura-maxima",
@@ -222,16 +222,16 @@
       "assumptions": [
         "sem resistência do ar",
         "lançamento e chegada na mesma altura",
-        "g constante"
+        "g constante, g = 9,8 m/s²"
       ],
       "testCases": [
         {
           "inputs": {
             "v0": 20,
             "theta": 0.7853981634,
-            "g": 9.81
+            "g": 9.8
           },
-          "expected": 40.7747,
+          "expected": 40.8163,
           "tolerance": 0.001
         }
       ]
@@ -277,16 +277,16 @@
       ],
       "assumptions": [
         "sem resistência do ar",
-        "g constante"
+        "g constante, g = 9,8 m/s²"
       ],
       "testCases": [
         {
           "inputs": {
             "v0": 20,
             "theta": 0.7853981634,
-            "g": 9.81
+            "g": 9.8
           },
-          "expected": 10.1937,
+          "expected": 10.2041,
           "tolerance": 0.001
         }
       ]
@@ -332,16 +332,17 @@
       ],
       "assumptions": [
         "sem resistência do ar",
-        "lançamento e chegada na mesma altura"
+        "lançamento e chegada na mesma altura",
+        "g constante, g = 9,8 m/s²"
       ],
       "testCases": [
         {
           "inputs": {
             "v0": 20,
             "theta": 0.7853981634,
-            "g": 9.81
+            "g": 9.8
           },
-          "expected": 2.8832,
+          "expected": 2.8862,
           "tolerance": 0.001
         }
       ]
@@ -368,11 +369,11 @@
         "alcance-lancamento"
       ],
       "level": "guided",
-      "prompt": "Uma bola sai do chão a 15 m/s com 30°. Qual é o alcance em solo plano? Use g = 9,81 m/s².",
-      "answer": 19.863,
+      "prompt": "Uma bola sai do chão a 15 m/s com 30°. Qual é o alcance em solo plano? Use g = 9,8 m/s² e despreze o ar.",
+      "answer": 19.883,
       "unit": "m",
       "relativeTolerance": 0.02,
-      "solution": "R = v₀² sen 2θ / g = 225 · sen 60° / 9,81 = 225 · 0,866 / 9,81 ≈ 19,86 m."
+      "solution": "R = v₀² sen 2θ / g = 225 · sen 60° / 9,8 = 225 · 0,8660 / 9,8 ≈ 19,88 m."
     },
     {
       "type": "numeric",
@@ -381,11 +382,11 @@
         "alcance-lancamento"
       ],
       "level": "open",
-      "prompt": "Um jato de água sai a 12 m/s com 60°. Qual é a altura máxima? Use g = 9,81 m/s².",
-      "answer": 5.5046,
+      "prompt": "Um jato de água sai a 12 m/s com 60°. Qual é a altura máxima? Use g = 9,8 m/s² e despreze o ar.",
+      "answer": 5.5102,
       "unit": "m",
       "relativeTolerance": 0.02,
-      "solution": "H = v₀² sen² θ / (2g) = 144 · 0,75 / 19,62 ≈ 5,50 m."
+      "solution": "H = v₀² sen² θ / (2g) = 144 · 0,75 / 19,6 = 108 / 19,6 ≈ 5,51 m."
     },
     {
       "type": "multiple_choice",
@@ -425,11 +426,11 @@
         "alcance-lancamento"
       ],
       "level": "open",
-      "prompt": "Um projétil sai do chão a 25 m/s com 40°. Qual é o alcance em solo plano? Use g = 9,81 m/s².",
-      "answer": 62.7426,
+      "prompt": "Um projétil sai do chão a 25 m/s com 40°. Qual é o alcance em solo plano? Use g = 9,8 m/s² e despreze o ar.",
+      "answer": 62.8066,
       "unit": "m",
       "relativeTolerance": 0.02,
-      "solution": "R = 625 · sen 80° / 9,81 = 625 · 0,9848 / 9,81 ≈ 62,74 m."
+      "solution": "R = v₀² sen 2θ / g = 625 · sen 80° / 9,8 = 625 · 0,9848 / 9,8 ≈ 62,81 m."
     },
     {
       "type": "numeric",
@@ -438,11 +439,11 @@
         "alcance-lancamento"
       ],
       "level": "open",
-      "prompt": "Uma bola sai a 18 m/s com 50°. Quanto tempo ela fica no ar até voltar à altura de saída? Use g = 9,81 m/s².",
-      "answer": 2.8112,
+      "prompt": "Uma bola sai a 18 m/s com 50°. Quanto tempo ela fica no ar até voltar à altura de saída? Use g = 9,8 m/s² e despreze o ar.",
+      "answer": 2.814,
       "unit": "s",
       "relativeTolerance": 0.02,
-      "solution": "T = 2 v₀ sen θ / g = 36 · 0,766 / 9,81 ≈ 2,81 s."
+      "solution": "T = 2 v₀ sen θ / g = 36 · 0,7660 / 9,8 ≈ 2,81 s."
     },
     {
       "type": "numeric",
@@ -450,12 +451,12 @@
       "conceptIds": [
         "componentes-velocidade"
       ],
-      "level": "open",
-      "prompt": "Um dardo sai a 30 m/s com 20°. Qual é a componente horizontal da velocidade?",
-      "answer": 28.1908,
+      "level": "transfer",
+      "prompt": "Uma câmera desliza num trilho horizontal, no nível do chão, e precisa ficar o tempo todo exatamente embaixo de uma bola lançada a 18 m/s com 50° acima da horizontal (sem resistência do ar). Com que velocidade constante a câmera deve andar?",
+      "answer": 11.5702,
       "unit": "m/s",
       "relativeTolerance": 0.02,
-      "solution": "v₀ₓ = 30 · cos 20° = 30 · 0,9397 ≈ 28,19 m/s."
+      "solution": "Ficar embaixo da bola é ter a mesma posição horizontal em todo instante, então a câmera precisa da mesma velocidade horizontal da bola. Sem ar não há aceleração horizontal, logo vₓ fica constante e igual a v₀ cos θ = 18 · cos 50° = 18 · 0,6428 ≈ 11,57 m/s. Usar 18 m/s ignora que parte da velocidade é vertical; usar o seno (≈ 13,79 m/s) dá a componente vertical, que além disso muda durante o voo."
     },
     {
       "type": "multiple_choice",
@@ -514,6 +515,55 @@
           "feedback": "O ângulo define a forma da curva; a velocidade define o tamanho."
         }
       ]
+    },
+    {
+      "type": "numeric",
+      "id": "av-velocidade-para-altura",
+      "conceptIds": [
+        "alcance-lancamento"
+      ],
+      "level": "open",
+      "prompt": "Num arremesso, uma bola de basquete sai da mão com 55° acima da horizontal e precisa atingir uma altura máxima de 3,2 m acima do ponto de lançamento. Com que velocidade ela deve sair da mão? Use g = 9,8 m/s² e despreze o ar.",
+      "answer": 9.668,
+      "unit": "m/s",
+      "relativeTolerance": 0.02,
+      "solution": "A altura máxima depende só da componente vertical: H = v₀ᵧ²/(2g), então v₀ᵧ = √(2gH) = √(2 · 9,8 · 3,2) = √62,72 ≈ 7,92 m/s. Como v₀ᵧ = v₀ sen θ: v₀ = 7,92 / sen 55° = 7,92 / 0,8192 ≈ 9,67 m/s. Conferência: H = 9,67² · sen² 55° / 19,6 = 93,5 · 0,671 / 19,6 ≈ 3,2 m."
+    },
+    {
+      "type": "multiple_choice",
+      "id": "av-por-que-45",
+      "conceptIds": [
+        "alcance-lancamento"
+      ],
+      "level": "transfer",
+      "prompt": "Uma colega afirma: \"45° dá o maior alcance porque é o ângulo em que a bola sobe mais\". Sem resistência do ar e em solo plano, qual é a explicação correta para o alcance máximo em 45°?",
+      "options": [
+        {
+          "id": "a",
+          "text": "O alcance é vₓ (∝ cos θ) vezes o tempo no ar (∝ sen θ), e esse produto é máximo em 45°",
+          "correct": true,
+          "feedback": "Isso: aumentar o ângulo dá mais tempo no ar, mas diminui a velocidade horizontal. Em 45° o produto das duas componentes é o maior possível, porque sen(2θ) = 1."
+        },
+        {
+          "id": "b",
+          "text": "Em 45° a bola atinge a maior altura possível",
+          "correct": false,
+          "feedback": "A altura máxima H = v₀² sen² θ/(2g) continua crescendo até 90°: um lançamento a 60° sobe mais que um a 45° e mesmo assim cai mais perto.",
+          "misconception": "subir mais é ir mais longe"
+        },
+        {
+          "id": "c",
+          "text": "Em 45° a componente horizontal da velocidade é a maior possível",
+          "correct": false,
+          "feedback": "A componente horizontal v₀ cos θ é máxima em 0°, e não em 45°. Mas a 0° a bola não sobe, não fica no ar e não avança."
+        },
+        {
+          "id": "d",
+          "text": "Em 45° as componentes horizontal e vertical são iguais, e por isso a bola sobe e avança o máximo ao mesmo tempo",
+          "correct": false,
+          "feedback": "As componentes são iguais em 45°, mas isso só importa porque o alcance depende do produto sen θ cos θ. Para a altura máxima, por exemplo, o melhor ângulo é 90°, não 45°."
+        }
+      ]
     }
   ],
   "cards": [
@@ -524,7 +574,7 @@
       ],
       "front": "Alcance de um lançamento em solo plano",
       "back": "R = v₀² sen(2θ) / g",
-      "context": "Bola chutada a 20 m/s com 45° cai a cerca de 40,8 m."
+      "context": "Bola chutada a 20 m/s com 45° cai a cerca de 40,8 m (g = 9,8 m/s², sem ar)."
     },
     {
       "id": "card-45-graus",
@@ -540,9 +590,9 @@
       "conceptIds": [
         "componentes-velocidade"
       ],
-      "front": "Velocidade no ponto mais alto",
-      "back": "Só horizontal: v₀ cos θ (v_y = 0)",
-      "context": "Uma bola lançada a 30° segue andando para frente no topo."
+      "front": "Com que velocidade (valor e direção) uma bola lançada a 20 m/s com 60° acima da horizontal passa pelo ponto mais alto?",
+      "back": "10 m/s, na horizontal.",
+      "context": "Um fotógrafo quer saber quão rápido a bola de um chute se move no instante em que ela atinge a altura máxima."
     }
   ],
   "sourceRefs": [

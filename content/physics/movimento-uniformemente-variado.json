@@ -5,7 +5,7 @@
   "moduleId": "cinematica",
   "order": 1,
   "title": "Movimento uniformemente variado (MRUV)",
-  "version": 1,
+  "version": 2,
   "status": "in_review",
   "level": "intro",
   "estimatedMinutes": 40,
@@ -841,7 +841,7 @@
       ],
       "front": "No gráfico v×t, o que dão a inclinação e a área sob a reta?",
       "back": "Inclinação = aceleração; área = deslocamento",
-      "context": "Velocidade subindo de 0 a 12 m/s em 4 s: a = 3 m/s² e Δx = 24 m."
+      "context": "Depois de uma arrancada, um ciclista só tem na tela do aplicativo o gráfico v×t da própria pedalada."
     }
   ],
   "sourceRefs": [
