@@ -39,13 +39,14 @@ export default async function LessonPage({ params }: Props) {
   const lesson = lessonById((await params).id);
   if (!lesson) notFound();
   const states = masteryStates(db());
+  const today = new Date().toLocaleDateString("sv-SE"); // muda a ordem das alternativas da avaliação a cada dia
   const seen = new Set(viewedSections(db(), lesson.id));
   const gate = lessonGate(lesson, catalog().lessons, states);
   const lab = LAB[lesson.discipline];
   const lang = lesson.discipline === "german" ? "de" : undefined;
   const names: Record<string, string> = Object.fromEntries(catalog().tracks.flatMap((t) => t.concepts.map((c) => [c.id, c.name])));
   const ex = (e: Exercise, context: "quick_check" | "practice" | "assessment", title?: string) => (
-    <ExerciseCard key={e.id} lessonId={lesson.id} context={context} ex={toPublic(e)} lang={lang} conceptNames={names} title={title}
+    <ExerciseCard key={e.id} lessonId={lesson.id} context={context} ex={toPublic(e, context === "assessment" ? today : "")} lang={lang} conceptNames={names} title={title}
       lockedUntil={context === "assessment" ? locks[e.id] : undefined} />
   );
 
@@ -88,7 +89,8 @@ export default async function LessonPage({ params }: Props) {
                 const st = states[s.newConceptId] ?? "unseen";
                 return <span key={s.id} className="state-pill"><MasteryNode state={st} /><span>{names[s.newConceptId]}: {STATE_LABEL[st]}</span></span>;
               })}
-              {lesson.status !== "validated" && <span className="sample">Rascunho: ainda não revisado com as fontes</span>}
+              {lesson.status === "draft" && <span className="sample">Rascunho: ainda não revisado com as fontes</span>}
+              {lesson.status === "in_review" && <span className="sample">Em revisão: conteúdo conferido, aguardando aprovação final</span>}
             </div>
           </div>
 
@@ -147,7 +149,7 @@ export default async function LessonPage({ params }: Props) {
 
           <section className="panel assessment" id="avaliacao" aria-labelledby="h-aval">
             <h2 id="h-aval" className="h-card">Avaliação de domínio</h2>
-            <p className="muted">Itens novos, que não apareceram na prática. Vale a última resposta de cada item; a meta é 80% ou mais.</p>
+            <p className="muted">Situações novas sobre os mesmos conceitos. Cada item aceita uma resposta por dia e vale a última; a meta é 80% ou mais em cada conceito.</p>
             {lesson.assessment.map((e, i) => ex(e, "assessment", `Item ${i + 1} de ${lesson.assessment.length}`))}
             <FinishLesson lessonId={lesson.id} cards={lesson.cards.length} />
           </section>

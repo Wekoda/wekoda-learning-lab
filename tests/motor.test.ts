@@ -71,6 +71,17 @@ describe("fila diária", () => {
     reviewCard(db, q.cards[0].cardId, 3, 1000, day(1));
     expect(dailyQueue(db, day(1)).cards).toHaveLength(1);
   });
+  it("cartões em aprendizagem não esperam o limite; dueTotal conta tudo (Fase 7)", () => {
+    answerAll(); completeLesson(db, physics, t0);
+    saveSettings(db, { ...DEFAULT_SETTINGS, reviewCap: 10 }, t0);
+    const first = dailyQueue(db, day(1)).cards[0];
+    reviewCard(db, first.cardId, 1, 1000, day(1)); // "De novo": volta a reaprender no mesmo dia
+    saveSettings(db, { ...DEFAULT_SETTINGS, reviewCap: 10 }, day(1));
+    const later = new Date(day(1).getTime() + 3_600_000);
+    const q = dailyQueue(db, later);
+    expect(q.dueTotal).toBe(physics.cards.length);
+    expect(q.cards.some((c) => c.cardId === first.cardId)).toBe(true);
+  });
   it("intercala disciplinas e evita a mesma lição em seguida", () => {
     const items = [
       { cardId: "1", discipline: "physics", group: "a" }, { cardId: "2", discipline: "physics", group: "a" },
@@ -148,6 +159,18 @@ describe("recomendações", () => {
     const l = r.find((x) => x.id.startsWith("liberar-"))!;
     expect(l.reason).toBe("Falta: 1 revisão espaçada em dias diferentes.");
     expect(l.kind).toBe("wait");
+  });
+  it("fila maior que um dia de revisões: pausa lições novas (Fase 7)", () => {
+    const r = recommend({ ...base(), queue: { dueTotal: 200, cap: 60, doneToday: 0 } });
+    expect(r.some((x) => x.id === "pausar-novas")).toBe(true);
+    expect(r.some((x) => x.kind === "next")).toBe(false);
+    expect(recommend({ ...base(), queue: { dueTotal: 100, cap: 60, doneToday: 0 } }).some((x) => x.id === "pausar-novas")).toBe(false);
+  });
+  it("não manda terminar a avaliação de uma lição bloqueada (Fase 7)", () => {
+    const assessment = { [physics.id]: { answered: 2, total: physics.assessment.length } };
+    const locked = recommend({ ...base(), assessment, gate: (l) => ({ locked: l.id === physics.id, blocking: l.id === physics.id ? ["x"] : [] }) });
+    expect(locked.some((x) => x.id === `terminar-${physics.id}`)).toBe(false);
+    expect(recommend({ ...base(), assessment }).some((x) => x.id === `terminar-${physics.id}`)).toBe(true);
   });
   it("desequilíbrio entre os laboratórios aparece", () => {
     const r = recommend({ ...base(), minutes7: { physics: 45, german: 0 } });

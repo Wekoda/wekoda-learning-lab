@@ -52,8 +52,9 @@ describe("progress.db", () => {
     for (const e of physics.assessment) {
       recordAttempt(db, { exerciseId: e.id, conceptIds: e.conceptIds, context: "assessment", answer: {}, correct: true, confidence: 4, durationMs: 30_000, contentVersion: 1 }, t0);
     }
-    expect(assessmentResult(db, physics)).toEqual({ total: 5, answered: 5, correct: 5 });
-    expect(Object.keys(assessmentLocks(db, physics, t0))).toHaveLength(5);
+    expect(assessmentResult(db, physics)).toMatchObject({ total: physics.assessment.length, answered: physics.assessment.length, correct: physics.assessment.length });
+    expect(Object.values(assessmentResult(db, physics).byConcept).every((c) => c.total > 0 && c.correct === c.total)).toBe(true);
+    expect(Object.keys(assessmentLocks(db, physics, t0))).toHaveLength(physics.assessment.length);
     expect(assessmentLocks(db, physics, day(2))).toEqual({});
     expect(completeLesson(db, physics, t0)).toBe(3);
     expect(completeLesson(db, physics, t0)).toBe(0);

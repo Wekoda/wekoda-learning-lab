@@ -27,9 +27,27 @@ export function getProgressDb(): DatabaseSync {
   return g.__wekodaProgress;
 }
 
+/** Roda em uma transação (ou dentro da que já está aberta): gravação + recálculo de domínio ficam juntos. */
+export function tx<T>(db: DatabaseSync, fn: () => T): T {
+  if (db.isTransaction) return fn();
+  db.exec("BEGIN");
+  try {
+    const r = fn();
+    db.exec("COMMIT");
+    return r;
+  } catch (e) {
+    db.exec("ROLLBACK");
+    throw e;
+  }
+}
+
 // ---------- Exposição ----------
 
 export function recordView(db: DatabaseSync, lesson: Lesson, sectionId: string | null, now = new Date()) {
+  tx(db, () => recordViewTx(db, lesson, sectionId, now));
+}
+
+function recordViewTx(db: DatabaseSync, lesson: Lesson, sectionId: string | null, now: Date) {
   db.prepare("INSERT INTO lesson_view(lesson_id, section_id, content_version, viewed_at) VALUES (?,?,?,?)").run(
     lesson.id, sectionId, lesson.version, iso(now),
   );
@@ -52,6 +70,7 @@ export function recordAttempt(
   a: { exerciseId: string; conceptIds: string[]; context: Context; answer: unknown; correct: boolean; confidence: number | null; durationMs: number | null; contentVersion: number },
   now = new Date(),
 ): Record<string, Mastery> {
+  return tx(db, () => {
   db.prepare(
     `INSERT INTO attempt(exercise_id, concept_ids, context, answer, correct, confidence, duration_ms, content_version, attempted_at)
      VALUES (?,?,?,?,?,?,?,?,?)`,
@@ -61,6 +80,7 @@ export function recordAttempt(
     a.contentVersion, iso(now),
   );
   return refreshMastery(db, a.conceptIds, now);
+  });
 }
 
 function assessmentAttempts(db: DatabaseSync, exerciseId: string) {
@@ -73,11 +93,17 @@ function assessmentAttempts(db: DatabaseSync, exerciseId: string) {
 export function assessmentResult(db: DatabaseSync, lesson: Lesson) {
   const ids = lesson.assessment.map((e) => e.id);
   let correct = 0, answered = 0;
-  for (const id of ids) {
-    const r = countedAssessment(assessmentAttempts(db, id)).get(id);
+  const byConcept: Record<string, { total: number; correct: number }> = {};
+  for (const e of lesson.assessment) {
+    const r = countedAssessment(assessmentAttempts(db, e.id)).get(e.id);
     if (r) { answered++; correct += r.correct ? 1 : 0; }
+    for (const c of e.conceptIds) {
+      byConcept[c] ??= { total: 0, correct: 0 };
+      byConcept[c].total++;
+      if (r?.correct) byConcept[c].correct++;
+    }
   }
-  return { total: ids.length, answered, correct };
+  return { total: ids.length, answered, correct, byConcept };
 }
 
 /** Itens de avaliação já respondidos que ainda não podem ser refeitos: id → quando liberam (ISO). */
@@ -91,11 +117,13 @@ export function assessmentLocks(db: DatabaseSync, lesson: Lesson, now = new Date
 }
 
 export function completeLesson(db: DatabaseSync, lesson: Lesson, now = new Date()) {
+  return tx(db, () => {
   db.prepare(
     `INSERT INTO lesson_progress(lesson_id, status, last_section_id, content_version, updated_at) VALUES (?, 'completed', NULL, ?, ?)
      ON CONFLICT(lesson_id) DO UPDATE SET status = 'completed', updated_at = excluded.updated_at`,
   ).run(lesson.id, lesson.version, iso(now));
   return addLessonCards(db, lesson, now);
+  });
 }
 
 // ---------- Cartões e revisões ----------
@@ -133,19 +161,19 @@ export function wordStatuses(db: DatabaseSync): Record<string, WordStatus> {
 /** Marca uma palavra. "Aprendendo" cria (ou reativa) um cartão com a frase de contexto. */
 export function setWordStatus(
   db: DatabaseSync,
-  w: { lemma: string; status: WordStatus; front: string; back: string; context: string },
+  w: { lemma: string; status: WordStatus; front: string; back: string; context: string; conceptIds?: string[] },
   now = new Date(),
 ) {
   const cardId = `palavra-${w.lemma.toLocaleLowerCase("de-DE").replace(/[^a-z0-9äöüß]+/g, "-")}`;
   db.exec("BEGIN");
   try {
     if (w.status === "learning") {
-      insertCard(db, { id: cardId, kind: "word", discipline: "german", lessonId: null, conceptIds: [], front: w.front, back: w.back, context: w.context, lang: "de" }, now);
+      insertCard(db, { id: cardId, kind: "word", discipline: "german", lessonId: null, conceptIds: w.conceptIds ?? [], front: w.front, back: w.back, context: w.context, lang: "de" }, now);
     }
     db.prepare("UPDATE card_state SET suspended = ? WHERE card_id = ?").run(w.status === "learning" ? 0 : 1, cardId);
     db.prepare(
       `INSERT INTO word_status(lemma, status, card_id, updated_at) VALUES (?,?,?,?)
-       ON CONFLICT(lemma) DO UPDATE SET status = excluded.status, updated_at = excluded.updated_at`,
+       ON CONFLICT(lemma) DO UPDATE SET status = excluded.status, card_id = COALESCE(excluded.card_id, word_status.card_id), updated_at = excluded.updated_at`,
     ).run(w.lemma, w.status, w.status === "learning" ? cardId : null, iso(now));
     db.exec("COMMIT");
   } catch (e) {
@@ -154,15 +182,15 @@ export function setWordStatus(
   }
 }
 
-export type DueCard = { cardId: string; front: string; back: string; context: string; lang: string | null; discipline: Discipline; group: string | null; row: CardRow };
+export type DueCard = { cardId: string; front: string; back: string; context: string; lang: string | null; discipline: Discipline; group: string | null; kind: "lesson" | "word"; row: CardRow };
 
 export function dueCards(db: DatabaseSync, now = new Date(), limit = 50): DueCard[] {
-  return all<CardRow & { front: string; back: string; context: string; lang: string | null; discipline: Discipline; lesson_id: string | null }>(
+  return all<CardRow & { front: string; back: string; context: string; lang: string | null; discipline: Discipline; lesson_id: string | null; kind: "lesson" | "word" }>(
     db,
-    `SELECT s.*, c.front, c.back, c.context, c.lang, c.discipline, c.lesson_id FROM card_state s JOIN card c USING(card_id)
+    `SELECT s.*, c.front, c.back, c.context, c.lang, c.discipline, c.lesson_id, c.kind FROM card_state s JOIN card c USING(card_id)
      WHERE s.suspended = 0 AND s.due <= ? ORDER BY s.due LIMIT ?`,
     iso(now), limit,
-  ).map((r) => ({ cardId: r.card_id, front: r.front, back: r.back, context: r.context, lang: r.lang, discipline: r.discipline, group: r.lesson_id ?? "palavras", row: r }));
+  ).map((r) => ({ cardId: r.card_id, front: r.front, back: r.back, context: r.context, lang: r.lang, discipline: r.discipline, group: r.lesson_id ?? "palavras", kind: r.kind, row: r }));
 }
 
 export function reviewCard(db: DatabaseSync, cardId: string, rating: 1 | 2 | 3 | 4, durationMs: number | null, now = new Date()) {
@@ -242,6 +270,10 @@ export function masteryStates(db: DatabaseSync): Record<string, MasteryState> {
 
 const DAY = 86_400_000;
 /** Meia-noite local de `d`, em ISO (o app roda no PC do Paulo; "hoje" é o dia local dele). */
+/** Meia-noite local n dias depois (n negativo = antes). Conta no calendário, então dias de 23 ou 25 h (horário de verão) não deslocam a janela. */
+function dayStart(d: Date, n = 0) {
+  return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+}
 function localMidnight(d: Date) {
   const m = new Date(d);
   m.setHours(0, 0, 0, 0);
@@ -252,7 +284,7 @@ export type Dashboard = {
   due: { total: number; physics: number; german: number };
   minutesToday: number;
   goalMinutes: number;
-  week: { label: string; studied: boolean; today: boolean }[];
+  week: { label: string; full: string; studied: boolean; today: boolean }[];
   retention: { week: string; rate: number | null; n: number }[];
   weak: { conceptId: string; errors: number; lapses: number; attempts: number }[];
   lastLesson: { lessonId: string; sectionId: string | null; status: string } | null;
@@ -268,22 +300,22 @@ export function dashboard(db: DatabaseSync, now = new Date()): Dashboard {
   const ms = (from: Date, to: Date) =>
     (one<{ t: number }>(db, "SELECT COALESCE(SUM(duration_ms),0) t FROM attempt WHERE attempted_at >= ? AND attempted_at < ?", iso(from), iso(to))?.t ?? 0) +
     (one<{ t: number }>(db, "SELECT COALESCE(SUM(duration_ms),0) t FROM review_log WHERE reviewed_at >= ? AND reviewed_at < ?", iso(from), iso(to))?.t ?? 0);
-  const minutesToday = Math.round(ms(today, new Date(today.getTime() + DAY)) / 60_000);
+  const minutesToday = Math.round(ms(today, dayStart(today, 1)) / 60_000);
   const goal = { target: getSettings(db).minutesPerDay };
 
   const names = ["D", "S", "T", "Q", "Q", "S", "S"];
   const week = Array.from({ length: 7 }, (_, i) => {
-    const start = new Date(today.getTime() - (6 - i) * DAY);
-    const end = new Date(start.getTime() + DAY);
+    const start = dayStart(today, i - 6);
+    const end = dayStart(today, i - 5);
     const studied =
       !!one(db, "SELECT 1 FROM attempt WHERE attempted_at >= ? AND attempted_at < ? LIMIT 1", iso(start), iso(end)) ||
       !!one(db, "SELECT 1 FROM review_log WHERE reviewed_at >= ? AND reviewed_at < ? LIMIT 1", iso(start), iso(end));
-    return { label: i === 6 ? "Hoje" : names[start.getDay()], studied, today: i === 6 };
+    return { label: i === 6 ? "Hoje" : names[start.getDay()], full: i === 6 ? "Hoje" : start.toLocaleDateString("pt-BR", { weekday: "long" }), studied, today: i === 6 };
   });
 
   const retention = Array.from({ length: 8 }, (_, i) => {
-    const end = new Date(today.getTime() + DAY - (7 - i) * 7 * DAY);
-    const start = new Date(end.getTime() - 7 * DAY);
+    const end = dayStart(today, 1 - (7 - i) * 7);
+    const start = dayStart(end, -7);
     const r = one<{ n: number; ok: number }>(
       // Só revisões espaçadas (≥ 1 dia): os passos de aprendizagem do mesmo dia inflariam a taxa.
       db, "SELECT COUNT(*) n, COALESCE(SUM(rating >= 2),0) ok FROM review_log WHERE reviewed_at >= ? AND reviewed_at < ? AND elapsed_days >= 1", iso(start), iso(end),
@@ -405,8 +437,13 @@ export function dailyQueue(db: DatabaseSync, now = new Date()): { cards: DueCard
   const cap = getSettings(db).reviewCap;
   const doneToday = reviewedToday(db, now);
   const all_ = dueCards(db, now, 500);
+  const dueTotal = one<{ n: number }>(db, "SELECT COUNT(*) n FROM card_state WHERE suspended = 0 AND due <= ?", iso(now))?.n ?? 0;
   const room = Math.max(0, cap - doneToday);
-  return { cards: interleave(all_.slice(0, room)), dueTotal: all_.length, cap, doneToday };
+  // cartões em aprendizagem/reaprendizagem (state 1 e 3) não esperam o dia seguinte: o limite vale só para revisões
+  const learning = all_.filter((c) => c.row.state === 1 || c.row.state === 3);
+  const review = all_.filter((c) => !(c.row.state === 1 || c.row.state === 3));
+  const take = [...learning, ...review.slice(0, Math.max(0, room - learning.length))];
+  return { cards: interleave(take), dueTotal, cap, doneToday };
 }
 
 /** Intercala: alterna disciplina e evita repetir o mesmo grupo (lição) em seguida, mantendo a ordem de vencimento dentro de cada grupo. */
@@ -486,7 +523,7 @@ export function masteryDetails(db: DatabaseSync, conceptIds: string[]): Record<s
 
 /** Conceitos que chegaram a dominado/retido nos últimos 7 dias (meta semanal de conceitos). */
 export function masteredLast7Days(db: DatabaseSync, now = new Date()): string[] {
-  const since = iso(new Date(localMidnight(now).getTime() - 6 * DAY));
+  const since = iso(dayStart(now, -6));
   return all<{ concept_id: string }>(
     db,
     `SELECT DISTINCT concept_id FROM mastery_event
@@ -507,12 +544,12 @@ export type History = {
 export function history(db: DatabaseSync, discOf: (conceptId: string) => Discipline | undefined, now = new Date()): History {
   const today = localMidnight(now);
   const days = Array.from({ length: 30 }, (_, i) => {
-    const d = new Date(today.getTime() - (29 - i) * DAY);
+    const d = dayStart(today, i - 29);
     return { date: localDate(d), label: d.toLocaleDateString("pt-BR", { day: "numeric", month: "numeric" }), physics: 0, german: 0, start: d.getTime() };
   });
   const dayIdx = (at: string) => {
     const t = new Date(at).getTime();
-    for (let i = days.length - 1; i >= 0; i--) if (t >= days[i].start) return t < days[i].start + DAY ? i : -1;
+    for (let i = days.length - 1; i >= 0; i--) if (t >= days[i].start) return t < dayStart(new Date(days[i].start), 1).getTime() ? i : -1;
     return -1;
   };
   const since30 = iso(new Date(days[0].start));
@@ -529,8 +566,8 @@ export function history(db: DatabaseSync, discOf: (conceptId: string) => Discipl
   }
 
   const weeks = Array.from({ length: 8 }, (_, i) => {
-    const end = new Date(today.getTime() + DAY - (7 - i) * 7 * DAY);
-    const start = new Date(end.getTime() - 7 * DAY);
+    const end = dayStart(today, 1 - (7 - i) * 7);
+    const start = dayStart(end, -7);
     const w = { week: `S${i + 1}`, physics: { n: 0, ok: 0 }, german: { n: 0, ok: 0 } };
     for (const a of all<{ concept_ids: string; correct: number }>(
       db, "SELECT concept_ids, correct FROM attempt WHERE attempted_at >= ? AND attempted_at < ?", iso(start), iso(end))) {

@@ -45,7 +45,7 @@ export default function Hoje() {
           <>
             <p className="muted">Itens de conceitos que você já praticou, misturados e com prioridade para os mais fracos. Não contam como avaliação.</p>
             <InterleavedSet conceptNames={names} items={interleaved.map(({ lessonId, discipline, exercise }) => ({
-              lessonId, discipline, ex: toPublic(exercise), title: `${LAB[discipline].name}: ${names[exercise.conceptIds[0]] ?? ""}`,
+              lessonId, discipline, ex: toPublic(exercise), title: LAB[discipline].name, // sem o nome do conceito: escolher o método faz parte do exercício (P4)
             }))} />
           </>
         ) : (

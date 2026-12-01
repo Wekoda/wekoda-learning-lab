@@ -98,7 +98,7 @@ export function recommend(i: RecommendInput): Recommendation[] {
   // 3. Avaliação começada e não terminada.
   for (const l of i.lessons) {
     const a = i.assessment[l.id];
-    if (a && a.answered > 0 && a.answered < a.total && i.statuses[l.id] !== "completed") {
+    if (a && a.answered > 0 && a.answered < a.total && i.statuses[l.id] !== "completed" && !i.gate(l).locked) {
       out.push({
         id: `terminar-${l.id}`, kind: "finish", discipline: l.discipline, href: `/licao/${l.id}#avaliacao`, cta: "Ir para a avaliação",
         title: `Terminar a avaliação de "${l.title}"`,
@@ -108,8 +108,17 @@ export function recommend(i: RecommendInput): Recommendation[] {
   }
 
   // 4. Próxima lição liberada (ou o que falta para liberar).
+  // Atraso maior que um dia inteiro de revisões: lição nova só aumenta a dívida (LEARNING_DESIGN §6).
   const pending = i.lessons.filter((l) => i.statuses[l.id] !== "completed");
-  for (const disc of ["physics", "german"] as const) {
+  const backlog = i.queue.dueTotal - room > i.queue.cap;
+  if (backlog) {
+    out.push({
+      id: "pausar-novas", kind: "wait",
+      title: "Pausar lições novas até a fila baixar",
+      reason: `${i.queue.dueTotal} cartões vencidos, mais do que ${i.queue.cap} por dia dá conta. Começar lição nova agora só cria mais cartões; volte a elas quando a fila couber em um dia.`,
+    });
+  }
+  for (const disc of backlog ? [] : (["physics", "german"] as const)) {
     const next = pending.find((l) => l.discipline === disc);
     if (!next) continue;
     const g = i.gate(next);
