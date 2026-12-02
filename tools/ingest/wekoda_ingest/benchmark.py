@@ -19,13 +19,11 @@ import json
 import os
 import platform
 import re
-import shutil
 import subprocess
 import sys
 import threading
 import time
 import unicodedata
-import wave
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -107,23 +105,8 @@ def timestamp_quality(cues: list[tuple[float, float, str]], duration_s: float | 
             "coverage": round(union / duration_s, 4) if duration_s else None, "max_gap_s": round(max_gap, 3)}
 
 
-def media_duration(path: Path) -> float | None:
-    """Duração do áudio: WAV pela biblioteca padrão; outros formatos pelo ffprobe, se estiver no PATH."""
-    if path.suffix.lower() == ".wav":
-        try:
-            with wave.open(str(path), "rb") as w:
-                return w.getnframes() / float(w.getframerate())
-        except (wave.Error, EOFError, OSError):
-            pass
-    exe = shutil.which("ffprobe")
-    if exe:
-        try:
-            r = subprocess.run([exe, "-v", "error", "-show_entries", "format=duration", "-of", "default=nw=1:nk=1", str(path)],
-                               capture_output=True, text=True, timeout=60)
-            return float(r.stdout.strip())
-        except (ValueError, OSError, subprocess.SubprocessError):
-            return None
-    return None
+# Duração do áudio: mesma função da transcrição (WAV pela biblioteca padrão; outros formatos pelo ffprobe).
+media_duration = transcribe.media_duration
 
 
 # --------------------------------------------------------------------------------------------- memória
@@ -355,7 +338,8 @@ def run_benchmark(items: list[Item], models: list[str], *, device: str = "cpu", 
                 dur = it.duration_s if it.duration_s is not None else media_duration(it.file)
                 r["duration_s"] = round(dur, 3) if dur else None
                 log(f"[{cfg.model}] {r['label']} …")
-                run_dir, out = watch.run(str(it.file), lang=it.lang, asr=cfg, executor=ex, start=it.start, end=it.end)
+                run_dir, out = watch.run(str(it.file), lang=None if it.lang == "mixed" else it.lang, asr=cfg, executor=ex,
+                                         start=it.start, end=it.end)
                 cues = watch.output_cues(run_dir, out)
                 r.update(ex.metrics)
                 r["timestamps"] = timestamp_quality(cues, dur)

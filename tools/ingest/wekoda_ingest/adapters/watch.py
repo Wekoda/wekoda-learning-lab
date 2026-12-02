@@ -5,9 +5,11 @@ Sempre: `--engine local` (nada vai para APIs), `--out-dir` na pasta descartável
 (feed RSS, arquivo oferecido pelo autor) acontece antes, fora dela (ADR-0013). URLs, inclusive do YouTube,
 são recusadas.
 
-O leitor abaixo aceita .vtt/.srt, JSON de segmentos (start/end/text, como o WhisperX) e Markdown com marcas
-[hh:mm:ss]. Modelo, device e compute type vão pelas variáveis WATCH_WHISPERX_* (ver transcribe.py); o que sai
-daqui é sempre transcrição gerada (kind='asr'), nunca legenda oficial nem evidência validada.
+O leitor abaixo aceita JSON de segmentos (start/end/text, como o WhisperX; preferido porque pode trazer idioma,
+indicadores de qualidade e versão), .vtt/.srt e Markdown com marcas [hh:mm:ss]. Modelo, device e compute type vão
+pelas variáveis WATCH_WHISPERX_* (ver transcribe.py); o que sai daqui é sempre transcrição gerada (kind='asr'),
+nunca legenda oficial nem evidência validada. Nada que a saída não traga é inventado: idioma ausente vira
+"não identificado", versão ausente "não informado", indicador de qualidade ausente fica de fora.
 """
 from __future__ import annotations
 
@@ -19,11 +21,19 @@ import shutil
 import subprocess
 import tempfile
 import urllib.parse
+from dataclasses import dataclass, field
 from pathlib import Path
 
 from ..model import Segment
-from ..transcribe import GENERATED_KIND, AsrConfig
+from ..transcribe import GENERATED_KIND, WATCH_ENV, AsrConfig, dotenv_language
 from . import subtitle
+
+NOT_IDENTIFIED = "não identificado"
+NOT_REPORTED = "não informado"
+# Indicadores de qualidade por segmento que o faster-whisper/WhisperX PODE trazer (só gravados se vierem).
+QUALITY_KEYS = ("avg_logprob", "no_speech_prob", "compression_ratio")
+# Versões que a saída PODE trazer no topo do JSON (nomes possíveis; nenhum conferido na saída da Watch 0.3.2).
+VERSION_KEYS = ("model_version", "model_revision", "whisperx_version", "faster_whisper_version", "watch_version")
 
 YOUTUBE_HOSTS = ("youtube.com", "youtu.be", "youtube-nocookie.com", "googlevideo.com")
 URLISH = re.compile(r"^[a-z][a-z0-9+.-]*://", re.I)
@@ -43,7 +53,14 @@ def out_root() -> Path:
     return Path(os.environ.get("WEKODA_WATCH_OUT", r"D:\ClaudeWatch\runs"))
 
 
-def build_args(target: str, *, lang: str, detail: str = "transcript", start: str | None = None, end: str | None = None,
+def tool_version() -> str:
+    """Versão da Watch para `ingestion_run.tool_version`. A Watch não a informa na saída; ela é tirada da pasta do
+    plugin no WEKODA_WATCH_CMD (ex.: ...\claude-video\watch\0.3.2\skills\...). Sem isso: versão não informada."""
+    m = re.search(r"[\\/]watch[\\/](\d+(?:\.\d+)+)[\\/]", os.environ.get("WEKODA_WATCH_CMD", ""))
+    return f"watch {m.group(1)} (pasta do plugin)" if m else "watch (versão não informada)"
+
+
+def build_args(target: str, *, lang: str | None, detail: str = "transcript", start: str | None = None, end: str | None = None,
                timestamps: str | None = None, resolution: int | None = None, extra: list[str] | None = None,
                out_dir: Path | None = None) -> list[str]:
     for a in extra or []:
@@ -62,9 +79,11 @@ def build_args(target: str, *, lang: str, detail: str = "transcript", start: str
         raise PermissionError("A Watch só recebe arquivo local: baixe antes o arquivo oficial (rss-episode faz isso para podcasts).")
     if not Path(target).is_file():
         raise FileNotFoundError(f"arquivo não encontrado: {target}")
-    if lang not in {"de", "en", "pt"}:
-        raise ValueError("lang precisa ser de, en ou pt")
-    args = watch_cmd() + [target, "--engine", "local", "--out-dir", str(out_dir or out_root()), "--detail", detail, "--sub-lang", lang]
+    if lang is not None and lang not in {"de", "en", "pt"}:
+        raise ValueError("lang precisa ser de, en, pt ou None (detecção automática)")
+    args = watch_cmd() + [target, "--engine", "local", "--out-dir", str(out_dir or out_root()), "--detail", detail]
+    if lang is not None:  # detecção automática: nenhum idioma de legenda forçado
+        args += ["--sub-lang", lang]
     if start:
         args += ["--start", start]
     if end:
@@ -88,13 +107,22 @@ def default_executor(args: list[str], env: dict[str, str], timeout: float):
     return subprocess.run(args, capture_output=True, text=True, encoding="utf-8", errors="replace", env=env, timeout=timeout)  # noqa: S603
 
 
-def watch_env(lang: str, asr: AsrConfig | None = None) -> dict[str, str]:
-    """Ambiente do processo da Watch: motor local, idioma sempre explícito e modelo/device/compute type.
-    HF_HOME, TORCH_HOME, REQUESTS_CA_BUNDLE e SSL_CERT_FILE do processo atual seguem junto (só neste processo)."""
-    return {**os.environ, "WATCH_ENGINE": "local", **(asr or AsrConfig()).validate().watch_env(lang)}
+def watch_env(lang: str | None, asr: AsrConfig | None = None) -> dict[str, str]:
+    """Ambiente do processo da Watch: motor local, modelo/device/compute type e idioma (forçado; ou nenhum com
+    `lang=None`, detecção automática). HF_HOME, TORCH_HOME, REQUESTS_CA_BUNDLE e SSL_CERT_FILE do processo atual
+    seguem junto (só neste processo). Na detecção automática a variável de idioma herdada é retirada, e o .env da
+    Watch não pode defini-la (senão a Watch forçaria aquele idioma sem ninguém ver)."""
+    base = dict(os.environ)
+    if lang is None:
+        base.pop(WATCH_ENV["language"], None)
+        dot = dotenv_language()
+        if dot:
+            raise RuntimeError(f"detecção automática impossível: ~/.config/watch/.env define {WATCH_ENV['language']}={dot}, "
+                               "que a Watch usaria no lugar. Tire a linha do .env (o idioma forçado vai por --lang)")
+    return {**base, "WATCH_ENGINE": "local", **(asr or AsrConfig()).validate().watch_env(lang)}
 
 
-def run(target: str, *, lang: str, asr: AsrConfig | None = None, executor=None, **kw) -> tuple[Path, str]:
+def run(target: str, *, lang: str | None, asr: AsrConfig | None = None, executor=None, **kw) -> tuple[Path, str]:
     """Executa a Watch numa pasta própria e devolve (pasta da execução, saída de texto).
     Em erro ou tempo esgotado, apaga a pasta antes de propagar a exceção.
     `executor(args, env, timeout)` permite medir (benchmark) ou simular (testes) a execução."""
@@ -114,52 +142,183 @@ def run(target: str, *, lang: str, asr: AsrConfig | None = None, executor=None, 
     return run_dir, res.stdout
 
 
-def output_cues(run_dir: Path | None, stdout: str) -> list[tuple[float, float, str]]:
-    """Deixas brutas (início, fim, texto) da transcrição, sem juntar em janelas (o benchmark mede o tempo delas)."""
-    candidates = sorted(run_dir.rglob("*"), key=lambda p: p.suffix) if run_dir else []
+@dataclass
+class Cue:
+    """Deixa bruta da transcrição, com o que a saída trouxer: idioma do segmento e indicadores de qualidade."""
+    start: float
+    end: float
+    text: str
+    language: str | None = None   # idioma informado PARA ESTE segmento; None = não veio
+    quality: dict = field(default_factory=dict)
+
+    def as_tuple(self) -> tuple[float, float, str]:
+        return (self.start, self.end, self.text)
+
+
+@dataclass
+class Transcript:
+    cues: list[Cue]
+    format: str                    # json | vtt | srt | md | stdout
+    info: dict = field(default_factory=dict)  # topo do JSON: language, language_probability, versões (se vierem)
+
+
+def read_transcript(run_dir: Path | None, stdout: str) -> Transcript:
+    """Transcrição da pasta da execução (ou da saída de texto). JSON primeiro (pode trazer idioma, qualidade e
+    versão), depois .vtt/.srt, depois Markdown com marcas de tempo. O formato lido fica registrado."""
+    candidates = sorted(run_dir.rglob("*"), key=lambda p: (p.suffix, p.name)) if run_dir else []
+    for p in candidates:
+        if p.suffix.lower() == ".json":
+            t = _json_transcript(p)
+            if t:
+                return t
     for p in candidates:
         if p.suffix.lower() in {".vtt", ".srt"}:
             cues = subtitle.parse_cues(p.read_text(encoding="utf-8", errors="replace"))
             if cues:
-                return cues
-    for p in candidates:
-        if p.suffix.lower() == ".json":
-            cues = _json_cues(p)
-            if cues:
-                return cues
-    texts = [p.read_text(encoding="utf-8", errors="replace") for p in candidates if p.suffix.lower() in {".md", ".txt"}]
-    for t in texts + [stdout]:
+                return Transcript([Cue(s, e, t) for s, e, t in cues], p.suffix.lower()[1:])
+    texts = [("md", p.read_text(encoding="utf-8", errors="replace")) for p in candidates if p.suffix.lower() in {".md", ".txt"}]
+    for fmt, t in texts + [("stdout", stdout)]:
         cues = _marked_cues(t)
         if cues:
-            return cues
+            return Transcript([Cue(s, e, x) for s, e, x in cues], fmt)
     raise RuntimeError("não achei transcrição na saída da Watch (formato não reconhecido; conferir a versão instalada)")
 
 
-def parse_output(run_dir: Path | None, stdout: str, provenance: str) -> list[Segment]:
+def output_cues(run_dir: Path | None, stdout: str) -> list[tuple[float, float, str]]:
+    """Deixas brutas (início, fim, texto) da transcrição, sem juntar em janelas (o benchmark mede o tempo delas)."""
+    return [c.as_tuple() for c in read_transcript(run_dir, stdout).cues]
+
+
+def segments_from_cues(cues: list[Cue], provenance: str, *, requested: str, forced: str | None,
+                       fallback_language: str | None = None, fallback_scope: str = "arquivo",
+                       window_s: float = 30.0) -> list[Segment]:
+    """Junta as deixas em janelas de ~30 s (mesma regra de subtitle.merge) SEM misturar idiomas: troca de idioma
+    fecha a janela. Cada segmento guarda em `meta` o idioma pedido, o forçado e o identificado (com o escopo), os
+    tempos originais das deixas e os indicadores de qualidade que vieram. Sempre kind='asr'.
+
+    Idioma identificado: o do segmento, se a saída trouxe; senão `fallback_language` (o que o WhisperX detectou no
+    trecho ou no arquivo; só vale quando o idioma NÃO foi forçado); senão "não identificado". Idioma forçado não é
+    identificação."""
+    def lang_of(c: Cue) -> tuple[str, str]:
+        if c.language:
+            return c.language, "segmento"
+        if forced is None and fallback_language:
+            return fallback_language, fallback_scope
+        return NOT_IDENTIFIED, "nenhum"
+
+    groups: list[list[Cue]] = []
+    for c in cues:
+        if groups:
+            cur = groups[-1]
+            text = " ".join(x.text for x in cur)
+            too_long = c.end - cur[0].start > window_s
+            sentence_end = re.search(r"[.!?…]['\"»“]?$", text) is not None
+            if lang_of(c) == lang_of(cur[-1]) and not (too_long or (sentence_end and c.end - cur[0].start > window_s / 2)):
+                cur.append(c)
+                continue
+        groups.append([c])
+    out = []
+    for g in groups:
+        lang, scope = lang_of(g[0])
+        meta = {"language_requested": requested, "language_forced": forced, "language_detected": lang,
+                "language_scope": scope, "cues": [[round(c.start, 3), round(c.end, 3)] for c in g]}
+        q = aggregate_quality(g)
+        if q:
+            meta["quality"] = q
+        start = round(g[0].start, 3)
+        out.append(Segment(kind=GENERATED_KIND, start_s=start, end_s=round(max(max(c.end for c in g), start), 3),
+                           text=" ".join(c.text for c in g), provenance=provenance, meta=meta).validate())
+    return out
+
+
+def aggregate_quality(cues: list[Cue]) -> dict:
+    """Média de avg_logprob e de word_score_mean; máximo de no_speech_prob e de compression_ratio. Só o que veio;
+    `<chave>_n` diz em quantas deixas havia o indicador quando não estava em todas."""
+    out: dict = {}
+    for k, how in (("avg_logprob", "mean"), ("no_speech_prob", "max"), ("compression_ratio", "max"), ("word_score_mean", "mean")):
+        vals = [c.quality[k] for c in cues if k in c.quality]
+        if vals:
+            out[k] = round(sum(vals) / len(vals) if how == "mean" else max(vals), 4)
+            if len(vals) < len(cues):
+                out[k + "_n"] = len(vals)
+    return out
+
+
+def parse_output(run_dir: Path | None, stdout: str, provenance: str, *, requested: str | None = None,
+                 forced: str | None = None) -> list[Segment]:
     """Procura a transcrição na pasta da execução (ou na saída de texto) e junta em janelas de ~30 s.
     O que a Watch local produz é transcrição gerada (WhisperX): sempre kind='asr', qualquer que seja o modelo."""
-    return [Segment(kind=GENERATED_KIND, start_s=round(s, 3), end_s=round(max(e, s), 3), text=t, provenance=provenance).validate()
-            for s, e, t in subtitle.merge(output_cues(run_dir, stdout))]
+    t = read_transcript(run_dir, stdout)
+    return segments_from_cues(t.cues, provenance, requested=requested or forced or NOT_IDENTIFIED, forced=forced,
+                              fallback_language=t.info.get("language"))
 
 
-def _json_cues(path: Path) -> list[tuple[float, float, str]]:
+def clip_times(cues: list[Cue], start: float, end: float | None, tol: float = 1.0) -> tuple[list[Cue], str]:
+    """Tempos de um trecho (--start/--end). A Watch pode devolvê-los no tempo do arquivo (absolutos) ou contados do
+    início do trecho (relativos); o que a 0.3.2 faz NÃO foi verificado. Decide pelos dados:
+    - início 0, ou todas as deixas começam em `start` ou depois: 'absoluto' (nada muda);
+    - todas começam antes de `start` e cabem na duração do trecho: 'relativo' (soma `start`);
+    - outro caso: 'ambíguo' (nada muda; fica registrado para o curador conferir)."""
+    if not cues or start <= 0:
+        return cues, "absoluto"
+    if all(c.start >= start - tol for c in cues):
+        return cues, "absoluto"
+    length = (end - start) if end is not None else None
+    if all(c.start < start - tol for c in cues) and (length is None or all(c.end <= length + tol for c in cues)):
+        return [Cue(c.start + start, c.end + start, c.text, c.language, dict(c.quality)) for c in cues], "relativo"
+    return cues, "ambíguo"
+
+
+def _num(v) -> float | None:
+    if isinstance(v, bool):
+        return None
+    try:
+        f = float(v)
+    except (TypeError, ValueError):
+        return None
+    return f if f == f else None  # NaN fica de fora
+
+
+def _json_transcript(path: Path) -> Transcript | None:
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
     except (json.JSONDecodeError, UnicodeDecodeError):
-        return []
+        return None
     items = data.get("segments") if isinstance(data, dict) else data
     if not isinstance(items, list):
-        return []
+        return None
     cues = []
     for it in items:
-        if isinstance(it, dict) and "text" in it and "start" in it:
-            try:
-                s = float(it["start"])
-                e = float(it.get("end", s))
-            except (TypeError, ValueError):
-                continue
-            cues.append((s, max(e, s), str(it["text"]).strip()))
-    return [c for c in cues if c[2]]
+        if not (isinstance(it, dict) and "text" in it and "start" in it):
+            continue
+        s = _num(it["start"])
+        if s is None:
+            continue
+        e = _num(it.get("end", s))
+        e = s if e is None else e
+        text = str(it["text"]).strip()
+        if not text:
+            continue
+        q = {k: v for k in QUALITY_KEYS if (v := _num(it.get(k))) is not None}
+        words = it.get("words") if isinstance(it.get("words"), list) else []
+        scores = [x for w in words if isinstance(w, dict) and (x := _num(w.get("score"))) is not None]
+        if scores:
+            q["word_score_mean"] = round(sum(scores) / len(scores), 4)
+        lang = it.get("language")
+        cues.append(Cue(s, max(e, s), text, lang if isinstance(lang, str) and lang.strip() else None, q))
+    if not cues:
+        return None
+    info: dict = {}
+    if isinstance(data, dict):
+        if isinstance(data.get("language"), str) and data["language"].strip():
+            info["language"] = data["language"].strip()
+        if (lp := _num(data.get("language_probability"))) is not None:
+            info["language_probability"] = lp
+        for k in VERSION_KEYS + ("model",):
+            v = data.get(k)
+            if isinstance(v, (str, int, float)) and not isinstance(v, bool) and str(v).strip():
+                info[k] = str(v).strip()
+    return Transcript(cues, "json", info)
 
 
 MARK = re.compile(r"^\s*[-*]?\s*\[?((?:\d{1,2}:)?\d{1,2}:\d{2}(?:\.\d+)?)\]?\s*[-–:]?\s*(.+)$")
