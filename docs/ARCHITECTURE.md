@@ -84,6 +84,26 @@ Dados locais (fora do Git) ficam em `WEKODA_DATA_DIR` (recomendado `D:\WekodaDat
 - `npm run verify:persistence` grava e confere em processos separados, numa pasta temporária (nunca em `WEKODA_DATA_DIR`).
 - Lição não publicada nunca grava: a checagem é dupla e no servidor (Server Action pelo estado da lição; `src/db/progress.ts` pelo escopo de aprendizagem montado a partir do catálogo). A UI só reflete.
 
+## Backup e recuperação dos bancos locais (manual, Fase 7)
+
+Os dois bancos (`knowledge.db` e `progress.db`, em `WEKODA_DATA_DIR`) não vão ao Git e são a única cópia do histórico do Paulo. Até a Fase 8 automatizar, o procedimento é manual e vale antes de toda migração, atualização de versão ou publicação de lições.
+
+**Fazer o backup** (com o servidor parado ou ocioso; usa a API de backup do SQLite, que gera uma cópia consistente mesmo com WAL — copiar o arquivo `.db` sozinho pode perder o que está no `-wal`):
+
+```powershell
+$dest = "D:\WekodaData\backups\$(Get-Date -Format yyyy-MM-dd-HHmm)"
+New-Item -ItemType Directory $dest | Out-Null
+foreach ($db in "knowledge.db", "progress.db") {
+  py -3 -c "import sqlite3,sys; s=sqlite3.connect(sys.argv[1]); d=sqlite3.connect(sys.argv[2]); s.backup(d); d.close(); s.close()" "D:\WekodaData\$db" "$dest\$db"
+}
+```
+
+**Conferir o backup** (só conta como backup o que passou nesta conferência): para cada cópia, `PRAGMA integrity_check` = `ok`; contagens de `attempt`, `review_log`, `card` (progress) e `source`, `segment` (knowledge) iguais às do original aberto só leitura; sha256 anotado num `MANIFEST.txt` na pasta do backup.
+
+**Recuperar**: parar o servidor; mover os bancos atuais para uma pasta `D:\WekodaData\quebrado-<data>` (não apagar); copiar `knowledge.db` e `progress.db` do backup escolhido para `D:\WekodaData`; apagar `-wal`/`-shm` que tenham sobrado da versão substituída; `npm run db:migrate` (idempotente: só aplica o que faltar) e subir o app. Para voltar a uma versão anterior do código, faça `git checkout` da versão correspondente **e** restaure o backup feito antes da atualização: as migrações só avançam (não há "down"), então o código antigo não deve abrir um banco migrado à frente.
+
+**O que o backup não cobre**: mídia e execuções da Watch (descartáveis por política, `docs/CONTENT_POLICY.md`) e o conteúdo em `content/` (está no Git).
+
 ## Preparação para a Fase 8 (celular na rede de casa) — documentado, não implementado
 
 Condição do Paulo na ADR-0015: preparar o acesso seguro pelo celular sem retrabalho estrutural. Nada abaixo está ligado na Fase 7; o app continua só em `localhost`.
