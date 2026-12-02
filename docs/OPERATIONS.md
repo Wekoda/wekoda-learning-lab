@@ -63,7 +63,7 @@ Uma vez, no PC:
    WEKODA_REMOTE_HOSTS=<nome-do-pc>.<tailnet>.ts.net
    WEKODA_TAILSCALE_USERS=<seu login na Tailscale>
    ```
-   Reiniciar o servidor (`Stop-ScheduledTask`/`Start-ScheduledTask "Wekoda - Servidor"`).
+   Reiniciar o servidor (parar e abrir o atalho `Wekoda.lnk`, ver "Início automático").
 5. Energia: em Configurações > Sistema > Energia, "Suspender" em **Nunca** quando ligado na tomada (PC suspenso = iPhone sem acesso).
 
 No iPhone: instalar o app Tailscale, entrar com a mesma conta, abrir `https://<nome-do-pc>.<tailnet>.ts.net` no Safari e usar Compartilhar > **Adicionar à Tela de Início**.
