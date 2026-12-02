@@ -361,7 +361,7 @@
       ],
       "level": "open",
       "evidence": "comprehension",
-      "text": "{{1}} Äpfel sind rot.",
+      "text": "{{1}} Äpfel sind rot. (artigo definido do plural, nominativo)",
       "answers": {
         "1": [
           "Die"
@@ -625,7 +625,7 @@
             "plural"
           ],
           "level": "transfer",
-          "text": "Na feira: „Haben Sie auch {{1}}?“ (die Gurke)",
+          "text": "Na feira: „Haben Sie auch {{1}}?“ (die Gurke; escreva o plural)",
           "answers": {
             "1": [
               "Gurken"
@@ -742,7 +742,7 @@
               "id": "a",
               "text": "das Haus",
               "correct": true,
-              "feedback": "Isso: das Haus → die Häuser, plural em -er com trema (a → ä). No singular, sem -er e sem trema."
+              "feedback": "Isso: das Haus → die Häuser, plural em -er com trema (au → äu). No singular, sem -er e sem trema."
             },
             {
               "id": "b",
@@ -880,7 +880,7 @@
         "numeros-0-100"
       ],
       "front": "Como se forma 21–99 em alemão?",
-      "back": "Unidade + und + dezena, numa palavra só: einundzwanzig (21), siebenunddreißig (37)",
+      "back": "Nos números que não terminam em zero: unidade + und + dezena, numa palavra só: einundzwanzig (21), siebenunddreißig (37). As dezenas exatas são uma palavra própria: vierzig (40)",
       "context": "Danke. Und siebenunddreißig Euro zurück."
     },
     {

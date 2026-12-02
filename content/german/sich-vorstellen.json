@@ -80,7 +80,7 @@
           ],
           "level": "guided",
           "evidence": "comprehension",
-          "text": "Ich {{1}} aus Brasilien.",
+          "text": "Ich {{1}} aus Brasilien. (kommen)",
           "answers": {
             "1": [
               "komme"
@@ -139,7 +139,7 @@
       ],
       "level": "guided",
       "evidence": "comprehension",
-      "text": "Wir {{1}} in São Paulo. Du {{2}} Deutsch.",
+      "text": "Wir {{1}} in São Paulo. (wohnen) Du {{2}} Deutsch. (lernen)",
       "answers": {
         "1": [
           "wohnen"
@@ -158,7 +158,7 @@
       ],
       "level": "guided",
       "evidence": "comprehension",
-      "text": "Wie {{1}} du?",
+      "text": "Wie {{1}} du? (heißen)",
       "answers": {
         "1": [
           "heißt",
@@ -237,7 +237,7 @@
       ],
       "level": "open",
       "evidence": "memorization",
-      "text": "{{1}} Tisch ist klein.",
+      "text": "{{1}} Tisch ist klein. (artigo definido, nominativo singular)",
       "answers": {
         "1": [
           "Der"
@@ -355,7 +355,7 @@
       ],
       "level": "recognition",
       "evidence": "memorization",
-      "prompt": "Qual é o artigo de „Fenster“?",
+      "prompt": "Qual é o artigo definido de „Fenster“ no nominativo singular (uma janela)?",
       "options": [
         {
           "id": "der",
@@ -367,7 +367,7 @@
           "id": "die",
           "text": "die Fenster",
           "correct": false,
-          "feedback": "Não: em português „a janela“ é feminino, mas o gênero não passa para o alemão: é das Fenster. Não há regra de terminação aqui; guarde „das Fenster“ inteiro.",
+          "feedback": "Não: die Fenster existe, mas é o plural (as janelas). No singular, e apesar de „a janela“ ser feminino em português, é das Fenster. Não há regra de terminação aqui; guarde „das Fenster“ inteiro.",
           "misconception": "gênero do português"
         },
         {
@@ -488,7 +488,7 @@
       "conceptIds": [
         "presente-ich-du-wir"
       ],
-      "front": "Terminação do verbo com du no presente",
+      "front": "Terminação do verbo com du no presente (verbos regulares desta lição)",
       "back": "-st (du wohnst); radical em -t/-d: -est (du arbeitest); radical em -s/-ß/-z/-x: só -t (du heißt)",
       "context": "Situação: você quer perguntar a uma colega onde ela mora (wohnen) e se ela trabalha (arbeiten)."
     },
