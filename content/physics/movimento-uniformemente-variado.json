@@ -17,7 +17,8 @@
     "Distinguir velocidade de aceleração em situações de arrancada e de frenagem."
   ],
   "prerequisiteConceptIds": [
-    "mru"
+    "mru",
+    "aceleracao-1d"
   ],
   "activation": [
     {
