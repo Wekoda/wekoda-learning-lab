@@ -1,0 +1,501 @@
+{
+  "id": "movimento-retilineo-uniforme",
+  "discipline": "physics",
+  "trackId": "mecanica-classica",
+  "moduleId": "cinematica",
+  "order": 4,
+  "title": "Movimento retilíneo uniforme (MRU)",
+  "version": 1,
+  "status": "in_review",
+  "level": "intro",
+  "estimatedMinutes": 35,
+  "whyItMatters": "Um trem num trecho reto com velocidade de cruzeiro, o som atravessando o ar, uma esteira de fábrica: quando a velocidade não muda, prever onde o objeto estará vira uma conta de uma linha. O MRU é o modelo mais simples de movimento, serve para estimar distâncias pelo eco ou pelo trovão e é o ponto de partida do MRUV e da 1ª lei de Newton.",
+  "objectives": [
+    "Reconhecer um MRU em tabelas, gráficos x×t e v×t e descrições verbais.",
+    "Calcular posição, tempo ou velocidade com x = x₀ + v·t, respeitando o sinal de v.",
+    "Obter a velocidade pela inclinação do gráfico x×t e o deslocamento pela área do gráfico v×t.",
+    "Resolver problemas de encontro e de travessia com dois movimentos uniformes."
+  ],
+  "prerequisiteConceptIds": ["unidades-si", "velocidade-media"],
+  "activation": [
+    {
+      "type": "multiple_choice",
+      "id": "mru-ativ-vm",
+      "conceptIds": ["velocidade-media"],
+      "level": "recognition",
+      "prompt": "Revisão: um carro passa por x = 10 m em t = 0 e por x = 70 m em t = 4 s. Qual é a velocidade média dele nesse intervalo?",
+      "options": [
+        {"id": "a", "text": "15 m/s", "correct": true, "feedback": "Isso: v_m = (70 − 10) / (4 − 0) = 60 / 4 = 15 m/s."},
+        {"id": "b", "text": "17,5 m/s", "correct": false, "feedback": "70 / 4 usa a posição final no lugar do deslocamento. O deslocamento é 70 − 10 = 60 m.", "misconception": "confundir posição com deslocamento"},
+        {"id": "c", "text": "20 m/s", "correct": false, "feedback": "Somar as posições (10 + 70) não dá o deslocamento. Use x_f − x_i = 60 m e divida por 4 s."}
+      ]
+    },
+    {
+      "type": "multiple_choice",
+      "id": "mru-ativ-previsao-tabela",
+      "conceptIds": ["mru"],
+      "level": "recognition",
+      "prompt": "Previsão (responda antes de ler): a posição de um carrinho é medida a cada segundo: 0 m, 3 m, 6 m, 9 m, 12 m. Onde ele estará em t = 10 s, se continuar assim?",
+      "options": [
+        {"id": "a", "text": "30 m", "correct": true, "feedback": "Boa previsão. Ele anda 3 m a cada segundo, sempre igual: em 10 s, 3 · 10 = 30 m. Esse é o padrão do MRU, que a seção 1 formaliza."},
+        {"id": "b", "text": "15 m", "correct": false, "feedback": "15 m seria a posição em t = 5 s. Mantendo 3 m por segundo, em t = 10 s ele estará em 30 m."},
+        {"id": "c", "text": "Não dá para saber sem a aceleração", "correct": false, "feedback": "A tabela já mostra que o carrinho anda sempre 3 m por segundo: a velocidade não muda, e a aceleração é zero. A seção 1 mostra a conta."}
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "velocidade-constante",
+      "title": "Velocidade constante",
+      "newConceptId": "mru",
+      "body": "No **movimento retilíneo uniforme (MRU)** o objeto anda em linha reta com **velocidade constante**: mesmo módulo e mesmo sentido o tempo todo. Consequências diretas:\n\n- deslocamentos iguais em intervalos de tempo iguais;\n- a velocidade instantânea é igual à velocidade média, em qualquer trecho;\n- a aceleração é zero.\n\nComo v_m = Δx / Δt vale em qualquer intervalo e é sempre o mesmo v, partindo da posição x₀ em t = 0:\n\nx = x₀ + v · t\n\nO sinal de v diz o sentido: com v negativa, x diminui com o tempo. Exemplo: um carrinho em x₀ = 30 m com v = −4 m/s está em x = 30 − 4 · 5 = 10 m depois de 5 s.\n\nA mesma equação resolve as outras perguntas do MRU. Tempo para chegar a uma posição: t = (x − x₀) / v. Velocidade a partir de duas posições: v = (x − x₀) / t.",
+      "equationIds": ["eq-mru-posicao"],
+      "quickCheck": [
+        {
+          "type": "multiple_choice",
+          "id": "mru-qc-x0-negativo",
+          "conceptIds": ["mru"],
+          "level": "guided",
+          "prompt": "Um objeto em MRU está em x₀ = −20 m em t = 0, com v = 5 m/s. Onde ele está em t = 6 s?",
+          "options": [
+            {"id": "a", "text": "10 m", "correct": true, "feedback": "Isso: x = −20 + 5 · 6 = −20 + 30 = 10 m."},
+            {"id": "b", "text": "30 m", "correct": false, "feedback": "30 m é só o deslocamento (v · t). Falta somar a posição inicial, que é negativa: −20 + 30 = 10 m."},
+            {"id": "c", "text": "−50 m", "correct": false, "feedback": "Com v positiva, x aumenta com o tempo. O deslocamento +30 m se soma a −20 m: x = 10 m.", "misconception": "ignorar o sinal da velocidade"}
+          ]
+        },
+        {
+          "type": "multiple_choice",
+          "id": "mru-qc-aceleracao-zero",
+          "conceptIds": ["mru"],
+          "level": "recognition",
+          "prompt": "Um carro anda em MRU a 25 m/s. Qual é a aceleração dele?",
+          "options": [
+            {"id": "a", "text": "Zero", "correct": true, "feedback": "Isso: no MRU a velocidade não muda, e aceleração é justamente a taxa de mudança da velocidade."},
+            {"id": "b", "text": "25 m/s²", "correct": false, "feedback": "25 é a velocidade (m/s). A aceleração mede quanto a velocidade muda por segundo, e aqui ela não muda.", "misconception": "confundir velocidade e aceleração"},
+            {"id": "c", "text": "Não dá para saber sem o tempo", "correct": false, "feedback": "Velocidade constante já basta: se ela não muda em intervalo nenhum, a aceleração é zero."}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "graficos-mru",
+      "title": "Gráficos do MRU",
+      "newConceptId": "mru",
+      "body": "O mesmo MRU aparece de três jeitos:\n\n- **x×t**: uma reta. A **inclinação** é a velocidade, v = Δx / Δt; o ponto em que a reta corta o eixo vertical é x₀. Reta descendo: v negativa. Quanto mais inclinada, maior a rapidez.\n- **v×t**: uma reta horizontal na altura v. A **área** entre ela e o eixo do tempo é o deslocamento, v · Δt; área abaixo do eixo conta como negativa.\n- **a×t**: a reta a = 0.\n\n**Exemplo resolvido.** Num gráfico x×t, uma reta passa por (0 s; 50 m) e (10 s; −30 m).\n\n- Inclinação: v = (−30 − 50) / (10 − 0) = −8 m/s.\n- Equação: x = 50 − 8 · t; em t = 4 s, x = 50 − 32 = 18 m.\n- No gráfico v×t, uma reta horizontal em −8 m/s; a área entre t = 0 e t = 10 s é −8 · 10 = −80 m, igual a x_f − x_i = −30 − 50.\n\nCuidado para não trocar os gráficos: reta horizontal no x×t é objeto parado; reta horizontal no v×t é MRU.",
+      "equationIds": [],
+      "quickCheck": [
+        {
+          "type": "multiple_choice",
+          "id": "mru-qc-area-vt",
+          "conceptIds": ["mru"],
+          "level": "guided",
+          "prompt": "No gráfico v×t de um patinete, a velocidade é uma reta horizontal em 12 m/s entre t = 2 s e t = 7 s. Qual foi o deslocamento nesse intervalo?",
+          "options": [
+            {"id": "a", "text": "60 m", "correct": true, "feedback": "Isso: a área é um retângulo de altura 12 m/s e base 7 − 2 = 5 s: 12 · 5 = 60 m."},
+            {"id": "b", "text": "84 m", "correct": false, "feedback": "12 · 7 usa o instante final como se fosse a duração. O intervalo dura 7 − 2 = 5 s."},
+            {"id": "c", "text": "12 m", "correct": false, "feedback": "12 é a altura da reta, a velocidade (m/s). O deslocamento é a área: altura vezes base, 12 · 5 = 60 m.", "misconception": "confundir velocidade e deslocamento"}
+          ]
+        },
+        {
+          "type": "multiple_choice",
+          "id": "mru-qc-inclinacao-compara",
+          "conceptIds": ["mru"],
+          "level": "recognition",
+          "prompt": "No mesmo gráfico x×t, as retas de dois ciclistas, A e B, sobem, e a de A é mais inclinada. O que isso indica?",
+          "options": [
+            {"id": "a", "text": "A é mais rápido que B", "correct": true, "feedback": "Isso: no x×t, a inclinação é a velocidade. Mais inclinada, mais metros por segundo."},
+            {"id": "b", "text": "A está mais longe da origem que B", "correct": false, "feedback": "A distância até a origem é a altura da reta num instante, não a inclinação. A inclinação maior diz que A é mais rápido.", "misconception": "confundir posição com velocidade no gráfico x×t"},
+            {"id": "c", "text": "A está acelerando e B não", "correct": false, "feedback": "Retas no x×t têm inclinação constante: os dois estão em MRU, sem aceleração. A só é mais rápido."}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "encontros",
+      "title": "Encontros e travessias",
+      "newConceptId": "mru",
+      "body": "Dois objetos em MRU **se encontram** quando estão na mesma posição no mesmo instante. Escreva a equação de cada um com a **mesma origem e o mesmo sentido positivo** e iguale:\n\nx_A + v_A · t = x_B + v_B · t,  logo  t = (x_B − x_A) / (v_A − v_B)\n\n(x_A e x_B são as posições em t = 0.) Se eles vêm um ao encontro do outro, as velocidades têm sinais opostos e o denominador vira a **soma das rapidezes**: a distância entre eles diminui v_A + |v_B| a cada segundo. Se um persegue o outro no mesmo sentido, ela diminui pela **diferença** das rapidezes.\n\n**Exemplo.** Dois carros estão a 1 km um do outro e vêm em sentidos opostos, a 20 m/s e 30 m/s. A distância diminui 50 m a cada segundo: encontram-se em 1000 / 50 = 20 s.\n\n**Objetos com comprimento.** Um trem de 150 m atravessa uma ponte de 250 m a 20 m/s. A travessia só termina quando a traseira sai da ponte, ou seja, a frente anda 250 + 150 = 400 m: leva 400 / 20 = 20 s. O truque é escolher um ponto do objeto (a frente, a traseira) e acompanhar só ele.",
+      "equationIds": ["eq-mru-encontro"],
+      "quickCheck": [
+        {
+          "type": "multiple_choice",
+          "id": "mru-qc-encontro",
+          "conceptIds": ["mru"],
+          "level": "guided",
+          "prompt": "Dois corredores estão a 300 m um do outro e correm um ao encontro do outro, a 4 m/s e 6 m/s. Depois de quanto tempo se encontram?",
+          "options": [
+            {"id": "a", "text": "30 s", "correct": true, "feedback": "Isso: vindo em sentidos opostos, a distância diminui 4 + 6 = 10 m a cada segundo: 300 / 10 = 30 s."},
+            {"id": "b", "text": "150 s", "correct": false, "feedback": "300 / (6 − 4) usaria a diferença das rapidezes, que vale para perseguição no mesmo sentido. Em sentidos opostos, as rapidezes se somam.", "misconception": "subtrair rapidezes de corpos que se aproximam em sentidos opostos"},
+            {"id": "c", "text": "50 s", "correct": false, "feedback": "300 / 6 considera só um dos corredores, como se o outro ficasse parado. Os dois andam: a distância cai 10 m por segundo."}
+          ]
+        }
+      ]
+    }
+  ],
+  "equations": [
+    {
+      "id": "eq-mru-posicao",
+      "latex": "x = x_0 + v\\,t",
+      "lhs": "x",
+      "rhs": "x_0 + v*t",
+      "variables": [
+        {"symbol": "x", "name": "posição no instante t", "unit": "m", "dimension": {"L": 1}},
+        {"symbol": "x_0", "name": "posição em t = 0", "unit": "m", "dimension": {"L": 1}},
+        {"symbol": "v", "name": "velocidade (constante, com sinal)", "unit": "m/s", "dimension": {"L": 1, "T": -1}},
+        {"symbol": "t", "name": "tempo decorrido", "unit": "s", "dimension": {"T": 1}}
+      ],
+      "assumptions": [
+        "velocidade constante (aceleração zero)",
+        "movimento em linha reta",
+        "t medido a partir do instante em que a posição vale x₀"
+      ],
+      "testCases": [
+        {"inputs": {"x_0": 30, "v": -4, "t": 5}, "expected": 10, "tolerance": 1e-9},
+        {"inputs": {"x_0": -20, "v": 5, "t": 6}, "expected": 10, "tolerance": 1e-9},
+        {"inputs": {"x_0": 50, "v": -8, "t": 4}, "expected": 18, "tolerance": 1e-9}
+      ]
+    },
+    {
+      "id": "eq-mru-encontro",
+      "latex": "t_e = \\dfrac{x_B - x_A}{v_A - v_B}",
+      "lhs": "t_e",
+      "rhs": "(x_B - x_A)/(v_A - v_B)",
+      "variables": [
+        {"symbol": "t_e", "name": "instante do encontro", "unit": "s", "dimension": {"T": 1}},
+        {"symbol": "x_A", "name": "posição de A em t = 0", "unit": "m", "dimension": {"L": 1}},
+        {"symbol": "x_B", "name": "posição de B em t = 0", "unit": "m", "dimension": {"L": 1}},
+        {"symbol": "v_A", "name": "velocidade de A (com sinal)", "unit": "m/s", "dimension": {"L": 1, "T": -1}},
+        {"symbol": "v_B", "name": "velocidade de B (com sinal)", "unit": "m/s", "dimension": {"L": 1, "T": -1}}
+      ],
+      "assumptions": [
+        "A e B em MRU na mesma reta, com a mesma origem e o mesmo sentido positivo",
+        "v_A ≠ v_B (com velocidades iguais, eles nunca se encontram ou andam sempre juntos)",
+        "o encontro só tem sentido físico se t_e ≥ 0"
+      ],
+      "testCases": [
+        {"inputs": {"x_A": 0, "x_B": 1000, "v_A": 20, "v_B": -30}, "expected": 20, "tolerance": 1e-9},
+        {"inputs": {"x_A": 0, "x_B": 200, "v_A": 30, "v_B": 25}, "expected": 40, "tolerance": 1e-9}
+      ]
+    }
+  ],
+  "practice": [
+    {
+      "type": "multiple_choice",
+      "id": "mru-pr-identificar",
+      "conceptIds": ["mru"],
+      "level": "recognition",
+      "prompt": "Qual destas situações é um MRU?",
+      "options": [
+        {"id": "a", "text": "Um carro com piloto automático a 90 km/h numa estrada reta e plana", "correct": true, "feedback": "Isso: trajetória reta e velocidade constante (mesmo módulo e mesmo sentido)."},
+        {"id": "b", "text": "Um ônibus diminuindo a velocidade ao chegar ao ponto", "correct": false, "feedback": "A trajetória pode ser reta, mas a velocidade está diminuindo: há aceleração, então não é MRU."},
+        {"id": "c", "text": "Uma pedra solta do alto de um prédio", "correct": false, "feedback": "A pedra cai cada vez mais depressa: a velocidade muda. É um movimento acelerado (queda livre), não MRU."}
+      ]
+    },
+    {
+      "type": "numeric",
+      "id": "mru-pr-posicao",
+      "conceptIds": ["mru"],
+      "level": "guided",
+      "prompt": "Um ciclista está em x₀ = 200 m e anda em MRU no sentido negativo, a 15 m/s. Onde ele está em t = 20 s? Use x = x₀ + v·t com v = −15 m/s: x = 200 + (−15) · 20.",
+      "answer": -100,
+      "unit": "m",
+      "relativeTolerance": 0.02,
+      "solution": "x = 200 + (−15) · 20 = 200 − 300 = −100 m. Ele passou pela origem em t = 200 / 15 ≈ 13,3 s e agora está 100 m do lado negativo."
+    },
+    {
+      "type": "numeric",
+      "id": "mru-pr-inclinacao",
+      "conceptIds": ["mru"],
+      "level": "guided",
+      "prompt": "No gráfico x×t de um corredor, a reta passa por (0 s; 10 m) e (6 s; 40 m). Qual é a velocidade dele? Calcule a inclinação: v = Δx / Δt.",
+      "answer": 5,
+      "unit": "m/s",
+      "relativeTolerance": 0.02,
+      "solution": "v = (40 − 10) / (6 − 0) = 30 / 6 = 5 m/s. Conferência: x = 10 + 5 · 6 = 40 m."
+    },
+    {
+      "type": "numeric",
+      "id": "mru-pr-encontro",
+      "conceptIds": ["mru"],
+      "level": "open",
+      "prompt": "Dois ciclistas estão a 1,2 km um do outro numa ciclovia reta e pedalam um ao encontro do outro, a 5 m/s e 7 m/s constantes. Depois de quanto tempo eles se encontram?",
+      "answer": 100,
+      "unit": "s",
+      "relativeTolerance": 0.02,
+      "solution": "Origem no primeiro ciclista e sentido positivo para o segundo: x_A = 5t e x_B = 1200 − 7t (1,2 km = 1200 m). Igualando: 5t = 1200 − 7t, logo 12t = 1200 e t = 100 s. Conferência: em 100 s, um anda 500 m e o outro 700 m; 500 + 700 = 1200 m."
+    },
+    {
+      "type": "multiple_choice",
+      "id": "mru-pr-eco",
+      "conceptIds": ["mru"],
+      "level": "transfer",
+      "prompt": "Uma pessoa grita diante de um paredão e ouve o eco 1,0 s depois. O som anda a 340 m/s no ar. A que distância está o paredão?",
+      "options": [
+        {"id": "a", "text": "170 m", "correct": true, "feedback": "Isso: em 1,0 s o som anda 340 m, mas esse é o caminho de ida e volta. Até o paredão são 340 / 2 = 170 m."},
+        {"id": "b", "text": "340 m", "correct": false, "feedback": "340 m é o caminho todo do som, ida e volta. O paredão está na metade.", "misconception": "esquecer que o eco percorre ida e volta"},
+        {"id": "c", "text": "680 m", "correct": false, "feedback": "Dobrar não faz sentido aqui: o som percorreu 340 m no total, indo e voltando. A distância até o paredão é a metade, 170 m."}
+      ]
+    }
+  ],
+  "assessment": [
+    {
+      "type": "multiple_choice",
+      "id": "mru-av-reconhecer",
+      "conceptIds": ["mru"],
+      "level": "recognition",
+      "prompt": "Num gráfico v×t, o trecho é uma reta horizontal na altura de −3 m/s. O que o objeto está fazendo?",
+      "options": [
+        {"id": "a", "text": "Andando em MRU no sentido negativo, a 3 m/s", "correct": true, "feedback": "Isso: no v×t, reta horizontal é velocidade constante; a altura −3 m/s dá o módulo e o sentido."},
+        {"id": "b", "text": "Freando, porque a velocidade é negativa", "correct": false, "feedback": "Velocidade negativa indica o sentido do movimento, não frenagem. Como ela não muda (reta horizontal), a rapidez é constante.", "misconception": "achar que velocidade negativa significa frear"},
+        {"id": "c", "text": "Parado na posição −3 m", "correct": false, "feedback": "Essa seria a leitura de um gráfico x×t. No v×t, o eixo vertical é a velocidade: −3 m/s, não −3 m.", "misconception": "confundir o gráfico x×t com o gráfico v×t"}
+      ],
+      "variants": [
+        {
+          "type": "multiple_choice",
+          "id": "mru-av-reconhecer-v2",
+          "conceptIds": ["mru"],
+          "level": "recognition",
+          "prompt": "Num gráfico x×t, o trecho é uma reta inclinada descendo de x = 40 m até x = 10 m. O que o objeto está fazendo nesse trecho?",
+          "options": [
+            {"id": "a", "text": "Andando em MRU no sentido negativo", "correct": true, "feedback": "Isso: no x×t, reta é velocidade constante; descendo, a posição diminui, então v é negativa."},
+            {"id": "b", "text": "Freando, porque a reta desce", "correct": false, "feedback": "No x×t, a reta descendo indica posição diminuindo, ou seja, movimento no sentido negativo. Como a inclinação é constante, a rapidez não muda.", "misconception": "confundir o gráfico x×t com o gráfico v×t"},
+            {"id": "c", "text": "Acelerando no sentido negativo", "correct": false, "feedback": "Aceleração no x×t apareceria como curva (inclinação mudando). Uma reta tem inclinação constante: MRU."}
+          ]
+        }
+      ]
+    },
+    {
+      "type": "numeric",
+      "id": "mru-av-posicao",
+      "conceptIds": ["mru"],
+      "level": "open",
+      "prompt": "Um barco está 360 m a leste de um farol e navega para oeste a 6 m/s constantes, em linha reta. Com origem no farol e leste positivo, qual é a posição do barco depois de 90 s?",
+      "answer": -180,
+      "unit": "m",
+      "relativeTolerance": 0.02,
+      "solution": "x₀ = +360 m e v = −6 m/s (para oeste). x = 360 + (−6) · 90 = 360 − 540 = −180 m: o barco passou pelo farol (em t = 60 s) e está 180 m a oeste dele.",
+      "variants": [
+        {
+          "type": "numeric",
+          "id": "mru-av-posicao-v2",
+          "conceptIds": ["mru"],
+          "level": "open",
+          "prompt": "Um drone está 50 m a oeste de uma torre e voa para leste a 4 m/s constantes, em linha reta. Com origem na torre e leste positivo, qual é a posição do drone depois de 40 s?",
+          "answer": 110,
+          "unit": "m",
+          "relativeTolerance": 0.02,
+          "solution": "x₀ = −50 m e v = +4 m/s. x = −50 + 4 · 40 = −50 + 160 = 110 m: o drone passou pela torre (em t = 12,5 s) e está 110 m a leste dela."
+        }
+      ]
+    },
+    {
+      "type": "numeric",
+      "id": "mru-av-grafico",
+      "conceptIds": ["mru"],
+      "level": "guided",
+      "prompt": "No gráfico x×t de um patinador, a reta passa por (2 s; 26 m) e (7 s; 6 m). Qual é a velocidade dele, com sinal?",
+      "answer": -4,
+      "unit": "m/s",
+      "relativeTolerance": 0.02,
+      "solution": "Inclinação: v = (6 − 26) / (7 − 2) = −20 / 5 = −4 m/s. O sinal negativo indica movimento no sentido negativo. Conferência: de 26 m, em 5 s a −4 m/s, chega a 26 − 20 = 6 m.",
+      "variants": [
+        {
+          "type": "numeric",
+          "id": "mru-av-grafico-v2",
+          "conceptIds": ["mru"],
+          "level": "guided",
+          "prompt": "No gráfico x×t de uma esteira de bagagens, a reta passa por (0 s; −12 m) e (4 s; 20 m). Qual é a velocidade de uma mala sobre a esteira, com sinal?",
+          "answer": 8,
+          "unit": "m/s",
+          "relativeTolerance": 0.02,
+          "solution": "Inclinação: v = (20 − (−12)) / (4 − 0) = 32 / 4 = 8 m/s. Conferência: −12 + 8 · 4 = 20 m."
+        }
+      ]
+    },
+    {
+      "type": "numeric",
+      "id": "mru-av-area",
+      "conceptIds": ["mru"],
+      "level": "guided",
+      "prompt": "No gráfico v×t de um trem, a velocidade é uma reta horizontal em 15 m/s entre t = 4 s e t = 10 s. Qual foi o deslocamento do trem nesse intervalo?",
+      "answer": 90,
+      "unit": "m",
+      "relativeTolerance": 0.02,
+      "solution": "A área é um retângulo de altura 15 m/s e base 10 − 4 = 6 s: 15 · 6 = 90 m.",
+      "variants": [
+        {
+          "type": "numeric",
+          "id": "mru-av-area-v2",
+          "conceptIds": ["mru"],
+          "level": "guided",
+          "prompt": "No gráfico v×t de um carrinho de brinquedo, a velocidade é uma reta horizontal em −2,5 m/s entre t = 0 e t = 8 s. Qual foi o deslocamento do carrinho, com sinal?",
+          "answer": -20,
+          "unit": "m",
+          "relativeTolerance": 0.02,
+          "solution": "A área fica abaixo do eixo do tempo, então conta como negativa: −2,5 · 8 = −20 m (20 m no sentido negativo)."
+        }
+      ]
+    },
+    {
+      "type": "numeric",
+      "id": "mru-av-perseguicao",
+      "conceptIds": ["mru"],
+      "level": "open",
+      "prompt": "Numa estrada reta, um carro de polícia a 30 m/s persegue um carro a 25 m/s que está 200 m à frente, no mesmo sentido. Os dois mantêm a velocidade. Depois de quanto tempo a polícia alcança o carro?",
+      "answer": 40,
+      "unit": "s",
+      "relativeTolerance": 0.02,
+      "solution": "Origem na polícia: x_P = 30t e x_C = 200 + 25t. Igualando: 30t = 200 + 25t, logo 5t = 200 e t = 40 s. No mesmo sentido, a distância diminui pela diferença das rapidezes (5 m/s). Conferência: x_P = 1200 m e x_C = 200 + 1000 = 1200 m.",
+      "variants": [
+        {
+          "type": "numeric",
+          "id": "mru-av-perseguicao-v2",
+          "conceptIds": ["mru"],
+          "level": "open",
+          "prompt": "Duas formigas estão a 90 cm uma da outra numa trilha reta e andam uma em direção à outra, a 2 cm/s e 1 cm/s constantes. Depois de quanto tempo elas se encontram?",
+          "answer": 30,
+          "unit": "s",
+          "relativeTolerance": 0.02,
+          "solution": "Origem na primeira formiga: x_1 = 2t e x_2 = 90 − 1t (em cm). Igualando: 3t = 90, logo t = 30 s. Em sentidos opostos, a distância diminui pela soma das rapidezes (3 cm/s). Conferência: 60 cm + 30 cm = 90 cm."
+        }
+      ]
+    },
+    {
+      "type": "numeric",
+      "id": "mru-av-tunel",
+      "conceptIds": ["mru"],
+      "level": "transfer",
+      "prompt": "Um trem de 120 m de comprimento entra num túnel de 480 m a 15 m/s constantes. Por quanto tempo alguma parte do trem fica dentro do túnel?",
+      "answer": 40,
+      "unit": "s",
+      "relativeTolerance": 0.02,
+      "solution": "Acompanhe a frente do trem: a primeira parte entra quando a frente chega à boca do túnel; a última sai quando a traseira deixa o túnel, ou seja, quando a frente já andou 480 + 120 = 600 m. Tempo: 600 / 15 = 40 s. Usar só os 480 m (32 s) ignora o comprimento do trem.",
+      "variants": [
+        {
+          "type": "numeric",
+          "id": "mru-av-tunel-v2",
+          "conceptIds": ["mru"],
+          "level": "transfer",
+          "prompt": "Um trem de 120 m de comprimento atravessa um túnel de 480 m a 15 m/s constantes. Por quanto tempo o trem fica inteiro dentro do túnel?",
+          "answer": 24,
+          "unit": "s",
+          "relativeTolerance": 0.02,
+          "solution": "Acompanhe a frente do trem: ele fica inteiro dentro a partir do momento em que a traseira entra (a frente andou 120 m túnel adentro) até a frente chegar à saída (a frente andou 480 m). Nesse período a frente anda 480 − 120 = 360 m: 360 / 15 = 24 s. Somar os comprimentos (600 m, 40 s) daria o tempo em que alguma parte está dentro."
+        },
+        {
+          "type": "numeric",
+          "id": "mru-av-tunel-v3",
+          "conceptIds": ["mru"],
+          "level": "transfer",
+          "prompt": "Um comboio de caminhões de 60 m de comprimento, a 10 m/s constantes, atravessa uma ponte de 90 m. Quanto tempo passa entre a entrada do primeiro caminhão na ponte e a saída do último?",
+          "answer": 15,
+          "unit": "s",
+          "relativeTolerance": 0.02,
+          "solution": "Acompanhe a frente do comboio: ela entra na ponte e, quando a traseira sai, já andou 90 + 60 = 150 m. Tempo: 150 / 10 = 15 s. Usar só os 90 m da ponte (9 s) ignora o comprimento do comboio."
+        }
+      ]
+    },
+    {
+      "type": "numeric",
+      "id": "mru-av-trovao",
+      "conceptIds": ["mru"],
+      "level": "transfer",
+      "prompt": "Você vê um raio e ouve o trovão 2,5 s depois. O som anda a 340 m/s no ar, e a luz chega praticamente no mesmo instante do raio. A que distância caiu o raio?",
+      "answer": 850,
+      "unit": "m",
+      "relativeTolerance": 0.02,
+      "solution": "A luz leva um tempo desprezível, então os 2,5 s são o tempo de viagem do som, só de ida. Em MRU: d = v · t = 340 · 2,5 = 850 m. (Diferente do eco, aqui não há volta.)",
+      "variants": [
+        {
+          "type": "numeric",
+          "id": "mru-av-trovao-v2",
+          "conceptIds": ["mru"],
+          "level": "transfer",
+          "prompt": "Um barco emite um pulso de som para o fundo do mar e recebe o eco 0,80 s depois. O som anda a 1500 m/s na água. Qual é a profundidade do mar ali?",
+          "answer": 600,
+          "unit": "m",
+          "relativeTolerance": 0.02,
+          "solution": "Em 0,80 s o som anda 1500 · 0,80 = 1200 m, mas esse é o caminho de ida e volta. A profundidade é a metade: 600 m."
+        }
+      ]
+    },
+    {
+      "type": "multiple_choice",
+      "id": "mru-av-curva",
+      "conceptIds": ["mru"],
+      "level": "transfer",
+      "prompt": "Um carro com piloto automático mantém o velocímetro em 80 km/h numa curva de raio constante. Ele está em MRU?",
+      "options": [
+        {"id": "a", "text": "Não: a direção da velocidade muda na curva, então a velocidade não é constante", "correct": true, "feedback": "Isso: velocidade é vetor. O velocímetro mostra só o módulo; na curva, a direção muda, e o movimento também não é retilíneo."},
+        {"id": "b", "text": "Sim: o velocímetro marca sempre 80 km/h", "correct": false, "feedback": "O velocímetro mostra a rapidez (o módulo). No MRU, módulo, direção e sentido ficam constantes, e a trajetória é reta; numa curva, nada disso vale para a direção.", "misconception": "confundir rapidez constante com velocidade constante"},
+        {"id": "c", "text": "Sim, desde que a curva seja suave", "correct": false, "feedback": "Por mais suave que seja, uma curva muda a direção da velocidade. MRU exige trajetória reta."}
+      ],
+      "variants": [
+        {
+          "type": "multiple_choice",
+          "id": "mru-av-curva-v2",
+          "conceptIds": ["mru"],
+          "level": "transfer",
+          "prompt": "Um elevador sobe num poço vertical a 2 m/s constantes. Ele está em MRU?",
+          "options": [
+            {"id": "a", "text": "Sim: a trajetória é reta e a velocidade não muda", "correct": true, "feedback": "Isso: retilíneo quer dizer em linha reta, em qualquer direção, inclusive a vertical. Com velocidade constante, é MRU."},
+            {"id": "b", "text": "Não: o movimento é vertical, e MRU é horizontal", "correct": false, "feedback": "Retilíneo não quer dizer horizontal. Qualquer reta serve: vertical, inclinada ou horizontal.", "misconception": "achar que movimento retilíneo precisa ser horizontal"},
+            {"id": "c", "text": "Não: a gravidade age sobre o elevador", "correct": false, "feedback": "O MRU é definido pela velocidade, não pelas forças: se ela não muda, é MRU. Por que isso é possível com a gravidade agindo é assunto da dinâmica (1ª lei de Newton)."}
+          ]
+        },
+        {
+          "type": "multiple_choice",
+          "id": "mru-av-curva-v3",
+          "conceptIds": ["mru"],
+          "level": "transfer",
+          "prompt": "Uma pedra presa a um barbante gira num círculo horizontal, sempre com a mesma rapidez. Ela está em MRU?",
+          "options": [
+            {"id": "a", "text": "Não: a trajetória é circular e a direção da velocidade muda o tempo todo", "correct": true, "feedback": "Isso: rapidez constante não basta. A velocidade é vetor, e no círculo a direção muda a cada instante."},
+            {"id": "b", "text": "Sim: a rapidez é sempre a mesma", "correct": false, "feedback": "Rapidez constante é o módulo constante. No MRU, a direção e o sentido também ficam constantes, e a trajetória é reta.", "misconception": "confundir rapidez constante com velocidade constante"},
+            {"id": "c", "text": "Sim, se o barbante for curto", "correct": false, "feedback": "O tamanho do barbante muda o raio do círculo, mas a trajetória continua curva e a direção da velocidade continua mudando."}
+          ]
+        }
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "id": "card-mru-posicao",
+      "conceptIds": ["mru"],
+      "front": "Posição no MRU em função do tempo",
+      "back": "x = x₀ + v·t, com v constante e com sinal.",
+      "context": "Um carrinho em x₀ = 30 m com v = −4 m/s está em x = 10 m depois de 5 s."
+    },
+    {
+      "id": "card-mru-graficos",
+      "conceptIds": ["mru"],
+      "front": "No MRU, o que se lê na inclinação do gráfico x×t e na área do gráfico v×t?",
+      "back": "Inclinação do x×t = velocidade; área do v×t = deslocamento.",
+      "context": "Um aplicativo de corrida mostra os dois gráficos de um trecho em ritmo constante."
+    },
+    {
+      "id": "card-mru-aproximacao",
+      "conceptIds": ["mru"],
+      "front": "Dois corpos em MRU vêm um ao encontro do outro. Quanto a distância entre eles diminui por segundo?",
+      "back": "A soma das rapidezes (em perseguição no mesmo sentido, a diferença).",
+      "context": "Dois carros a 1 km um do outro, a 20 m/s e 30 m/s em sentidos opostos, se encontram em 20 s."
+    }
+  ],
+  "sourceRefs": [
+    {
+      "sourceId": "openstax-university-physics-1",
+      "locator": "Seção 3.1 Position, Displacement, and Average Velocity",
+      "summary": "Velocidade média e gráfico x×t, base para o caso de velocidade constante, em que a média vale em qualquer trecho (seções velocidade-constante e graficos-mru)."
+    },
+    {
+      "sourceId": "openstax-university-physics-1",
+      "locator": "Seção 3.2 Instantaneous Velocity and Speed",
+      "summary": "Velocidade instantânea como inclinação do gráfico x×t; no MRU ela é constante e igual à média; distinção entre velocidade e rapidez (seções velocidade-constante e graficos-mru, item da curva)."
+    },
+    {
+      "sourceId": "openstax-university-physics-1",
+      "locator": "Seção 3.6 Finding Velocity and Displacement from Acceleration",
+      "summary": "Deslocamento como área sob o gráfico de velocidade, aqui no caso particular de velocidade constante (seção graficos-mru)."
+    }
+  ]
+}
