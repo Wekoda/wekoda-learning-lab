@@ -1,0 +1,827 @@
+{
+  "id": "pronomes-pessoais",
+  "discipline": "german",
+  "trackId": "alemao-a1",
+  "moduleId": "primeiros-passos",
+  "order": 5,
+  "title": "Ich, du, Sie: pronomes pessoais",
+  "version": 1,
+  "status": "in_review",
+  "level": "A1",
+  "estimatedMinutes": 25,
+  "whyItMatters": "Pronomes são as palavras que mais se repetem numa conversa: quem fala (ich), com quem se fala (du, ihr, Sie) e de quem se fala (er, sie, es). O alemão pede uma escolha que o português do Brasil quase não faz: tratar alguém por du (informal) ou por Sie (formal). Errar não é grave, mas acertar mostra respeito, e o pronome decide a forma do verbo.",
+  "objectives": [
+    "Reconhecer os pronomes pessoais do nominativo (ich, du, er, sie, es, wir, ihr, sie, Sie) e dizer o que cada um significa.",
+    "Escolher entre du, ihr e Sie conforme o número de pessoas e a relação com elas (CEFR A1: perguntas simples sobre si e outras pessoas).",
+    "Substituir nomes de pessoas por er, sie, es, wir, ihr ou sie (plural) numa frase.",
+    "Distinguir sie (ela), sie (eles) e Sie (formal) pela maiúscula e pela forma do verbo."
+  ],
+  "prerequisiteConceptIds": [
+    "saudacoes"
+  ],
+  "activation": [
+    {
+      "type": "multiple_choice",
+      "id": "at-pp-tschuess",
+      "conceptIds": [
+        "saudacoes"
+      ],
+      "level": "recognition",
+      "prompt": "Lembre da lição de saudações: para quem você diria „Tschüss!“?",
+      "options": [
+        {
+          "id": "lena",
+          "text": "Para sua amiga Lena",
+          "correct": true,
+          "feedback": "Isso: Tschüss é a despedida informal, para amigos e família."
+        },
+        {
+          "id": "gerente",
+          "text": "Para a gerente do banco, que você não conhece",
+          "correct": false,
+          "feedback": "Não: com quem você não conhece, Auf Wiedersehen (formal)."
+        },
+        {
+          "id": "medico",
+          "text": "Para o médico, ao sair do consultório",
+          "correct": false,
+          "feedback": "Não: com o médico, o registro é formal: Auf Wiedersehen."
+        }
+      ]
+    },
+    {
+      "type": "cloze",
+      "id": "at-pp-wie-geht-es",
+      "conceptIds": [
+        "saudacoes"
+      ],
+      "level": "guided",
+      "text": "– Guten Tag, Herr Klein! Wie geht es {{1}}?",
+      "answers": {
+        "1": [
+          "Ihnen"
+        ]
+      },
+      "explanation": "Herr Klein pede o registro formal: Wie geht es Ihnen?"
+    }
+  ],
+  "sections": [
+    {
+      "id": "pronomes",
+      "title": "ich, du, er, sie, es, wir, ihr, Sie",
+      "newConceptId": "pronomes-pessoais",
+      "body": "Leia o diálogo e o texto e toque nas palavras que não conhece.\n\n> – Hallo! Ich bin Paulo. Und du?\n> – Ich bin Mia, und das ist Tom. Wir kommen aus Wien.\n> – Und wer ist das?\n> – Das ist Herr Klein. Er ist Lehrer.\n> – Guten Tag, Herr Klein! Kommen Sie auch aus Wien?\n> – Nein, ich komme aus Berlin. Und ihr? Wohnt ihr hier?\n> – Ja, wir wohnen hier.\n\n> Paulo lernt Deutsch. Er kommt aus Brasilien. Mia und Tom kommen aus Wien. Sie wohnen hier. Mia ist nett. Sie lernt auch Deutsch. Die Schule ist hier. Und das Kind? Es ist auch hier.\n\nOs pronomes pessoais no nominativo (o caso do sujeito, de quem faz a ação):\n\n- **ich**: eu (com maiúscula só no começo da frase)\n- **du**: você, informal (um amigo, alguém da família, uma criança)\n- **er**: ele · **sie**: ela · **es**: para palavras neutras, como das Kind (a criança)\n- **wir**: nós\n- **ihr**: vocês, informal (dois amigos ou mais)\n- **sie**: eles, elas\n- **Sie**: o senhor, a senhora, os senhores (formal, para uma pessoa ou mais; sempre com maiúscula)\n\n**du, ihr ou Sie?** Duas perguntas: quantas pessoas, e que relação? Com quem você chama pelo primeiro nome (Mia, Tom): **du** para uma pessoa, **ihr** para duas ou mais. Com quem você chama de Herr Klein ou Frau Weber: **Sie**, para uma ou mais pessoas. É o mesmo par da lição de saudações: Hallo, Tschüss e Wie geht's? andam com du e ihr; Auf Wiedersehen e Wie geht es Ihnen?, com Sie.\n\n**Falar com × falar de.** Herr Klein é **er** quando você fala dele (Er ist Lehrer) e **Sie** quando fala com ele (Kommen Sie auch aus Wien?).\n\n**sie, sie ou Sie?** No meio da frase, a maiúscula mostra o formal: Kommen Sie…? = o senhor vem…? O verbo separa „ela“ de „eles“: sie wohn**t** (ela mora) × sie wohn**en** (eles moram). O Sie formal usa a mesma forma de „eles“: Sie wohnen. No começo da frase todos levam maiúscula, e quem decide é o verbo e o contexto.\n\n**es** segue o gênero da palavra, não o sexo da pessoa: das Kind → es. Isso vale também para coisas, como você vai ver na lição de artigos.",
+      "equationIds": [],
+      "quickCheck": [
+        {
+          "type": "multiple_choice",
+          "id": "qc-pp-ihr",
+          "conceptIds": [
+            "pronomes-pessoais"
+          ],
+          "level": "recognition",
+          "prompt": "Você fala com dois amigos ao mesmo tempo. Qual pronome é o „vocês“ dessa conversa?",
+          "options": [
+            {
+              "id": "ihr",
+              "text": "ihr",
+              "correct": true,
+              "feedback": "Isso: ihr = vocês, informal. Wohnt ihr hier?"
+            },
+            {
+              "id": "du",
+              "text": "du",
+              "correct": false,
+              "feedback": "Não: du é uma pessoa só. Para dois amigos ou mais: ihr."
+            },
+            {
+              "id": "Sie",
+              "text": "Sie",
+              "correct": false,
+              "feedback": "Não: Sie é o tratamento formal. Com amigos: ihr."
+            },
+            {
+              "id": "sie",
+              "text": "sie (minúsculo)",
+              "correct": false,
+              "feedback": "Não: sie minúsculo é „eles“: você estaria falando deles, não com eles."
+            }
+          ]
+        },
+        {
+          "type": "cloze",
+          "id": "qc-pp-er",
+          "conceptIds": [
+            "pronomes-pessoais"
+          ],
+          "level": "guided",
+          "text": "Das ist Tom. {{1}} kommt aus Wien.",
+          "answers": {
+            "1": [
+              "Er"
+            ]
+          },
+          "explanation": "Tom é um homem, e você fala dele: er (ele)."
+        }
+      ]
+    }
+  ],
+  "practice": [
+    {
+      "type": "multiple_choice",
+      "id": "pr-pp-wir",
+      "conceptIds": [
+        "pronomes-pessoais"
+      ],
+      "level": "recognition",
+      "prompt": "O que significa „wir“?",
+      "options": [
+        {
+          "id": "nos",
+          "text": "nós",
+          "correct": true,
+          "feedback": "Isso: wir = nós. Wir wohnen hier."
+        },
+        {
+          "id": "voces",
+          "text": "vocês",
+          "correct": false,
+          "feedback": "Não: vocês (informal) é ihr. wir = nós."
+        },
+        {
+          "id": "eles",
+          "text": "eles",
+          "correct": false,
+          "feedback": "Não: eles é sie (minúsculo). wir = nós."
+        }
+      ]
+    },
+    {
+      "type": "cloze",
+      "id": "pr-pp-sie-ela",
+      "conceptIds": [
+        "pronomes-pessoais"
+      ],
+      "level": "guided",
+      "text": "Mia lernt Deutsch. {{1}} kommt aus Wien.",
+      "answers": {
+        "1": [
+          "Sie"
+        ]
+      },
+      "explanation": "Mia é uma mulher, e você fala dela: sie (ela). No começo da frase, com maiúscula; o verbo em -t (kommt) mostra que é uma pessoa só."
+    },
+    {
+      "type": "cloze",
+      "id": "pr-pp-sie-eles",
+      "conceptIds": [
+        "pronomes-pessoais"
+      ],
+      "level": "guided",
+      "text": "Mia und Tom wohnen hier. {{1}} kommen aus Wien.",
+      "answers": {
+        "1": [
+          "Sie"
+        ]
+      },
+      "explanation": "Mia e Tom = eles: sie. O verbo em -en (kommen) mostra o plural. No começo da frase, maiúscula."
+    },
+    {
+      "type": "multiple_choice",
+      "id": "pr-pp-kind",
+      "conceptIds": [
+        "pronomes-pessoais"
+      ],
+      "level": "guided",
+      "prompt": "Complete: „Wo ist das Kind? – ___ ist hier.“",
+      "options": [
+        {
+          "id": "es",
+          "text": "Es",
+          "correct": true,
+          "feedback": "Isso: das Kind é neutro, então o pronome é es."
+        },
+        {
+          "id": "sie",
+          "text": "Sie",
+          "correct": false,
+          "feedback": "Não: em português „a criança“ é feminino, mas em alemão é das Kind, e o pronome segue a palavra: es.",
+          "misconception": "gênero do português"
+        },
+        {
+          "id": "er",
+          "text": "Er",
+          "correct": false,
+          "feedback": "Não: er retoma palavras masculinas (der). das Kind é neutro: es."
+        }
+      ]
+    },
+    {
+      "type": "multiple_choice",
+      "id": "pr-pp-formal",
+      "conceptIds": [
+        "pronomes-pessoais"
+      ],
+      "level": "guided",
+      "prompt": "Na recepção do hotel, você pergunta ao recepcionista, que não conhece, se ele vem de Berlim. Qual pergunta?",
+      "options": [
+        {
+          "id": "Sie",
+          "text": "Kommen Sie aus Berlin?",
+          "correct": true,
+          "feedback": "Isso: com um desconhecido no trabalho dele, Sie (formal), com o verbo em -en."
+        },
+        {
+          "id": "du",
+          "text": "Kommst du aus Berlin?",
+          "correct": false,
+          "feedback": "Não: du é informal (amigos, família). Com o recepcionista: Kommen Sie…?"
+        },
+        {
+          "id": "ihr",
+          "text": "Kommt ihr aus Berlin?",
+          "correct": false,
+          "feedback": "Não: ihr é „vocês“ informal, para duas pessoas ou mais. Aqui: Kommen Sie…?"
+        }
+      ]
+    },
+    {
+      "type": "cloze",
+      "id": "pr-pp-falar-de",
+      "conceptIds": [
+        "pronomes-pessoais"
+      ],
+      "level": "open",
+      "text": "Você fala do Herr Klein para uma amiga: {{1}} ist Lehrer.",
+      "answers": {
+        "1": [
+          "Er"
+        ]
+      },
+      "explanation": "Você fala dele, não com ele: er. Falando com ele, seria Sie (Sind Sie Lehrer?)."
+    }
+  ],
+  "assessment": [
+    {
+      "type": "multiple_choice",
+      "id": "av-pp-maiuscula",
+      "conceptIds": [
+        "pronomes-pessoais"
+      ],
+      "level": "recognition",
+      "prompt": "Na pergunta „Wohnen Sie in Köln?“, quem é „Sie“?",
+      "options": [
+        {
+          "id": "formal",
+          "text": "O senhor ou a senhora: a pessoa com quem se fala, no formal",
+          "correct": true,
+          "feedback": "Isso: no meio da frase, Sie com maiúscula é o tratamento formal, com o verbo em -en."
+        },
+        {
+          "id": "ela",
+          "text": "Ela",
+          "correct": false,
+          "feedback": "Não: para „ela“ seria sie minúsculo e verbo em -t: Wohnt sie in Köln?"
+        },
+        {
+          "id": "eles",
+          "text": "Eles, outras pessoas de quem se fala",
+          "correct": false,
+          "feedback": "Não: para „eles“ seria sie minúsculo: Wohnen sie in Köln? A maiúscula no meio da frase mostra o formal."
+        }
+      ],
+      "variants": [
+        {
+          "type": "multiple_choice",
+          "id": "av-pp-maiuscula-v2",
+          "conceptIds": [
+            "pronomes-pessoais"
+          ],
+          "level": "recognition",
+          "prompt": "Na pergunta „Wo wohnt sie?“, quem é „sie“?",
+          "options": [
+            {
+              "id": "ela",
+              "text": "Ela",
+              "correct": true,
+              "feedback": "Isso: sie minúsculo com verbo em -t (wohnt) = ela."
+            },
+            {
+              "id": "eles",
+              "text": "Eles",
+              "correct": false,
+              "feedback": "Não: para „eles“ o verbo iria para -en: Wo wohnen sie?"
+            },
+            {
+              "id": "formal",
+              "text": "O senhor ou a senhora",
+              "correct": false,
+              "feedback": "Não: o formal seria Sie maiúsculo com verbo em -en: Wo wohnen Sie?"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "cloze",
+      "id": "av-pp-reescrever",
+      "conceptIds": [
+        "pronomes-pessoais"
+      ],
+      "level": "guided",
+      "text": "Reescreva com pronome: „Anna und ich lernen Deutsch.“ → {{1}} lernen Deutsch.",
+      "answers": {
+        "1": [
+          "Wir"
+        ]
+      },
+      "explanation": "Anna e eu = nós = wir.",
+      "variants": [
+        {
+          "type": "cloze",
+          "id": "av-pp-reescrever-v2",
+          "conceptIds": [
+            "pronomes-pessoais"
+          ],
+          "level": "guided",
+          "text": "Reescreva com pronome: „Du und Lena wohnt in Köln.“ → {{1}} wohnt in Köln.",
+          "answers": {
+            "1": [
+              "Ihr"
+            ]
+          },
+          "explanation": "Você e Lena = vocês (informal) = ihr; por isso o verbo é wohnt."
+        }
+      ]
+    },
+    {
+      "type": "multiple_choice",
+      "id": "av-pp-situacao",
+      "conceptIds": [
+        "pronomes-pessoais"
+      ],
+      "level": "transfer",
+      "prompt": "No balcão de informações da estação de Berlim, você quer perguntar à atendente, que você não conhece, se ela mora em Berlim. Qual pergunta é adequada?",
+      "options": [
+        {
+          "id": "Sie",
+          "text": "Wohnen Sie in Berlin?",
+          "correct": true,
+          "feedback": "Isso: com uma desconhecida no trabalho dela, Sie (formal), verbo em -en."
+        },
+        {
+          "id": "du",
+          "text": "Wohnst du in Berlin?",
+          "correct": false,
+          "feedback": "Não: du é informal. Com uma desconhecida num balcão, Sie: Wohnen Sie…?"
+        },
+        {
+          "id": "ihr",
+          "text": "Wohnt ihr in Berlin?",
+          "correct": false,
+          "feedback": "Não: ihr é „vocês“ informal, para duas pessoas ou mais."
+        },
+        {
+          "id": "sie",
+          "text": "Wohnt sie in Berlin?",
+          "correct": false,
+          "feedback": "Não: sie wohnt = ela mora. Você estaria perguntando sobre outra mulher, não à atendente."
+        }
+      ],
+      "variants": [
+        {
+          "type": "multiple_choice",
+          "id": "av-pp-situacao-v2",
+          "conceptIds": [
+            "pronomes-pessoais"
+          ],
+          "level": "transfer",
+          "prompt": "Na festa da escola de idiomas, você quer perguntar a duas colegas da sua turma, que você trata pelo primeiro nome, de onde elas vêm. Qual pergunta é adequada?",
+          "options": [
+            {
+              "id": "ihr",
+              "text": "Woher kommt ihr?",
+              "correct": true,
+              "feedback": "Isso: duas pessoas que você trata pelo primeiro nome: ihr, com o verbo em -t."
+            },
+            {
+              "id": "du",
+              "text": "Woher kommst du?",
+              "correct": false,
+              "feedback": "Não: du é uma pessoa só; são duas colegas: ihr."
+            },
+            {
+              "id": "sie",
+              "text": "Woher kommen sie?",
+              "correct": false,
+              "feedback": "Não: sie minúsculo = eles, elas: você estaria perguntando sobre outras pessoas, não a elas."
+            },
+            {
+              "id": "er",
+              "text": "Woher kommt er?",
+              "correct": false,
+              "feedback": "Não: er = ele. Você fala com duas colegas: ihr."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "cloze",
+      "id": "av-pp-es",
+      "conceptIds": [
+        "pronomes-pessoais"
+      ],
+      "level": "open",
+      "text": "Das Kind wohnt in Köln. {{1}} lernt Deutsch.",
+      "answers": {
+        "1": [
+          "Es"
+        ]
+      },
+      "explanation": "das Kind é neutro, e o pronome segue a palavra: es.",
+      "variants": [
+        {
+          "type": "cloze",
+          "id": "av-pp-es-v2",
+          "conceptIds": [
+            "pronomes-pessoais"
+          ],
+          "level": "open",
+          "text": "Wo ist das Kind? Ist {{1}} hier?",
+          "answers": {
+            "1": [
+              "es"
+            ]
+          },
+          "explanation": "das Kind é neutro: es. Na pergunta de sim ou não, o verbo vem antes: Ist es hier?"
+        }
+      ]
+    },
+    {
+      "type": "multiple_choice",
+      "id": "av-pp-falar-com-de",
+      "conceptIds": [
+        "pronomes-pessoais"
+      ],
+      "level": "open",
+      "prompt": "O senhor Braun é seu professor. Complete as duas frases: „___ kommt aus Köln.“ (você fala dele para uma amiga) e „Wohnen ___ in Bonn?“ (você fala com ele).",
+      "options": [
+        {
+          "id": "er-Sie",
+          "text": "Er … Sie",
+          "correct": true,
+          "feedback": "Isso: falando dele, er; falando com ele, que você trata no formal, Sie."
+        },
+        {
+          "id": "Sie-er",
+          "text": "Sie … er",
+          "correct": false,
+          "feedback": "Não: está invertido. Falando dele: er; falando com ele: Sie."
+        },
+        {
+          "id": "er-du",
+          "text": "Er … du",
+          "correct": false,
+          "feedback": "Não: com o professor o registro é formal, e o verbo é wohnen: Wohnen Sie…?"
+        },
+        {
+          "id": "Sie-Sie",
+          "text": "Sie … Sie",
+          "correct": false,
+          "feedback": "Não: na primeira frase você fala dele, então é er (o verbo kommt também mostra uma pessoa só)."
+        }
+      ],
+      "variants": [
+        {
+          "type": "multiple_choice",
+          "id": "av-pp-falar-com-de-v2",
+          "conceptIds": [
+            "pronomes-pessoais"
+          ],
+          "level": "open",
+          "prompt": "Lena é sua amiga. Complete as duas frases: „___ wohnt in Köln.“ (você fala dela para outra pessoa) e „Wohnst ___ in Köln?“ (você fala com ela).",
+          "options": [
+            {
+              "id": "sie-du",
+              "text": "Sie … du",
+              "correct": true,
+              "feedback": "Isso: falando dela, sie (maiúsculo só por abrir a frase; o verbo em -t mostra „ela“); falando com ela, amiga, du."
+            },
+            {
+              "id": "er-du",
+              "text": "Er … du",
+              "correct": false,
+              "feedback": "Não: Lena é mulher: sie. Er é „ele“."
+            },
+            {
+              "id": "du-Sie",
+              "text": "Du … Sie",
+              "correct": false,
+              "feedback": "Não: na primeira frase você fala dela (sie), e com uma amiga o tratamento é du, como mostra o verbo wohnst."
+            },
+            {
+              "id": "Sie-Sie",
+              "text": "Sie … Sie",
+              "correct": false,
+              "feedback": "Não: wohnst é a forma de du; com Sie formal seria Wohnen Sie…? E com uma amiga, du."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "id": "card-pp-sie-formal",
+      "conceptIds": [
+        "pronomes-pessoais"
+      ],
+      "front": "Como tratar no formal uma pessoa (o senhor, a senhora)? Como se escreve?",
+      "back": "Sie, sempre com maiúscula, com o verbo na forma de „eles“ (-en): Kommen Sie…?",
+      "context": "Guten Tag, Herr Klein! Kommen Sie aus Berlin?"
+    },
+    {
+      "id": "card-pp-ihr",
+      "conceptIds": [
+        "pronomes-pessoais"
+      ],
+      "front": "Pronome para „vocês“ entre amigos",
+      "back": "ihr (no formal: Sie); verbo em -t: Wohnt ihr hier?",
+      "context": "Mia und Tom, wohnt ihr hier?"
+    }
+  ],
+  "vocab": [
+    {
+      "pos": "phrase",
+      "lemma": "hallo",
+      "level": "A1",
+      "translation": "olá, oi (informal)",
+      "example": "Hallo! Ich bin Paulo."
+    },
+    {
+      "pos": "pronoun",
+      "lemma": "ich",
+      "level": "A1",
+      "translation": "eu",
+      "example": "Ich bin Paulo."
+    },
+    {
+      "pos": "pronoun",
+      "lemma": "du",
+      "level": "A1",
+      "translation": "você (informal)",
+      "example": "Und du?"
+    },
+    {
+      "pos": "pronoun",
+      "lemma": "er",
+      "level": "A1",
+      "translation": "ele; retoma palavra masculina",
+      "example": "Er ist Lehrer."
+    },
+    {
+      "pos": "pronoun",
+      "lemma": "sie",
+      "level": "A1",
+      "translation": "ela; eles, elas; Sie (maiúsculo no meio da frase): o senhor, a senhora (formal)",
+      "example": "Kommen Sie auch aus Wien?"
+    },
+    {
+      "pos": "pronoun",
+      "lemma": "es",
+      "level": "A1",
+      "translation": "ele, ela (para palavra neutra, como das Kind)",
+      "example": "Es ist auch hier."
+    },
+    {
+      "pos": "pronoun",
+      "lemma": "wir",
+      "level": "A1",
+      "translation": "nós",
+      "example": "Wir kommen aus Wien."
+    },
+    {
+      "pos": "pronoun",
+      "lemma": "ihr",
+      "level": "A1",
+      "translation": "vocês (informal)",
+      "example": "Wohnt ihr hier?"
+    },
+    {
+      "pos": "verb",
+      "lemma": "sein",
+      "separable": false,
+      "irregular": true,
+      "perfektAux": "sein",
+      "partizip2": "gewesen",
+      "level": "A1",
+      "translation": "ser, estar",
+      "example": "Das ist Tom."
+    },
+    {
+      "pos": "verb",
+      "lemma": "kommen",
+      "separable": false,
+      "irregular": true,
+      "perfektAux": "sein",
+      "partizip2": "gekommen",
+      "level": "A1",
+      "translation": "vir",
+      "example": "Wir kommen aus Wien."
+    },
+    {
+      "pos": "verb",
+      "lemma": "wohnen",
+      "separable": false,
+      "irregular": false,
+      "perfektAux": "haben",
+      "partizip2": "gewohnt",
+      "level": "A1",
+      "translation": "morar",
+      "example": "Wohnt ihr hier?"
+    },
+    {
+      "pos": "verb",
+      "lemma": "lernen",
+      "separable": false,
+      "irregular": false,
+      "perfektAux": "haben",
+      "partizip2": "gelernt",
+      "level": "A1",
+      "translation": "aprender, estudar",
+      "example": "Paulo lernt Deutsch."
+    },
+    {
+      "pos": "noun",
+      "lemma": "Herr",
+      "gender": "der",
+      "plural": "Herren",
+      "level": "A1",
+      "translation": "senhor (com sobrenome)",
+      "example": "Das ist Herr Klein."
+    },
+    {
+      "pos": "noun",
+      "lemma": "Lehrer",
+      "gender": "der",
+      "plural": "Lehrer",
+      "level": "A1",
+      "translation": "professor",
+      "example": "Er ist Lehrer."
+    },
+    {
+      "pos": "noun",
+      "lemma": "Tag",
+      "gender": "der",
+      "plural": "Tage",
+      "level": "A1",
+      "translation": "dia",
+      "example": "Guten Tag, Herr Klein!"
+    },
+    {
+      "pos": "noun",
+      "lemma": "Schule",
+      "gender": "die",
+      "plural": "Schulen",
+      "level": "A1",
+      "translation": "escola",
+      "example": "Die Schule ist hier."
+    },
+    {
+      "pos": "noun",
+      "lemma": "Kind",
+      "gender": "das",
+      "plural": "Kinder",
+      "level": "A1",
+      "translation": "criança",
+      "example": "Und das Kind? Es ist auch hier."
+    },
+    {
+      "pos": "noun",
+      "lemma": "Deutsch",
+      "gender": "das",
+      "plural": null,
+      "level": "A1",
+      "translation": "alemão (a língua)",
+      "example": "Paulo lernt Deutsch."
+    },
+    {
+      "pos": "other",
+      "lemma": "guten",
+      "level": "A1",
+      "translation": "bom (em Guten Tag)",
+      "example": "Guten Tag!"
+    },
+    {
+      "pos": "other",
+      "lemma": "das",
+      "level": "A1",
+      "translation": "isto, este, esta (em Das ist…); artigo neutro",
+      "example": "Das ist Herr Klein."
+    },
+    {
+      "pos": "other",
+      "lemma": "die",
+      "level": "A1",
+      "translation": "a (artigo feminino)",
+      "example": "Die Schule ist hier."
+    },
+    {
+      "pos": "adverb",
+      "lemma": "wer",
+      "level": "A1",
+      "translation": "quem",
+      "example": "Und wer ist das?"
+    },
+    {
+      "pos": "preposition",
+      "lemma": "aus",
+      "level": "A1",
+      "translation": "de (origem)",
+      "example": "Wir kommen aus Wien."
+    },
+    {
+      "pos": "preposition",
+      "lemma": "in",
+      "level": "A1",
+      "translation": "em",
+      "example": "Er wohnt in Köln."
+    },
+    {
+      "pos": "conjunction",
+      "lemma": "und",
+      "level": "A1",
+      "translation": "e",
+      "example": "Mia und Tom kommen aus Wien."
+    },
+    {
+      "pos": "adverb",
+      "lemma": "auch",
+      "level": "A1",
+      "translation": "também",
+      "example": "Sie lernt auch Deutsch."
+    },
+    {
+      "pos": "adverb",
+      "lemma": "hier",
+      "level": "A1",
+      "translation": "aqui",
+      "example": "Wir wohnen hier."
+    },
+    {
+      "pos": "other",
+      "lemma": "ja",
+      "level": "A1",
+      "translation": "sim",
+      "example": "Ja, wir wohnen hier."
+    },
+    {
+      "pos": "other",
+      "lemma": "nein",
+      "level": "A1",
+      "translation": "não",
+      "example": "Nein, ich komme aus Berlin."
+    },
+    {
+      "pos": "adjective",
+      "lemma": "nett",
+      "level": "A1",
+      "translation": "simpático, legal",
+      "example": "Mia ist nett."
+    },
+    {
+      "pos": "other",
+      "lemma": "Wien",
+      "level": "A1",
+      "translation": "Viena",
+      "example": "Wir kommen aus Wien."
+    },
+    {
+      "pos": "other",
+      "lemma": "Berlin",
+      "level": "A1",
+      "translation": "Berlim",
+      "example": "Ich komme aus Berlin."
+    },
+    {
+      "pos": "other",
+      "lemma": "Brasilien",
+      "level": "A1",
+      "translation": "Brasil",
+      "example": "Er kommt aus Brasilien."
+    }
+  ],
+  "sourceRefs": [
+    {
+      "sourceId": "coe-cefr-companion-2020",
+      "locator": "Cap. 3, escalas Conversation, A1 (p. 74) e Information exchange, A1 (p. 79): apresentar-se e apresentar outras pessoas; fazer e responder perguntas simples sobre si e outras pessoas (paráfrase). Páginas conforme o registro de 2026-12-01 em docs/SOURCES.md; o PDF não foi reaberto na redação desta lição (rm.coe.int bloqueado pelo proxy da nuvem): reconferir",
+      "summary": "Descritor can-do usado como objetivo da lição; o diálogo, a explicação e os exercícios foram escritos para o projeto."
+    },
+    {
+      "sourceId": "de-wiktionary",
+      "locator": "Verbetes a conferir no wikitext bruto (não verificados na redação: de.wiktionary.org bloqueado pelo proxy da nuvem): ich, du, er, sie, Sie, es, wir, ihr (pessoa, número e uso formal); Herr; conjugação de sein, kommen, wohnen, lernen. Lehrer, Tag, Schule, Kind e Deutsch conferidos em 2026-12-01 (docs/VALIDATION.md, Fase 7b)",
+      "summary": "Referência dos pronomes pessoais, de gênero e plural e da conjugação; texto próprio, sem copiar verbetes."
+    }
+  ]
+}
