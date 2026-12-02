@@ -6,7 +6,7 @@
   "order": 5,
   "title": "Der Koffer, ein Koffer: artigos",
   "version": 1,
-  "status": "in_review",
+  "status": "published",
   "level": "A1",
   "estimatedMinutes": 35,
   "whyItMatters": "Em alemão, o artigo é a etiqueta de gênero de cada substantivo, e esse gênero volta em outras palavras: no pronome (der Koffer → er), em ein ou eine e, mais adiante, nos casos. Quem guarda a palavra com o artigo e sabe ler as pistas do contexto erra muito menos, inclusive com palavras que nunca viu.",
@@ -99,7 +99,7 @@
       "id": "genero-e-pronome",
       "title": "der, die, das: pistas e pronomes",
       "newConceptId": "genero-artigo-definido",
-      "body": "Leia o diálogo e toque nas palavras que não conhece.\n\n> – Lena, wo ist der Koffer?\n> – Er ist dort. Und die Flasche ist hier.\n> – Und das Foto? Wo ist es?\n> – Es ist auch hier. Das Foto ist alt.\n> – Wer ist das?\n> – Das ist mein Vater. Er ist Lehrer. Und das ist meine Mutter. Sie ist Lehrerin.\n\nTodo substantivo alemão tem gênero, e o artigo definido no nominativo mostra qual: **der** (masculino), **die** (feminino), **das** (neutro). O gênero do português não ajuda: der Koffer é „a mala“, das Foto é „a foto“. Por isso a regra de ouro continua: guarde cada palavra com o artigo.\n\nAlgumas pistas são confiáveis:\n\n- **pessoas**: o gênero costuma seguir o sexo: der Vater, der Bruder, die Mutter. Exceção importante: das Kind (a criança).\n- **-in** que forma o feminino de profissões e nacionalidades: sempre die. der Lehrer → die Lehrerin.\n- **-chen** de diminutivo: sempre das. das Brötchen (o pãozinho).\n\n**O gênero volta no pronome.** er, sie e es retomam o substantivo pelo gênero da palavra, também quando ela é uma coisa: der Koffer → **er**, die Flasche → **sie**, das Foto → **es**. Em português diríamos „a mala? ela está ali“; em alemão, como é der Koffer, a resposta é Er ist dort. O caminho inverso também funciona: se a resposta é Es ist hier, a palavra é das.",
+      "body": "Leia o diálogo e toque nas palavras que não conhece.\n\n> – Lena, wo ist der Koffer?\n> – Er ist dort. Und die Flasche ist hier.\n> – Und das Foto? Wo ist es?\n> – Es ist auch hier. Das Foto ist alt.\n> – Wer ist das?\n> – Das ist mein Vater. Er ist Lehrer. Und das ist meine Mutter. Sie ist Lehrerin.\n\nTodo substantivo alemão tem gênero, e o artigo definido no nominativo singular mostra qual: **der** (masculino), **die** (feminino), **das** (neutro). No plural o artigo é sempre **die**, qualquer que seja o gênero. O gênero do português não ajuda: der Koffer é „a mala“, das Foto é „a foto“. Por isso a regra de ouro continua: guarde cada palavra com o artigo.\n\nAlgumas pistas são confiáveis:\n\n- **pessoas**: o gênero costuma seguir o sexo: der Vater, der Bruder, die Mutter. Exceção importante: das Kind (a criança).\n- **-in** que forma o feminino de profissões e nacionalidades: sempre die. der Lehrer → die Lehrerin.\n- **-chen** de diminutivo: sempre das. das Brötchen (o pãozinho).\n\n**O gênero volta no pronome.** Quando retomam um substantivo no singular, er, sie e es seguem o gênero da palavra (es também tem usos impessoais, como em Es regnet, que não retomam nada), também quando ela é uma coisa: der Koffer → **er**, die Flasche → **sie**, das Foto → **es**. Em português diríamos „a mala? ela está ali“; em alemão, como é der Koffer, a resposta é Er ist dort. O caminho inverso também funciona: se a resposta é Es ist hier, a palavra é das.",
       "equationIds": [],
       "quickCheck": [
         {
@@ -147,7 +147,7 @@
               "id": "die",
               "text": "die Schülerin",
               "correct": true,
-              "feedback": "Isso: o -in que forma o feminino de uma pessoa é sempre die."
+              "feedback": "Isso: no nominativo, o -in que forma o feminino de uma pessoa leva sempre die."
             },
             {
               "id": "der",
@@ -159,7 +159,7 @@
               "id": "das",
               "text": "das Schülerin",
               "correct": false,
-              "feedback": "Não: o -in que forma o feminino de uma pessoa é sempre die."
+              "feedback": "Não: no nominativo, o -in que forma o feminino de uma pessoa leva sempre die."
             }
           ]
         }
@@ -242,7 +242,7 @@
           "id": "die",
           "text": "die Foto",
           "correct": false,
-          "feedback": "Não: em português „a foto“ é feminino, mas em alemão é das Foto. Guarde a palavra com o artigo.",
+          "feedback": "Não no alemão padrão: em português „a foto“ é feminino, mas na Alemanha e na Áustria é das Foto (die Foto só se ouve na Suíça). Guarde a palavra com o artigo.",
           "misconception": "gênero do português"
         },
         {
@@ -299,7 +299,7 @@
           "das"
         ]
       },
-      "explanation": "A resposta usa es, que retoma palavras neutras: das Glas."
+      "explanation": "A resposta usa es retomando o substantivo, e es retoma palavras neutras no singular: das Glas."
     },
     {
       "type": "multiple_choice",
@@ -339,7 +339,7 @@
       ],
       "level": "guided",
       "evidence": "comprehension",
-      "text": "Das ist {{1}} Tisch. {{2}} Tisch ist klein.",
+      "text": "Apresente uma mesa pela primeira vez e depois volte a falar da mesma mesa: Das ist {{1}} Tisch. {{2}} Tisch ist klein.",
       "answers": {
         "1": [
           "ein"
@@ -481,7 +481,7 @@
           "options": [
             {
               "id": "die",
-              "text": "die: o -in que forma o feminino de profissões é sempre die.",
+              "text": "die: no nominativo, o -in que forma o feminino de profissões leva sempre die.",
               "correct": true,
               "feedback": "Isso: die Ärztin, como die Lehrerin."
             },
@@ -495,7 +495,7 @@
               "id": "das",
               "text": "das: profissões são neutras.",
               "correct": false,
-              "feedback": "Não existe essa regra. O -in do feminino é sempre die."
+              "feedback": "Não existe essa regra. No nominativo, o -in do feminino leva sempre die."
             }
           ]
         }
@@ -527,7 +527,7 @@
           "id": "die",
           "text": "die Computer",
           "correct": false,
-          "feedback": "Não: com die seria meine e sie. O texto diz mein e er: der Computer."
+          "feedback": "Não: die Computer existe, mas é o plural (os computadores). Aqui é um computador só, com mein e er: der Computer (masculino singular)."
         }
       ],
       "variants": [
@@ -662,7 +662,7 @@
         "genero-artigo-definido"
       ],
       "front": "Feminino de „der Lehrer“, com artigo e plural",
-      "back": "die Lehrerin · plural die Lehrerinnen (o -in do feminino é sempre die)",
+      "back": "die Lehrerin · plural die Lehrerinnen (no nominativo, o -in do feminino leva die)",
       "context": "Meine Mutter ist Lehrerin."
     },
     {
@@ -671,7 +671,7 @@
         "artigo-indefinido"
       ],
       "front": "ein ou eine? ___ Lampe",
-      "back": "eine Lampe (die → eine; der e das → ein)",
+      "back": "eine Lampe (no nominativo singular: die → eine; der e das → ein)",
       "context": "Das ist eine Lampe. Die Lampe ist neu."
     }
   ],

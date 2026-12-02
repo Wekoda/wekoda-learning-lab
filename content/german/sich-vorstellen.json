@@ -6,14 +6,14 @@
   "order": 4,
   "title": "Ich heiße Paulo",
   "version": 2,
-  "status": "draft",
+  "status": "published",
   "level": "A1",
   "estimatedMinutes": 30,
   "whyItMatters": "Se apresentar é a primeira conversa em qualquer língua. Com três verbos e as terminações do presente você já diz quem é, de onde vem e onde mora.",
   "objectives": [
     "Dizer o nome, a origem e onde mora (CEFR A1: apresentar-se).",
     "Conjugar no presente heißen, kommen, wohnen e outros verbos regulares nesse tempo, como lernen e arbeiten, com ich, du, er/sie e wir.",
-    "Reconhecer que todo substantivo tem um artigo: der, die ou das."
+    "Reconhecer que os substantivos têm gênero gramatical (der, die, das), embora nem sempre venham acompanhados de artigo."
   ],
   "prerequisiteConceptIds": [
     "verbo-sein"
@@ -69,7 +69,7 @@
       "id": "apresentar-se",
       "title": "Ich heiße…, ich komme aus…",
       "newConceptId": "presente-ich-du-wir",
-      "body": "Leia o texto e toque nas palavras que não conhece.\n\n> Hallo! Ich heiße Paulo. Ich komme aus Brasilien und wohne in São Paulo.\n> Ich lerne Deutsch, weil ich in Deutschland arbeiten möchte.\n\nNo presente, o verbo muda a terminação conforme a pessoa: **ich** → -e (ich wohne), **du** → -st (du wohnst), **er/sie** → -t (er wohnt), **wir** → igual ao infinitivo, quase sempre -en (wir wohnen). A exceção é sein: wir sind.\n\nDois ajustes de pronúncia com du e er/sie:\n\n- Radical terminado em **-t** ou **-d**: entra um -e- antes da terminação: du arbeit**est**, er arbeit**et**.\n- Radical terminado em **-s, -ß, -z** ou **-x**: o du leva só -t, e fica igual ao er: du heißt, er heißt.",
+      "body": "Leia o texto e toque nas palavras que não conhece.\n\n> Hallo! Ich heiße Paulo. Ich komme aus Brasilien und wohne in São Paulo.\n> Ich lerne Deutsch. Ich möchte in Deutschland arbeiten.\n\nNo presente, o verbo muda a terminação conforme a pessoa: **ich** → -e (ich wohne), **du** → -st (du wohnst), **er/sie** → -t (er wohnt), **wir** → igual ao infinitivo, quase sempre -en (wir wohnen). A exceção é sein: wir sind.\n\nDois ajustes de pronúncia com du e er/sie:\n\n- Radical terminado em **-t** ou **-d**: entra um -e- antes da terminação: du arbeit**est**, er arbeit**et**.\n- Radical terminado em **-s, -ß, -z** ou **-x**: o du leva só -t, e fica igual ao er: du heißt, er heißt.",
       "equationIds": [],
       "quickCheck": [
         {
@@ -80,7 +80,7 @@
           ],
           "level": "guided",
           "evidence": "comprehension",
-          "text": "Ich {{1}} aus Brasilien.",
+          "text": "Ich {{1}} aus Brasilien. (kommen)",
           "answers": {
             "1": [
               "komme"
@@ -139,7 +139,7 @@
       ],
       "level": "guided",
       "evidence": "comprehension",
-      "text": "Wir {{1}} in São Paulo. Du {{2}} Deutsch.",
+      "text": "Wir {{1}} in São Paulo. (wohnen) Du {{2}} Deutsch. (lernen)",
       "answers": {
         "1": [
           "wohnen"
@@ -158,7 +158,7 @@
       ],
       "level": "guided",
       "evidence": "comprehension",
-      "text": "Wie {{1}} du?",
+      "text": "Wie {{1}} du? (heißen)",
       "answers": {
         "1": [
           "heißt",
@@ -237,7 +237,7 @@
       ],
       "level": "open",
       "evidence": "memorization",
-      "text": "{{1}} Tisch ist klein.",
+      "text": "{{1}} Tisch ist klein. (artigo definido, nominativo singular)",
       "answers": {
         "1": [
           "Der"
@@ -355,7 +355,7 @@
       ],
       "level": "recognition",
       "evidence": "memorization",
-      "prompt": "Qual é o artigo de „Fenster“?",
+      "prompt": "Qual é o artigo definido de „Fenster“ no nominativo singular (uma janela)?",
       "options": [
         {
           "id": "der",
@@ -367,7 +367,7 @@
           "id": "die",
           "text": "die Fenster",
           "correct": false,
-          "feedback": "Não: em português „a janela“ é feminino, mas o gênero não passa para o alemão: é das Fenster. Não há regra de terminação aqui; guarde „das Fenster“ inteiro.",
+          "feedback": "Não: die Fenster existe, mas é o plural (as janelas). No singular, e apesar de „a janela“ ser feminino em português, é das Fenster. Não há regra de terminação aqui; guarde „das Fenster“ inteiro.",
           "misconception": "gênero do português"
         },
         {
@@ -488,7 +488,7 @@
       "conceptIds": [
         "presente-ich-du-wir"
       ],
-      "front": "Terminação do verbo com du no presente",
+      "front": "Terminação do verbo com du no presente (verbos regulares desta lição)",
       "back": "-st (du wohnst); radical em -t/-d: -est (du arbeitest); radical em -s/-ß/-z/-x: só -t (du heißt)",
       "context": "Situação: você quer perguntar a uma colega onde ela mora (wohnen) e se ela trabalha (arbeiten)."
     },
@@ -693,13 +693,6 @@
       "level": "A1",
       "translation": "em",
       "example": "Ich wohne in São Paulo."
-    },
-    {
-      "pos": "conjunction",
-      "lemma": "weil",
-      "level": "A1",
-      "translation": "porque (verbo no fim)",
-      "example": "…, weil ich in Deutschland arbeiten möchte."
     },
     {
       "pos": "other",

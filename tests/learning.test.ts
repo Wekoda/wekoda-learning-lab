@@ -149,3 +149,25 @@ describe("formas do alemão", () => {
     expect(lex.get("buch")?.lemma).toBe("Buch");
   });
 });
+
+describe("lacuna: maiúscula e resposta quase certa (2026-12-02)", () => {
+  const base = { type: "cloze" as const, id: "t-cloze", conceptIds: ["x"], level: "guided" as const, explanation: "Explicação." };
+  it("substantivo em minúscula conta como erro com aviso de ortografia; maiúscula a mais no começo é aceita", () => {
+    const ex = { ...base, text: "Zwei {{1}}.", answers: { "1": ["Tomaten"] } };
+    const low = grade(ex, { blanks: { "1": "tomaten" } });
+    expect(low.correct).toBe(false);
+    expect(low.feedback).toContain("inicial maiúscula");
+    expect(grade(ex, { blanks: { "1": "Tomaten" } }).correct).toBe(true);
+    const lower = { ...base, text: "Und {{1}}?", answers: { "1": ["dir"] } };
+    expect(grade(lower, { blanks: { "1": "Dir" } }).correct).toBe(true);
+    const both = { ...base, text: "{{1}}", answers: { "1": ["Sie", "sie"] } };
+    expect(grade(both, { blanks: { "1": "sie" } }).correct).toBe(true); // a minúscula também está na lista
+  });
+  it("nearMiss dá feedback próprio sem contar como acerto", () => {
+    const ex = { ...base, text: "Und {{1}}?", answers: { "1": ["dir"] }, nearMiss: { "1": [{ answers: ["du"], feedback: "Quase: dativo." }] } };
+    const g = grade(ex, { blanks: { "1": "du" } });
+    expect(g.correct).toBe(false);
+    expect(g.feedback.startsWith("Quase: dativo.")).toBe(true);
+    expect(grade(ex, { blanks: { "1": "xyz" } }).feedback).toBe("Explicação.");
+  });
+});

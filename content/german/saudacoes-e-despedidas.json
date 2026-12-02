@@ -6,7 +6,7 @@
   "order": 1,
   "title": "Hallo! Guten Tag! Saudações e despedidas",
   "version": 1,
-  "status": "in_review",
+  "status": "published",
   "level": "A1",
   "estimatedMinutes": 20,
   "whyItMatters": "Toda conversa começa com um cumprimento, e em alemão ele muda com a hora do dia e com a relação entre as pessoas. Quem cumprimenta certo começa bem; quem diz „Gute Nacht“ ao chegar a uma festa recebe olhares confusos. Com poucas fórmulas você já abre e fecha qualquer conversa.",
@@ -193,6 +193,12 @@
       "answers": {
         "1": [
           "dir"
+        ]
+      },
+      "nearMiss": {
+        "1": [
+          { "answers": ["du"], "feedback": "Quase: „Und du?“ se ouve como pergunta solta, mas aqui a frase retoma „Wie geht's (dir)?“, que pede o dativo: dir." },
+          { "answers": ["Ihnen", "Sie"], "feedback": "Quase: essa é a forma formal (Und Ihnen?). Com um amigo como Tom, use dir." }
         ]
       },
       "explanation": "Wie geht's? é informal; para devolver a pergunta a um amigo: Und dir? (no formal: Und Ihnen?)."
@@ -397,10 +403,11 @@
           "Tschuess",
           "Tschues",
           "Ciao",
+          "Tschau",
           "Servus"
         ]
       },
-      "explanation": "Com amigos: Tschüss (também se escreve Tschüs; Tschuess quando não há ü no teclado). Também são aceitas Ciao, informal e coloquial, e Servus, informal e regional (sul da Alemanha e Áustria; serve também para cumprimentar). Auf Wiedersehen seria formal demais.",
+      "explanation": "Com amigos: Tschüss (também se escreve Tschüs; Tschuess quando não há ü no teclado). Também são aceitas Ciao (ou Tschau), informal e coloquial, e Servus, informal e regional (sul da Alemanha e Áustria; serve também para cumprimentar). Auf Wiedersehen seria formal demais.",
       "variants": [
         {
           "type": "cloze",
@@ -416,7 +423,7 @@
               "Auf Wiederschauen"
             ]
           },
-          "explanation": "Com quem você trata por Sie: Auf Wiedersehen. Também é aceita Auf Wiederschauen, a forma regional do sul da Alemanha e da Áustria. Tschüss seria informal."
+          "explanation": "Com quem você trata por Sie: Auf Wiedersehen. Também é aceita Auf Wiederschauen, a forma regional do sul da Alemanha e da Áustria. Tschüss é informal: em situações formais, Auf Wiedersehen é a opção convencional mais segura."
         }
       ]
     },
