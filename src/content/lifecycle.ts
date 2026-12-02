@@ -43,6 +43,8 @@ export function publishedLessons(lessons: Lesson[]): Lesson[] {
 
 /** Id do exercício gravado por uma jogada do jogo de artigos. */
 export const articleExerciseId = (lemma: string) => `artigo-${lemma.toLocaleLowerCase("de-DE")}`;
+/** Tentativa gravada por uma jogada do jogo de artigos (ids `artigo-*`; nenhum exercício de lição usa esse prefixo). */
+export const isArticleExerciseId = (id: string) => id.startsWith("artigo-");
 
 /** Id do cartão criado ao marcar uma palavra como "Aprendendo" no leitor. */
 export const wordCardId = (lemma: string) => `palavra-${lemma.toLocaleLowerCase("de-DE").replace(/[^a-z0-9äöüß]+/g, "-")}`;

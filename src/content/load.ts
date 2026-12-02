@@ -107,6 +107,8 @@ function crossCheck(c: Catalog): string[] {
     for (const e of allExercises(l)) {
       for (const id of [e.id, ...(e.variants ?? []).map((v) => v.id)]) {
         if (exerciseIds.has(id)) errors.push(`${l.id}: exercício repetido ${id}`);
+        // `artigo-*` é reservado às jogadas do jogo der/die/das (as recomendações separam jogo de item por esse prefixo)
+        if (id.startsWith("artigo-")) errors.push(`${l.id}: id de exercício ${id} usa o prefixo reservado artigo-`);
         exerciseIds.add(id);
       }
     }

@@ -49,8 +49,11 @@ export const DIMENSION_THRESHOLDS = { solidRate: 0.8, minEvidence: 2, minSpacedR
 export const DIMENSION_LABEL: Record<Dimension, string> = { memorization: "Memorização", comprehension: "Compreensão", application: "Aplicação" };
 export const DIMENSION_STATE_LABEL: Record<DimensionState, string> = { none: "sem evidência", developing: "em desenvolvimento", solid: "sólido" };
 
-/** Uma parte da memorização: cartões ou itens de memorização. */
-export type MemorizationPart = { n: number; correct: number; available: number };
+/**
+ * Uma parte da memorização: cartões ou itens de memorização. `missed` (só itens): ids dos itens cuja última
+ * tentativa contável está errada, para a recomendação mandar ao lugar certo (jogo der/die/das ou lição).
+ */
+export type MemorizationPart = { n: number; correct: number; available: number; missed?: string[] };
 
 export type DimensionResult = {
   /** Cartões revisados + itens respondidos (memorização) ou itens respondidos (compreensão, aplicação). */
@@ -97,7 +100,7 @@ const minEvidence = (available: number) => Math.max(1, Math.min(DIMENSION_THRESH
 
 function itemPart(attempts: DimensionAttempt[], available: number): MemorizationPart {
   const last = [...countedAssessment(attempts).values()];
-  return { n: last.length, correct: last.filter((a) => a.correct).length, available };
+  return { n: last.length, correct: last.filter((a) => a.correct).length, available, missed: last.filter((a) => !a.correct).map((a) => a.exerciseId).sort() };
 }
 
 function items(attempts: DimensionAttempt[], available: number): DimensionResult {

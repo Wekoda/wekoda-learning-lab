@@ -8,7 +8,7 @@ import type { Mastery, MasteryState } from "./mastery";
 import { THRESHOLDS } from "./mastery";
 import { DIMENSION_LABEL, dimensionOf, dimensionSentence, weakestDimension, type ConceptDimensions, type Dimension } from "./dimensions";
 import { articleGameNouns } from "../content/load";
-import { ARTICLE_CONCEPT } from "../content/lifecycle";
+import { ARTICLE_CONCEPT, articleExerciseId, isArticleExerciseId } from "../content/lifecycle";
 
 export type ConceptEvidenceStat = {
   attempts: number; correct: number;
@@ -82,6 +82,32 @@ export function dimensionTarget(lessons: Lesson[], conceptId: string, dim: Dimen
 }
 
 const REDO = " (cada item da avaliação pode ser refeito um dia depois da última resposta)";
+
+/**
+ * Para onde mandar quando a memorização de um conceito está fraca pelos ITENS, a partir dos itens errados (última
+ * tentativa contável): se a maioria dos erros é de jogadas do der/die/das (`artigo-*`), para o jogo da lição
+ * publicada que tem mais desses substantivos; se não, para o primeiro item errado da lição (prática, verificação
+ * rápida ou avaliação). Empate: a lição (o item fica junto da explicação). Sem erro localizável:
+ * dimensionTarget(…, "memorization").
+ */
+export function memorizationTarget(lessons: Lesson[], conceptId: string, missed: readonly string[], answered: ReadonlySet<string> = new Set()) {
+  const game = missed.filter(isArticleExerciseId);
+  const items = missed.filter((id) => !isArticleExerciseId(id));
+  if (game.length > items.length) {
+    const hits = (l: Lesson) => articleGameNouns(l).filter((n) => game.includes(articleExerciseId(n))).length;
+    const best = lessons.filter((l) => l.discipline === "german" && hits(l) > 0).sort((a, b) => hits(b) - hits(a))[0];
+    if (best) return { where: "game" as const, href: `/licao/${best.id}#jogo-artigos`, cta: "Jogar der, die, das", assessmentAnswered: false };
+  }
+  for (const id of items) {
+    for (const l of lessons) {
+      if (l.practice.some((e) => e.id === id)) return { where: "practice" as const, href: `/licao/${l.id}#pratica`, cta: "Praticar na lição", assessmentAnswered: false };
+      const s = l.sections.find((x) => x.quickCheck.some((e) => e.id === id));
+      if (s) return { where: "quick_check" as const, href: `/licao/${l.id}#${s.id}`, cta: `Rever "${s.title}"`, assessmentAnswered: false };
+      if (l.assessment.some((e) => e.id === id)) return { where: "assessment" as const, href: `/licao/${l.id}#avaliacao`, cta: "Ir para a avaliação", assessmentAnswered: true };
+    }
+  }
+  return dimensionTarget(lessons, conceptId, "memorization", answered);
+}
 
 /** O que fazer com uma dimensão fraca, sem falar em refazer a avaliação quando ela não foi feita. */
 function dimensionAdvice(dim: Exclude<Dimension, "memorization">, t: ReturnType<typeof dimensionTarget>): string {
@@ -160,7 +186,7 @@ export function recommend(i: RecommendInput): Recommendation[] {
       // memorização fraca pelos ITENS (artigo, plural, forma; jogo der/die/das): mandar para onde estão esses itens
       const itemsWeak = g.d === "memorization" && !!mem.items?.n && (!mem.cards?.n || (rateOf(mem.items) ?? 1) <= (rateOf(mem.cards) ?? 1));
       if (itemsWeak) {
-        const t = dimensionTarget(i.lessons, g.c, "memorization", i.answered);
+        const t = memorizationTarget(i.lessons, g.c, mem.items?.missed ?? [], i.answered);
         const advice =
           t.where === "game" ? " Jogue de novo o der, die, das, tentando lembrar o artigo antes de escolher."
           : t.where === "practice" || t.where === "quick_check" ? " Refaça os itens de recuperação na lição, tentando lembrar antes de conferir."
