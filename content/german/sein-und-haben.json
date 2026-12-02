@@ -906,7 +906,7 @@
     },
     {
       "sourceId": "de-wiktionary",
-      "locator": "Verbetes a conferir no wikitext bruto (não verificados na redação: de.wiktionary.org bloqueado pelo proxy da nuvem): sein e haben (conjugação do presente, auxiliar do Perfekt, Partizip II), Herr, Hunger, Durst, Zeit, Abend; exemplos de uso Hunger haben, Durst haben, Zeit haben, … Jahre alt sein. Schule, Brötchen, Apfel, Auto, Jahr, Mutter e Bruder conferidos em 2026-12-01 (docs/VALIDATION.md, Fase 7b)",
+      "locator": "Verbetes a conferir no wikitext bruto (não verificados na redação: de.wiktionary.org bloqueado pelo proxy da nuvem): Herr, Hunger, Durst, Zeit, Abend; exemplos de uso Hunger haben, Durst haben, Zeit haben, … Jahre alt sein. Schule, Brötchen, Apfel, Auto, Jahr, Mutter e Bruder conferidos em 2026-12-01 (docs/VALIDATION.md, Fase 7b). Verbos conferidos no Wiktionary em 2026-12-02 (presente, Partizip II, auxiliar do Perfekt, regular ou irregular; tabela de 24 verbos): sein, haben",
       "summary": "Referência de conjugação, gênero, plural e das expressões com sein e haben; texto próprio, sem copiar verbetes."
     }
   ]

@@ -833,7 +833,7 @@
     },
     {
       "sourceId": "de-wiktionary",
-      "locator": "Verbetes a conferir no wikitext bruto (não verificados na redação: de.wiktionary.org bloqueado pelo proxy da nuvem): ich, du, er, sie, Sie, es, wir, ihr (pessoa, número e uso formal); Herr; conjugação de sein, kommen, wohnen, lernen. Lehrer, Tag, Schule, Kind e Deutsch conferidos em 2026-12-01 (docs/VALIDATION.md, Fase 7b)",
+      "locator": "Verbetes a conferir no wikitext bruto (não verificados na redação: de.wiktionary.org bloqueado pelo proxy da nuvem): ich, du, er, sie, Sie, es, wir, ihr (pessoa, número e uso formal); Herr. Lehrer, Tag, Schule, Kind e Deutsch conferidos em 2026-12-01 (docs/VALIDATION.md, Fase 7b). Verbos conferidos no Wiktionary em 2026-12-02 (presente, Partizip II, auxiliar do Perfekt, regular ou irregular; tabela de 24 verbos): sein, kommen, wohnen, lernen",
       "summary": "Referência dos pronomes pessoais, de gênero e plural e da conjugação; texto próprio, sem copiar verbetes."
     }
   ]
