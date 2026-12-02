@@ -6,7 +6,7 @@
   "order": 5,
   "title": "Movimento uniformemente variado (MRUV)",
   "version": 2,
-  "status": "in_review",
+  "status": "published",
   "level": "intro",
   "estimatedMinutes": 40,
   "whyItMatters": "Um carro que arranca no sinal verde, um ônibus que freia no ponto, um avião acelerando na pista: em todos eles a velocidade muda. Quando ela muda sempre no mesmo ritmo, quatro equações curtas bastam para prever onde o objeto estará, com que velocidade e quanto espaço ele precisa para parar.",

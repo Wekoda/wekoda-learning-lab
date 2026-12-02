@@ -32,9 +32,9 @@ describe("schema e content:check", () => {
 
   it("nenhuma lição real mudou de estado", () => {
     expect(Object.fromEntries(real.lessons.map((l) => [l.id, l.status]))).toEqual({
-      "grandezas-e-unidades": "in_review", "escalares-e-vetores": "in_review", "posicao-velocidade-aceleracao": "in_review",
-      "movimento-retilineo-uniforme": "in_review",
-      "movimento-uniformemente-variado": "in_review", "queda-livre": "in_review", "lancamento-obliquo": "draft",
+      "grandezas-e-unidades": "published", "escalares-e-vetores": "published", "posicao-velocidade-aceleracao": "published",
+      "movimento-retilineo-uniforme": "published",
+      "movimento-uniformemente-variado": "published", "queda-livre": "published", "lancamento-obliquo": "draft",
       "sich-vorstellen": "draft", "perguntas-w": "draft", "numeros-e-plural": "draft",
       "saudacoes-e-despedidas": "in_review", "pronomes-pessoais": "in_review", "sein-und-haben": "in_review", "artigos-der-die-das": "in_review",
     });
@@ -71,8 +71,11 @@ describe("schema e content:check", () => {
 
 describe("escopo de aprendizagem", () => {
   it("só lições publicadas entram", () => {
-    expect(learningScope(real)).toEqual({ lessons: [], exercises: [], cards: [], concepts: [] });
-    const one = { lessons: real.lessons.map((l) => (l.id === "sich-vorstellen" ? { ...l, status: "published" as const } : l)) };
+    const published = real.lessons.filter((l) => l.status === "published").map((l) => l.id);
+    expect([...learningScope(real).lessons].sort()).toEqual([...published].sort());
+    const none = real.lessons.map((l) => (l.status === "published" ? { ...l, status: "in_review" as const } : l));
+    expect(learningScope({ lessons: none })).toEqual({ lessons: [], exercises: [], cards: [], concepts: [] });
+    const one = { lessons: none.map((l) => (l.id === "sich-vorstellen" ? { ...l, status: "published" as const } : l)) };
     const s = learningScope(one);
     expect(s.lessons).toEqual(["sich-vorstellen"]);
     expect(s.exercises).toContain(articleExerciseId("Apfel"));
@@ -184,9 +187,9 @@ describe("progress.db: lição não publicada não grava", () => {
     const mixed = { ...real, lessons: real.lessons.map((l) => (l.id === "lancamento-obliquo" ? { ...l, status: "published" as const } : l)) };
     registerCatalog(db, mixed);
     expect(() => recordView(db, lesson(mixed, "lancamento-obliquo"), null, t0)).not.toThrow();
-    expect(() => recordView(db, lesson(mixed, "queda-livre"), null, t0)).toThrow(NotPublishedError);
+    expect(() => recordView(db, lesson(mixed, "perguntas-w"), null, t0)).toThrow(NotPublishedError);
     // a mesma lição com status alterado no objeto não engana a checagem
-    expect(() => recordView(db, { ...lesson(mixed, "queda-livre"), status: "published" }, null, t0)).toThrow(NotPublishedError);
+    expect(() => recordView(db, { ...lesson(mixed, "perguntas-w"), status: "published" }, null, t0)).toThrow(NotPublishedError);
   });
 
   it("sem registerCatalog nada conta (falha fechada)", () => {

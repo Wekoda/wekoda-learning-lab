@@ -6,7 +6,7 @@
   "order": 6,
   "title": "Queda livre e lançamento vertical",
   "version": 2,
-  "status": "in_review",
+  "status": "published",
   "level": "intro",
   "estimatedMinutes": 40,
   "whyItMatters": "Uma chave que escorrega da janela, uma bola jogada para cima, uma pedra largada num poço para estimar a profundidade: todos são MRUV na vertical, com uma aceleração que você já conhece de antemão. Nesta lição você vai prever quanto tempo algo leva para cair, com que velocidade chega ao chão e até onde sobe quando é lançado para cima.",

@@ -6,7 +6,7 @@
   "order": 3,
   "title": "Posição, velocidade e aceleração",
   "version": 1,
-  "status": "in_review",
+  "status": "published",
   "level": "intro",
   "estimatedMinutes": 40,
   "whyItMatters": "Um aplicativo de corrida diz que você correu 10 km, mas terminou na porta de casa; o velocímetro marca 60 km/h, mas a viagem toda teve média de 40 km/h. Para descrever qualquer movimento sem ambiguidade, a física separa quatro ideias que no dia a dia se misturam: onde o objeto está, quanto ele se deslocou, quão depressa a posição muda e quão depressa a velocidade muda. Esta lição monta esse vocabulário, usado em todas as lições de cinemática que vêm depois.",

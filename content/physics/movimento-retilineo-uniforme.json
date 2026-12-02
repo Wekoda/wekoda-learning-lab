@@ -6,7 +6,7 @@
   "order": 4,
   "title": "Movimento retilíneo uniforme (MRU)",
   "version": 1,
-  "status": "in_review",
+  "status": "published",
   "level": "intro",
   "estimatedMinutes": 35,
   "whyItMatters": "Um trem num trecho reto com velocidade de cruzeiro, o som atravessando o ar, uma esteira de fábrica: quando a velocidade não muda, prever onde o objeto estará vira uma conta de uma linha. O MRU é o modelo mais simples de movimento, serve para estimar distâncias pelo eco ou pelo trovão e é o ponto de partida do MRUV e da 1ª lei de Newton.",

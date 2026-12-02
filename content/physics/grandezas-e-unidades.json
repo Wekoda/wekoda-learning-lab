@@ -6,7 +6,7 @@
   "order": 1,
   "title": "Grandezas físicas e unidades",
   "version": 1,
-  "status": "in_review",
+  "status": "published",
   "level": "intro",
   "estimatedMinutes": 35,
   "whyItMatters": "Dizer que um carro anda a 20 não informa nada: 20 km/h é ritmo de bicicleta, 20 m/s são 72 km/h. Toda medida em física é um número com uma unidade, e boa parte dos erros de conta nasce numa conversão mal feita. Esta lição dá duas ferramentas que voltam em toda a trilha: o Sistema Internacional de unidades (SI) e a análise dimensional, que descarta uma fórmula errada antes de qualquer conta.",

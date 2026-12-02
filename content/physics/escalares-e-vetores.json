@@ -6,7 +6,7 @@
   "order": 2,
   "title": "Escalares e vetores",
   "version": 1,
-  "status": "in_review",
+  "status": "published",
   "level": "intro",
   "estimatedMinutes": 40,
   "whyItMatters": "Andar 3 m para leste e depois 4 m para norte cansa como andar 7 m, mas você termina a só 5 m de onde começou. Deslocamento, velocidade e força têm direção e sentido, além de tamanho, e somá-los como números comuns dá resultados errados. Vetores são a linguagem que a física usa para isso, e voltam em toda a mecânica: lançamentos, forças, movimento circular.",

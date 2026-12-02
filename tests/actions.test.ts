@@ -33,8 +33,10 @@ const attempt = (extra: object = {}) => ({
 });
 
 describe("lição não publicada, uso normal", () => {
-  it("o conteúdo real não tem lição publicada", () => {
-    expect(data.catalog().lessons.some((l) => l.status === "published")).toBe(false);
+  it("as lições usadas aqui não estão publicadas no conteúdo real", () => {
+    const st = new Map(data.catalog().lessons.map((l) => [l.id, l.status]));
+    expect(st.get("lancamento-obliquo")).not.toBe("published");
+    expect(st.get("sich-vorstellen")).not.toBe("published");
   });
   it("recusa tentativa, conclusão, palavra, jogo de artigos e autoavaliação; visualização não grava", async () => {
     await expect(actions.submitAttempt(attempt())).rejects.toThrow("Lição não publicada");
