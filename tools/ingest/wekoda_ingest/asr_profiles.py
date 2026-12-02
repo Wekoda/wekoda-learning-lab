@@ -157,16 +157,23 @@ def resolve(*, cli_profile: str | None = None, cli_model: str | None = None, cli
     ficha_asr = ficha_asr or {}
 
     def effective_lang(p: Profile | None = None) -> tuple[str | None, str]:
+        """CLI > idioma do perfil escolhido na CLI > ficha (asr.language, depois language) > idioma do perfil."""
+        def from_profile() -> tuple[str | None, str]:
+            if p is None or p.language is None:
+                return None, "nenhum"
+            return ("mixed" if p.language == AUTO else p.language), f"perfil {p.name}"
         if cli_lang:
             return cli_lang, "cli"
-        if p is not None and p.language not in (None, AUTO):
-            return p.language, "perfil"
-        if p is not None and p.language == AUTO:
-            return "mixed", "perfil"
+        if p is not None and origin.get("profile") == "cli" and p.language is not None:
+            return from_profile()
+        if p is not None and p.language == AUTO:  # multilingue nunca força idioma, diga a ficha o que disser
+            return from_profile()
         if ficha_asr.get("language"):
-            return ficha_asr["language"], "ficha"
+            return ficha_asr["language"], "ficha (asr.language)"
         sl = norm_source_language(source_language)
-        return (sl, "ficha (language da fonte)") if sl else (None, "nenhum")
+        if sl:
+            return sl, "ficha (language da fonte)"
+        return from_profile()
 
     prof: Profile | None = None
     model = None

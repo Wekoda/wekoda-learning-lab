@@ -55,7 +55,7 @@ def out_root() -> Path:
 
 def tool_version() -> str:
     """Versão da Watch para `ingestion_run.tool_version`. A Watch não a informa na saída; ela é tirada da pasta do
-    plugin no WEKODA_WATCH_CMD (ex.: ...\claude-video\watch\0.3.2\skills\...). Sem isso: versão não informada."""
+    plugin no WEKODA_WATCH_CMD (ex.: .../claude-video/watch/0.3.2/skills/...). Sem isso: versão não informada."""
     m = re.search(r"[\\/]watch[\\/](\d+(?:\.\d+)+)[\\/]", os.environ.get("WEKODA_WATCH_CMD", ""))
     return f"watch {m.group(1)} (pasta do plugin)" if m else "watch (versão não informada)"
 
@@ -196,13 +196,15 @@ def segments_from_cues(cues: list[Cue], provenance: str, *, requested: str, forc
     fecha a janela. Cada segmento guarda em `meta` o idioma pedido, o forçado e o identificado (com o escopo), os
     tempos originais das deixas e os indicadores de qualidade que vieram. Sempre kind='asr'.
 
-    Idioma identificado: o do segmento, se a saída trouxe; senão `fallback_language` (o que o WhisperX detectou no
-    trecho ou no arquivo; só vale quando o idioma NÃO foi forçado); senão "não identificado". Idioma forçado não é
-    identificação."""
+    Idioma identificado: com idioma forçado, sempre "não identificado" (forçar não é identificar: o que a saída
+    repetir é o próprio idioma pedido). Sem idioma forçado: o do segmento, se a saída trouxe; senão
+    `fallback_language` (o que o WhisperX detectou no trecho ou no arquivo); senão "não identificado"."""
     def lang_of(c: Cue) -> tuple[str, str]:
+        if forced is not None:
+            return NOT_IDENTIFIED, "idioma forçado"
         if c.language:
             return c.language, "segmento"
-        if forced is None and fallback_language:
+        if fallback_language:
             return fallback_language, fallback_scope
         return NOT_IDENTIFIED, "nenhum"
 

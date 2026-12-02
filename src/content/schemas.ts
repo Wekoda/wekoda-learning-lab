@@ -28,6 +28,18 @@ export const UsageMode = z.enum(["embed", "quote", "link-only"]);
  */
 export const USER_SOURCE_ID_PREFIXES = ["paulo-", "user-"] as const;
 
+/**
+ * Perfis de transcrição (decisão do Paulo em 2026-12-02; ADR-0018). Mesma lista de
+ * tools/ingest/wekoda_ingest/asr_profiles.py (um teste Python confere): dev e en-validado = small;
+ * en, de e multilingue = large-v3; todos CPU int8. multilingue não força idioma.
+ */
+export const AsrProfileId = z.enum(["dev", "en-validado", "en", "de", "multilingue"]);
+/** Idioma pedido à transcrição: "mixed" = bilíngue, sem idioma forçado. */
+export const AsrLanguage = z.enum(["de", "en", "pt", "mixed"]);
+const ASR_FIXED_LANGUAGE: Partial<Record<z.infer<typeof AsrProfileId>, z.infer<typeof AsrLanguage>>> = {
+  "en-validado": "en", en: "en", de: "de", multilingue: "mixed",
+};
+
 /** Ficha pública de uma fonte (o texto integral fica só no knowledge.db). */
 export const Source = z.object({
   id: Id,
@@ -53,6 +65,20 @@ export const Source = z.object({
   ingest: z.enum(["allowed", "forbidden"]).optional(),
   /** Transcrição publicada no feed (podcast:transcript): "official" = do autor/humana; ausente = origem não verificada (ASR). */
   feedTranscript: z.enum(["official", "unverified"]).optional(),
+  /**
+   * Transcrição local (tools/ingest): perfil e idioma desta fonte. Ausente = escolha pelo idioma
+   * (de → de; en → en, isto é, large-v3). `en-validado` (small) exige `qualityCheckedAt`: a data em que a
+   * qualidade do small foi conferida NESTA fonte. Ver docs/INGESTION.md ("Perfis de transcrição").
+   */
+  asr: z.strictObject({
+    profile: AsrProfileId.optional(),
+    language: AsrLanguage.optional(),
+    qualityCheckedAt: z.iso.date().optional(),
+  }).refine((a) => a.profile !== "en-validado" || a.qualityCheckedAt !== undefined, {
+    message: "asr.profile en-validado exige asr.qualityCheckedAt",
+  }).refine((a) => !a.profile || !a.language || !ASR_FIXED_LANGUAGE[a.profile] || ASR_FIXED_LANGUAGE[a.profile] === a.language, {
+    message: "asr.profile não combina com asr.language",
+  }).optional(),
 }).refine((s) => s.validation !== "validated" || s.rightsCheckedAt !== null, {
   message: "fonte validated precisa de rightsCheckedAt",
 }).refine((s) => s.ingest !== "allowed" || s.rightsCheckedAt !== null, {
