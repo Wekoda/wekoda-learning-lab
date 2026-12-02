@@ -3,7 +3,7 @@
   "discipline": "physics",
   "trackId": "mecanica-classica",
   "moduleId": "cinematica",
-  "order": 1,
+  "order": 5,
   "title": "Movimento uniformemente variado (MRUV)",
   "version": 2,
   "status": "in_review",

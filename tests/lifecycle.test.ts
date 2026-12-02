@@ -40,6 +40,17 @@ describe("schema e content:check", () => {
     });
   });
 
+  it("campo order: único por disciplina, 1…n, na mesma ordem do primeiro conceito que cada lição ensina na trilha", () => {
+    for (const t of real.tracks) {
+      const pos = new Map(t.concepts.map((c, i) => [c.id, i]));
+      const mine = real.lessons.filter((l) => l.discipline === t.discipline);
+      const byOrder = [...mine].sort((a, b) => a.order - b.order);
+      expect(byOrder.map((l) => l.order)).toEqual(mine.map((_, i) => i + 1));
+      const first = (l: (typeof mine)[number]) => Math.min(...l.sections.map((s) => pos.get(s.newConceptId) ?? Infinity));
+      expect(byOrder.map((l) => l.id)).toEqual([...mine].sort((a, b) => first(a) - first(b)).map((l) => l.id));
+    }
+  });
+
   it("published exige o mesmo que validated: fontes validadas", () => {
     const dir = mkdtempSync(join(tmpdir(), "wekoda-content-"));
     cpSync("content", dir, { recursive: true });
