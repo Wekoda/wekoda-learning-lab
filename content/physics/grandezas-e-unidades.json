@@ -1,0 +1,520 @@
+{
+  "id": "grandezas-e-unidades",
+  "discipline": "physics",
+  "trackId": "mecanica-classica",
+  "moduleId": "fundamentos",
+  "order": 1,
+  "title": "Grandezas físicas e unidades",
+  "version": 1,
+  "status": "in_review",
+  "level": "intro",
+  "estimatedMinutes": 35,
+  "whyItMatters": "Dizer que um carro anda a 20 não informa nada: 20 km/h é ritmo de bicicleta, 20 m/s são 72 km/h. Toda medida em física é um número com uma unidade, e boa parte dos erros de conta nasce numa conversão mal feita. Esta lição dá duas ferramentas que voltam em toda a trilha: o Sistema Internacional de unidades (SI) e a análise dimensional, que descarta uma fórmula errada antes de qualquer conta.",
+  "objectives": [
+    "Identificar as unidades de base do SI usadas na mecânica (metro, quilograma, segundo) e montar unidades derivadas a partir delas.",
+    "Converter medidas entre unidades e prefixos, inclusive km/h ↔ m/s e unidades de área e de volume.",
+    "Escrever a dimensão de uma grandeza em termos de M, L e T.",
+    "Usar a análise dimensional para descartar equações inconsistentes, explicando o que ela não consegue detectar."
+  ],
+  "prerequisiteConceptIds": [],
+  "activation": [
+    {
+      "type": "multiple_choice",
+      "id": "gu-ativ-guepardo",
+      "conceptIds": ["unidades-si"],
+      "level": "recognition",
+      "prompt": "Previsão (responda antes de ler): um guepardo corre a 30 m/s; um carro, a 100 km/h. Quem é mais rápido?",
+      "options": [
+        {"id": "a", "text": "O guepardo", "correct": true, "feedback": "Boa previsão. 30 m/s equivalem a 108 km/h, mais que os 100 km/h do carro. A seção 2 mostra como fazer essa conversão."},
+        {"id": "b", "text": "O carro, porque 100 é maior que 30", "correct": false, "feedback": "Os números estão em unidades diferentes, então não dá para compará-los direto. Em metros por segundo, o carro anda a cerca de 27,8 m/s; o guepardo, a 30 m/s. A seção 2 mostra a conversão.", "misconception": "comparar números com unidades diferentes"},
+        {"id": "c", "text": "Os dois têm a mesma rapidez", "correct": false, "feedback": "Convertendo para a mesma unidade, 30 m/s são 108 km/h, então o guepardo é um pouco mais rápido. Guarde a dúvida: a seção 2 resolve."}
+      ]
+    },
+    {
+      "type": "multiple_choice",
+      "id": "gu-ativ-area",
+      "conceptIds": ["unidades-si"],
+      "level": "recognition",
+      "prompt": "Previsão: quantos quadradinhos de 1 cm × 1 cm cabem num quadrado de 1 m × 1 m?",
+      "options": [
+        {"id": "a", "text": "10 000", "correct": true, "feedback": "Isso: cabem 100 quadradinhos em cada lado, e 100 × 100 = 10 000. Em área, o fator de conversão do comprimento aparece ao quadrado."},
+        {"id": "b", "text": "100", "correct": false, "feedback": "100 é o número de quadradinhos ao longo de um lado só. O quadrado tem 100 fileiras de 100: 10 000 ao todo.", "misconception": "converter área como se fosse comprimento"},
+        {"id": "c", "text": "1000", "correct": false, "feedback": "1000 não vem de nenhum lado do quadrado. São 100 por lado e 100 fileiras: 100 × 100 = 10 000."}
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "grandeza-e-unidade",
+      "title": "Grandeza é número vezes unidade",
+      "newConceptId": "unidades-si",
+      "body": "Uma **grandeza física** é algo que se mede: comprimento, massa, tempo, velocidade. O resultado de uma medida é sempre **um número vezes uma unidade**: 1,75 m quer dizer 1,75 × (1 metro). Sem a unidade, o número não diz nada.\n\nO **Sistema Internacional (SI)** escolhe sete grandezas de **base**, cada uma com a sua unidade: comprimento (metro, m), massa (quilograma, kg), tempo (segundo, s), corrente elétrica (ampere, A), temperatura (kelvin, K), quantidade de matéria (mol) e intensidade luminosa (candela, cd). Na mecânica bastam as três primeiras: **m, kg e s**. Repare que a unidade de base da massa é o quilograma, que já tem prefixo; o grama vale 10⁻³ kg.\n\nAs demais unidades são **derivadas**, feitas de produtos e divisões das unidades de base:\n\n- área: m · m = m²;\n- velocidade (distância por tempo): m/s;\n- aceleração (variação de velocidade por tempo): (m/s)/s = m/s²;\n- força: o newton, N = kg · m/s², que aparece na dinâmica.\n\nUnidades se comportam como fatores algébricos: multiplicam, dividem e se cancelam. Por isso a unidade do resultado já é uma primeira conferência da conta: se você procurava um tempo e o resultado saiu em m/s, há um erro em algum passo.",
+      "equationIds": [],
+      "quickCheck": [
+        {
+          "type": "multiple_choice",
+          "id": "gu-qc-unidade-base",
+          "conceptIds": ["unidades-si"],
+          "level": "recognition",
+          "prompt": "Qual destas é uma unidade de base do SI?",
+          "options": [
+            {"id": "a", "text": "quilograma (kg)", "correct": true, "feedback": "Isso: o quilograma é a unidade de base da massa no SI, mesmo tendo o prefixo quilo no nome."},
+            {"id": "b", "text": "grama (g)", "correct": false, "feedback": "Parece natural, porque o grama não tem prefixo, mas a unidade de base do SI para massa é o quilograma. O grama é 10⁻³ kg.", "misconception": "achar que a unidade de base é sempre a que não tem prefixo"},
+            {"id": "c", "text": "newton (N)", "correct": false, "feedback": "O newton é derivado: N = kg · m/s². Ele é montado a partir de três unidades de base."},
+            {"id": "d", "text": "quilômetro por hora (km/h)", "correct": false, "feedback": "km/h é uma unidade de velocidade, que é derivada (distância por tempo), e a hora nem é unidade do SI. A unidade SI de velocidade é m/s."}
+          ]
+        },
+        {
+          "type": "multiple_choice",
+          "id": "gu-qc-unidade-errada",
+          "conceptIds": ["unidades-si"],
+          "level": "guided",
+          "prompt": "Você calculou o tempo de uma viagem e o resultado saiu em m²/s. O que concluir?",
+          "options": [
+            {"id": "a", "text": "Há um erro na conta: um tempo tem de sair em segundos", "correct": true, "feedback": "Isso: as unidades se cancelam como fatores algébricos. Se sobrou m²/s, alguma grandeza foi multiplicada onde deveria ser dividida (por exemplo, distância vezes velocidade em vez de distância dividida por velocidade)."},
+            {"id": "b", "text": "Basta trocar m²/s por s no final", "correct": false, "feedback": "Trocar a unidade no fim esconde o erro, mas o número continua errado. A unidade estranha é o sinal de que a conta precisa ser refeita.", "misconception": "tratar a unidade como enfeite, separada do número"},
+            {"id": "c", "text": "Nada: o que importa é o número", "correct": false, "feedback": "O número sozinho não tem sentido físico. A unidade faz parte do resultado e, aqui, mostra que a conta está errada.", "misconception": "tratar a unidade como enfeite, separada do número"}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "prefixos-e-conversoes",
+      "title": "Prefixos e conversões",
+      "newConceptId": "unidades-si",
+      "body": "Prefixos multiplicam a unidade por uma potência de 10. Os mais usados nesta trilha:\n\n- quilo (k) = 10³: 1 km = 1000 m;\n- centi (c) = 10⁻²: 1 cm = 0,01 m;\n- mili (m) = 10⁻³: 1 mm = 0,001 m e 1 ms = 0,001 s;\n- micro (µ) = 10⁻⁶: 1 µm = 0,000 001 m.\n\nPara converter, multiplique por uma fração que vale 1, com a unidade nova em cima e a antiga embaixo, e deixe as unidades se cancelarem.\n\n**Exemplo resolvido.** 72 km/h em m/s: 72 km/h × (1000 m / 1 km) × (1 h / 3600 s) = 72 000 m / 3600 s = 20 m/s. Como 1000/3600 = 1/3,6, vale o atalho: de km/h para m/s, divida por 3,6; de m/s para km/h, multiplique por 3,6 (30 m/s × 3,6 = 108 km/h).\n\n**Área e volume.** O fator de conversão entra uma vez por dimensão de comprimento. Como 1 m = 100 cm, 1 m² = (100 cm)² = 10 000 cm² e 1 m³ = (100 cm)³ = 1 000 000 cm³. Um litro é 1 dm³ = 10⁻³ m³, ou seja, 1 m³ = 1000 L.",
+      "equationIds": [],
+      "quickCheck": [
+        {
+          "type": "multiple_choice",
+          "id": "gu-qc-90kmh",
+          "conceptIds": ["unidades-si"],
+          "level": "guided",
+          "prompt": "Quanto é 90 km/h em m/s?",
+          "options": [
+            {"id": "a", "text": "25 m/s", "correct": true, "feedback": "Isso: 90 × 1000 m / 3600 s = 25 m/s, o mesmo que 90 / 3,6."},
+            {"id": "b", "text": "324 m/s", "correct": false, "feedback": "Aqui o valor foi multiplicado por 3,6, que é o caminho de m/s para km/h. De km/h para m/s, divide-se: 90 / 3,6 = 25 m/s.", "misconception": "inverter o sentido do fator de conversão"},
+            {"id": "c", "text": "90 000 m/s", "correct": false, "feedback": "Foi convertido só o quilômetro (× 1000); faltou converter a hora em 3600 s, que fica no denominador."}
+          ]
+        },
+        {
+          "type": "multiple_choice",
+          "id": "gu-qc-cm2",
+          "conceptIds": ["unidades-si"],
+          "level": "recognition",
+          "prompt": "Um azulejo tem 1 cm² de área. Quanto é isso em m²?",
+          "options": [
+            {"id": "a", "text": "10⁻⁴ m² (0,0001 m²)", "correct": true, "feedback": "Isso: 1 cm = 10⁻² m, então 1 cm² = (10⁻² m)² = 10⁻⁴ m²."},
+            {"id": "b", "text": "10⁻² m² (0,01 m²)", "correct": false, "feedback": "Esse é o fator do comprimento. Em área ele aparece ao quadrado: (10⁻²)² = 10⁻⁴.", "misconception": "converter área como se fosse comprimento"},
+            {"id": "c", "text": "100 m²", "correct": false, "feedback": "O sentido está invertido: o centímetro quadrado é muito menor que o metro quadrado, então o número em m² tem de ser pequeno."}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dimensoes",
+      "title": "Dimensões e análise dimensional",
+      "newConceptId": "analise-dimensional",
+      "body": "A **dimensão** de uma grandeza diz de que grandezas de base ela é feita, sem se importar com a unidade escolhida. Escrevemos com colchetes: [comprimento] = L, [massa] = M, [tempo] = T. Uma distância de 5 km ou de 3 cm tem a mesma dimensão, L.\n\n- velocidade: [v] = L/T = L T⁻¹;\n- aceleração: [a] = L T⁻²;\n- área: L²; volume: L³;\n- números puros (2, 1/2, π) e ângulos em radianos não têm dimensão.\n\nDuas regras valem para qualquer equação física:\n\n- só se somam, subtraem ou igualam grandezas de **mesma dimensão** (3 m + 2 s não faz sentido);\n- os **dois lados** de uma equação têm a mesma dimensão.\n\n**Exemplo resolvido.** A distância percorrida com rapidez constante é d = v · t. Dimensões: [v · t] = L T⁻¹ · T = L, igual a [d] = L. Consistente. Agora uma fórmula errada, d = v / t: [v / t] = L T⁻¹ / T = L T⁻², que é dimensão de aceleração, não de distância. Descartada sem nenhuma conta.\n\n**O que a análise dimensional não vê.** Como números puros não têm dimensão, d = 2 · v · t também passa no teste, embora esteja errada. Dimensão errada garante que a equação está errada; dimensão certa não garante que ela está certa.",
+      "equationIds": ["eq-gu-distancia-rapidez"],
+      "quickCheck": [
+        {
+          "type": "multiple_choice",
+          "id": "gu-qc-dim-aceleracao",
+          "conceptIds": ["analise-dimensional"],
+          "level": "recognition",
+          "prompt": "Qual é a dimensão da aceleração?",
+          "options": [
+            {"id": "a", "text": "L T⁻²", "correct": true, "feedback": "Isso: aceleração é velocidade (L T⁻¹) dividida por tempo (T), o que dá L T⁻², coerente com a unidade m/s²."},
+            {"id": "b", "text": "L T⁻¹", "correct": false, "feedback": "Essa é a dimensão da velocidade. A aceleração divide a velocidade por mais um tempo: L T⁻².", "misconception": "confundir velocidade e aceleração"},
+            {"id": "c", "text": "L T²", "correct": false, "feedback": "O tempo fica no denominador (m/s²), então o expoente de T é negativo: L T⁻²."}
+          ]
+        },
+        {
+          "type": "multiple_choice",
+          "id": "gu-qc-tempo-viagem",
+          "conceptIds": ["analise-dimensional"],
+          "level": "guided",
+          "prompt": "Um colega escreveu t = v / d para o tempo de uma viagem com rapidez v e distância d. A fórmula passa na análise dimensional?",
+          "options": [
+            {"id": "a", "text": "Não: v / d tem dimensão T⁻¹, e não T", "correct": true, "feedback": "Isso: [v / d] = L T⁻¹ / L = T⁻¹. Um tempo precisa ter dimensão T; a fórmula consistente é t = d / v."},
+            {"id": "b", "text": "Sim: aparecem uma distância e uma velocidade, como deve ser", "correct": false, "feedback": "Ter as grandezas certas não basta: a combinação delas precisa dar a dimensão do lado esquerdo. v / d dá T⁻¹, não T.", "misconception": "achar que basta a fórmula conter as grandezas certas"},
+            {"id": "c", "text": "Não dá para saber sem números", "correct": false, "feedback": "A análise dimensional dispensa números: basta comparar as dimensões dos dois lados. Aqui, T de um lado e T⁻¹ do outro."}
+          ]
+        }
+      ]
+    }
+  ],
+  "equations": [
+    {
+      "id": "eq-gu-distancia-rapidez",
+      "latex": "d = v\\,t",
+      "lhs": "d",
+      "rhs": "v*t",
+      "variables": [
+        {"symbol": "d", "name": "distância percorrida", "unit": "m", "dimension": {"L": 1}},
+        {"symbol": "v", "name": "rapidez (constante)", "unit": "m/s", "dimension": {"L": 1, "T": -1}},
+        {"symbol": "t", "name": "tempo de percurso", "unit": "s", "dimension": {"T": 1}}
+      ],
+      "assumptions": [
+        "rapidez constante durante todo o percurso",
+        "exemplo usado só para conferir dimensões: [v · t] = L T⁻¹ · T = L"
+      ],
+      "testCases": [
+        {"inputs": {"v": 20, "t": 3}, "expected": 60, "tolerance": 1e-9},
+        {"inputs": {"v": 25, "t": 4}, "expected": 100, "tolerance": 1e-9}
+      ]
+    }
+  ],
+  "practice": [
+    {
+      "type": "multiple_choice",
+      "id": "gu-pr-derivada",
+      "conceptIds": ["unidades-si"],
+      "level": "recognition",
+      "prompt": "Qual destas unidades é derivada, isto é, montada a partir das unidades de base?",
+      "options": [
+        {"id": "a", "text": "m/s²", "correct": true, "feedback": "Isso: m/s² combina metro e segundo (metro por segundo, por segundo). É a unidade SI de aceleração."},
+        {"id": "b", "text": "kg", "correct": false, "feedback": "O quilograma é unidade de base (massa), apesar do prefixo no nome."},
+        {"id": "c", "text": "s", "correct": false, "feedback": "O segundo é unidade de base (tempo)."},
+        {"id": "d", "text": "m", "correct": false, "feedback": "O metro é unidade de base (comprimento)."}
+      ]
+    },
+    {
+      "type": "numeric",
+      "id": "gu-pr-54kmh",
+      "conceptIds": ["unidades-si"],
+      "level": "guided",
+      "prompt": "Converta 54 km/h em m/s. Passo a passo: 54 km/h = 54 × (1000 m) / (3600 s). Complete a conta.",
+      "answer": 15,
+      "unit": "m/s",
+      "relativeTolerance": 0.02,
+      "solution": "54 × 1000 m / 3600 s = 54 000 m / 3600 s = 15 m/s. Conferência pelo atalho: 54 / 3,6 = 15 m/s."
+    },
+    {
+      "type": "multiple_choice",
+      "id": "gu-pr-dim-v2-d",
+      "conceptIds": ["analise-dimensional"],
+      "level": "guided",
+      "prompt": "Qual é a dimensão de v² / d (velocidade ao quadrado dividida por uma distância)?",
+      "options": [
+        {"id": "a", "text": "L T⁻², a mesma de uma aceleração", "correct": true, "feedback": "Isso: [v²] = L² T⁻²; dividindo por [d] = L, sobra L T⁻². Essa combinação aparece em fórmulas de aceleração."},
+        {"id": "b", "text": "L T⁻¹, a mesma de uma velocidade", "correct": false, "feedback": "O quadrado vale também para o tempo: [v²] = L² T⁻². Dividindo por L, fica L T⁻²."},
+        {"id": "c", "text": "L² T⁻²", "correct": false, "feedback": "Essa é a dimensão de v² sozinho. Ainda falta dividir pela distância (L): L² T⁻² / L = L T⁻²."}
+      ]
+    },
+    {
+      "type": "numeric",
+      "id": "gu-pr-resma",
+      "conceptIds": ["unidades-si"],
+      "level": "open",
+      "prompt": "Uma folha de papel tem 0,1 mm de espessura. Qual é a altura, em centímetros, de uma pilha de 500 folhas?",
+      "answer": 5,
+      "unit": "cm",
+      "relativeTolerance": 0.02,
+      "solution": "500 × 0,1 mm = 50 mm. Como 1 cm = 10 mm, 50 mm = 5 cm. Conferência em metros: 50 mm = 0,05 m = 5 cm."
+    },
+    {
+      "type": "numeric",
+      "id": "gu-pr-aquario",
+      "conceptIds": ["unidades-si"],
+      "level": "open",
+      "prompt": "Um aquário tem 50 cm de comprimento, 30 cm de largura e 40 cm de altura. Quantos litros ele comporta cheio?",
+      "answer": 60,
+      "unit": "L",
+      "relativeTolerance": 0.02,
+      "solution": "Em metros: 0,50 m × 0,30 m × 0,40 m = 0,06 m³. Como 1 m³ = 1000 L, são 60 L. Conferência em decímetros (1 L = 1 dm³): 5 dm × 3 dm × 4 dm = 60 dm³ = 60 L."
+    },
+    {
+      "type": "multiple_choice",
+      "id": "gu-pr-pendulo",
+      "conceptIds": ["analise-dimensional"],
+      "level": "transfer",
+      "prompt": "O período T de um pêndulo simples (o tempo de uma ida e volta) depende do comprimento ℓ do fio e de g = 9,8 m/s². Sem decorar nada, qual destas expressões pode estar certa?",
+      "options": [
+        {"id": "a", "text": "T = 2π √(ℓ / g)", "correct": true, "feedback": "Isso: [ℓ / g] = L / (L T⁻²) = T², e a raiz dá T, a dimensão de um período. O fator 2π não tem dimensão; a análise dimensional não o confere."},
+        {"id": "b", "text": "T = 2π √(g / ℓ)", "correct": false, "feedback": "[g / ℓ] = L T⁻² / L = T⁻²; a raiz dá T⁻¹, que é dimensão de frequência, não de tempo."},
+        {"id": "c", "text": "T = 2π ℓ / g", "correct": false, "feedback": "[ℓ / g] = T², não T. Faltou a raiz quadrada."},
+        {"id": "d", "text": "T = 2π √(ℓ · g)", "correct": false, "feedback": "[ℓ · g] = L² T⁻²; a raiz dá L T⁻¹, que é dimensão de velocidade."}
+      ]
+    }
+  ],
+  "assessment": [
+    {
+      "type": "multiple_choice",
+      "id": "gu-av-lista-base",
+      "conceptIds": ["unidades-si"],
+      "level": "recognition",
+      "prompt": "Qual lista contém só unidades de base do SI?",
+      "options": [
+        {"id": "a", "text": "m, kg, s", "correct": true, "feedback": "Isso: metro, quilograma e segundo são as unidades de base de comprimento, massa e tempo."},
+        {"id": "b", "text": "km, g, h", "correct": false, "feedback": "O quilômetro é múltiplo do metro, o grama é submúltiplo do quilograma e a hora nem é unidade do SI. As de base são m, kg e s.", "misconception": "achar que a unidade de base é sempre a que não tem prefixo"},
+        {"id": "c", "text": "m, N, s", "correct": false, "feedback": "O newton é derivado (N = kg · m/s²). A unidade de base da massa é o quilograma."}
+      ],
+      "variants": [
+        {
+          "type": "multiple_choice",
+          "id": "gu-av-lista-base-v2",
+          "conceptIds": ["unidades-si"],
+          "level": "recognition",
+          "prompt": "Qual lista contém só unidades derivadas do SI?",
+          "options": [
+            {"id": "a", "text": "m/s, m², N", "correct": true, "feedback": "Isso: as três são combinações das unidades de base (m/s = metro por segundo; m² = metro vezes metro; N = kg · m/s²)."},
+            {"id": "b", "text": "m, m/s, kg", "correct": false, "feedback": "Só m/s é derivada; metro e quilograma são unidades de base."},
+            {"id": "c", "text": "s, kg, m", "correct": false, "feedback": "Essas três são justamente as unidades de base da mecânica, não derivadas."}
+          ]
+        }
+      ]
+    },
+    {
+      "type": "numeric",
+      "id": "gu-av-108kmh",
+      "conceptIds": ["unidades-si"],
+      "level": "guided",
+      "prompt": "Um carro na estrada anda a 108 km/h. Quanto é isso em m/s?",
+      "answer": 30,
+      "unit": "m/s",
+      "relativeTolerance": 0.02,
+      "solution": "108 km/h × (1000 m / 1 km) × (1 h / 3600 s) = 108 000 m / 3600 s = 30 m/s (o mesmo que 108 / 3,6). Conferência: 30 × 3,6 = 108 km/h.",
+      "variants": [
+        {
+          "type": "numeric",
+          "id": "gu-av-108kmh-v2",
+          "conceptIds": ["unidades-si"],
+          "level": "guided",
+          "prompt": "Um ciclista pedala a 36 km/h. Quanto é isso em m/s?",
+          "answer": 10,
+          "unit": "m/s",
+          "relativeTolerance": 0.02,
+          "solution": "36 km/h × (1000 m / 1 km) × (1 h / 3600 s) = 36 000 m / 3600 s = 10 m/s (o mesmo que 36 / 3,6). Conferência: 10 × 3,6 = 36 km/h."
+        },
+        {
+          "type": "numeric",
+          "id": "gu-av-108kmh-v3",
+          "conceptIds": ["unidades-si"],
+          "level": "guided",
+          "prompt": "Um velocista atinge 43,2 km/h no meio de uma prova de 100 m. Quanto é isso em m/s?",
+          "answer": 12,
+          "unit": "m/s",
+          "relativeTolerance": 0.02,
+          "solution": "43,2 km/h × (1000 m / 1 km) × (1 h / 3600 s) = 43 200 m / 3600 s = 12 m/s (o mesmo que 43,2 / 3,6). Conferência: 12 × 3,6 = 43,2 km/h."
+        }
+      ]
+    },
+    {
+      "type": "numeric",
+      "id": "gu-av-quadra",
+      "conceptIds": ["unidades-si"],
+      "level": "open",
+      "prompt": "Uma quadra retangular mede 0,04 km por 20 m. Qual é a área dela em m²?",
+      "answer": 800,
+      "unit": "m²",
+      "relativeTolerance": 0.02,
+      "solution": "Primeiro, a mesma unidade nos dois lados: 0,04 km = 0,04 × 1000 m = 40 m. Área: 40 m × 20 m = 800 m². Multiplicar 0,04 × 20 = 0,8 misturaria km com m e daria uma unidade sem sentido (km · m).",
+      "variants": [
+        {
+          "type": "numeric",
+          "id": "gu-av-quadra-v2",
+          "conceptIds": ["unidades-si"],
+          "level": "open",
+          "prompt": "A tela de um celular mede 15 cm por 7 cm. Qual é a área dela em m²?",
+          "answer": 0.0105,
+          "unit": "m²",
+          "relativeTolerance": 0.02,
+          "solution": "Em metros: 0,15 m × 0,07 m = 0,0105 m². Conferência pelo caminho de área: 15 cm × 7 cm = 105 cm², e 1 cm² = 10⁻⁴ m², então 105 × 10⁻⁴ = 0,0105 m². Dividir 105 por 100 (fator de comprimento) daria 1,05 m², uma tela do tamanho de uma porta."
+        },
+        {
+          "type": "numeric",
+          "id": "gu-av-quadra-v3",
+          "conceptIds": ["unidades-si"],
+          "level": "open",
+          "prompt": "Uma caixa-d'água tem base de 1,2 m por 50 cm e altura de 80 cm. Quantos litros ela comporta cheia?",
+          "answer": 480,
+          "unit": "L",
+          "relativeTolerance": 0.02,
+          "solution": "Em metros: 1,2 m × 0,50 m × 0,80 m = 0,48 m³. Como 1 m³ = 1000 L, são 480 L. Conferência em decímetros (1 L = 1 dm³): 12 dm × 5 dm × 8 dm = 480 dm³ = 480 L."
+        }
+      ]
+    },
+    {
+      "type": "multiple_choice",
+      "id": "gu-av-dimensao",
+      "conceptIds": ["analise-dimensional"],
+      "level": "guided",
+      "prompt": "Qual é a dimensão do produto a · t (uma aceleração vezes um tempo)?",
+      "options": [
+        {"id": "a", "text": "L T⁻¹, a mesma de uma velocidade", "correct": true, "feedback": "Isso: L T⁻² · T = L T⁻¹. Faz sentido: aceleração vezes tempo é quanto a velocidade mudou."},
+        {"id": "b", "text": "L T⁻³", "correct": false, "feedback": "Multiplicar por T soma 1 ao expoente de T: −2 + 1 = −1, e não −3. O resultado é L T⁻¹."},
+        {"id": "c", "text": "L, a mesma de uma distância", "correct": false, "feedback": "Para dar L, seria preciso multiplicar por T², como em a · t². Com um só tempo, fica L T⁻¹."}
+      ],
+      "variants": [
+        {
+          "type": "multiple_choice",
+          "id": "gu-av-dimensao-v2",
+          "conceptIds": ["analise-dimensional"],
+          "level": "guided",
+          "prompt": "Qual é a dimensão de d / t² (uma distância dividida por um tempo ao quadrado)?",
+          "options": [
+            {"id": "a", "text": "L T⁻², a mesma de uma aceleração", "correct": true, "feedback": "Isso: L / T² = L T⁻², coerente com a unidade m/s²."},
+            {"id": "b", "text": "L T⁻¹, a mesma de uma velocidade", "correct": false, "feedback": "Dividir por T² subtrai 2 do expoente de T, e não 1. O resultado é L T⁻²."},
+            {"id": "c", "text": "L T²", "correct": false, "feedback": "O tempo está no denominador, então o expoente fica negativo: L T⁻²."}
+          ]
+        },
+        {
+          "type": "multiple_choice",
+          "id": "gu-av-dimensao-v3",
+          "conceptIds": ["analise-dimensional"],
+          "level": "guided",
+          "prompt": "Qual é a dimensão de v² / a (uma velocidade ao quadrado dividida por uma aceleração)?",
+          "options": [
+            {"id": "a", "text": "L, a mesma de uma distância", "correct": true, "feedback": "Isso: L² T⁻² / (L T⁻²) = L. Essa combinação aparece em fórmulas de distância de frenagem."},
+            {"id": "b", "text": "T, a mesma de um tempo", "correct": false, "feedback": "Os T⁻² do numerador e do denominador se cancelam; quem sobra é L (L² / L)."},
+            {"id": "c", "text": "L T⁻¹, a mesma de uma velocidade", "correct": false, "feedback": "Repare que v está ao quadrado: [v²] = L² T⁻². Dividindo por L T⁻², sobra L."}
+          ]
+        }
+      ]
+    },
+    {
+      "type": "multiple_choice",
+      "id": "gu-av-fator-numerico",
+      "conceptIds": ["analise-dimensional"],
+      "level": "guided",
+      "prompt": "Ana conferiu que a fórmula x = v₀ t + a t² / 2 é dimensionalmente consistente e concluiu que o fator 1/2 está certo. Bruno diz que a análise dimensional não decide isso. Quem tem razão?",
+      "options": [
+        {"id": "a", "text": "Bruno: números puros como 1/2 não têm dimensão, então o teste não os confere", "correct": true, "feedback": "Isso: x = v₀ t + a t² também passaria no teste. Consistência dimensional é necessária, mas não suficiente; o fator 1/2 vem da física (ou de uma medida)."},
+        {"id": "b", "text": "Ana: se as dimensões batem, a fórmula está certa", "correct": false, "feedback": "Dimensão certa não garante fórmula certa. Trocar 1/2 por 2 ou por 1 não muda nenhuma dimensão.", "misconception": "achar que consistência dimensional prova que a fórmula está certa"},
+        {"id": "c", "text": "Nenhum: fórmulas com soma não podem ser conferidas por dimensão", "correct": false, "feedback": "Podem, sim: cada termo da soma precisa ter a mesma dimensão do lado esquerdo. Aqui, os dois termos têm dimensão L. O que o teste não vê são os números puros."}
+      ],
+      "variants": [
+        {
+          "type": "multiple_choice",
+          "id": "gu-av-fator-numerico-v2",
+          "conceptIds": ["analise-dimensional"],
+          "level": "guided",
+          "prompt": "Lia lembrou a fórmula do período de um pêndulo como T = 4π √(ℓ / g). Ela conferiu as dimensões, viu que dão T e concluiu que a fórmula está certa. O que a análise dimensional permite afirmar?",
+          "options": [
+            {"id": "a", "text": "Só que a forma √(ℓ / g) é possível; o fator 4π não é conferido", "correct": true, "feedback": "Isso: 2π, 4π ou 1 não têm dimensão, e o teste não distingue entre eles. (O fator correto é 2π.) Dimensão certa é necessária, mas não suficiente."},
+            {"id": "b", "text": "Que a fórmula está certa, porque as dimensões batem", "correct": false, "feedback": "Dimensão certa não garante fórmula certa: o fator numérico pode estar errado sem mudar nenhuma dimensão.", "misconception": "achar que consistência dimensional prova que a fórmula está certa"},
+            {"id": "c", "text": "Que a fórmula está errada, porque π não é uma grandeza física", "correct": false, "feedback": "π é um número puro e pode aparecer em fórmulas físicas sem problema; ele só não tem dimensão."}
+          ]
+        }
+      ]
+    },
+    {
+      "type": "multiple_choice",
+      "id": "gu-av-ondas",
+      "conceptIds": ["analise-dimensional"],
+      "level": "transfer",
+      "prompt": "A rapidez das ondas em águas rasas depende só da aceleração da gravidade (g = 9,8 m/s²) e da profundidade h. Qual destas expressões pode estar certa?",
+      "options": [
+        {"id": "a", "text": "√(g · h)", "correct": true, "feedback": "Isso: [g · h] = L T⁻² · L = L² T⁻², e a raiz dá L T⁻¹, dimensão de velocidade. Nenhuma das outras dá L T⁻¹."},
+        {"id": "b", "text": "g · h", "correct": false, "feedback": "[g · h] = L² T⁻², que é velocidade ao quadrado. Faltou a raiz."},
+        {"id": "c", "text": "√(g / h)", "correct": false, "feedback": "[g / h] = T⁻², e a raiz dá T⁻¹, dimensão de frequência, não de velocidade."},
+        {"id": "d", "text": "h / g", "correct": false, "feedback": "[h / g] = L / (L T⁻²) = T², dimensão de tempo ao quadrado."}
+      ],
+      "variants": [
+        {
+          "type": "multiple_choice",
+          "id": "gu-av-ondas-v2",
+          "conceptIds": ["analise-dimensional"],
+          "level": "transfer",
+          "prompt": "Um tanque tem um furo pequeno a uma profundidade h abaixo da superfície da água. A rapidez com que a água sai depende só de g = 9,8 m/s² e de h. Qual destas expressões pode estar certa?",
+          "options": [
+            {"id": "a", "text": "√(2 g h)", "correct": true, "feedback": "Isso: [g h] = L² T⁻², e a raiz dá L T⁻¹, dimensão de velocidade. O fator 2 não tem dimensão e não é conferido pelo teste."},
+            {"id": "b", "text": "2 g h", "correct": false, "feedback": "[2 g h] = L² T⁻², que é velocidade ao quadrado. Faltou a raiz."},
+            {"id": "c", "text": "√(2 g / h)", "correct": false, "feedback": "[g / h] = T⁻², e a raiz dá T⁻¹, dimensão de frequência, não de velocidade."},
+            {"id": "d", "text": "2 h / g", "correct": false, "feedback": "[h / g] = T², dimensão de tempo ao quadrado."}
+          ]
+        },
+        {
+          "type": "multiple_choice",
+          "id": "gu-av-ondas-v3",
+          "conceptIds": ["analise-dimensional"],
+          "level": "transfer",
+          "prompt": "O tempo que uma pedra solta do repouso leva para cair uma altura h (sem resistência do ar) depende só de h e de g = 9,8 m/s². Qual destas expressões pode estar certa?",
+          "options": [
+            {"id": "a", "text": "√(2 h / g)", "correct": true, "feedback": "Isso: [h / g] = L / (L T⁻²) = T², e a raiz dá T, dimensão de tempo. Esta é a fórmula da lição de queda livre."},
+            {"id": "b", "text": "√(2 g h)", "correct": false, "feedback": "[g h] = L² T⁻²; a raiz dá L T⁻¹, que é velocidade, não tempo."},
+            {"id": "c", "text": "2 h / g", "correct": false, "feedback": "[h / g] = T², não T. Faltou a raiz."},
+            {"id": "d", "text": "√(2 g / h)", "correct": false, "feedback": "[g / h] = T⁻²; a raiz dá T⁻¹, o inverso de um tempo."}
+          ]
+        }
+      ]
+    },
+    {
+      "type": "numeric",
+      "id": "gu-av-torneira",
+      "conceptIds": ["unidades-si"],
+      "level": "transfer",
+      "prompt": "Uma torneira mal fechada solta uma gota a cada 2 s, e cada gota tem 0,05 mL. Quantos litros ela desperdiça em um dia?",
+      "answer": 2.16,
+      "unit": "L",
+      "relativeTolerance": 0.02,
+      "solution": "Um dia tem 24 × 3600 s = 86 400 s, então caem 86 400 / 2 = 43 200 gotas. Volume: 43 200 × 0,05 mL = 2160 mL. Como 1 L = 1000 mL, são 2,16 L por dia. Conferência por taxa: 0,05 mL / 2 s = 0,025 mL/s; 0,025 × 86 400 = 2160 mL.",
+      "variants": [
+        {
+          "type": "numeric",
+          "id": "gu-av-torneira-v2",
+          "conceptIds": ["unidades-si"],
+          "level": "transfer",
+          "prompt": "Um aquário aberto tem superfície de 50 cm por 40 cm e perde, por evaporação, 3 mm de altura de água por dia. Quantos litros evaporam em uma semana?",
+          "answer": 4.2,
+          "unit": "L",
+          "relativeTolerance": 0.02,
+          "solution": "Em metros: área 0,50 m × 0,40 m = 0,20 m²; altura perdida 3 mm = 0,003 m. Volume por dia: 0,20 × 0,003 = 0,0006 m³ = 0,6 L (1 m³ = 1000 L). Em 7 dias: 4,2 L. Conferência em decímetros: 5 dm × 4 dm × 0,03 dm = 0,6 dm³ = 0,6 L por dia."
+        },
+        {
+          "type": "numeric",
+          "id": "gu-av-torneira-v3",
+          "conceptIds": ["unidades-si"],
+          "level": "transfer",
+          "prompt": "Uma impressora 3D deposita o filamento a 60 mm/s. Quantos metros de filamento ela deposita em um minuto de impressão contínua?",
+          "answer": 3.6,
+          "unit": "m",
+          "relativeTolerance": 0.02,
+          "solution": "60 mm/s = 0,060 m/s. Em 60 s: 0,060 × 60 = 3,6 m. Conferência: 60 mm/s × 60 s = 3600 mm = 3,6 m."
+        }
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "id": "card-gu-kmh-ms",
+      "conceptIds": ["unidades-si"],
+      "front": "Como se passa uma velocidade de km/h para m/s, e de onde vem esse número?",
+      "back": "Divide-se por 3,6, porque 1 km/h = 1000 m / 3600 s = 1/3,6 m/s.",
+      "context": "O painel de um ônibus mostra 54 km/h e o problema pede a velocidade em m/s (15 m/s)."
+    },
+    {
+      "id": "card-gu-area",
+      "conceptIds": ["unidades-si"],
+      "front": "Quantos cm² há em 1 m², e por quê?",
+      "back": "10 000 cm², porque 1 m² = (100 cm)²: em área, o fator de comprimento vai ao quadrado.",
+      "context": "Você mediu um azulejo em centímetros e precisa da área do piso em metros quadrados."
+    },
+    {
+      "id": "card-gu-regra-dimensional",
+      "conceptIds": ["analise-dimensional"],
+      "front": "Que condição dimensional toda equação física precisa cumprir?",
+      "back": "Os dois lados, e cada termo somado, têm a mesma dimensão (em M, L, T).",
+      "context": "Antes de usar uma fórmula lembrada de cabeça, como d = v · t, você confere [v · t] = L T⁻¹ · T = L."
+    }
+  ],
+  "sourceRefs": [
+    {
+      "sourceId": "openstax-university-physics-1",
+      "locator": "Seção 1.2 Units and Standards",
+      "summary": "Grandezas e unidades de base do SI, unidades derivadas e prefixos métricos (base das seções grandeza-e-unidade e prefixos-e-conversoes)."
+    },
+    {
+      "sourceId": "openstax-university-physics-1",
+      "locator": "Seção 1.3 Unit Conversion",
+      "summary": "Conversão de unidades multiplicando por fatores de conversão iguais a 1, inclusive em área, volume e velocidade (seção prefixos-e-conversoes)."
+    },
+    {
+      "sourceId": "openstax-university-physics-1",
+      "locator": "Seção 1.4 Dimensional Analysis",
+      "summary": "Dimensão de uma grandeza em termos das grandezas de base, consistência dimensional das equações e o fato de que constantes numéricas não são conferidas (seção dimensoes)."
+    }
+  ]
+}
