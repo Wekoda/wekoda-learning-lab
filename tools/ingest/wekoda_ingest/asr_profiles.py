@@ -31,6 +31,7 @@ viram regra geral; quando o small for conferido numa fonte, a ficha passa a dize
 from __future__ import annotations
 
 import os
+import re
 from dataclasses import dataclass, field
 
 from .transcribe import AsrConfig
@@ -77,8 +78,13 @@ def profile_language_ok(p: Profile, requested: str | None) -> bool:
     return p.language == requested
 
 
+ISO_DATE = re.compile(r"\d{4}-\d{2}-\d{2}")  # o mesmo formato que z.iso.date() aceita (sem 20261202, sem hora)
+
+
 def validate_ficha_asr(asr: dict | None) -> list[str]:
-    """Erros do bloco `asr` da ficha (mesmas regras do Zod em src/content/schemas.ts)."""
+    """Erros do bloco `asr` da ficha: aceita exatamente o que o Zod aceita (src/content/schemas.ts; casos comuns em
+    tests/fixtures/asr-ficha-casos.json, conferidos pelos dois lados). Campo ausente = None aqui; `"asr": null`
+    explícito é recusado por Source.from_content_json. Dentro do bloco, null explícito também é recusado."""
     if asr is None:
         return []
     if not isinstance(asr, dict):
@@ -87,21 +93,28 @@ def validate_ficha_asr(asr: dict | None) -> list[str]:
     extra = set(asr) - {"profile", "language", "qualityCheckedAt"}
     if extra:
         errs.append(f"asr: campos desconhecidos {sorted(extra)}")
-    prof, lang = asr.get("profile"), asr.get("language")
-    if prof is not None and prof not in PROFILES:
+    nulls = sorted(k for k in ("profile", "language", "qualityCheckedAt") if k in asr and asr[k] is None)
+    if nulls:
+        errs.append(f"asr: null não é aceito em {nulls} (omita o campo)")
+    prof, lang, q = asr.get("profile"), asr.get("language"), asr.get("qualityCheckedAt")
+    if prof is not None and not (isinstance(prof, str) and prof in PROFILES):
         errs.append(f"asr.profile inválido: {prof!r} ({', '.join(FICHA_PROFILES)})")
-    if lang is not None and lang not in REQUEST_LANGS:
+    if lang is not None and not (isinstance(lang, str) and lang in REQUEST_LANGS):
         errs.append(f"asr.language inválido: {lang!r} ({', '.join(REQUEST_LANGS)})")
-    if prof in PROFILES and lang in REQUEST_LANGS and not profile_language_ok(PROFILES[prof], lang):
+    if isinstance(prof, str) and prof in PROFILES and isinstance(lang, str) and lang in REQUEST_LANGS \
+            and not profile_language_ok(PROFILES[prof], lang):
         errs.append(f"asr.profile {prof} não combina com asr.language {lang}")
-    q = asr.get("qualityCheckedAt")
     if q is not None:
-        from datetime import date
-        try:
-            date.fromisoformat(q)
-        except (TypeError, ValueError):
-            errs.append("asr.qualityCheckedAt precisa ser AAAA-MM-DD")
-    if prof == "en-validado" and not q:
+        ok = isinstance(q, str) and ISO_DATE.fullmatch(q) is not None
+        if ok:
+            from datetime import date
+            try:
+                date.fromisoformat(q)
+            except ValueError:
+                ok = False
+        if not ok:
+            errs.append("asr.qualityCheckedAt precisa ser uma data AAAA-MM-DD válida")
+    if prof == "en-validado" and q is None:
         errs.append("asr.profile en-validado exige asr.qualityCheckedAt (data em que a qualidade do small foi conferida)")
     return errs
 

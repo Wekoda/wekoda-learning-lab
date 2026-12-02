@@ -126,6 +126,8 @@ class Source:
 
     @classmethod
     def from_content_json(cls, d: dict) -> "Source":
+        if "asr" in d and d["asr"] is None:  # como no Zod: o bloco é opcional, mas null explícito não vale
+            raise ValidationError("asr: null não é aceito (omita o campo)")
         return cls(
             id=d["id"], url=d["url"], title=d["title"], author=d.get("author"), platform=d["platform"],
             language=d["language"], discipline=d["discipline"], level=d.get("level"), license=d["license"],
