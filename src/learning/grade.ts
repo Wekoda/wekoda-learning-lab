@@ -28,6 +28,7 @@ export function parseNumber(raw: string): number | null {
 }
 
 const fmt = (n: number) => n.toLocaleString("pt-BR", { maximumFractionDigits: 4 });
+const isUpper = (c: string | undefined) => !!c && c !== c.toLocaleLowerCase("de-DE");
 const norm = (s: string) => s.trim().replace(/\s+/g, " ").toLocaleLowerCase("de-DE");
 
 /** Corrige pela versão mostrada (base ou variante); um Exercise inteiro também serve (vale a base). */
@@ -48,12 +49,22 @@ export function grade(ex: ExerciseVariant, a: Answer): Graded {
     }
     case "cloze": {
       const blanks: Record<string, boolean> = {};
+      const notes: string[] = [];
       for (const [k, accepted] of Object.entries(ex.answers)) {
-        blanks[k] = accepted.some((x) => norm(x) === norm(a.blanks?.[k] ?? ""));
+        const typed = (a.blanks?.[k] ?? "").trim();
+        const hit = accepted.find((x) => norm(x) === norm(typed));
+        // maiúscula obrigatória: se a resposta aceita começa com maiúscula (substantivo, Sie/Ihnen), minúscula é erro de ortografia
+        const caseMiss = hit !== undefined && isUpper(hit[0]) && !isUpper(typed[0]);
+        blanks[k] = hit !== undefined && !caseMiss;
+        if (caseMiss) notes.push(`Quase: em alemão „${hit}“ se escreve com inicial maiúscula.`);
+        else if (hit === undefined) {
+          const near = ex.nearMiss?.[k]?.find((n) => n.answers.some((x) => norm(x) === norm(typed)));
+          if (near) notes.push(near.feedback);
+        }
       }
       const ok = Object.values(blanks).every(Boolean);
       const expected = Object.entries(ex.answers).map(([k, v]) => `${k}: ${v[0]}`).join(" · ");
-      return { correct: ok, feedback: ex.explanation, expected, blanks };
+      return { correct: ok, feedback: [...notes, ex.explanation].join(" "), expected, blanks };
     }
   }
 }

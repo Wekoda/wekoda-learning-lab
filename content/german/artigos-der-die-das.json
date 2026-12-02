@@ -99,7 +99,7 @@
       "id": "genero-e-pronome",
       "title": "der, die, das: pistas e pronomes",
       "newConceptId": "genero-artigo-definido",
-      "body": "Leia o diálogo e toque nas palavras que não conhece.\n\n> – Lena, wo ist der Koffer?\n> – Er ist dort. Und die Flasche ist hier.\n> – Und das Foto? Wo ist es?\n> – Es ist auch hier. Das Foto ist alt.\n> – Wer ist das?\n> – Das ist mein Vater. Er ist Lehrer. Und das ist meine Mutter. Sie ist Lehrerin.\n\nTodo substantivo alemão tem gênero, e o artigo definido no nominativo mostra qual: **der** (masculino), **die** (feminino), **das** (neutro). O gênero do português não ajuda: der Koffer é „a mala“, das Foto é „a foto“. Por isso a regra de ouro continua: guarde cada palavra com o artigo.\n\nAlgumas pistas são confiáveis:\n\n- **pessoas**: o gênero costuma seguir o sexo: der Vater, der Bruder, die Mutter. Exceção importante: das Kind (a criança).\n- **-in** que forma o feminino de profissões e nacionalidades: sempre die. der Lehrer → die Lehrerin.\n- **-chen** de diminutivo: sempre das. das Brötchen (o pãozinho).\n\n**O gênero volta no pronome.** er, sie e es retomam o substantivo pelo gênero da palavra, também quando ela é uma coisa: der Koffer → **er**, die Flasche → **sie**, das Foto → **es**. Em português diríamos „a mala? ela está ali“; em alemão, como é der Koffer, a resposta é Er ist dort. O caminho inverso também funciona: se a resposta é Es ist hier, a palavra é das.",
+      "body": "Leia o diálogo e toque nas palavras que não conhece.\n\n> – Lena, wo ist der Koffer?\n> – Er ist dort. Und die Flasche ist hier.\n> – Und das Foto? Wo ist es?\n> – Es ist auch hier. Das Foto ist alt.\n> – Wer ist das?\n> – Das ist mein Vater. Er ist Lehrer. Und das ist meine Mutter. Sie ist Lehrerin.\n\nTodo substantivo alemão tem gênero, e o artigo definido no nominativo singular mostra qual: **der** (masculino), **die** (feminino), **das** (neutro). No plural o artigo é sempre **die**, qualquer que seja o gênero. O gênero do português não ajuda: der Koffer é „a mala“, das Foto é „a foto“. Por isso a regra de ouro continua: guarde cada palavra com o artigo.\n\nAlgumas pistas são confiáveis:\n\n- **pessoas**: o gênero costuma seguir o sexo: der Vater, der Bruder, die Mutter. Exceção importante: das Kind (a criança).\n- **-in** que forma o feminino de profissões e nacionalidades: sempre die. der Lehrer → die Lehrerin.\n- **-chen** de diminutivo: sempre das. das Brötchen (o pãozinho).\n\n**O gênero volta no pronome.** Quando retomam um substantivo no singular, er, sie e es seguem o gênero da palavra (es também tem usos impessoais, como em Es regnet, que não retomam nada), também quando ela é uma coisa: der Koffer → **er**, die Flasche → **sie**, das Foto → **es**. Em português diríamos „a mala? ela está ali“; em alemão, como é der Koffer, a resposta é Er ist dort. O caminho inverso também funciona: se a resposta é Es ist hier, a palavra é das.",
       "equationIds": [],
       "quickCheck": [
         {
@@ -299,7 +299,7 @@
           "das"
         ]
       },
-      "explanation": "A resposta usa es, que retoma palavras neutras: das Glas."
+      "explanation": "A resposta usa es retomando o substantivo, e es retoma palavras neutras no singular: das Glas."
     },
     {
       "type": "multiple_choice",

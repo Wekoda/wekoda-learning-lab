@@ -195,6 +195,12 @@
           "dir"
         ]
       },
+      "nearMiss": {
+        "1": [
+          { "answers": ["du"], "feedback": "Quase: „Und du?“ se ouve como pergunta solta, mas aqui a frase retoma „Wie geht's (dir)?“, que pede o dativo: dir." },
+          { "answers": ["Ihnen", "Sie"], "feedback": "Quase: essa é a forma formal (Und Ihnen?). Com um amigo como Tom, use dir." }
+        ]
+      },
       "explanation": "Wie geht's? é informal; para devolver a pergunta a um amigo: Und dir? (no formal: Und Ihnen?)."
     },
     {
@@ -397,10 +403,11 @@
           "Tschuess",
           "Tschues",
           "Ciao",
+          "Tschau",
           "Servus"
         ]
       },
-      "explanation": "Com amigos: Tschüss (também se escreve Tschüs; Tschuess quando não há ü no teclado). Também são aceitas Ciao, informal e coloquial, e Servus, informal e regional (sul da Alemanha e Áustria; serve também para cumprimentar). Auf Wiedersehen seria formal demais.",
+      "explanation": "Com amigos: Tschüss (também se escreve Tschüs; Tschuess quando não há ü no teclado). Também são aceitas Ciao (ou Tschau), informal e coloquial, e Servus, informal e regional (sul da Alemanha e Áustria; serve também para cumprimentar). Auf Wiedersehen seria formal demais.",
       "variants": [
         {
           "type": "cloze",

@@ -227,6 +227,11 @@ const ClozeBody = z.object({
   text: z.string().regex(/\{\{\d+\}\}/, "precisa ter ao menos uma lacuna {{n}}"),
   answers: z.record(z.string(), z.array(z.string().min(1)).min(1)),
   explanation: z.string().min(1),
+  /**
+   * Respostas "quase certas" por lacuna: contam como erro, mas recebem um feedback próprio (ex.: "du" em vez de "dir").
+   * Decisão de 2026-12-02: o motor não tem meio acerto; o erro próximo vira feedback específico.
+   */
+  nearMiss: z.record(z.string(), z.array(z.object({ answers: z.array(z.string().min(1)).min(1), feedback: z.string().min(1) })).min(1)).optional(),
 });
 
 /**
