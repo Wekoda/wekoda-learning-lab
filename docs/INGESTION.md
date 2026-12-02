@@ -33,7 +33,7 @@ Já está assim no seu PC (`~/.config/watch/.env`): motor `local`, transcrição
 | `--out-dir` | `D:\ClaudeWatch\runs` | Mantém arquivos pesados fora do C: |
 | `--detail` | `transcript` na 1ª passada | Sem quadros e sem baixar o vídeo quando há legenda: rápido e barato |
 | `--sub-lang` | `de` para vídeos em alemão, `en` para física em inglês | Força a legenda no idioma original, não uma tradução automática |
-| `WATCH_WHISPERX_LANGUAGE` | `de` ou `en` conforme o vídeo | Sem legenda, a dica de idioma melhora a transcrição local |
+| `WATCH_WHISPERX_LANGUAGE` | **não** pôr no `~/.config/watch/.env` | O wrapper passa o idioma do perfil por processo; no `.env` ele impediria a detecção automática do perfil `multilingue` (o wrapper recusa nesse caso) |
 | `--start` / `--end` | Trechos de até ~10 min | A precisão é melhor em trechos curtos |
 | `--timestamps` | Momentos de "olhem aqui" | Pega o quadro exato de uma derivação ou diagrama |
 | `--resolution` | `1024` quando há texto/equação no quadro | 512 px pode deixar equações ilegíveis |
@@ -52,7 +52,7 @@ Já está assim no seu PC (`~/.config/watch/.env`): motor `local`, transcrição
 ### Limites conhecidos
 
 - WhisperX roda em CPU: um vídeo de 20 min sem legenda pode levar vários minutos.
-- Benchmark no PC do Paulo (2026-12-01, CPU int8; ADR-0018): inglês técnico, small e large-v3 empatam em WER (1,3% × 1,2%) e o small é 2,4× mais rápido; alemão misturado com inglês, o small traduz e entra em repetição, o large-v3 acerta. Use **`--model large-v3` para alemão e áudio misto** que vire conteúdo (RTF ~1,35, pico ~6,3 GB de RAM: feche programas pesados) e `small` para testes. Resultado completo em `D:\ClaudeWatch\bench\resultado.md` (PC) e em `docs/VALIDATION.md`.
+- Benchmark no PC do Paulo (2026-12-01, CPU int8; ADR-0018): inglês técnico, small e large-v3 empatam em WER (1,3% × 1,2%) e o small é 2,4× mais rápido; alemão misturado com inglês, o small traduz e entra em repetição, o large-v3 acerta. Daí os **perfis de transcrição** (seção abaixo): alemão e áudio misto vão para large-v3 sozinhos (RTF ~1,35, pico ~6,3 GB de RAM: feche programas pesados); `--profile dev` (small) para testes. São **duas amostras**: ver "Limites do benchmark". Resultado completo em `D:\ClaudeWatch\bench\resultado.md` (PC) e em `docs/VALIDATION.md`.
 - No Windows o cache do Hugging Face pode falhar ao criar symlink (`WinError 1314`) no fim do download; o conteúdo já está em `blobs/`: copie o blob para o nome que faltou em `snapshots/` (não é preciso ativar o Modo de Desenvolvedor).
 - A Watch baixa mídia com yt-dlp; isso é feito só para estudo pessoal e o arquivo é descartado (ver `CONTENT_POLICY.md`).
 - Watch não funciona no app em produção nem em sessões de nuvem sem o seu PC.
@@ -72,7 +72,9 @@ Já está assim no seu PC (`~/.config/watch/.env`): motor `local`, transcrição
 | `text` | texto colado / .md | Parágrafos | testado |
 | `rss-list` | feed oficial | Lista episódios, arquivo oferecido e transcrição publicada | testado (feed de exemplo) |
 | `rss-episode` | feed + episódio(s) | Usa a transcrição publicada no feed se houver (VTT/SRT/JSON/HTML/texto; `asr` salvo se a ficha a declarar oficial); senão baixa o arquivo do `<enclosure>`, roda a Watch local e grava; apaga a mídia. `--index 0,1,2` processa vários | versão anterior testada no PC (2026-12-01, 1 episódio); mudanças da Fase 7b e da revisão de 2026-12-01 **não verificadas no PC** |
-| `watch` | arquivo(s) local(is) | Watch com `--engine local`, `--out-dir` descartável, `--detail transcript`, modelo configurável e cache; recusa URLs, cookies e fonte sem ingestão permitida | idem |
+| `watch` | arquivo(s) local(is) | Watch com `--engine local`, `--out-dir` descartável, `--detail transcript`, perfil de transcrição (`--profile`/`--model`, ficha ou idioma) e cache; `--lang mixed` sem idioma forçado; `--chunk-s N` por trechos (experimental); recusa URLs, cookies e fonte sem ingestão permitida | idem; perfis, metadados e trechos testados com Watch simulada (2026-12-02), **não verificados no PC** |
+| `asr-profiles` | `--source`/`--lang`/`--profile`/`--model` | Tabela dos perfis e o plano resolvido (perfil, modelo, idioma, origem de cada escolha, avisos), sem transcrever | testado |
+| `asr-review` | id da transcrição | Revisão **humana** de uma transcrição ASR (`reviewed`/`rejected`/`unreviewed`, com quem e quando); recusa nomes de agente; não muda `kind` | testado |
 | `benchmark` | áudios locais + referências | Compara modelos nos mesmos arquivos: tempo, memória de pico, segmentos, WER, timestamps | testado; **executado no PC em 2026-12-01** (small × large-v3) |
 | `trace` | id do segmento | Fonte, licença, atribuição e execução (modelo, arquivo, sha256) do segmento | testado |
 | `youtube-meta` | URL do YouTube | Título e canal via oEmbed, sem baixar | implementado |
@@ -88,8 +90,8 @@ Todo segmento passa por `safety.suspicious`: frases que parecem ordens a uma IA 
 - **Proveniência = chave de substituição.** Toda proveniência de arquivo inclui os 12 primeiros caracteres do sha256 e, quando há, a faixa ou o trecho:
   - PDF: `document-pdf:sha-<12>` (inteiro) ou `document-pdf:sha-<12>:p<ini>-<fim>` (`--first/--last`; `fim` = até o fim). Ingerir p.1 e depois p.2 guarda as duas; o PDF inteiro é outra chave (pode repetir páginas, nunca apaga).
   - `text`, `html`, `subtitle`: `<rótulo>:sha-<12>`; o rótulo é o `--provenance` (padrão `user-text`, `document-html`, `subtitle-file`). `a.txt` e `b.txt` não se apagam.
-  - `watch`: `watch-local:whisperx-<modelo>:<idioma>:sha-<12>[:t<ini>-<fim>]` (trecho em segundos, normalizado); `--provenance` troca só o rótulo. Passada visual (`--detail` diferente de `transcript` ou `--timestamps`) ganha `:visual` e não substitui a de texto. Dois arquivos com nomes parecidos têm sha256 diferentes.
-  - Episódio de podcast: `watch-local:whisperx-<modelo>:<idioma>:ep-<id>[:t<ini>-<fim>]`; transcrição do feed: `feed-transcript-unverified:<idioma>:ep-<id>` ou, se a ficha declarar oficial, `podcast-transcript:<idioma>:ep-<id>`.
+  - `watch`: `watch-local:whisperx-<modelo>:<idioma>:sha-<12>[:t<ini>-<fim>][:c<N>]` (trecho em segundos, normalizado; `<idioma>` = `de`/`en`/`pt` forçado ou `auto` na detecção automática; `:c<N>` = processado em trechos de N s); `--provenance` troca só o rótulo. Passada visual (`--detail` diferente de `transcript` ou `--timestamps`) ganha `:visual` e não substitui a de texto. Dois arquivos com nomes parecidos têm sha256 diferentes.
+  - Episódio de podcast: `watch-local:whisperx-<modelo>:<idioma>:ep-<id>[:t<ini>-<fim>][:c<N>]`; transcrição do feed: `feed-transcript-unverified:<idioma>:ep-<id>` ou, se a ficha declarar oficial, `podcast-transcript:<idioma>:ep-<id>`.
   - `visual-note`: `visual-note:p<N>:n-<12 do sha256 do texto>` ou `visual-note:t<s>:n-<…>`.
 - **Substituição** só acontece com `--force` e só na **mesma** chave (mesmo arquivo, mesma faixa/trecho, mesmo modelo/idioma). Segmentos de outra faixa, trecho ou arquivo nunca são apagados.
 - **Duplicidade**: documentos e legendas têm chave por conteúdo (`sha256` do arquivo + faixa, tabela `ingested_item`); o mesmo PDF com outro nome, ou em outra fonte, não é gravado de novo (`skipped`). Episódios de podcast têm chave estável pelo feed + `guid` (+ trecho), conferida **antes** de baixar. Um item só conta como "já ingerido" se os segmentos daquela proveniência ainda são os que **aquela execução** gravou (`segment.run_id = ingested_item.run_id`; o mesmo vale para o cache de transcrição). Assim, num banco antigo em que `b.txt` sobrescreveu `a.txt` na proveniência fixa `user-text`, `a.txt` volta a ser ingerido (agora com chave própria) em vez de "pulado". `--force` regrava.
@@ -125,13 +127,65 @@ Fichas atuais: `coffee-break-german` é `link-only` no conteúdo **e** `ingest: 
 
 ## Transcrição configurável (WhisperX via Watch local)
 
-- **Configuração**: `--model`, `--device`, `--compute-type` (e `--batch-size`) no `watch`/`rss-episode`, ou `WEKODA_ASR_MODEL`, `WEKODA_ASR_DEVICE`, `WEKODA_ASR_COMPUTE_TYPE`. Padrões: **`small` / `cpu` / `int8`** (desenvolvimento, testes e passada preliminar). **`large-v3`** para conteúdo definitivo (podcasts em alemão, aulas com terminologia científica), depois do benchmark.
-- **Como chega à Watch**: a Watch 0.3.2 não tem opção de linha de comando para isso; ela lê `WATCH_WHISPERX_MODEL`, `WATCH_WHISPERX_DEVICE`, `WATCH_WHISPERX_COMPUTE_TYPE` (default/int8/float16/float32), `WATCH_WHISPERX_BATCH_SIZE` (padrão 8) e `WATCH_WHISPERX_LANGUAGE` do ambiente (ou de `~/.config/watch/.env`; a variável do processo vale mais). Nomes conferidos no PC em 2026-12-01 (`config.py` 154–159, `local_whisperx.py` 19–37). O idioma vai **sempre** explícito (`de`/`en`), para não depender da detecção automática. Os nomes ficam num só lugar (`wekoda_ingest/transcribe.py`, `WATCH_ENV`).
-- **Cache**: chave = sha256 do arquivo + modelo + idioma + trecho (`--start/--end`, normalizados em segundos). Se já existe transcrição com essa chave e seus segmentos (gravados por aquela execução) ainda estão no banco, a Watch **não** roda de novo (`skipped`); se ela foi feita para outra fonte, os segmentos são reaproveitados sem transcrever. `--force` refaz. Passadas visuais (`--detail` diferente de `transcript` ou `--timestamps`) não usam nem alimentam o cache; repetir a mesma passada visual exige `--force`.
-- **Proveniência**: `watch-local:whisperx-<modelo>:<idioma>:sha-<12>[:t<ini>-<fim>]` (ou `…:ep-<id>[:t…]` nos episódios). Assim `small` e `large-v3` do mesmo arquivo convivem para comparação, e um trecho não substitui a transcrição completa. Gravações anteriores usam `watch-local:whisperx-<modelo>:<idioma>:<nome do arquivo, 40 caracteres>` (até a revisão de 2026-12-01) ou `watch-local:whisperx:<idioma>:…` (antes da Fase 7b, modelo não registrado); continuam no banco.
+- **Configuração**: por **perfil de processamento** (seção "Perfis de transcrição" abaixo): `--profile`, ou `--model` (perfil `manual`), ou o bloco `asr` da ficha, ou o idioma. `--device`, `--compute-type` e `--batch-size` continuam valendo na CLI. As variáveis `WEKODA_ASR_*` só decidem quando nada acima decide.
+- **Como chega à Watch**: a Watch 0.3.2 não tem opção de linha de comando para isso; ela lê `WATCH_WHISPERX_MODEL`, `WATCH_WHISPERX_DEVICE`, `WATCH_WHISPERX_COMPUTE_TYPE` (default/int8/float16/float32), `WATCH_WHISPERX_BATCH_SIZE` (padrão 8) e `WATCH_WHISPERX_LANGUAGE` do ambiente (ou de `~/.config/watch/.env`; a variável do processo vale mais). Nomes conferidos no PC em 2026-12-01 (`config.py` 154–159, `local_whisperx.py` 19–37). O idioma vai explícito (`de`/`en`/`pt`) em todos os perfis, **exceto** `multilingue` (ou `--lang mixed`): aí a variável de idioma não é definida e a herdada do processo é retirada; se o `~/.config/watch/.env` definir `WATCH_WHISPERX_LANGUAGE`, a execução falha com mensagem (senão a Watch forçaria aquele idioma sem ninguém ver). Os nomes ficam num só lugar (`wekoda_ingest/transcribe.py`, `WATCH_ENV`).
+- **Cache**: chave = sha256 do arquivo + modelo + idioma (ou `auto`) + trecho (`--start/--end`, normalizados em segundos) + **perfil + device + compute type + tamanho dos trechos** (migração `knowledge/0004`). Mudar o perfil (mesmo para outro com o mesmo modelo, ex. `dev` → `en-validado`), o device ou o compute type transcreve de novo; repetir a mesma configuração não. Transcrições anteriores à 0004 ficam com perfil `legado` e não servem de cache para os perfis novos (são refeitas uma vez). Se já existe transcrição com essa chave e seus segmentos (gravados por aquela execução) ainda estão no banco, a Watch **não** roda de novo (`skipped`); se ela foi feita para outra fonte, os segmentos são reaproveitados sem transcrever. `--force` refaz. Passadas visuais (`--detail` diferente de `transcript` ou `--timestamps`) não usam nem alimentam o cache; repetir a mesma passada visual exige `--force`.
+- **Proveniência**: `watch-local:whisperx-<modelo>:<idioma>:sha-<12>[:t<ini>-<fim>][:c<N>]` (ou `…:ep-<id>[:t…]` nos episódios). Assim `small` e `large-v3` do mesmo arquivo convivem para comparação, e um trecho não substitui a transcrição completa. O perfil, o device e o compute type **não** entram na proveniência: só uma transcrição por (arquivo, modelo, idioma, trecho) fica ativa no banco; a nova substitui a anterior (com `--force` ou com outra configuração), e o histórico fica em `ingestion_run`. Para comparar configurações lado a lado use o `benchmark`. Gravações anteriores usam `watch-local:whisperx-<modelo>:<idioma>:<nome do arquivo, 40 caracteres>` (até a revisão de 2026-12-01) ou `watch-local:whisperx:<idioma>:…` (antes da Fase 7b, modelo não registrado); continuam no banco.
 - **Legendas oficiais primeiro**: se a fonte publica legenda/transcrição (no feed, `podcast:transcript` em VTT, SRT, JSON, HTML ou texto; ou um arquivo `.srt/.vtt` do autor via `subtitle`), ela é usada e nada é transcrito. O feed não diz se a transcrição é humana ou de máquina: por padrão ela é gravada como **`asr`**, com proveniência `feed-transcript-unverified:…` e a nota de origem "transcrição do feed (origem não verificada)" nos metadados da execução (`trace` mostra em `run_meta.origin`). Só vira `caption` se a ficha declarar `"feedTranscript": "official"` (depois de conferir que o autor a publica como transcrição oficial/humana).
 - **ASR nunca é validado**: tudo o que um modelo gera, **inclusive `large-v3`**, é gravado como `kind = 'asr'` (o banco recusa outro valor em `transcription.kind`). Validação pedagógica é do curador/reviewer-agent conferindo com o áudio.
 - **Rede**: a Watch não define `HF_HOME`. No PC, `~/.cache/huggingface` e `~/.cache/torch` já apontam para o D:, mas a consulta ao Hugging Face falhou pelo Avast sem `HF_HOME` explícito; continue definindo `HF_HOME`, `TORCH_HOME`, `REQUESTS_CA_BUNDLE` e `SSL_CERT_FILE` só no processo (bloco do PowerShell abaixo). O wrapper repassa o ambiente do processo à Watch.
+
+## Perfis de transcrição (decisão do Paulo em 2026-12-02; ADR-0018)
+
+Mapa declarativo em `tools/ingest/wekoda_ingest/asr_profiles.py` (a lista de ids é a mesma do Zod, `AsrProfileId` em `src/content/schemas.ts`; um teste confere). Todos em **CPU int8**, a configuração local validada.
+
+| perfil | modelo | idioma passado ao WhisperX | uso |
+|---|---|---|---|
+| `dev` | small | o pedido (forçado) | desenvolvimento, testes, passada preliminar; nunca conteúdo definitivo |
+| `en-validado` | small | `en` | inglês de uma fonte cuja qualidade com small foi conferida (a ficha diz, com data) |
+| `en` | large-v3 | `en` | inglês sem validação para aquela fonte (cautela) |
+| `de` | large-v3 | `de` | alemão |
+| `multilingue` | large-v3 | nenhum (detecção automática) | bilíngue/misto (ex.: Coffee Break German) |
+| `manual` | o de `--model`/`WEKODA_ASR_MODEL` | o pedido | escolha à mão, fora dos perfis |
+
+`uv run python -m wekoda_ingest asr-profiles --source <id> [--lang …] [--profile …]` mostra a tabela e o plano resolvido para a fonte (perfil, modelo, idioma, de onde veio cada escolha e avisos), sem transcrever.
+
+### Como o perfil é escolhido (precedência)
+
+1. **CLI**: `--profile P` ou `--model M` (perfil `manual`); os dois juntos são erro. `--lang` que contradiz o perfil da CLI (ex.: `--profile de --lang en`) é erro.
+2. **Ficha** (`content/sources/<id>.json`, opcional): `"asr": {"profile": "…", "language": "de|en|pt|mixed", "qualityCheckedAt": "AAAA-MM-DD"}`. `en-validado` exige `qualityCheckedAt`. O `register` copia o bloco para `source.asr_json` (rode `register-all` depois de mudar uma ficha). Se `--lang` na CLI contradiz o perfil da ficha, a CLI vence e o perfil da ficha é ignorado com aviso.
+3. **Idioma pedido** (`--lang`, senão `asr.language`, senão `language` da ficha): `de` → `de`; `mixed` → `multilingue`; `en` → `en`. `pt` não tem regra (não há fonte em português com áudio).
+4. **Variáveis**: `WEKODA_ASR_PROFILE`, senão `WEKODA_ASR_MODEL` (perfil `manual`).
+5. **Padrão**: `dev`.
+
+Device e compute type: `--device`/`--compute-type` > o do perfil (cpu/int8) > `WEKODA_ASR_DEVICE`/`WEKODA_ASR_COMPUTE_TYPE` (só no perfil `manual`) > cpu/int8. Uma variável ignorada por causa de uma regra mais forte gera **aviso** no terminal; por exemplo, `WEKODA_ASR_MODEL=small` (bloco de desenvolvimento) não rebaixa mais alemão para small.
+
+**Inglês sem validação vai para large-v3.** A decisão diz "small para inglês cuja qualidade tenha sido validada", e o small foi medido numa amostra só (MIT 8.01, 339 s, aula com áudio limpo e legenda oficial como referência). Isso não garante outras fontes (sotaque, ruído, música, vocabulário). O custo da cautela é tempo (~2,4× no benchmark), não qualidade. Quando o Paulo conferir o small numa fonte (amostra contra referência confiável), a ficha passa a ter `"asr": {"profile": "en-validado", "qualityCheckedAt": "…"}`. Nenhuma ficha foi marcada assim nesta mudança; o 8.01SC usa as legendas oficiais e não precisa de ASR.
+
+### Conteúdo bilíngue
+
+- `--lang mixed` ou perfil `multilingue`: nenhum idioma é forçado (nem `--sub-lang`). **Limite técnico**: o WhisperX detecta **um** idioma nos primeiros 30 s do áudio e usa esse idioma para o arquivo todo; não é detecção por segmento. Se o episódio abre em inglês, o resto pode ser tratado como inglês. Por isso o perfil não muda sozinho a ficha do Coffee Break (`language: "de"` → perfil `de`, como no benchmark que deu certo); passar a `multilingue` depende de testar no PC.
+- **Por trechos (experimental)**: `--chunk-s N` (mínimo 30) roda a Watch em trechos de N s com `--start/--end`, cada um com a própria detecção de idioma, e junta o resultado. Custos: o modelo é recarregado em cada trecho (bem mais lento) e o corte fixo pode partir palavras. Precisa da duração do áudio (WAV, `ffprobe` no PATH ou `--end`). Tem chave própria (`:c<N>`) e não substitui a transcrição do arquivo de uma vez. Testado só com Watch simulada.
+- **Tempos de trecho**: não foi verificado se a Watch 0.3.2 devolve os tempos de um trecho contados do início do arquivo ou do trecho. O pipeline decide pelos dados: se todas as deixas começam antes do início do trecho e cabem nele, soma o início (`relativo`); se começam depois, mantém (`absoluto`); se não dá para saber, mantém e registra `ambíguo` com aviso. Vale para `--start` e para os trechos; fica em `passes[].clip_times`.
+- **Idioma identificado por segmento**: gravado em `segment.meta_json` (`language_detected` e `language_scope`: `segmento` se a saída trouxe o idioma da deixa, `trecho` ou `arquivo` se veio da detecção do WhisperX). Com idioma forçado é sempre **"não identificado"** (forçar não é identificar). Sem informação na saída, **"não identificado"**. A junção em janelas de ~30 s nunca mistura idiomas diferentes.
+
+### O que fica gravado (migração `knowledge/0004`)
+
+| Onde | O quê |
+|---|---|
+| `ingestion_run` | `profile` (coluna nova), `model`, `device`, `compute_type`, `tool_version` (agora sempre preenchida: `watch 0.3.2 (pasta do plugin)` tirado do `WEKODA_WATCH_CMD`, ou `watch (versão não informada)`; versão do `pdftotext` no PDF; `wekoda_ingest 0.1.0` nos adaptadores próprios; a migração copia a versão do `pdftotext` de `meta_json.tool` nas execuções antigas). `meta_json.asr`: perfil e origem de cada escolha, idioma pedido/forçado/identificado, versão do modelo, o que a saída informou, tempo de processamento, duração do áudio, RTF, formato lido e trechos |
+| `transcription` | chave de cache completa; `wall_s`, `audio_duration_s`, `rtf`, `language_requested`, `language_detected`, `model_version` (o que a saída informar; senão **"não informado"**), `tool_version`, `config_json`, `quality_json` (só os indicadores que vierem: `avg_logprob`, `no_speech_prob`, `compression_ratio`, média do `score` das palavras, `language_probability`; nada se não vierem), `review_status` |
+| `segment` | `start_s`/`end_s` da janela e `meta_json` com os tempos originais das deixas, idioma e qualidade da janela |
+
+A saída da Watch é lida em JSON primeiro (é o formato que pode trazer idioma, qualidade e versão), depois `.vtt/.srt`, depois Markdown; o formato lido fica registrado. Quais campos a Watch 0.3.2 escreve de fato **não foi verificado**: no PC, confira `trace <segmento>` depois da primeira execução.
+
+### Revisão humana
+
+`review_status` começa sempre `unreviewed`, inclusive ao transcrever de novo ou reaproveitar o cache. Só muda pelo comando `asr-review <id> --status reviewed|rejected --reviewer paulo [--note …]`, depois de conferir com o áudio; o banco exige quem e quando, nomes de agente são recusados e a mudança fica em `ingestion_run` (`asr-review`). "Revisado" **não** é "validado": o segmento continua `kind = 'asr'`, e a lição passa pelo reviewer-agent e pelo Paulo. Agentes não rodam `asr-review`.
+
+### Limites do benchmark (duas amostras)
+
+O benchmark de 2026-12-01 teve **uma** amostra em inglês (MIT, 339 s) e **uma** em alemão/inglês (Coffee Break, sem referência oficial, avaliada a olho), as duas com idioma forçado (o código não permitia outra coisa). Ele mostra que o small pode falhar feio em áudio misto e que large-v3 não perdeu em nenhum dos dois; não mede sotaques, ruído, outras fontes, nem a detecção automática. Os perfis são o ponto de partida, não verdade geral: cada fonte nova em inglês começa em large-v3 até ser conferida, e o `multilingue`/`--chunk-s` precisam de benchmark próprio no PC antes de virar padrão de alguma ficha.
 
 ## Benchmark de modelos
 
@@ -179,14 +233,17 @@ $env:REQUESTS_CA_BUNDLE = "$HOME\.config\watch\ca-bundle-avast.pem"
 $env:SSL_CERT_FILE = $env:REQUESTS_CA_BUNDLE
 # Poppler: a pasta bin do Poppler 26.09 (ajuste o caminho; o pdftotext do PATH é o xpdf do Git)
 $env:WEKODA_POPPLER_BIN = "<pasta do Poppler>\Library\bin"
-# Modelo de transcrição (opcional; padrão small/cpu/int8)
-$env:WEKODA_ASR_MODEL = "small"
+# Transcrição: o perfil vem da CLI, da ficha ou do idioma (alemão → large-v3). As variáveis WEKODA_ASR_* só valem
+# quando nada disso decide; para testes rápidos use --profile dev no comando.
 cd tools\ingest
 uv run python -m wekoda_ingest register-all   # também depois de atualizar: copia `ingest`/`feedTranscript` das fichas
 uv run python -m wekoda_ingest rss-list https://feeds.acast.com/public/shows/coffeebreakgerman --limit 5
-uv run python -m wekoda_ingest rss-episode https://feeds.acast.com/public/shows/coffeebreakgerman --index 0 --source coffee-break-german --lang de
-uv run python -m wekoda_ingest rss-episode https://feeds.acast.com/public/shows/coffeebreakgerman --index 0,1 --source coffee-break-german --lang de --model large-v3
-uv run python -m wekoda_ingest watch "D:\Amostras\aula.m4a" --source <id> --lang en --model small --start 0:00 --end 10:00
+uv run python -m wekoda_ingest asr-profiles --source coffee-break-german          # plano: perfil de (large-v3), sem transcrever
+uv run python -m wekoda_ingest rss-episode https://feeds.acast.com/public/shows/coffeebreakgerman --index 0 --source coffee-break-german   # perfil de (pela ficha)
+uv run python -m wekoda_ingest rss-episode https://feeds.acast.com/public/shows/coffeebreakgerman --index 0 --source coffee-break-german --profile dev   # teste rápido (small)
+uv run python -m wekoda_ingest rss-episode https://feeds.acast.com/public/shows/coffeebreakgerman --index 0 --source coffee-break-german --lang mixed --chunk-s 120   # experimental
+uv run python -m wekoda_ingest watch "D:\Amostras\aula.m4a" --source <id> --lang en --start 0:00 --end 10:00   # perfil en (large-v3)
+uv run python -m wekoda_ingest asr-review 12 --status reviewed --reviewer paulo --note "conferido com o áudio, 0–10 min"
 # PDFs
 uv run python -m wekoda_ingest pdf-info "D:\Fontes\notas.pdf"
 uv run python -m wekoda_ingest pdf "D:\Fontes\notas.pdf" --source <id>

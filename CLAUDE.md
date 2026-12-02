@@ -51,7 +51,7 @@ Depois de uma falha, rode de novo só o que falhou.
 
 ## Watch e transcrição (curadoria apenas)
 
-Sempre `--engine local --out-dir D:\ClaudeWatch\runs`; primeira passada `--detail transcript`; `--sub-lang de|en`. Legenda oficial primeiro (o MIT 8.01SC tem SRT oficiais). Modelo configurável (`--model small|large-v3`, CPU int8; ADR-0018); só fontes com `ingest: "allowed"` na ficha podem gravar texto no `knowledge.db`. Transcrição de modelo é sempre `asr`, nunca validada. Detalhes em `docs/INGESTION.md`. Apague a pasta da execução depois de salvar a evidência no `knowledge.db`.
+Sempre `--engine local --out-dir D:\ClaudeWatch\runs`; primeira passada `--detail transcript`; `--sub-lang de|en`. Legenda oficial primeiro (o MIT 8.01SC tem SRT oficiais). Modelo por perfil (`--profile dev|en-validado|en|de|multilingue`, ou ficha/idioma: alemão, misto e inglês não validado → large-v3; `--profile dev` = small para testes; `--lang mixed` não força idioma; CPU int8; ADR-0018); só fontes com `ingest: "allowed"` na ficha podem gravar texto no `knowledge.db`. Transcrição de modelo é sempre `asr`, nunca validada. Detalhes em `docs/INGESTION.md`. Apague a pasta da execução depois de salvar a evidência no `knowledge.db`.
 
 ## Mapa
 
