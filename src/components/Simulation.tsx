@@ -4,11 +4,13 @@ import { useEffect, useRef, useState } from "react";
 /**
  * Lançamento oblíquo: prever → lançar → comparar (mesmo comportamento do protótipo aprovado).
  * A integração numérica (Δt = 1 ms) roda ao lado da fórmula para mostrar o erro numérico.
+ * Fase 8.3: decomposição vetorial (v₀ₓ e v₀ᵧ na mira) e, depois do lançamento, um controle de instante que mostra o
+ * vetor velocidade e suas componentes em qualquer ponto da trajetória (vₓ constante, vᵧ = v₀ᵧ − g t).
  */
 const g = 9.8, W = 640, H = 360, pad = 36, maxX = (30 * 30) / g, maxY = ((30 * 30) / (2 * g)) * 0.62;
 const k = Math.min((W - 2 * pad) / maxX, (H - 2 * pad) / maxY), ARROW = 7;
 const X = (x: number) => pad + x * k, Y = (y: number) => H - pad - y * k;
-const fmt = (n: number, u: string, d = 2) => n.toLocaleString("pt-BR", { minimumFractionDigits: d, maximumFractionDigits: d }) + " " + u;
+const fmt = (n: number, u: string, d = 2) => (Math.abs(n) < 0.5 * 10 ** -d ? 0 : n).toLocaleString("pt-BR", { minimumFractionDigits: d, maximumFractionDigits: d }) + " " + u; // sem "-0,0"
 
 function simulate(v0: number, th: number) {
   let x = 0, y = 0, vy = v0 * Math.sin(th), t = 0, step = 0;
@@ -30,12 +32,25 @@ export function Simulation() {
   const [prog, setProg] = useState(0);
   const [score, setScore] = useState({ tries: 0, good: 0 });
   const [fb, setFb] = useState<{ ok: boolean; title: string; text: string } | null>(null);
+  const [tPick, setTPick] = useState(0); // fração do tempo de voo escolhida no controle de instante
   const drag = useRef(false), raf = useRef(0);
 
   const th = (ang * Math.PI) / 180;
   const R = (vel * vel * Math.sin(2 * th)) / g, Hm = (vel * Math.sin(th)) ** 2 / (2 * g), T = (2 * vel * Math.sin(th)) / g;
   const sim = simulate(vel, th);
   const head = (): [number, number] => [X(0) + Math.cos(th) * vel * ARROW, Y(0) - Math.sin(th) * vel * ARROW];
+  const v0x = vel * Math.cos(th), v0y = vel * Math.sin(th);
+  const tNow = T * tPick, xNow = v0x * tNow, yNow = Math.max(0, v0y * tNow - (g * tNow * tNow) / 2), vyNow = v0y - g * tNow;
+
+  /** Seta de (x0,y0) a (x1,y1) em pixels, com rótulo. */
+  const arrow = (c: CanvasRenderingContext2D, x0: number, y0: number, x1: number, y1: number, color: string, label: string, dashed = false) => {
+    if (Math.hypot(x1 - x0, y1 - y0) < 2) return;
+    c.strokeStyle = color; c.fillStyle = color; c.lineWidth = 2; c.setLineDash(dashed ? [5, 4] : []);
+    c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke(); c.setLineDash([]);
+    const a = Math.atan2(y1 - y0, x1 - x0);
+    c.beginPath(); c.moveTo(x1, y1); c.lineTo(x1 - 9 * Math.cos(a - 0.45), y1 - 9 * Math.sin(a - 0.45)); c.lineTo(x1 - 9 * Math.cos(a + 0.45), y1 - 9 * Math.sin(a + 0.45)); c.fill();
+    c.fillText(label, x1 + 4, y1 + (y1 > y0 ? 14 : -4));
+  };
 
   const draw = () => {
     const c = cv.current?.getContext("2d");
@@ -65,12 +80,27 @@ export function Simulation() {
       }
     }
     if (phase !== "flying") {
+      c.globalAlpha = phase === "done" ? 0.3 : 1; // depois do lançamento, a mira fica em segundo plano
       const [hx, hy] = head(); c.strokeStyle = css("--ink"); c.fillStyle = css("--ink"); c.lineWidth = 2.5;
       c.beginPath(); c.moveTo(X(0), Y(0)); c.lineTo(hx, hy); c.stroke();
       const a = Math.atan2(hy - Y(0), hx - X(0));
       c.beginPath(); c.moveTo(hx, hy); c.lineTo(hx - 12 * Math.cos(a - 0.4), hy - 12 * Math.sin(a - 0.4)); c.lineTo(hx - 12 * Math.cos(a + 0.4), hy - 12 * Math.sin(a + 0.4)); c.fill();
       c.beginPath(); c.arc(hx, hy, 11, 0, 7); c.lineWidth = 1.5; c.strokeStyle = css("--phys"); c.stroke();
       c.beginPath(); c.arc(X(0), Y(0), 6, 0, 7); c.fill();
+      if (phase === "aim") {
+        // decomposição: v₀ = v₀ₓ (horizontal) + v₀ᵧ (vertical)
+        arrow(c, X(0), Y(0), X(0) + v0x * ARROW, Y(0), css("--ink-2"), "v₀ₓ", true);
+        arrow(c, X(0), Y(0), X(0), Y(0) - v0y * ARROW, css("--ink-2"), "v₀ᵧ", true);
+      }
+      c.globalAlpha = 1;
+    }
+    if (phase === "done") {
+      // instante escolhido: posição, vetor velocidade e componentes (escala menor para caber na tela)
+      const s = ARROW * 0.6, px = X(xNow), py = Y(yNow);
+      c.fillStyle = css("--ink"); c.beginPath(); c.arc(px, py, 5, 0, 7); c.fill();
+      arrow(c, px, py, px + v0x * s, py, css("--ink-2"), "vₓ", true);
+      arrow(c, px, py, px, py - vyNow * s, css("--ink-2"), "vᵧ", true);
+      arrow(c, px, py, px + v0x * s, py - vyNow * s, css("--ink"), "v");
     }
   };
   const drawRef = useRef(draw);
@@ -83,7 +113,7 @@ export function Simulation() {
     return () => { mq.removeEventListener("change", on); window.removeEventListener("wk-theme", on); cancelAnimationFrame(raf.current); };
   }, []);
 
-  function aim(next: () => void) { cancelAnimationFrame(raf.current); next(); setPhase("aim"); setProg(0); setFb(null); }
+  function aim(next: () => void) { cancelAnimationFrame(raf.current); next(); setPhase("aim"); setProg(0); setFb(null); setTPick(0); }
 
   const toCanvas = (e: React.PointerEvent) => { const r = cv.current!.getBoundingClientRect(); return [((e.clientX - r.left) * W) / r.width, ((e.clientY - r.top) * H) / r.height]; };
 
@@ -137,13 +167,22 @@ export function Simulation() {
         <div><label htmlFor="ang">Ângulo <span className="num">{ang}°</span></label><input id="ang" type="range" min={5} max={85} step={1} value={ang} aria-valuetext={`${ang} graus`} onChange={(e) => aim(() => setAng(+e.target.value))} /></div>
         <div><label htmlFor="vel">Velocidade inicial <span className="num">{vel} m/s</span></label><input id="vel" type="range" min={5} max={30} step={1} value={vel} aria-valuetext={`${vel} metros por segundo`} onChange={(e) => aim(() => setVel(+e.target.value))} /></div>
         <div><label htmlFor="pred">Sua previsão <span className="num">{pred == null ? "não marcada" : fmt(pred, "m", 1)}</span></label><input id="pred" type="range" min={0} max={92} step={0.5} value={pred ?? 0} aria-valuetext={pred == null ? "não marcada" : `${String(pred).replace(".", ",")} metros`} onChange={(e) => aim(() => setPred(+e.target.value))} /></div>
+        {shown && (
+          <div><label htmlFor="tpick">Instante <span className="num">{fmt(tNow, "s")}</span></label><input id="tpick" type="range" min={0} max={1} step={0.01} value={tPick} aria-valuetext={`${fmt(tNow, "segundos")}`} onChange={(e) => setTPick(+e.target.value)} /></div>
+        )}
         <dl className="readout num" aria-live="polite">
+          <dt>v₀ₓ = v₀ cos θ</dt><dd>{fmt(v0x, "m/s")}</dd>
+          <dt>v₀ᵧ = v₀ sen θ</dt><dd>{fmt(v0y, "m/s")}</dd>
+          {shown && (<>
+            <dt>No instante: x, y</dt><dd>{fmt(xNow, "m", 1)}, {fmt(yNow, "m", 1)}</dd>
+            <dt>No instante: vₓ, vᵧ</dt><dd>{fmt(v0x, "m/s", 1)}, {fmt(vyNow, "m/s", 1)}</dd>
+          </>)}
           <dt>Alcance (fórmula)</dt><dd>{shown ? fmt(R, "m") : "—"}</dd>
           <dt>Alcance (simulado)</dt><dd>{shown ? fmt(sim.R, "m") : "—"}</dd>
           <dt>Altura máxima</dt><dd>{shown ? fmt(Hm, "m") : "—"}</dd>
           <dt>Tempo de voo</dt><dd>{shown ? fmt(T, "s") : "—"}</dd>
         </dl>
-        <p className="muted" style={{ fontSize: "var(--step--1)" }}>Os valores aparecem depois do lançamento, para não entregar a resposta. A simulação integra o movimento passo a passo (Δt = 1 ms); a diferença para a fórmula mostra o erro numérico.</p>
+        <p className="muted" style={{ fontSize: "var(--step--1)" }}>Alcance, altura e tempo aparecem depois do lançamento, para não entregar a resposta; depois, arraste o instante para ver que vₓ não muda e vᵧ diminui g a cada segundo (no topo, vᵧ = 0). A simulação integra o movimento passo a passo (Δt = 1 ms); a diferença para a fórmula mostra o erro numérico.</p>
       </div>
     </section>
   );

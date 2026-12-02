@@ -149,11 +149,22 @@ test("Simulação: lançar exige previsão e só então mostra o alcance", async
   await page.goto("/licao/lancamento-obliquo#simulacao");
   await page.getByRole("button", { name: "Lançar" }).click();
   await expect(page.getByText("Marque primeiro onde acha que a bola cai.")).toBeVisible();
-  await expect(page.locator(".readout dd").first()).toHaveText("—");
+  const value = (dt: string) => page.locator(".readout dt", { hasText: dt }).locator("xpath=following-sibling::dd[1]");
+  await expect(value("Alcance (fórmula)")).toHaveText("—");
+  // decomposição vetorial visível desde a mira (20 m/s a 45°)
+  await expect(value("v₀ₓ")).toHaveText("14,14 m/s");
+  await expect(value("v₀ᵧ")).toHaveText("14,14 m/s");
+  await expect(page.locator("#tpick")).toHaveCount(0);
   await page.locator("#pred").fill("40");
   await page.getByRole("button", { name: "Lançar" }).click();
-  await expect(page.locator(".readout dd").first()).toHaveText("40,82 m");
+  await expect(value("Alcance (fórmula)")).toHaveText("40,82 m");
+  await expect(value("Altura máxima")).toHaveText("10,20 m");
+  await expect(value("Tempo de voo")).toHaveText("2,89 s");
   await expect(page.locator(".sim-score")).toContainText("1 de 1");
+  // no meio do voo (topo): vₓ igual a v₀ₓ e vᵧ = 0
+  await page.locator("#tpick").fill("0.5");
+  await expect(value("No instante: vₓ, vᵧ")).toHaveText("14,1 m/s, 0,0 m/s");
+  await expect(value("No instante: x, y")).toHaveText("20,4 m, 10,2 m");
 });
 
 test("Avaliação completa cria cartões; revisão pelo teclado grava a nota", async ({ page }) => {
