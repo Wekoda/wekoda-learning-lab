@@ -32,7 +32,7 @@ describe("conteúdo publicado", () => {
   });
   it("passa nos schemas, equações e referências cruzadas", () => {
     expect(errors).toEqual([]);
-    expect(catalog.lessons.map((l) => l.id).sort()).toEqual(["artigos-der-die-das", "lancamento-obliquo", "movimento-uniformemente-variado", "numeros-e-plural", "perguntas-w", "pronomes-pessoais", "queda-livre", "saudacoes-e-despedidas", "sein-und-haben", "sich-vorstellen"]);
+    expect(catalog.lessons.map((l) => l.id).sort()).toEqual(["artigos-der-die-das", "escalares-e-vetores", "grandezas-e-unidades", "lancamento-obliquo", "movimento-retilineo-uniforme", "movimento-uniformemente-variado", "numeros-e-plural", "perguntas-w", "posicao-velocidade-aceleracao", "pronomes-pessoais", "queda-livre", "saudacoes-e-despedidas", "sein-und-haben", "sich-vorstellen"]);
   });
 });
 

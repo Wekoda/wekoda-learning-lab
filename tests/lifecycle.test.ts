@@ -32,6 +32,8 @@ describe("schema e content:check", () => {
 
   it("nenhuma lição real mudou de estado", () => {
     expect(Object.fromEntries(real.lessons.map((l) => [l.id, l.status]))).toEqual({
+      "grandezas-e-unidades": "in_review", "escalares-e-vetores": "in_review", "posicao-velocidade-aceleracao": "in_review",
+      "movimento-retilineo-uniforme": "in_review",
       "movimento-uniformemente-variado": "in_review", "queda-livre": "in_review", "lancamento-obliquo": "draft",
       "sich-vorstellen": "draft", "perguntas-w": "draft", "numeros-e-plural": "draft",
       "saudacoes-e-despedidas": "in_review", "pronomes-pessoais": "in_review", "sein-und-haben": "in_review", "artigos-der-die-das": "in_review",
@@ -88,15 +90,18 @@ describe("catálogo", () => {
     const e = curriculum(track, mine);
     const ids = e.map((x) => (x.kind === "lesson" ? `L:${x.lesson.id}` : `P:${x.concept.id}`));
     // começo da trilha: cada lição na posição do primeiro conceito que ensina, entre os planejados
-    expect(ids.slice(0, 18)).toEqual([
-      "P:unidades-si", "P:analise-dimensional", "P:vetores-2d", "P:mat-derivada", "P:mat-regras-derivacao",
-      "P:posicao-deslocamento", "P:velocidade-media", "P:mru", "P:velocidade-instantanea", "P:aceleracao-1d",
+    expect(ids.slice(0, 15)).toEqual([
+      "L:grandezas-e-unidades", "L:escalares-e-vetores", "P:mat-derivada", "P:mat-regras-derivacao",
+      "L:posicao-velocidade-aceleracao", "L:movimento-retilineo-uniforme",
       "L:movimento-uniformemente-variado", "L:queda-livre",
       "P:mat-antiderivada", "P:mat-integral-definida", "P:cinematica-por-integracao", "P:cinematica-2d",
-      "L:lancamento-obliquo", "P:primeira-lei-newton",
+      "L:lancamento-obliquo", "P:primeira-lei-newton", "P:segunda-lei-newton",
     ]);
-    // lições na ordem existente, uma vez cada; todo conceito não ensinado aparece planejado, na ordem da trilha
-    expect(ids.filter((x) => x.startsWith("L:"))).toEqual(["L:movimento-uniformemente-variado", "L:queda-livre", "L:lancamento-obliquo"]);
+    // lições na ordem da trilha, uma vez cada; todo conceito não ensinado aparece planejado, na ordem da trilha
+    expect(ids.filter((x) => x.startsWith("L:"))).toEqual([
+      "L:grandezas-e-unidades", "L:escalares-e-vetores", "L:posicao-velocidade-aceleracao", "L:movimento-retilineo-uniforme",
+      "L:movimento-uniformemente-variado", "L:queda-livre", "L:lancamento-obliquo",
+    ]);
     const taught = new Set(mine.flatMap((l) => l.sections.map((s) => s.newConceptId)));
     expect(ids.filter((x) => x.startsWith("P:"))).toEqual(track.concepts.filter((c) => !taught.has(c.id)).map((c) => `P:${c.id}`));
   });
@@ -122,7 +127,7 @@ describe("catálogo", () => {
     expect(rows[0].prerequisites).toEqual([]);
     // a lição aparece em cada conceito que ensina; o primeiro deles é a posição dela na lista de lições
     expect(rows.filter((r) => r.lessons.some((l) => l.id === "lancamento-obliquo")).map((r) => r.position)).toEqual([17, 18]);
-    expect(rows.filter((r) => r.lessons.length === 0)).toHaveLength(track.concepts.length - 4);
+    expect(rows.filter((r) => r.lessons.length === 0)).toHaveLength(track.concepts.length - 12);
   });
 
   it("lista compacta com filtro: Planejado só os sem lição ativa (com a posição da trilha); outros estados, vazia", () => {
