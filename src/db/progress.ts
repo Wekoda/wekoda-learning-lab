@@ -903,3 +903,12 @@ export function minutesByDiscipline7(db: DatabaseSync, discOf: (c: string) => Di
   const last7 = h.days.slice(-7);
   return { physics: last7.reduce((s, d) => s + d.physics, 0), german: last7.reduce((s, d) => s + d.german, 0) };
 }
+
+/** Durações (ms) das últimas revisões do aluno, para estimar o tempo da sessão do dia (src/learning/session.ts). */
+export function recentReviewDurations(db: DatabaseSync, now = new Date(), days = 30): number[] {
+  ensureScope(db);
+  return all<{ d: number }>(
+    db, `SELECT duration_ms d FROM review_log WHERE duration_ms IS NOT NULL AND reviewed_at >= ? AND ${IN_CARD()} ORDER BY reviewed_at DESC LIMIT 200`,
+    iso(dayStart(localMidnight(now), -days)),
+  ).map((r) => r.d);
+}
