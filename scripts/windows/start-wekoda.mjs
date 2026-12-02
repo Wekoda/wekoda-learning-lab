@@ -40,7 +40,8 @@ const today = () => day(); // mesmo formato de backupName (hora local)
 const hasTodayBackup = () => existsSync(backupsDir) && readdirSync(backupsDir).some((n) => n.startsWith(`auto-${today()}-`));
 let backupRunning = false;
 async function dailyBackup() {
-  if (process.argv.includes("--sem-backup") || backupRunning || hasTodayBackup()) return;
+  if (process.argv.includes("--sem-backup") || backupRunning) return;
+  if (hasTodayBackup()) { log(`backup do dia: já existe auto-${today()}, nada a fazer`); return; }
   backupRunning = true;
   log("backup do dia: iniciando (scripts/backup.ts create)");
   const tsx = join(project, "node_modules", "tsx", "dist", "cli.mjs");
