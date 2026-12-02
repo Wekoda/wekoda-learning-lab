@@ -7,7 +7,23 @@
  *   `tailscale serve` acrescenta (Tailscale-User-Login) e só para os logins em WEKODA_TAILSCALE_USERS.
  *   Dispositivo marcado com tag (sem usuário) ou login fora da lista: 403. Sem lista configurada: tudo remoto é negado.
  * - Qualquer outro Host: 421 (proteção contra DNS rebinding, como na Fase 7).
+ * - Requisição REPASSADA (ver isForwarded) é sempre tratada como remota, mesmo com Host local: um aparelho da tailnet
+ *   poderia mandar `Host: localhost` pelo túnel (revisão independente da 8.2).
  */
+
+const LOOPBACK = /^(127\.\d+\.\d+\.\d+|::1|::ffff:127\.\d+\.\d+\.\d+|localhost)$/i;
+
+/**
+ * Veio por um proxy (o `tailscale serve`)? Sinais: cabeçalhos Tailscale-User-*, X-Forwarded-Proto https (o app só
+ * escuta HTTP em 127.0.0.1) ou X-Forwarded-For com algum endereço que não é do próprio PC. O Next acrescenta
+ * X-Forwarded-For/Proto só quando faltam (`??=`, com o endereço local e "http"), então a navegação direta no PC não conta.
+ */
+export function isForwarded(get: (name: string) => string | null): boolean {
+  if (get("tailscale-user-login") !== null || get("tailscale-user-name") !== null) return true;
+  if ((get("x-forwarded-proto") ?? "").toLowerCase().includes("https")) return true;
+  const xff = get("x-forwarded-for");
+  return !!xff && xff.split(",").map((x) => x.trim()).some((ip) => ip && !LOOPBACK.test(ip));
+}
 export type AccessConfig = { localHosts: Set<string>; remoteHosts: Set<string>; users: Set<string> };
 export type AccessResult = { ok: true; remote: boolean; user?: string } | { ok: false; status: 403 | 421; reason: string };
 
@@ -30,10 +46,10 @@ export function hostname(host: string | null): string | null {
   return h.split(":")[0].replace(/\.$/, "");
 }
 
-export function checkAccess(host: string | null, tsUserLogin: string | null, cfg: AccessConfig): AccessResult {
+export function checkAccess(host: string | null, tsUserLogin: string | null, cfg: AccessConfig, forwarded = false): AccessResult {
   const h = hostname(host);
   if (!h) return { ok: false, status: 421, reason: "Host não permitido." };
-  if (cfg.remoteHosts.has(h)) {
+  if (cfg.remoteHosts.has(h) || (forwarded && cfg.localHosts.has(h))) {
     const user = tsUserLogin?.trim().toLowerCase();
     if (!user) return { ok: false, status: 403, reason: "Acesso remoto só pelo Tailscale, com um usuário autorizado." };
     if (!cfg.users.has(user)) return { ok: false, status: 403, reason: "Este usuário do Tailscale não está autorizado." };

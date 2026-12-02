@@ -24,6 +24,8 @@ test("acesso pelo nome do Tailscale: só o usuário autorizado; sem identidade, 
   expect(ok.status).toBe(200);
   expect(ok.body).toContain("Sessão de hoje");
   expect((await get("/api/health", { Host: REMOTE, "Tailscale-User-Login": "aluno@example.com" })).status).toBe(200);
+  // pelo túnel com Host local (curl --connect-to): continua exigindo o usuário
+  expect((await get("/hoje", { Host: "localhost", "X-Forwarded-For": "100.64.0.9" })).status).toBe(403);
 });
 
 test("Tela de Início: manifesto, ícone do iPhone e modo tela cheia", async ({ page, request }) => {

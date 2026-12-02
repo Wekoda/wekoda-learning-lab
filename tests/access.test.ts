@@ -1,6 +1,6 @@
 /** Fase 8.2: portão de acesso (src/lib/access.ts, ADR-0022). */
 import { describe, expect, it } from "vitest";
-import { accessConfig, checkAccess } from "../src/lib/access";
+import { accessConfig, checkAccess, isForwarded } from "../src/lib/access";
 
 const cfg = accessConfig({ WEKODA_REMOTE_HOSTS: "pc-paulo.tail1234.ts.net", WEKODA_TAILSCALE_USERS: "paulo@example.com" });
 
@@ -26,9 +26,31 @@ describe("checkAccess", () => {
     expect(checkAccess("192.168.0.10:3000", null, cfg)).toMatchObject({ ok: false, status: 421 });
     expect(checkAccess(null, null, cfg)).toMatchObject({ ok: false, status: 421 });
   });
+  it("requisição repassada pelo túnel com Host local não escapa da checagem de usuário", () => {
+    expect(checkAccess("localhost", null, cfg, true)).toMatchObject({ ok: false, status: 403 });
+    expect(checkAccess("127.0.0.1:3000", "intruso@example.com", cfg, true)).toMatchObject({ ok: false, status: 403 });
+    expect(checkAccess("localhost", "paulo@example.com", cfg, true)).toMatchObject({ ok: true, remote: true });
+    expect(checkAccess("localhost", "paulo@example.com", accessConfig({}), true)).toMatchObject({ ok: false, status: 403 }); // sem lista: nada repassado entra
+  });
   it("sem configuração remota, o comportamento da Fase 7 fica igual", () => {
     const def = accessConfig({});
     expect(checkAccess("127.0.0.1", null, def).ok).toBe(true);
     expect(checkAccess("pc-paulo.tail1234.ts.net", "paulo@example.com", def)).toMatchObject({ status: 421 });
+  });
+});
+
+describe("isForwarded", () => {
+  const h = (o: Record<string, string>) => (n: string) => o[n] ?? null;
+  it("navegação direta no PC (o Next preenche XFF local e proto http) não conta como repassada", () => {
+    expect(isForwarded(h({}))).toBe(false);
+    expect(isForwarded(h({ "x-forwarded-for": "127.0.0.1", "x-forwarded-proto": "http" }))).toBe(false);
+    expect(isForwarded(h({ "x-forwarded-for": "::1" }))).toBe(false);
+    expect(isForwarded(h({ "x-forwarded-for": "::ffff:127.0.0.1" }))).toBe(false);
+  });
+  it("tailscale serve: endereço da tailnet, https ou identidade", () => {
+    expect(isForwarded(h({ "x-forwarded-for": "100.64.0.9" }))).toBe(true);
+    expect(isForwarded(h({ "x-forwarded-for": "127.0.0.1, 100.101.102.103" }))).toBe(true);
+    expect(isForwarded(h({ "x-forwarded-proto": "https" }))).toBe(true);
+    expect(isForwarded(h({ "tailscale-user-login": "" }))).toBe(true);
   });
 });

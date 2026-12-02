@@ -68,4 +68,4 @@ Uma vez, no PC:
 
 No iPhone: instalar o app Tailscale, entrar com a mesma conta, abrir `https://<nome-do-pc>.<tailnet>.ts.net` no Safari e usar Compartilhar > **Adicionar à Tela de Início**.
 
-Conferir: `tailscale status` mostra só os seus aparelhos; um aparelho fora da tailnet não resolve o nome; um usuário fora da lista recebe 403.
+Conferir: `tailscale status` mostra só os seus aparelhos; um aparelho fora da tailnet não resolve o nome; um usuário fora da lista recebe 403; de outro aparelho da tailnet, `curl -H "Tailscale-User-Login: outro@x" https://<pc>.<tailnet>.ts.net/hoje` deve continuar com o seu login (o serve troca o cabeçalho) e `curl --connect-to ::<pc>.<tailnet>.ts.net: -H "Host: localhost" https://localhost/hoje -k` de um aparelho com tag deve dar 403.
