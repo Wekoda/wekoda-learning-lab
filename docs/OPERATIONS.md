@@ -50,3 +50,22 @@ Por que não Tarefas Agendadas: no PC do Paulo um otimizador desativa toda taref
 4. Abrir o atalho `Wekoda.lnk` (ou reiniciar). As migrações que faltarem são aplicadas na abertura.
 
 Para voltar a uma versão anterior do código, faça `git checkout` do `appCommit` do manifesto **e** restaure aquele backup (migrações só avançam).
+
+## Acesso pelo iPhone (Tailscale, ADR-0022)
+
+Uma vez, no PC:
+
+1. Instalar: `winget install --id Tailscale.Tailscale --source winget` (pede confirmação de administrador) e entrar com a sua conta.
+2. No painel da Tailscale (login.tailscale.com/admin/dns): ligar **MagicDNS** e **HTTPS Certificates**.
+3. `tailscale serve --bg 3000` (o `serve` fica gravado e volta sozinho depois de reiniciar). Conferir com `tailscale serve status`. **Não usar `tailscale funnel`.**
+4. Em `D:\Projetos\wekoda-learning-lab\.env.local`:
+   ```
+   WEKODA_REMOTE_HOSTS=<nome-do-pc>.<tailnet>.ts.net
+   WEKODA_TAILSCALE_USERS=<seu login na Tailscale>
+   ```
+   Reiniciar o servidor (`Stop-ScheduledTask`/`Start-ScheduledTask "Wekoda - Servidor"`).
+5. Energia: em Configurações > Sistema > Energia, "Suspender" em **Nunca** quando ligado na tomada (PC suspenso = iPhone sem acesso).
+
+No iPhone: instalar o app Tailscale, entrar com a mesma conta, abrir `https://<nome-do-pc>.<tailnet>.ts.net` no Safari e usar Compartilhar > **Adicionar à Tela de Início**.
+
+Conferir: `tailscale status` mostra só os seus aparelhos; um aparelho fora da tailnet não resolve o nome; um usuário fora da lista recebe 403.

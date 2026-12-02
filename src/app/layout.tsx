@@ -11,8 +11,15 @@ import { dailyQueue } from "../db/progress";
 import { isDevMode } from "../content/lifecycle";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: { default: "Wekoda Learning Lab", template: "%s · Wekoda Learning Lab" }, description: "Estudo de Física e Alemão com prática, revisão espaçada e domínio por conceito." };
-export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover" };
+export const metadata: Metadata = { title: { default: "Wekoda Learning Lab", template: "%s · Wekoda Learning Lab" }, description: "Estudo de Física e Alemão com prática, revisão espaçada e domínio por conceito.",
+  // iPhone: abre em tela cheia quando adicionado à Tela de Início (Fase 8.2)
+  appleWebApp: { capable: true, title: "Wekoda", statusBarStyle: "default" },
+  formatDetection: { telephone: false },
+};
+export const viewport: Viewport = {
+  width: "device-width", initialScale: 1, viewportFit: "cover",
+  themeColor: [{ media: "(prefers-color-scheme: light)", color: "#f6f7f9" }, { media: "(prefers-color-scheme: dark)", color: "#0f1521" }],
+};
 
 function Brand() {
   return (
@@ -35,7 +42,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <div className="rail-foot">
               <ThemeToggle />
               {isDevMode() && <span className="dev-flag">Modo de desenvolvimento: lições não publicadas abrem em prévia</span>}
-              <span>Seus dados ficam neste computador.</span>
+              <span>Seus dados ficam no seu computador.</span>
             </div>
           </nav>
           <main id="main" tabIndex={-1}>

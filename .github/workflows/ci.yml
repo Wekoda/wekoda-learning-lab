@@ -49,8 +49,11 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps chromium
+      - run: npx playwright install --with-deps chromium webkit
+      # E2E_WEBKIT: repete e2e/mobile.spec.ts no WebKit (motor do Safari) com o perfil do iPhone 13 (ADR-0022)
       - run: npx playwright test --trace off
+        env:
+          E2E_WEBKIT: "1"
       - if: failure()
         uses: actions/upload-artifact@v4
         with:
