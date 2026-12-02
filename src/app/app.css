@@ -33,7 +33,7 @@ h3.h-ui { font-size: var(--step-1); }
 .sources ul { margin: 0; padding-left: 1.2em; }
 blockquote { margin: 0; padding-left: 14px; border-left: 3px solid var(--lab); font-style: italic; }
 
-.lesson-list ul { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.lesson-cards { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
 .lesson-item { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
 .lesson-item > div { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .concept-chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; font-size: var(--step--1); }
@@ -124,8 +124,6 @@ table.data tbody th { font-weight: 600; }
 .status-archived { color: var(--ink-2); border-style: dotted; }
 .status-planned { color: var(--ink-2); border-style: dashed; }
 .lesson-item.unpublished { border-style: dashed; }
-.lesson-item.planned { border-style: dashed; background: transparent; }
-.lesson-item.planned h3 { color: var(--ink-2); }
 .lesson-list .status-filter ul { list-style: none; margin: 8px 0; padding: 0; display: flex; flex-direction: row; flex-wrap: wrap; gap: 8px; }
 .status-filter a { display: inline-flex; align-items: center; gap: 4px; min-height: 36px; padding: 2px 12px; border: 1px solid var(--rule); border-radius: 999px; background: var(--sheet); color: var(--ink); text-decoration: none; font-size: var(--step--1); }
 .status-filter a:hover { border-color: var(--ink-2); }
@@ -145,3 +143,16 @@ table.data tbody th { font-weight: 600; }
 .track-scroll[data-more-start]::before, .track-scroll[data-more-end]::after { opacity: 1; }
 .track-pos { font-size: var(--step--1); color: var(--ink-2); }
 .lab-neutral { --lab: var(--ink-2); --lab-soft: var(--grid); } /* legenda do Painel, que mostra os dois laboratórios */
+
+/* Catálogo: lições primeiro; a trilha completa em lista compacta numerada (uma linha por conceito) */
+.lesson-list > .h-sub, .outline .h-sub { font-size: var(--step-0); font-weight: 650; margin-top: 18px; }
+.outline { display: flex; flex-direction: column; gap: 6px; }
+.outline > p { font-size: var(--step--1); }
+.outline-list { margin: 6px 0 0; padding: 0 0 0 3.2em; font-size: .9375rem; background: var(--sheet); border: 1px solid var(--rule); border-radius: var(--r-m); padding-block: 6px; padding-right: 14px; }
+.outline-list li { padding: 5px 0; border-top: 1px solid var(--grid); line-height: 1.4; }
+.outline-list li:first-child { border-top: 0; }
+.outline-list li::marker { color: var(--ink-2); font-variant-numeric: tabular-nums; font-size: var(--step--1); }
+.o-name { font-weight: 600; }
+.o-pre { color: var(--ink-2); font-size: var(--step--1); }
+.o-lesson { font-size: var(--step--1); }
+.o-lesson a { font-weight: 600; color: var(--lab); }

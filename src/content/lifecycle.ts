@@ -159,3 +159,32 @@ export function curriculum(
   for (const l of sorted) if (!placed.has(l.id) && show(l)) out.push({ kind: "lesson", lesson: l });
   return out;
 }
+
+/** Uma linha da lista compacta da trilha: posição (1…n), conceito, nomes dos pré-requisitos e lições ativas que o ensinam. */
+export type OutlineRow = {
+  position: number;
+  concept: { id: string; name: string };
+  prerequisites: string[];
+  lessons: Lesson[];
+};
+
+/**
+ * Lista compacta da trilha, na ordem da trilha e com a posição de cada conceito. Filtro "active": todos os conceitos
+ * (os que têm lição ativa trazem a lição); "planned": só os sem lição ativa (arquivada não conta); outros filtros: [].
+ */
+export function trackOutline(
+  track: { concepts: { id: string; name: string; prerequisites: string[] }[] },
+  lessons: Lesson[],
+  filter: CatalogFilter = "active",
+): OutlineRow[] {
+  if (filter !== "active" && filter !== "planned") return [];
+  const name = new Map(track.concepts.map((c) => [c.id, c.name]));
+  const active = [...lessons].filter((l) => l.status !== "archived").sort((a, b) => a.order - b.order);
+  const rows = track.concepts.map((c, i) => ({
+    position: i + 1,
+    concept: { id: c.id, name: c.name },
+    prerequisites: c.prerequisites.map((p) => name.get(p) ?? p),
+    lessons: active.filter((l) => l.sections.some((s) => s.newConceptId === c.id)),
+  }));
+  return filter === "planned" ? rows.filter((r) => r.lessons.length === 0) : rows;
+}

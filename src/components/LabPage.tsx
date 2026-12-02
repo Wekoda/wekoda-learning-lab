@@ -3,16 +3,17 @@ import { catalog, conceptById, db, LAB, learnableLessons } from "../lib/data";
 import { lessonStatuses, masteryStates } from "../db/progress";
 import { Legend, TrackLine } from "./Track";
 import { MasteryNode } from "./MasteryNode";
-import { LessonStatusBadge, PlannedBadge } from "./LessonStatusBadge";
+import { LessonStatusBadge } from "./LessonStatusBadge";
 import { focusConcept, lessonGate } from "../lib/plan";
 import { STATE_LABEL } from "../learning/mastery";
-import { curriculum, isDevMode, isPublished, LESSON_STATUS_LABEL, LESSON_STATUSES, type CatalogFilter } from "../content/lifecycle";
+import { curriculum, isDevMode, isPublished, LESSON_STATUS_LABEL, LESSON_STATUSES, trackOutline, type CatalogFilter } from "../content/lifecycle";
 
 const STATUS: Record<string, string> = { in_progress: "Em andamento", completed: "Concluída" };
 
 /**
- * Catálogo de um laboratório: todas as lições (inclusive em construção, com o estado escrito) e os
- * conceitos da trilha ainda sem lição ("planejado"), na ordem da trilha. Filtro por estado via ?status=
+ * Catálogo de um laboratório: primeiro as lições (inclusive em construção, com o estado escrito), na ordem da
+ * trilha; depois a trilha numerada em lista compacta (conceitos sem lição = "planejado"; os com lição trazem o
+ * link). O filtro "Planejado" mostra só os conceitos sem lição. Filtro por estado via ?status=
  * (links comuns: funciona sem JavaScript). Só lições publicadas entram no estudo.
  */
 export function LabPage({ discipline, filter }: { discipline: "physics" | "german"; filter: CatalogFilter }) {
@@ -24,8 +25,11 @@ export function LabPage({ discipline, filter }: { discipline: "physics" | "germa
   const dev = isDevMode();
   const track = tracks.find((t) => t.discipline === discipline)!;
   const mine = lessons.filter((l) => l.discipline === discipline);
-  const entries = curriculum(track, mine, filter);
+  // lições reais primeiro (na ordem da trilha); a trilha numerada vem depois, compacta (uma linha por conceito)
+  const lessonEntries = filter === "planned" ? [] : curriculum(track, mine, filter).flatMap((e) => (e.kind === "lesson" ? [e.lesson] : []));
+  const outline = trackOutline(track, mine, filter);
   const planned = curriculum(track, mine, "planned").length;
+  const plannedRows = outline.filter((r) => r.lessons.length === 0).length;
   const count = (s: string) => mine.filter((l) => l.status === s).length;
   const published = count("published");
   const filters: { value: CatalogFilter; label: string; n: number }[] = [
@@ -65,25 +69,19 @@ export function LabPage({ discipline, filter }: { discipline: "physics" | "germa
           </ul>
         </nav>
         <p className="muted">
-          {filter === "active" ? "Mostrando lições em qualquer estado, menos arquivadas, e os conceitos planejados, na ordem da trilha." : `Mostrando: ${current.label.toLowerCase()} (${current.n}).`}
+          {filter === "active"
+            ? "Primeiro as lições, em qualquer estado menos arquivada, na ordem da trilha; depois a trilha completa, numerada."
+            : filter === "planned"
+              ? `Mostrando: conceitos da trilha ainda sem lição (${current.n}).`
+              : `Mostrando: ${current.label.toLowerCase()} (${current.n}).`}
         </p>
-        {entries.length === 0 ? (
+        {lessonEntries.length === 0 && outline.length === 0 && (
           <p className="panel muted">Nada neste estado. <Link href={href("active")}>Ver todas</Link>.</p>
-        ) : (
-          <ul>
-            {entries.map((e) => {
-              if (e.kind === "planned") {
-                return (
-                  <li key={`plan-${e.concept.id}`} className="panel lesson-item planned">
-                    <div>
-                      <h3>{e.concept.name}</h3>
-                      <p className="item-meta"><PlannedBadge /> <span className="muted">Conceito da trilha ainda sem lição.</span></p>
-                      <p className="muted">{e.concept.description}</p>
-                    </div>
-                  </li>
-                );
-              }
-              const l = e.lesson;
+        )}
+        {lessonEntries.length > 0 && filter === "active" && <h3 className="h-sub">Lições ({lessonEntries.length})</h3>}
+        {lessonEntries.length > 0 && (
+          <ul className="lesson-cards">
+            {lessonEntries.map((l) => {
               const live = isPublished(l);
               const gate = live ? lessonGate(l, learn, states) : null;
               const action = live ? (statuses[l.id] ? "Continuar" : "Abrir") : dev ? "Ver prévia de" : "Ver resumo de";
@@ -110,6 +108,30 @@ export function LabPage({ discipline, filter }: { discipline: "physics" | "germa
               );
             })}
           </ul>
+        )}
+        {outline.length > 0 && (
+          <div className="outline">
+            <h3 id="h-outline" className="h-sub">
+              {filter === "planned"
+                ? `Planejado: ${outline.length} ${outline.length === 1 ? "conceito" : "conceitos"} sem lição`
+                : `Trilha completa: ${outline.length} conceitos, ${plannedRows} sem lição`}
+            </h3>
+            <p className="muted">
+              O número é a posição na trilha (ordem de pré-requisito).
+              {filter === "planned" ? " Estes conceitos ainda não têm lição." : " Cada lição entra na posição do primeiro conceito que ensina; os conceitos com lição trazem o link."}
+            </p>
+            <ol className="outline-list" aria-labelledby="h-outline">
+              {outline.map((r) => (
+                <li key={r.concept.id} value={r.position}>
+                  <span className="o-name">{r.concept.name}</span>
+                  {" "}<span className="o-pre">{r.prerequisites.length ? `· requer ${r.prerequisites.join(", ")}` : "· sem pré-requisito"}</span>
+                  {r.lessons.map((l) => (
+                    <span key={l.id} className="o-lesson">{" "}· lição <Link href={`/licao/${l.id}`}>{l.title}</Link></span>
+                  ))}
+                </li>
+              ))}
+            </ol>
+          </div>
         )}
       </section>
     </div>

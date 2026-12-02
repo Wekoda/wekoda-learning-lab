@@ -8,7 +8,7 @@ import { migrate } from "../src/db/migrate";
 import { loadCatalog, type Catalog } from "../src/content/load";
 import { LessonStatus } from "../src/content/schemas";
 import {
-  articleExerciseId, curriculum, isDevMode, learningScope, lessonMode, parseCatalogFilter, wordCardId,
+  articleExerciseId, curriculum, isDevMode, learningScope, lessonMode, parseCatalogFilter, trackOutline, wordCardId,
 } from "../src/content/lifecycle";
 import {
   completeLesson, conceptStats, dailyQueue, dashboard, designCriteria, dueCards, exerciseHistory, history, lessonStatuses,
@@ -108,6 +108,30 @@ describe("catálogo", () => {
     expect(curriculum(track, withArchived, "archived").map((x) => (x.kind === "lesson" ? x.lesson.id : x.concept.id))).toEqual(["queda-livre"]);
     expect(curriculum(track, withArchived, "draft").map((x) => (x.kind === "lesson" ? x.lesson.id : ""))).toEqual(["lancamento-obliquo"]);
     expect(curriculum(track, withArchived, "planned").every((x) => x.kind === "planned")).toBe(true);
+  });
+
+  it("lista compacta da trilha: todos os conceitos numerados, com pré-requisitos e a lição de quem tem", () => {
+    const rows = trackOutline(track, mine);
+    expect(rows.map((r) => r.position)).toEqual(track.concepts.map((_, i) => i + 1));
+    expect(rows.map((r) => r.concept.id)).toEqual(track.concepts.map((c) => c.id));
+    const mruv = rows.find((r) => r.concept.id === "mruv")!;
+    expect(mruv.position).toBe(11);
+    expect(mruv.prerequisites).toEqual(["MRU", "Aceleração em 1D"]);
+    expect(mruv.lessons.map((l) => l.id)).toEqual(["movimento-uniformemente-variado"]);
+    expect(rows[0].prerequisites).toEqual([]);
+    // a lição aparece em cada conceito que ensina; o primeiro deles é a posição dela na lista de lições
+    expect(rows.filter((r) => r.lessons.some((l) => l.id === "lancamento-obliquo")).map((r) => r.position)).toEqual([17, 18]);
+    expect(rows.filter((r) => r.lessons.length === 0)).toHaveLength(track.concepts.length - 4);
+  });
+
+  it("lista compacta com filtro: Planejado só os sem lição ativa (com a posição da trilha); outros estados, vazia", () => {
+    const withArchived = mine.map((l) => (l.id === "queda-livre" ? { ...l, status: "archived" as const } : l));
+    const planned = trackOutline(track, withArchived, "planned");
+    expect(planned.every((r) => r.lessons.length === 0)).toBe(true);
+    expect(planned.find((r) => r.concept.id === "queda-livre")?.position).toBe(12); // arquivada não conta como lição
+    expect(planned.map((r) => r.concept.id)).toEqual(curriculum(track, withArchived, "planned").map((x) => (x.kind === "planned" ? x.concept.id : "")));
+    expect(trackOutline(track, mine, "draft")).toEqual([]);
+    expect(trackOutline(track, mine, "archived")).toEqual([]);
   });
 
   it("filtro inválido vira o padrão", () => {

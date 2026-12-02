@@ -259,15 +259,34 @@ test("Lacuna cujo texto já instrui não ganha instrução duplicada", async ({ 
 
 test("Catálogo: rascunhos visíveis com o estado escrito, planejados na ordem da trilha e filtro na URL", async ({ page }) => {
   await page.goto("/fisica");
-  const items = page.locator(".lesson-list > ul > li");
-  await expect(items.first()).toContainText("Unidades SI");
-  await expect(items.first()).toContainText("Planejado");
+  // lições reais primeiro, na ordem da trilha
+  const items = page.locator(".lesson-cards > li");
+  await expect(items.first()).toContainText("Movimento uniformemente variado (MRUV)");
   await expect(items.filter({ hasText: "Queda livre e lançamento vertical" })).toContainText("Em revisão");
   await expect(items.filter({ hasText: "Queda livre e lançamento vertical" }).getByRole("link", { name: "Ver resumo" })).toBeVisible();
   await expect(items.filter({ hasText: "Movimento uniformemente variado" })).toContainText("Publicada");
   const titles = await items.locator("h3").allTextContents();
-  expect(titles.indexOf("MRU")).toBeLessThan(titles.indexOf("Movimento uniformemente variado (MRUV)"));
-  expect(titles.indexOf("Queda livre e lançamento vertical")).toBeLessThan(titles.indexOf("Lançamento oblíquo"));
+  expect(titles).toEqual(["Movimento uniformemente variado (MRUV)", "Queda livre e lançamento vertical", "Lançamento oblíquo"]);
+  // depois, a trilha completa numerada em lista compacta; o conceito com lição traz o link da lição
+  const outline = page.locator(".outline-list > li");
+  await expect(page.getByRole("heading", { name: "Trilha completa: 56 conceitos, 52 sem lição" })).toBeVisible();
+  await expect(outline).toHaveCount(56);
+  await expect(outline.first()).toContainText("Unidades SI");
+  await expect(outline.nth(7)).toContainText("MRU · requer Unidades SI, Velocidade média");
+  await expect(outline.nth(10)).toContainText("MRUV");
+  await expect(outline.nth(10).getByRole("link")).toHaveAttribute("href", "/licao/movimento-uniformemente-variado");
+  await expect(outline.nth(7).getByRole("link")).toHaveCount(0);
+  await expect(page.getByText("Conceito da trilha ainda sem lição.")).toHaveCount(0);
+  // Planejado: só a lista compacta, com a posição de cada conceito na trilha
+  await page.goto("/fisica?status=planned");
+  await expect(items).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "Planejado: 52 conceitos sem lição" })).toBeVisible();
+  await expect(outline).toHaveCount(52);
+  // posições 11 (MRUV) e 12 (Queda livre, lição em revisão) têm lição: o 11º item é a posição 13
+  await expect(outline.nth(10)).toContainText("Antiderivada");
+  await expect(outline.nth(10)).toHaveAttribute("value", "13");
+  await expect(outline.getByRole("link")).toHaveCount(0);
+  await page.goto("/fisica");
 
   await page.getByRole("navigation", { name: "Filtrar por estado" }).getByRole("link", { name: /^Em revisão/ }).click();
   await expect(page).toHaveURL(/\/fisica\?status=in_review$/);
