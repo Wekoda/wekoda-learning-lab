@@ -910,7 +910,7 @@
         "queda-livre"
       ],
       "level": "open",
-      "prompt": "Do alto de um penhasco de 20 m, uma pedra é lançada verticalmente para baixo a 5 m/s. Com que velocidade ela chega à água? Despreze o ar e use g = 9,8 m/s².",
+      "prompt": "Do alto de um penhasco de 20 m, uma pedra é lançada verticalmente para baixo a 5 m/s. Com que velocidade ela chega à água? Despreze o ar e use g = 9,8 m/s². Responda com 3 algarismos significativos.",
       "answer": 20.421,
       "unit": "m/s",
       "relativeTolerance": 0.02,
@@ -1007,7 +1007,7 @@
             "queda-livre"
           ],
           "level": "open",
-          "prompt": "Numa torre de testes da qual o ar foi retirado, uma esfera é solta do repouso e um sensor na base registra que ela chega a 21 m/s. De que altura ela caiu? Use g = 9,8 m/s².",
+          "prompt": "Numa torre de testes da qual o ar foi retirado, uma esfera é solta do repouso e um sensor na base registra que ela chega a 21 m/s. De que altura ela caiu? Use g = 9,8 m/s². Responda com 3 algarismos significativos.",
           "answer": 22.5,
           "unit": "m",
           "relativeTolerance": 0.02,
@@ -1081,7 +1081,7 @@
         "queda-livre"
       ],
       "level": "open",
-      "prompt": "Uma bola é lançada verticalmente para cima e volta à mesma altura 3 s depois. Com que velocidade ela foi lançada? Despreze o ar e use g = 9,8 m/s².",
+      "prompt": "Uma bola é lançada verticalmente para cima e volta à mesma altura 3 s depois. Com que velocidade ela foi lançada? Despreze o ar e use g = 9,8 m/s². Responda com 3 algarismos significativos.",
       "answer": 14.7,
       "unit": "m/s",
       "relativeTolerance": 0.02,

@@ -309,7 +309,7 @@
           "id": "vet-av-componente-v2",
           "conceptIds": ["vetores-2d"],
           "level": "guided",
-          "prompt": "Uma escada rolante leva uma pessoa 12 m ao longo de uma rampa reta inclinada 30° acima da horizontal. Quanto ela avança na horizontal?",
+          "prompt": "Uma escada rolante leva uma pessoa 12 m ao longo de uma rampa reta inclinada 30° acima da horizontal. Quanto ela avança na horizontal? Responda com 3 algarismos significativos.",
           "answer": 10.39,
           "unit": "m",
           "relativeTolerance": 0.02,

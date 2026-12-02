@@ -332,7 +332,7 @@
           "id": "gu-av-quadra-v2",
           "conceptIds": ["unidades-si"],
           "level": "open",
-          "prompt": "A tela de um celular mede 15 cm por 7 cm. Qual é a área dela em m²?",
+          "prompt": "A tela de um celular mede 15 cm por 7 cm. Qual é a área dela em m²? Responda com 3 algarismos significativos.",
           "answer": 0.0105,
           "unit": "m²",
           "relativeTolerance": 0.02,
