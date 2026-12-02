@@ -182,3 +182,7 @@ table.data tbody th { font-weight: 600; }
 .plot-note, .plot-val { position: absolute; white-space: nowrap; }
 .plot-val { color: var(--ink); font-weight: 600; }
 .plot-empty { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; padding: 0 12px; margin: 0; font-size: 13px; color: var(--ink-2); }
+/* Sessão de hoje (Fase 8.1) */
+.summary-h { display: inline; margin: 0; }
+details > summary:has(.summary-h) { cursor: pointer; min-height: 44px; display: flex; align-items: center; }
+.session-sum { margin: 4px 0 0; }

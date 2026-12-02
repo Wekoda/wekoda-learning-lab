@@ -7,13 +7,27 @@ import { coach } from "../../lib/coach";
 import { dashboard, lastVariants, seenVariants } from "../../db/progress";
 import { InterleavedSet } from "../../components/InterleavedSet";
 import { Recommendations } from "../../components/Recommendations";
+import { SessionPlanView } from "../../components/SessionPlan";
+import { BUDGET_CHOICES, defaultBudget } from "../../learning/session";
 export const metadata: Metadata = { title: "Hoje" };
 
 /** Ciclo do dia (LEARNING_DESIGN §6): revisões → lição → prática intercalada → registro. */
-export default function Hoje() {
+type Props = { searchParams?: Promise<Record<string, string | string[] | undefined>> };
+
+/** Tempo escolhido em ?tempo= (5 a 240 min); sem escolha, o que falta da meta do dia. */
+function parseBudget(v: unknown, fallback: number) {
+  const n = typeof v === "string" ? Number.parseInt(v, 10) : NaN;
+  return Number.isFinite(n) && n >= 5 && n <= 240 ? n : fallback;
+}
+
+export default async function Hoje({ searchParams }: Props) {
   const now = new Date();
-  const { recs, queue, interleaved } = coach(now);
+  const { recs, queue, interleaved, session } = coach(now);
   const d = dashboard(db(), now);
+  const fallback = defaultBudget(d.goalMinutes, d.minutesToday);
+  const budget = parseBudget((await searchParams)?.tempo, fallback);
+  const plan = session(budget);
+  const choices = [...new Set([...BUDGET_CHOICES, budget])].sort((a, b) => a - b);
   const names: Record<string, string> = Object.fromEntries(catalog().tracks.flatMap((t) => t.concepts.map((c) => [c.id, c.name])));
   const left = Math.min(queue.cards.length, queue.dueTotal);
   const today = versionDay(now);
@@ -38,9 +52,23 @@ export default function Hoje() {
         {left > 0 && <p><Link className="btn btn-quiet" href="/revisoes">Revisar agora</Link></p>}
       </section>
 
+      <section className="panel" aria-labelledby="h-sessao">
+        <h2 id="h-sessao" className="h-card">Sessão de hoje</h2>
+        <nav aria-label="Tempo disponível" className="status-filter">
+          <ul>
+            {choices.map((m) => (
+              <li key={m}><Link href={`/hoje?tempo=${m}`} aria-current={m === budget ? "page" : undefined}>{m} min</Link></li>
+            ))}
+          </ul>
+        </nav>
+        <SessionPlanView plan={plan} headingId="h-sessao" />
+      </section>
+
       <section className="panel" aria-labelledby="h-recs">
-        <h2 id="h-recs" className="h-card">O que fazer agora</h2>
-        <Recommendations recs={recs} headingId="h-recs" />
+        <details>
+          <summary><h2 id="h-recs" className="h-card summary-h">Todas as recomendações</h2></summary>
+          <Recommendations recs={recs} headingId="h-recs" />
+        </details>
       </section>
 
       <section id="intercalada" className="panel" aria-labelledby="h-mix">

@@ -86,6 +86,8 @@ Dados locais (fora do Git) ficam em `WEKODA_DATA_DIR` (recomendado `D:\WekodaDat
 
 ## Backup e recuperação dos bancos locais (manual, Fase 7)
 
+> **Fase 8:** automatizado, versionado e com restauração testada (ADR-0021). O procedimento atual está em `docs/OPERATIONS.md`; o manual abaixo continua válido como alternativa.
+
 Os dois bancos (`knowledge.db` e `progress.db`, em `WEKODA_DATA_DIR`) não vão ao Git e são a única cópia do histórico do Paulo. Até a Fase 8 automatizar, o procedimento é manual e vale antes de toda migração, atualização de versão ou publicação de lições.
 
 **Fazer o backup** (com o servidor parado ou ocioso; usa a API de backup do SQLite, que gera uma cópia consistente mesmo com WAL — copiar o arquivo `.db` sozinho pode perder o que está no `-wal`):

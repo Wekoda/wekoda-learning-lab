@@ -258,7 +258,9 @@ class CliPerfis(Base):
         self.assertEqual((t["language_detected"], t["model_version"], t["tool_version"]),
                          ("não identificado", "não informado", "watch 0.3.2 (pasta do plugin)"))
         self.assertEqual((t["audio_duration_s"], t["review_status"], t["kind"], t["quality_json"]), (20.0, "unreviewed", "asr", None))
-        self.assertGreater(t["wall_s"], 0)
+        # o comando falso termina em menos de 0,5 ms e wall_s é arredondado a 3 casas: 0.0 é um valor válido aqui
+        self.assertIsNotNone(t["wall_s"])
+        self.assertGreaterEqual(t["wall_s"], 0)
         self.assertEqual(t["rtf"], round(t["wall_s"] / 20.0, 3))
         self.assertEqual(r["rtf"], t["rtf"])
         cfg = json.loads(t["config_json"])

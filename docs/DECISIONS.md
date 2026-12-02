@@ -163,3 +163,26 @@ Consequências: migração knowledge 0004 (transcrições antigas ficam com perf
 3. Transcrições de física vêm dos PDFs e SRT oficiais do 8.01SC; WhisperX só para áudio sem legenda oficial.
 **Consequências.** Os pré-requisitos da trilha não travam lições (ADR-0011: só os `prerequisiteConceptIds` da lição bloqueiam). A linha da trilha passa a ter 56 conceitos. As referências do 8.01SC nas lições existentes entram quando a transcrição oficial estiver no `knowledge.db`, com resumo conferido.
 
+
+## ADR-0020 — Fase 8.1: sessão do dia e início automático — aceita (escopo aprovado pelo Paulo em 2026-12-02)
+
+**Contexto.** O Paulo pediu uso diário sem execução manual e uma sessão do dia que considere revisões pendentes, dificuldades, domínio, pré-requisitos e tempo disponível, sem virar sorteio de exercícios.
+**Decisão.**
+1. **Sessão do dia** (`src/learning/session.ts`, função pura e determinística) monta um roteiro a partir das recomendações do motor (ADR-0014) e do tempo escolhido em Hoje (`?tempo=`, padrão = o que falta da meta diária, mínimo 15 min). Ordem fixa: revisões vencidas (tempo = mediana real do aluno por cartão, 8–60 s, padrão 20 s) → reforço de até 2 conceitos com dificuldade → avaliação começada → próxima lição liberada ou a lição do pré-requisito que a libera (disciplina menos estudada na semana primeiro; lição maior que o tempo entra como "parte" se sobrarem ≥ 10 min) → prática intercalada. O que não coube aparece com o motivo. Nada é sorteado.
+2. **Início automático** pelo atalho `Wekoda.lnk` na pasta Inicializar do usuário (`scripts/windows/install-startup.ps1`), que roda `start-wekoda.mjs` (node.exe direto em `conhost --headless`, sem janela): sobe `next start` em 127.0.0.1:3000, espera `/api/health`, grava log diário em `<dados>\logs` e tenta de novo até 5 vezes se o processo cair. O mesmo processo faz o backup do dia (ADR-0021).
+   *Revisão de 2026-12-02:* a primeira versão usava Tarefas Agendadas "ao fazer logon". No PC do Paulo um otimizador de inicialização (não identificado; não estava no Avast) desativa toda tarefa de terceiros (Adobe, OneDrive, AMD, Opera e as do Wekoda) uns 5 minutos depois de criada, com ou sem PowerShell. O Paulo pediu seguir por outro caminho; a pasta Inicializar não depende do Agendador.
+3. `/api/health` só informa se o `progress.db` responde (sem dados pessoais).
+**Alternativas descartadas.** Serviço do Windows (NSSM/WinSW): instalação de terceiro e conta de serviço com acesso aos dados, sem ganho para um aluno só. Tarefas Agendadas (primeira versão; desativadas pelo otimizador do PC, ver acima; também davam o backup às 12:30 com o PC desligado recuperado ao ligar, o que o backup a cada hora cobre). Chave `Run` do registro: mesmo efeito da pasta Inicializar, mas menos visível para o Paulo conferir e remover. Tarefa "ao iniciar o sistema" sem logon: exige guardar a senha do Windows na tarefa ou rodar como SYSTEM (avaliado na 8.2 com o modo Run Unattended do Tailscale). Sessão por sorteio ponderado: contraria o pedido e a P4 já é coberta pela prática intercalada.
+**Consequências.** Sem dependência nova. As recomendações completas continuam em Hoje, recolhidas sob "Todas as recomendações".
+
+## ADR-0021 — Fase 8.1: backups versionados com restauração testada — aceita (escopo aprovado pelo Paulo em 2026-12-02)
+
+**Contexto.** Os bancos locais são a única cópia do histórico (ARCHITECTURE, backup manual da Fase 7). O Paulo pediu backups automáticos e versionados de progresso, histórico, configurações e conteúdo local, com a restauração validada.
+**Decisão.**
+1. `npm run backup` (`src/ops/backup.ts`) grava `<dados>\backups\auto-AAAA-MM-DD-HHmmss\` com `knowledge.db` e `progress.db` pela API de backup do SQLite do próprio Node (`node:sqlite`, cópia consistente com o app no ar e com o WAL), `config/` (arquivos `.env*` locais), `content/` e `MANIFEST.json` (sha256, integridade, linhas por tabela, migrações, commit do código).
+2. **Todo backup é restaurado** numa pasta temporária, migrado com o código atual e comparado (sha256, `integrity_check`, contagens). Se falhar, o comando sai com erro e a retenção não roda.
+3. Retenção só nas pastas `auto-*`: o mais recente de cada um dos últimos 7 dias, 4 semanas e 6 meses. Backups manuais (`pre-*`) nunca são apagados. Espelho opcional em outro disco por `WEKODA_BACKUP_MIRROR`.
+4. Automático: o iniciador do servidor (`start-wekoda.mjs`, ADR-0020) roda o backup 10 min depois de subir e confere a cada hora; se ainda não existe `auto-<hoje>`, faz um. (Antes era a tarefa "Wekoda - Backup", trocada junto com o início automático.)
+5. `npm run backup -- restore <pasta> --confirm` recusa se o servidor responde, testa o backup, faz um backup de segurança do estado atual e move os bancos atuais para `substituido-*` (nunca apaga).
+**Alternativas descartadas.** Copiar o `.db` direto (perde o que está no `-wal`); script Python do backup manual (mais um interpretador no caminho crítico); VACUUM INTO (não mostra progresso nem é testado aqui melhor que a API de backup); serviço de nuvem (custo e dados fora de casa).
+**Consequências.** Sem dependência nova. Restaurar `config/` e `content/` é manual (o conteúdo está no Git; ver `docs/OPERATIONS.md`).

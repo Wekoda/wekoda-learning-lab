@@ -231,6 +231,11 @@ test("Alemão: palavra em Aprendendo vira cartão; jogo der/die/das grava jogada
 test("Hoje: recomendações com motivo e prática intercalada grava como intercalada", async ({ page }) => {
   await page.goto("/hoje");
   await expect(page.getByRole("heading", { level: 1, name: "Hoje" })).toBeVisible();
+  // sessão do dia (ADR-0020): roteiro com tempo por passo; o tempo escolhido muda o roteiro
+  await expect(page.getByRole("heading", { name: "Sessão de hoje" })).toBeVisible();
+  await page.getByRole("navigation", { name: "Tempo disponível" }).getByRole("link", { name: "15 min" }).click();
+  await expect(page).toHaveURL(/tempo=15/);
+  await expect(page.locator(".session-sum")).toContainText("de 15 min");
   expect(await page.locator(".recs li").count()).toBeGreaterThan(0);
   await expect(page.locator(".rec-why").first()).not.toBeEmpty();
   const mix = page.locator("#intercalada .exercise");
