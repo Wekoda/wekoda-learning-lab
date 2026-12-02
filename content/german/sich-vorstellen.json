@@ -18,6 +18,52 @@
   "prerequisiteConceptIds": [
     "verbo-sein"
   ],
+  "activation": [
+    {
+      "type": "multiple_choice",
+      "id": "at-sv-bin",
+      "conceptIds": [
+        "verbo-sein"
+      ],
+      "level": "recognition",
+      "prompt": "Lembre da lição de sein: „Ich ___ Paulo.“",
+      "options": [
+        {
+          "id": "bin",
+          "text": "bin",
+          "correct": true,
+          "feedback": "Isso: ich bin."
+        },
+        {
+          "id": "ist",
+          "text": "ist",
+          "correct": false,
+          "feedback": "Não: ist é a forma de er/sie/es. Com ich: bin."
+        },
+        {
+          "id": "bist",
+          "text": "bist",
+          "correct": false,
+          "feedback": "Não: bist é a forma de du. Com ich: bin."
+        }
+      ]
+    },
+    {
+      "type": "cloze",
+      "id": "at-sv-sind",
+      "conceptIds": [
+        "verbo-sein"
+      ],
+      "level": "guided",
+      "text": "Wir {{1}} aus Brasilien. (sein)",
+      "answers": {
+        "1": [
+          "sind"
+        ]
+      },
+      "explanation": "Com wir, sein vira sind (irregular)."
+    }
+  ],
   "sections": [
     {
       "id": "apresentar-se",
