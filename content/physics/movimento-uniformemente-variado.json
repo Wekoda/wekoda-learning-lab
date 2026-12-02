@@ -123,6 +123,7 @@
         {
           "type": "multiple_choice",
           "id": "mruv-qc-significado-a",
+          "evidence": "comprehension",
           "conceptIds": [
             "mruv"
           ],
@@ -154,6 +155,7 @@
         {
           "type": "multiple_choice",
           "id": "mruv-qc-v-apos-2s",
+          "evidence": "comprehension",
           "conceptIds": [
             "mruv"
           ],
@@ -195,6 +197,7 @@
         {
           "type": "multiple_choice",
           "id": "mruv-qc-distancia-repouso",
+          "evidence": "comprehension",
           "conceptIds": [
             "mruv"
           ],
@@ -236,6 +239,7 @@
         {
           "type": "multiple_choice",
           "id": "mruv-qc-escolher-equacao",
+          "evidence": "comprehension",
           "conceptIds": [
             "mruv"
           ],
@@ -274,6 +278,7 @@
         {
           "type": "multiple_choice",
           "id": "mruv-qc-area-triangulo",
+          "evidence": "comprehension",
           "conceptIds": [
             "mruv"
           ],
@@ -304,6 +309,7 @@
         {
           "type": "multiple_choice",
           "id": "mruv-qc-inclinacao",
+          "evidence": "comprehension",
           "conceptIds": [
             "mruv"
           ],
@@ -608,6 +614,7 @@
     {
       "type": "multiple_choice",
       "id": "mruv-pr-reta-horizontal",
+      "evidence": "comprehension",
       "conceptIds": [
         "mruv"
       ],
@@ -639,6 +646,7 @@
     {
       "type": "numeric",
       "id": "mruv-pr-onibus-velocidade",
+      "evidence": "comprehension",
       "conceptIds": [
         "mruv"
       ],
@@ -652,6 +660,7 @@
     {
       "type": "numeric",
       "id": "mruv-pr-onibus-distancia",
+      "evidence": "comprehension",
       "conceptIds": [
         "mruv"
       ],
@@ -665,6 +674,7 @@
     {
       "type": "numeric",
       "id": "mruv-pr-frenagem-20",
+      "evidence": "comprehension",
       "conceptIds": [
         "mruv"
       ],
@@ -678,6 +688,7 @@
     {
       "type": "multiple_choice",
       "id": "mruv-pr-dobro-frenagem",
+      "evidence": "application",
       "conceptIds": [
         "mruv"
       ],
@@ -709,6 +720,7 @@
     {
       "type": "numeric",
       "id": "mruv-av-inversao-sentido",
+      "evidence": "comprehension",
       "conceptIds": [
         "mruv"
       ],
@@ -737,6 +749,7 @@
     {
       "type": "numeric",
       "id": "mruv-av-aceleracao-dados",
+      "evidence": "comprehension",
       "conceptIds": [
         "mruv"
       ],
@@ -765,6 +778,7 @@
     {
       "type": "numeric",
       "id": "mruv-av-grafico-aceleracao",
+      "evidence": "comprehension",
       "conceptIds": [
         "mruv"
       ],
@@ -793,6 +807,7 @@
     {
       "type": "numeric",
       "id": "mruv-av-ultrapassagem",
+      "evidence": "application",
       "conceptIds": [
         "mruv"
       ],
@@ -834,6 +849,7 @@
     {
       "type": "numeric",
       "id": "mruv-av-pista-aviao",
+      "evidence": "comprehension",
       "conceptIds": [
         "mruv"
       ],
@@ -862,6 +878,7 @@
     {
       "type": "numeric",
       "id": "mruv-av-grafico-trapezio",
+      "evidence": "application",
       "conceptIds": [
         "mruv"
       ],
@@ -903,6 +920,7 @@
     {
       "type": "multiple_choice",
       "id": "mruv-av-sentidos-frenagem",
+      "evidence": "application",
       "conceptIds": [
         "mruv"
       ],

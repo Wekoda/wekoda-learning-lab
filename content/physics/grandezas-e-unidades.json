@@ -54,6 +54,7 @@
         {
           "type": "multiple_choice",
           "id": "gu-qc-unidade-base",
+          "evidence": "memorization",
           "conceptIds": ["unidades-si"],
           "level": "recognition",
           "prompt": "Qual destas é uma unidade de base do SI?",
@@ -67,6 +68,7 @@
         {
           "type": "multiple_choice",
           "id": "gu-qc-unidade-errada",
+          "evidence": "comprehension",
           "conceptIds": ["unidades-si"],
           "level": "guided",
           "prompt": "Você calculou o tempo de uma viagem e o resultado saiu em m²/s. O que concluir?",
@@ -88,6 +90,7 @@
         {
           "type": "multiple_choice",
           "id": "gu-qc-90kmh",
+          "evidence": "comprehension",
           "conceptIds": ["unidades-si"],
           "level": "guided",
           "prompt": "Quanto é 90 km/h em m/s?",
@@ -100,6 +103,7 @@
         {
           "type": "multiple_choice",
           "id": "gu-qc-cm2",
+          "evidence": "comprehension",
           "conceptIds": ["unidades-si"],
           "level": "recognition",
           "prompt": "Um azulejo tem 1 cm² de área. Quanto é isso em m²?",
@@ -121,6 +125,7 @@
         {
           "type": "multiple_choice",
           "id": "gu-qc-dim-aceleracao",
+          "evidence": "memorization",
           "conceptIds": ["analise-dimensional"],
           "level": "recognition",
           "prompt": "Qual é a dimensão da aceleração?",
@@ -133,6 +138,7 @@
         {
           "type": "multiple_choice",
           "id": "gu-qc-tempo-viagem",
+          "evidence": "comprehension",
           "conceptIds": ["analise-dimensional"],
           "level": "guided",
           "prompt": "Um colega escreveu t = v / d para o tempo de uma viagem com rapidez v e distância d. A fórmula passa na análise dimensional?",
@@ -184,6 +190,7 @@
     {
       "type": "numeric",
       "id": "gu-pr-54kmh",
+      "evidence": "comprehension",
       "conceptIds": ["unidades-si"],
       "level": "guided",
       "prompt": "Converta 54 km/h em m/s. Passo a passo: 54 km/h = 54 × (1000 m) / (3600 s). Complete a conta.",
@@ -195,6 +202,7 @@
     {
       "type": "multiple_choice",
       "id": "gu-pr-dim-v2-d",
+      "evidence": "comprehension",
       "conceptIds": ["analise-dimensional"],
       "level": "guided",
       "prompt": "Qual é a dimensão de v² / d (velocidade ao quadrado dividida por uma distância)?",
@@ -207,6 +215,7 @@
     {
       "type": "numeric",
       "id": "gu-pr-resma",
+      "evidence": "comprehension",
       "conceptIds": ["unidades-si"],
       "level": "open",
       "prompt": "Uma folha de papel tem 0,1 mm de espessura. Qual é a altura, em centímetros, de uma pilha de 500 folhas?",
@@ -218,6 +227,7 @@
     {
       "type": "numeric",
       "id": "gu-pr-aquario",
+      "evidence": "comprehension",
       "conceptIds": ["unidades-si"],
       "level": "open",
       "prompt": "Um aquário tem 50 cm de comprimento, 30 cm de largura e 40 cm de altura. Quantos litros ele comporta cheio?",
@@ -229,6 +239,7 @@
     {
       "type": "multiple_choice",
       "id": "gu-pr-pendulo",
+      "evidence": "application",
       "conceptIds": ["analise-dimensional"],
       "level": "transfer",
       "prompt": "O período T de um pêndulo simples (o tempo de uma ida e volta) depende do comprimento ℓ do fio e de g = 9,8 m/s². Sem decorar nada, qual destas expressões pode estar certa?",
@@ -271,6 +282,7 @@
     {
       "type": "numeric",
       "id": "gu-av-108kmh",
+      "evidence": "comprehension",
       "conceptIds": ["unidades-si"],
       "level": "guided",
       "prompt": "Um carro na estrada anda a 108 km/h. Quanto é isso em m/s?",
@@ -306,6 +318,7 @@
     {
       "type": "numeric",
       "id": "gu-av-quadra",
+      "evidence": "comprehension",
       "conceptIds": ["unidades-si"],
       "level": "open",
       "prompt": "Uma quadra retangular mede 0,04 km por 20 m. Qual é a área dela em m²?",
@@ -341,6 +354,7 @@
     {
       "type": "multiple_choice",
       "id": "gu-av-dimensao",
+      "evidence": "comprehension",
       "conceptIds": ["analise-dimensional"],
       "level": "guided",
       "prompt": "Qual é a dimensão do produto a · t (uma aceleração vezes um tempo)?",
@@ -379,6 +393,7 @@
     {
       "type": "multiple_choice",
       "id": "gu-av-fator-numerico",
+      "evidence": "comprehension",
       "conceptIds": ["analise-dimensional"],
       "level": "guided",
       "prompt": "Ana conferiu que a fórmula x = v₀ t + a t² / 2 é dimensionalmente consistente e concluiu que o fator 1/2 está certo. Bruno diz que a análise dimensional não decide isso. Quem tem razão?",
@@ -405,6 +420,7 @@
     {
       "type": "multiple_choice",
       "id": "gu-av-ondas",
+      "evidence": "application",
       "conceptIds": ["analise-dimensional"],
       "level": "transfer",
       "prompt": "A rapidez das ondas em águas rasas depende só da aceleração da gravidade (g = 9,8 m/s²) e da profundidade h. Qual destas expressões pode estar certa?",
@@ -446,6 +462,7 @@
     {
       "type": "numeric",
       "id": "gu-av-torneira",
+      "evidence": "application",
       "conceptIds": ["unidades-si"],
       "level": "transfer",
       "prompt": "Uma torneira mal fechada solta uma gota a cada 2 s, e cada gota tem 0,05 mL. Quantos litros ela desperdiça em um dia?",

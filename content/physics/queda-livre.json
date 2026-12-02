@@ -125,6 +125,7 @@
         {
           "type": "multiple_choice",
           "id": "ql-qc-velocidade-3s",
+          "evidence": "comprehension",
           "conceptIds": [
             "queda-livre"
           ],
@@ -155,6 +156,7 @@
         {
           "type": "multiple_choice",
           "id": "ql-qc-folha-pedra",
+          "evidence": "comprehension",
           "conceptIds": [
             "queda-livre"
           ],
@@ -198,6 +200,7 @@
         {
           "type": "multiple_choice",
           "id": "ql-qc-altura-quadruplica",
+          "evidence": "comprehension",
           "conceptIds": [
             "queda-livre"
           ],
@@ -241,6 +244,7 @@
         {
           "type": "multiple_choice",
           "id": "ql-qc-aceleracao-topo",
+          "evidence": "memorization",
           "conceptIds": [
             "queda-livre"
           ],
@@ -271,6 +275,7 @@
         {
           "type": "multiple_choice",
           "id": "ql-qc-tempo-total",
+          "evidence": "comprehension",
           "conceptIds": [
             "queda-livre"
           ],
@@ -793,6 +798,7 @@
     {
       "type": "multiple_choice",
       "id": "ql-pr-sentidos-subida",
+      "evidence": "comprehension",
       "conceptIds": [
         "queda-livre"
       ],
@@ -824,6 +830,7 @@
     {
       "type": "numeric",
       "id": "ql-pr-tempo-20m",
+      "evidence": "comprehension",
       "conceptIds": [
         "queda-livre"
       ],
@@ -837,6 +844,7 @@
     {
       "type": "numeric",
       "id": "ql-pr-velocidade-20m",
+      "evidence": "comprehension",
       "conceptIds": [
         "queda-livre"
       ],
@@ -850,6 +858,7 @@
     {
       "type": "numeric",
       "id": "ql-pr-altura-maxima-14-7",
+      "evidence": "comprehension",
       "conceptIds": [
         "queda-livre"
       ],
@@ -863,6 +872,7 @@
     {
       "type": "multiple_choice",
       "id": "ql-pr-planeta-g-metade",
+      "evidence": "application",
       "conceptIds": [
         "queda-livre"
       ],
@@ -895,6 +905,7 @@
     {
       "type": "numeric",
       "id": "ql-av-lancada-para-baixo",
+      "evidence": "comprehension",
       "conceptIds": [
         "queda-livre"
       ],
@@ -923,6 +934,7 @@
     {
       "type": "numeric",
       "id": "ql-av-metade-final",
+      "evidence": "application",
       "conceptIds": [
         "queda-livre"
       ],
@@ -964,6 +976,7 @@
     {
       "type": "numeric",
       "id": "ql-av-altura-14ms",
+      "evidence": "application",
       "conceptIds": [
         "queda-livre"
       ],
@@ -1005,6 +1018,7 @@
     {
       "type": "numeric",
       "id": "ql-av-velocidade-para-5m",
+      "evidence": "comprehension",
       "conceptIds": [
         "queda-livre"
       ],
@@ -1033,6 +1047,7 @@
     {
       "type": "numeric",
       "id": "ql-av-altura-descendo",
+      "evidence": "comprehension",
       "conceptIds": [
         "queda-livre"
       ],
@@ -1061,6 +1076,7 @@
     {
       "type": "numeric",
       "id": "ql-av-v0-tempo-total",
+      "evidence": "comprehension",
       "conceptIds": [
         "queda-livre"
       ],
@@ -1089,6 +1105,7 @@
     {
       "type": "multiple_choice",
       "id": "ql-av-topo-sensor",
+      "evidence": "application",
       "conceptIds": [
         "queda-livre"
       ],
@@ -1202,6 +1219,7 @@
     {
       "type": "multiple_choice",
       "id": "ql-av-grafico-vertical",
+      "evidence": "application",
       "conceptIds": [
         "queda-livre"
       ],
@@ -1310,6 +1328,7 @@
     {
       "type": "multiple_choice",
       "id": "ql-av-explicacao-massa",
+      "evidence": "application",
       "conceptIds": [
         "queda-livre"
       ],
@@ -1409,6 +1428,7 @@
     {
       "type": "multiple_choice",
       "id": "ql-av-volta-mao",
+      "evidence": "comprehension",
       "conceptIds": [
         "queda-livre"
       ],
@@ -1471,6 +1491,7 @@
     {
       "type": "multiple_choice",
       "id": "ql-av-ganho-por-segundo",
+      "evidence": "application",
       "conceptIds": [
         "queda-livre"
       ],

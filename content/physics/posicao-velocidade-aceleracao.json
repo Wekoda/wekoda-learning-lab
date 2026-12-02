@@ -54,6 +54,7 @@
         {
           "type": "multiple_choice",
           "id": "pva-qc-deslocamento-negativo",
+          "evidence": "comprehension",
           "conceptIds": ["posicao-deslocamento"],
           "level": "guided",
           "prompt": "Um carrinho sai de x = 7 m e para em x = −3 m. Qual é o deslocamento?",
@@ -66,6 +67,7 @@
         {
           "type": "multiple_choice",
           "id": "pva-qc-ida-volta",
+          "evidence": "comprehension",
           "conceptIds": ["posicao-deslocamento"],
           "level": "recognition",
           "prompt": "Um gato sai de x = 1 m, corre até x = 4 m e volta para x = 1 m. Quais são o deslocamento e a distância percorrida?",
@@ -87,6 +89,7 @@
         {
           "type": "multiple_choice",
           "id": "pva-qc-vm-ciclista",
+          "evidence": "comprehension",
           "conceptIds": ["velocidade-media"],
           "level": "guided",
           "prompt": "Um ciclista passa por x = 100 m em t = 0 e por x = 40 m em t = 12 s. Qual é a velocidade média dele nesse intervalo?",
@@ -108,6 +111,7 @@
         {
           "type": "multiple_choice",
           "id": "pva-qc-limite-tabela",
+          "evidence": "comprehension",
           "conceptIds": ["velocidade-instantanea"],
           "level": "guided",
           "prompt": "As velocidades médias de um carrinho em intervalos que começam em t = 3 s, com duração de 1 s, 0,1 s e 0,01 s, são 5,0 m/s, 4,1 m/s e 4,01 m/s. Qual é a melhor estimativa da velocidade instantânea em t = 3 s?",
@@ -120,6 +124,7 @@
         {
           "type": "multiple_choice",
           "id": "pva-qc-xt-horizontal",
+          "evidence": "comprehension",
           "conceptIds": ["velocidade-instantanea"],
           "level": "recognition",
           "prompt": "No gráfico x×t de um objeto, um trecho é uma reta horizontal. O que o objeto faz nesse trecho?",
@@ -141,6 +146,7 @@
         {
           "type": "multiple_choice",
           "id": "pva-qc-am-trem",
+          "evidence": "comprehension",
           "conceptIds": ["aceleracao-1d"],
           "level": "guided",
           "prompt": "Um trem passa de 20 m/s para 8 m/s em 6 s, andando sempre no sentido positivo. Qual é a aceleração média?",
@@ -153,6 +159,7 @@
         {
           "type": "multiple_choice",
           "id": "pva-qc-sinais-mesmo",
+          "evidence": "comprehension",
           "conceptIds": ["aceleracao-1d"],
           "level": "recognition",
           "prompt": "Num instante, um objeto tem v = −6 m/s e a = −2 m/s². O que acontece com a rapidez dele?",
@@ -251,6 +258,7 @@
     {
       "type": "multiple_choice",
       "id": "pva-pr-cachorro",
+      "evidence": "comprehension",
       "conceptIds": ["velocidade-media"],
       "level": "recognition",
       "prompt": "Um cachorro corre 30 m até uma bola e volta 30 m até o dono, tudo em 20 s. Quais são a velocidade média e a rapidez média dele?",
@@ -263,6 +271,7 @@
     {
       "type": "numeric",
       "id": "pva-pr-distancia",
+      "evidence": "comprehension",
       "conceptIds": ["posicao-deslocamento"],
       "level": "guided",
       "prompt": "Um entregador de bicicleta sai da loja (x = 0), vai até x = 450 m e volta até x = 150 m. Qual foi a distância percorrida? Some o comprimento de cada trecho: ida de 0 a 450 m, volta de 450 m a 150 m.",
@@ -274,6 +283,7 @@
     {
       "type": "numeric",
       "id": "pva-pr-sinal",
+      "evidence": "comprehension",
       "conceptIds": ["velocidade-media"],
       "level": "guided",
       "prompt": "Um carro passa por x = 50 m em t = 0 e por x = −10 m em t = 4 s. Qual é a velocidade média, com sinal? Use v_m = (x_f − x_i) / (t_f − t_i): primeiro calcule x_f − x_i = −10 − 50.",
@@ -285,6 +295,7 @@
     {
       "type": "numeric",
       "id": "pva-pr-limite",
+      "evidence": "comprehension",
       "conceptIds": ["velocidade-instantanea"],
       "level": "guided",
       "prompt": "Uma bolinha tem posição x = 3t² (x em m, t em s). Estime a velocidade instantânea em t = 2 s calculando a velocidade média entre t = 2,000 s e t = 2,001 s. (x(2,000) = 12 m.)",
@@ -296,6 +307,7 @@
     {
       "type": "numeric",
       "id": "pva-pr-frenagem",
+      "evidence": "comprehension",
       "conceptIds": ["aceleracao-1d"],
       "level": "open",
       "prompt": "Um carro anda a 72 km/h no sentido positivo e para em 4,0 s. Qual é a aceleração média, em m/s² e com sinal?",
@@ -307,6 +319,7 @@
     {
       "type": "multiple_choice",
       "id": "pva-pr-calha",
+      "evidence": "application",
       "conceptIds": ["aceleracao-1d"],
       "level": "transfer",
       "prompt": "Uma bola rola numa calha no sentido negativo do eixo, e a velocidade dela passa de −3 m/s para −1 m/s. O que se pode dizer da aceleração e do movimento?",
@@ -321,6 +334,7 @@
     {
       "type": "numeric",
       "id": "pva-av-elevador",
+      "evidence": "comprehension",
       "conceptIds": ["posicao-deslocamento"],
       "level": "guided",
       "prompt": "Num prédio, o eixo vertical aponta para cima com origem no térreo. Um elevador sai do 5º andar (x = 15 m), desce até a garagem (x = −3 m) e sobe até o 2º andar (x = 6 m). Qual é o deslocamento total, com sinal?",
@@ -345,6 +359,7 @@
     {
       "type": "numeric",
       "id": "pva-av-trajeto",
+      "evidence": "comprehension",
       "conceptIds": ["posicao-deslocamento"],
       "level": "open",
       "prompt": "Um carrinho de controle remoto vai de x = 4 m até x = −6 m e depois até x = 1 m, sempre em linha reta. Qual foi a distância percorrida?",
@@ -369,6 +384,7 @@
     {
       "type": "numeric",
       "id": "pva-av-viagem",
+      "evidence": "comprehension",
       "conceptIds": ["velocidade-media"],
       "level": "open",
       "prompt": "Numa estrada reta, um ônibus anda 30 km para leste em 20 min e depois volta 10 km para oeste em 10 min. Com leste positivo, qual é a velocidade média dele na viagem toda, em km/h?",
@@ -393,6 +409,7 @@
     {
       "type": "multiple_choice",
       "id": "pva-av-pista-circular",
+      "evidence": "application",
       "conceptIds": ["posicao-deslocamento", "velocidade-media"],
       "level": "transfer",
       "prompt": "Uma corredora dá uma volta completa numa pista de 400 m em 80 s e termina exatamente no ponto de largada. Quais são a rapidez média e o módulo da velocidade média dela?",
@@ -419,6 +436,7 @@
     {
       "type": "numeric",
       "id": "pva-av-tabela",
+      "evidence": "comprehension",
       "conceptIds": ["velocidade-instantanea"],
       "level": "guided",
       "prompt": "Uma câmera registra a posição de uma bola: x = 27,000 m em t = 3,00 s e x = 27,270901 m em t = 3,01 s. Estime a velocidade instantânea da bola em t = 3 s.",
@@ -443,6 +461,7 @@
     {
       "type": "multiple_choice",
       "id": "pva-av-topo-xt",
+      "evidence": "application",
       "conceptIds": ["velocidade-instantanea"],
       "level": "transfer",
       "prompt": "No gráfico x×t de um carrinho numa rampa, a curva sobe, atinge o ponto mais alto em t = 3 s e depois desce. Em t = 3 s, a velocidade instantânea do carrinho é:",
@@ -481,6 +500,7 @@
     {
       "type": "numeric",
       "id": "pva-av-quique",
+      "evidence": "application",
       "conceptIds": ["aceleracao-1d"],
       "level": "transfer",
       "prompt": "Uma bola de borracha chega ao chão a 6,0 m/s para baixo e sai a 4,0 m/s para cima. O contato com o chão dura 0,050 s. Qual é o módulo da aceleração média da bola durante o contato?",
@@ -516,6 +536,7 @@
     {
       "type": "numeric",
       "id": "pva-av-arrancada",
+      "evidence": "comprehension",
       "conceptIds": ["aceleracao-1d"],
       "level": "open",
       "prompt": "Numa reta, um carro passa de 36 km/h para 90 km/h em 6,0 s. Qual é a aceleração média, em m/s²?",
@@ -540,6 +561,7 @@
     {
       "type": "multiple_choice",
       "id": "pva-av-sinais",
+      "evidence": "comprehension",
       "conceptIds": ["aceleracao-1d"],
       "level": "guided",
       "prompt": "Num instante, um objeto tem v = −8 m/s e a = +2 m/s². O que ele está fazendo?",

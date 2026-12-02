@@ -54,6 +54,7 @@
         {
           "type": "multiple_choice",
           "id": "vet-qc-qual-vetorial",
+          "evidence": "memorization",
           "conceptIds": ["vetores-2d"],
           "level": "recognition",
           "prompt": "Qual destas grandezas é vetorial?",
@@ -67,6 +68,7 @@
         {
           "type": "multiple_choice",
           "id": "vet-qc-oposto",
+          "evidence": "comprehension",
           "conceptIds": ["vetores-2d"],
           "level": "recognition",
           "prompt": "O deslocamento A⃗ vale 5 m para o norte. Como é o vetor −A⃗?",
@@ -88,6 +90,7 @@
         {
           "type": "multiple_choice",
           "id": "vet-qc-faixa",
+          "evidence": "comprehension",
           "conceptIds": ["vetores-2d"],
           "level": "guided",
           "prompt": "Dois deslocamentos têm módulos 6 m e 8 m, em direções que você não conhece. Qual valor NÃO pode ser o módulo da soma?",
@@ -109,6 +112,7 @@
         {
           "type": "multiple_choice",
           "id": "vet-qc-componente",
+          "evidence": "comprehension",
           "conceptIds": ["vetores-2d"],
           "level": "guided",
           "prompt": "Um vetor de módulo 20 m faz 60° com o eixo +x. Qual é a componente x?",
@@ -121,6 +125,7 @@
         {
           "type": "multiple_choice",
           "id": "vet-qc-modulo",
+          "evidence": "comprehension",
           "conceptIds": ["vetores-2d"],
           "level": "guided",
           "prompt": "Um vetor tem componentes A_x = −6 m e A_y = 8 m. Qual é o módulo?",
@@ -210,6 +215,7 @@
     {
       "type": "numeric",
       "id": "vet-pr-componente-x",
+      "evidence": "comprehension",
       "conceptIds": ["vetores-2d"],
       "level": "guided",
       "prompt": "Uma pessoa caminha 50 m numa direção 37° ao norte do leste (eixo +x para leste). Quanto ela avança para leste? Use A_x = A · cos θ com A = 50 m e θ = 37°.",
@@ -221,6 +227,7 @@
     {
       "type": "numeric",
       "id": "vet-pr-modulo",
+      "evidence": "comprehension",
       "conceptIds": ["vetores-2d"],
       "level": "guided",
       "prompt": "Um deslocamento tem componentes R_x = 12 m e R_y = −5 m. Qual é o módulo dele? Use R = √(R_x² + R_y²).",
@@ -232,6 +239,7 @@
     {
       "type": "numeric",
       "id": "vet-pr-soma-componentes",
+      "evidence": "comprehension",
       "conceptIds": ["vetores-2d"],
       "level": "open",
       "prompt": "Um barco a vela percorre 4,0 km para leste e depois 6,0 km numa direção 60° ao norte do leste. Qual é o módulo do deslocamento total?",
@@ -243,6 +251,7 @@
     {
       "type": "multiple_choice",
       "id": "vet-pr-rio",
+      "evidence": "application",
       "conceptIds": ["vetores-2d"],
       "level": "transfer",
       "prompt": "Um nadador nada a 1,5 m/s em relação à água, perpendicular à margem. A correnteza leva a água a 2,0 m/s ao longo da margem. Qual é a rapidez do nadador em relação à margem?",
@@ -257,6 +266,7 @@
     {
       "type": "multiple_choice",
       "id": "vet-av-escalar",
+      "evidence": "comprehension",
       "conceptIds": ["vetores-2d"],
       "level": "recognition",
       "prompt": "Ao fim de uma corrida, um aplicativo mostra: tempo de 25 min, distância de 5 km, ritmo de 5 min/km e a mensagem \"você terminou 1,2 km a noroeste do início\". Qual dessas informações é uma grandeza vetorial?",
@@ -285,6 +295,7 @@
     {
       "type": "numeric",
       "id": "vet-av-componente",
+      "evidence": "comprehension",
       "conceptIds": ["vetores-2d"],
       "level": "guided",
       "prompt": "Um skatista percorre 8,0 m ao longo de uma rampa reta inclinada 30° acima da horizontal. Quanto ele sobe na vertical?",
@@ -320,6 +331,7 @@
     {
       "type": "numeric",
       "id": "vet-av-distancia",
+      "evidence": "comprehension",
       "conceptIds": ["vetores-2d"],
       "level": "open",
       "prompt": "Um robô anda 12 m para leste e depois 5 m para sul. A que distância, em linha reta, ele fica do ponto de partida?",
@@ -355,6 +367,7 @@
     {
       "type": "multiple_choice",
       "id": "vet-av-quadrante",
+      "evidence": "comprehension",
       "conceptIds": ["vetores-2d"],
       "level": "guided",
       "prompt": "Um vetor tem A_x = −4 m e A_y = 4 m. A calculadora dá tg⁻¹(4 / −4) = −45°. Qual é o ângulo do vetor medido a partir do eixo +x, no sentido anti-horário?",
@@ -381,6 +394,7 @@
     {
       "type": "numeric",
       "id": "vet-av-soma",
+      "evidence": "comprehension",
       "conceptIds": ["vetores-2d"],
       "level": "open",
       "prompt": "Uma jogadora de futebol corre 20 m para leste e depois 20 m numa direção 60° ao norte do leste. Qual é o módulo do deslocamento total?",
@@ -405,6 +419,7 @@
     {
       "type": "multiple_choice",
       "id": "vet-av-impossivel",
+      "evidence": "application",
       "conceptIds": ["vetores-2d"],
       "level": "transfer",
       "prompt": "Dois rebocadores puxam um navio com forças de 30 kN e 40 kN, e os comandantes podem escolher a direção de cada cabo. Qual valor NÃO pode ser o módulo da força resultante dos dois?",
@@ -433,6 +448,7 @@
     {
       "type": "numeric",
       "id": "vet-av-aviao-vento",
+      "evidence": "application",
       "conceptIds": ["vetores-2d"],
       "level": "transfer",
       "prompt": "Um avião mantém o nariz apontado para o norte e voa a 240 km/h em relação ao ar. O vento sopra para leste a 70 km/h. Qual é a rapidez do avião em relação ao solo?",

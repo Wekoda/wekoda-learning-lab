@@ -54,6 +54,7 @@
         {
           "type": "multiple_choice",
           "id": "mru-qc-x0-negativo",
+          "evidence": "comprehension",
           "conceptIds": ["mru"],
           "level": "guided",
           "prompt": "Um objeto em MRU está em x₀ = −20 m em t = 0, com v = 5 m/s. Onde ele está em t = 6 s?",
@@ -66,6 +67,7 @@
         {
           "type": "multiple_choice",
           "id": "mru-qc-aceleracao-zero",
+          "evidence": "memorization",
           "conceptIds": ["mru"],
           "level": "recognition",
           "prompt": "Um carro anda em MRU a 25 m/s. Qual é a aceleração dele?",
@@ -87,6 +89,7 @@
         {
           "type": "multiple_choice",
           "id": "mru-qc-area-vt",
+          "evidence": "comprehension",
           "conceptIds": ["mru"],
           "level": "guided",
           "prompt": "No gráfico v×t de um patinete, a velocidade é uma reta horizontal em 12 m/s entre t = 2 s e t = 7 s. Qual foi o deslocamento nesse intervalo?",
@@ -99,6 +102,7 @@
         {
           "type": "multiple_choice",
           "id": "mru-qc-inclinacao-compara",
+          "evidence": "comprehension",
           "conceptIds": ["mru"],
           "level": "recognition",
           "prompt": "No mesmo gráfico x×t, as retas de dois ciclistas, A e B, sobem, e a de A é mais inclinada. O que isso indica?",
@@ -120,6 +124,7 @@
         {
           "type": "multiple_choice",
           "id": "mru-qc-encontro",
+          "evidence": "comprehension",
           "conceptIds": ["mru"],
           "level": "guided",
           "prompt": "Dois corredores estão a 300 m um do outro e correm um ao encontro do outro, a 4 m/s e 6 m/s. Depois de quanto tempo se encontram?",
@@ -182,6 +187,7 @@
     {
       "type": "multiple_choice",
       "id": "mru-pr-identificar",
+      "evidence": "comprehension",
       "conceptIds": ["mru"],
       "level": "recognition",
       "prompt": "Qual destas situações é um MRU?",
@@ -194,6 +200,7 @@
     {
       "type": "numeric",
       "id": "mru-pr-posicao",
+      "evidence": "comprehension",
       "conceptIds": ["mru"],
       "level": "guided",
       "prompt": "Um ciclista está em x₀ = 200 m e anda em MRU no sentido negativo, a 15 m/s. Onde ele está em t = 20 s? Use x = x₀ + v·t com v = −15 m/s: x = 200 + (−15) · 20.",
@@ -205,6 +212,7 @@
     {
       "type": "numeric",
       "id": "mru-pr-inclinacao",
+      "evidence": "comprehension",
       "conceptIds": ["mru"],
       "level": "guided",
       "prompt": "No gráfico x×t de um corredor, a reta passa por (0 s; 10 m) e (6 s; 40 m). Qual é a velocidade dele? Calcule a inclinação: v = Δx / Δt.",
@@ -216,6 +224,7 @@
     {
       "type": "numeric",
       "id": "mru-pr-encontro",
+      "evidence": "comprehension",
       "conceptIds": ["mru"],
       "level": "open",
       "prompt": "Dois ciclistas estão a 1,2 km um do outro numa ciclovia reta e pedalam um ao encontro do outro, a 5 m/s e 7 m/s constantes. Depois de quanto tempo eles se encontram?",
@@ -227,6 +236,7 @@
     {
       "type": "multiple_choice",
       "id": "mru-pr-eco",
+      "evidence": "application",
       "conceptIds": ["mru"],
       "level": "transfer",
       "prompt": "Uma pessoa grita diante de um paredão e ouve o eco 1,0 s depois. O som anda a 340 m/s no ar. A que distância está o paredão?",
@@ -241,6 +251,7 @@
     {
       "type": "multiple_choice",
       "id": "mru-av-reconhecer",
+      "evidence": "comprehension",
       "conceptIds": ["mru"],
       "level": "recognition",
       "prompt": "Num gráfico v×t, o trecho é uma reta horizontal na altura de −3 m/s. O que o objeto está fazendo?",
@@ -267,6 +278,7 @@
     {
       "type": "numeric",
       "id": "mru-av-posicao",
+      "evidence": "comprehension",
       "conceptIds": ["mru"],
       "level": "open",
       "prompt": "Um barco está 360 m a leste de um farol e navega para oeste a 6 m/s constantes, em linha reta. Com origem no farol e leste positivo, qual é a posição do barco depois de 90 s?",
@@ -291,6 +303,7 @@
     {
       "type": "numeric",
       "id": "mru-av-grafico",
+      "evidence": "comprehension",
       "conceptIds": ["mru"],
       "level": "guided",
       "prompt": "No gráfico x×t de um patinador, a reta passa por (2 s; 26 m) e (7 s; 6 m). Qual é a velocidade dele, com sinal?",
@@ -315,6 +328,7 @@
     {
       "type": "numeric",
       "id": "mru-av-area",
+      "evidence": "comprehension",
       "conceptIds": ["mru"],
       "level": "guided",
       "prompt": "No gráfico v×t de um trem, a velocidade é uma reta horizontal em 15 m/s entre t = 4 s e t = 10 s. Qual foi o deslocamento do trem nesse intervalo?",
@@ -339,6 +353,7 @@
     {
       "type": "numeric",
       "id": "mru-av-perseguicao",
+      "evidence": "comprehension",
       "conceptIds": ["mru"],
       "level": "open",
       "prompt": "Numa estrada reta, um carro de polícia a 30 m/s persegue um carro a 25 m/s que está 200 m à frente, no mesmo sentido. Os dois mantêm a velocidade. Depois de quanto tempo a polícia alcança o carro?",
@@ -363,6 +378,7 @@
     {
       "type": "numeric",
       "id": "mru-av-tunel",
+      "evidence": "application",
       "conceptIds": ["mru"],
       "level": "transfer",
       "prompt": "Um trem de 120 m de comprimento entra num túnel de 480 m a 15 m/s constantes. Por quanto tempo alguma parte do trem fica dentro do túnel?",
@@ -398,6 +414,7 @@
     {
       "type": "numeric",
       "id": "mru-av-trovao",
+      "evidence": "application",
       "conceptIds": ["mru"],
       "level": "transfer",
       "prompt": "Você vê um raio e ouve o trovão 2,5 s depois. O som anda a 340 m/s no ar, e a luz chega praticamente no mesmo instante do raio. A que distância caiu o raio?",
@@ -422,6 +439,7 @@
     {
       "type": "multiple_choice",
       "id": "mru-av-curva",
+      "evidence": "application",
       "conceptIds": ["mru"],
       "level": "transfer",
       "prompt": "Um carro com piloto automático mantém o velocímetro em 80 km/h numa curva de raio constante. Ele está em MRU?",
