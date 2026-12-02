@@ -40,7 +40,7 @@ async function main() {
     const { dir, manifest } = await createBackup({ dataDir, projectDir });
     const rows = Object.entries(manifest.databases).map(([n, d]) => `${n}: ${d.integrity}, ${Object.entries(d.counts).filter(([t]) => ["attempt", "review_log", "card", "card_state", "source", "segment"].includes(t)).map(([t, c]) => `${t}=${c}`).join(" ")}`);
     log(`backup ${dir}\n  ${rows.join("\n  ")}\n  restauração testada: ${manifest.restoreTest.ok ? "ok" : "FALHOU: " + manifest.restoreTest.problems.join("; ")}`);
-    if (!manifest.restoreTest.ok) process.exit(1);
+    if (!manifest.restoreTest.ok) process.exit(1); // createBackup já moveu para failed-*; a retenção não roda
     const gone = prune(root);
     if (gone.length) log(`retenção: removidos ${gone.join(", ")}`);
     if (process.env.WEKODA_BACKUP_MIRROR) log(`espelho: ${mirror(dir, process.env.WEKODA_BACKUP_MIRROR)}`);
@@ -68,9 +68,12 @@ async function main() {
     if (await serverUp()) throw new Error("o servidor está no ar em 127.0.0.1: pare a tarefa Wekoda antes de restaurar");
     const pre = testRestore(resolve(arg));
     if (!pre.ok) throw new Error(`o backup não passou no teste de restauração: ${pre.problems.join("; ")}`);
-    const safety = await createBackup({ dataDir, projectDir }); // o estado atual também vira backup antes de ser trocado
+    // o estado atual também vira backup (fora da retenção); se nem isso der (banco corrompido), os arquivos atuais
+    // ainda são movidos intactos para substituido-* pela restauração
+    let safety = "não foi possível (os arquivos atuais vão intactos para substituido-*)";
+    try { safety = (await createBackup({ dataDir, projectDir, prefix: "pre-restore-" })).dir; } catch (e) { log(`backup de segurança falhou: ${(e as Error).message}`); }
     const r = restore(resolve(arg), dataDir);
-    log(`restaurado ${r.restored.join(", ")} de ${arg}; bancos anteriores em ${r.movedTo}; backup de segurança ${safety.dir}`);
+    log(`restaurado ${r.restored.join(", ")} de ${arg}; bancos anteriores em ${r.movedTo}; backup de segurança: ${safety}`);
     return;
   }
   throw new Error(`comando desconhecido: ${cmd}`);

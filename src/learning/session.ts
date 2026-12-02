@@ -121,6 +121,9 @@ export function planSession(i: SessionInput): SessionPlan {
     } else skip(inter, "não coube no tempo de hoje");
   }
 
+  // avisos de espera (ex.: lições novas pausadas pela fila) aparecem junto do que ficou de fora, com o motivo
+  for (const w of i.recs.filter((x) => x.kind === "wait")) skipped.push({ title: w.title, why: w.reason.replace(/\.$/, "") });
+
   return { budgetMin: budget, plannedMin: budget - left, blocks, skipped };
 }
 

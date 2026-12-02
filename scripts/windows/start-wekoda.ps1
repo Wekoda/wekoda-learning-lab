@@ -31,6 +31,7 @@ for ($try = 1; $try -le 5; $try++) {
   $p = Start-Process -FilePath $node -ArgumentList @("`"$next`"", "start", "--hostname", "127.0.0.1", "--port", "$Port") `
         -WorkingDirectory $Project -WindowStyle Hidden -PassThru `
         -RedirectStandardOutput "$log.out" -RedirectStandardError "$log.err"
+  $null = $p.Handle  # no PowerShell 5.1, sem ler o Handle o ExitCode volta vazio
   # espera ficar saudável (até 60 s)
   for ($i = 0; $i -lt 30 -and -not $p.HasExited; $i++) { if (Healthy) { break }; Start-Sleep 2 }
   if (Healthy) { Log "no ar (PID $($p.Id))"; $p.WaitForExit(); Log "processo $($p.Id) terminou com código $($p.ExitCode)" }

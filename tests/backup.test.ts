@@ -47,6 +47,29 @@ describe("createBackup", () => {
   });
 });
 
+describe("backup reprovado", () => {
+  it("vai para failed-*, fora da retenção, e o comando sabe que falhou", async () => {
+    const bad = join(root, "migr");
+    mkdirSync(join(bad, "progress"), { recursive: true }); mkdirSync(join(bad, "knowledge"));
+    writeFileSync(join(bad, "progress", "9999_quebrada.sql"), "ISTO NAO E SQL;");
+    const { dir, manifest } = await createBackup({ dataDir: data, projectDir: project, migrationsRoot: bad, now: new Date(2026, 11, 2, 3, 0, 0) });
+    expect(manifest.restoreTest.ok).toBe(false);
+    expect(manifest.restoreTest.problems.join()).toContain("migração falhou");
+    expect(dir.endsWith("failed-auto-2026-12-02-030000")).toBe(true);
+    expect(selectKeep(readdirSync(join(data, "backups"))).size).toBe(0);
+  });
+  it("prune guarda só os 5 reprovados mais recentes", () => {
+    const dir = join(root, "bk2");
+    for (let k = 1; k <= 7; k++) mkdirSync(join(dir, `failed-auto-2026-12-0${k}-030000`), { recursive: true });
+    expect(prune(dir).sort()).toEqual(["failed-auto-2026-12-01-030000", "failed-auto-2026-12-02-030000"]);
+  });
+  it("backup de segurança com outro prefixo nunca entra na retenção", async () => {
+    const { dir } = await createBackup({ dataDir: data, projectDir: project, prefix: "pre-restore-" });
+    expect(dir).toContain("pre-restore-");
+    expect(prune(join(data, "backups"))).toEqual([]);
+  });
+});
+
 describe("restore", () => {
   it("troca os bancos, guarda os antigos e preserva o progresso do backup", async () => {
     const { dir } = await createBackup({ dataDir: data, projectDir: project, now: new Date(2026, 11, 2, 3, 0, 0) });
@@ -55,6 +78,7 @@ describe("restore", () => {
     db.close();
     const r = restore(dir, data, new Date(2026, 11, 2, 9, 0, 0));
     expect(existsSync(join(r.movedTo, "progress.db"))).toBe(true);
+    expect(readdirSync(data).some((f) => f.endsWith(".restaurando"))).toBe(false);
     const back = new DatabaseSync(join(data, "progress.db"), { readOnly: true });
     expect((back.prepare("SELECT COUNT(*) n FROM attempt").get() as { n: number }).n).toBe(5);
     back.close();

@@ -13,8 +13,7 @@
 import { DatabaseSync, backup as sqliteBackup } from "node:sqlite";
 import { createHash } from "node:crypto";
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync, copyFileSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join, relative, resolve } from "node:path";
+import { dirname, join, relative, resolve } from "node:path";
 import { execFileSync } from "node:child_process";
 import { migrate, type DbName } from "../db/migrate";
 
@@ -35,8 +34,8 @@ export type Manifest = {
 
 const pad = (n: number, w = 2) => String(n).padStart(w, "0");
 /** Nome da pasta pela hora LOCAL (é o que o Paulo vê no Explorer). */
-export function backupName(d: Date) {
-  return `${PREFIX}${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}`;
+export function backupName(d: Date, prefix = PREFIX) {
+  return `${prefix}${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}`;
 }
 
 export function sha256(path: string) {
@@ -69,13 +68,14 @@ function gitCommit(projectDir: string): string | null {
   }
 }
 
-export type BackupOptions = { dataDir: string; projectDir: string; now?: Date; dest?: string; migrationsRoot?: string };
+/** `prefix`: "auto-" (entra na retenção) ou outro, como "pre-restore-" (nunca apagado). */
+export type BackupOptions = { dataDir: string; projectDir: string; now?: Date; dest?: string; migrationsRoot?: string; prefix?: string };
 
 /** Faz o backup, grava o manifesto e roda o teste de restauração. Devolve a pasta e o manifesto. */
 export async function createBackup(o: BackupOptions): Promise<{ dir: string; manifest: Manifest }> {
   const now = o.now ?? new Date();
   const root = o.dest ?? join(o.dataDir, "backups");
-  const dir = join(root, backupName(now));
+  const dir = join(root, backupName(now, o.prefix));
   if (existsSync(dir)) throw new Error(`a pasta de backup já existe: ${dir}`);
   mkdirSync(dir, { recursive: true });
 
@@ -105,6 +105,12 @@ export async function createBackup(o: BackupOptions): Promise<{ dir: string; man
   writeFileSync(join(dir, "MANIFEST.json"), JSON.stringify(manifest, null, 2));
   manifest.restoreTest = testRestore(dir, o.migrationsRoot);
   writeFileSync(join(dir, "MANIFEST.json"), JSON.stringify(manifest, null, 2));
+  if (!manifest.restoreTest.ok) {
+    // backup reprovado sai da retenção (não pode ocupar o lugar de um bom) e fica para inspeção
+    const failed = join(root, `failed-${dir.split(/[\\/]/).pop()}`);
+    renameSync(dir, failed);
+    return { dir: failed, manifest };
+  }
   return { dir, manifest };
 }
 
@@ -130,7 +136,8 @@ export function verifyFiles(dir: string, m = readManifest(dir)): string[] {
 export function testRestore(dir: string, migrationsRoot?: string): Manifest["restoreTest"] {
   const m = readManifest(dir);
   const problems = verifyFiles(dir, m);
-  const tmp = mkdtempSync(join(tmpdir(), "wekoda-restore-"));
+  // pasta temporária ao lado dos backups (no disco de dados, não no C:)
+  const tmp = mkdtempSync(join(dirname(dir), ".restore-test-"));
   try {
     for (const [name, info] of Object.entries(m.databases)) {
       copyFileSync(join(dir, `${name}.db`), join(tmp, `${name}.db`));
@@ -181,12 +188,13 @@ export function selectKeep(names: string[]): Set<string> {
   return keep;
 }
 
-/** Apaga backups automáticos fora da retenção. Devolve os nomes apagados. */
+/** Apaga backups automáticos fora da retenção (e reprovados além dos 5 mais recentes). Devolve os nomes apagados. */
 export function prune(root: string): string[] {
   if (!existsSync(root)) return [];
   const names = readdirSync(root);
   const keep = selectKeep(names);
-  const gone = names.filter((n) => n.startsWith(PREFIX) && !keep.has(n));
+  const failed = names.filter((n) => n.startsWith("failed-")).sort().reverse().slice(5);
+  const gone = [...names.filter((n) => n.startsWith(PREFIX) && !keep.has(n)), ...failed];
   for (const n of gone) rmSync(join(root, n), { recursive: true, force: true });
   return gone;
 }
@@ -203,23 +211,32 @@ export function mirror(dir: string, mirrorRoot: string): string {
 }
 
 /**
- * Restauração real: só com o servidor parado. Move os bancos atuais para `<dados>/substituido-<data>` (não apaga),
- * copia os do backup e remove -wal/-shm antigos. As migrações do código atual são aplicadas na próxima abertura.
+ * Restauração real: só com o servidor parado. Primeiro copia os bancos do backup para `<nome>.db.restaurando`;
+ * depois move os atuais para `<dados>/substituido-<data>` (não apaga) e troca. Se qualquer passo falhar (arquivo
+ * travado no Windows, por exemplo), desfaz o que já tinha trocado: nunca deixa um banco novo com outro antigo.
+ * As migrações do código atual são aplicadas na próxima abertura.
  */
 export function restore(dir: string, dataDir: string, now = new Date()): { movedTo: string; restored: string[] } {
   const m = readManifest(dir);
   const problems = verifyFiles(dir, m);
   if (problems.length) throw new Error(`backup corrompido, nada foi restaurado: ${problems.join("; ")}`);
+  const names = Object.keys(m.databases);
   const movedTo = join(dataDir, `substituido-${backupName(now).slice(PREFIX.length)}`);
+  for (const name of names) copyFileSync(join(dir, `${name}.db`), join(dataDir, `${name}.db.restaurando`));
   mkdirSync(movedTo, { recursive: true });
-  const restored: string[] = [];
-  for (const name of Object.keys(m.databases)) {
-    for (const ext of ["", "-wal", "-shm"]) {
-      const p = join(dataDir, `${name}.db${ext}`);
-      if (existsSync(p)) renameSync(p, join(movedTo, `${name}.db${ext}`));
+  const done: [string, string][] = []; // [de, para], para desfazer
+  try {
+    for (const name of names) {
+      for (const ext of ["", "-wal", "-shm"]) {
+        const p = join(dataDir, `${name}.db${ext}`);
+        if (existsSync(p)) { renameSync(p, join(movedTo, `${name}.db${ext}`)); done.push([p, join(movedTo, `${name}.db${ext}`)]); }
+      }
     }
-    copyFileSync(join(dir, `${name}.db`), join(dataDir, `${name}.db`));
-    restored.push(name);
+    for (const name of names) { renameSync(join(dataDir, `${name}.db.restaurando`), join(dataDir, `${name}.db`)); done.push([join(dataDir, `${name}.db.restaurando`), join(dataDir, `${name}.db`)]); }
+  } catch (e) {
+    for (const [from, to] of done.reverse()) { try { renameSync(to, from); } catch { /* segue desfazendo o resto */ } }
+    for (const name of names) rmSync(join(dataDir, `${name}.db.restaurando`), { force: true });
+    throw new Error(`restauração desfeita, nada mudou (${(e as Error).message}). O servidor ou outro programa está com o banco aberto?`);
   }
-  return { movedTo, restored };
+  return { movedTo, restored: names };
 }

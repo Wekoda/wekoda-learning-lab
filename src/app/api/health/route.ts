@@ -1,5 +1,6 @@
 /**
- * Saúde do app (Fase 8.1): usado pela tarefa de início automático e pelo teste de acesso pelo iPhone.
+ * Saúde do app (Fase 8.1): usado pela tarefa de início automático e pelo backup. Pelo iPhone só chega via
+ * `tailscale serve`, passando pelo mesmo portão de src/proxy.ts (ADR-0022).
  * Não devolve dados pessoais: só se o progress.db abre e responde, e há quanto tempo o processo está no ar.
  */
 import { getProgressDb } from "../../../db/progress";

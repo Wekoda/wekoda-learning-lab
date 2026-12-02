@@ -69,6 +69,7 @@ describe("planSession", () => {
     const a = planSession({ ...base, reviewsToday: 12, recs });
     expect(planSession({ ...base, reviewsToday: 12, recs })).toEqual(a);
     expect(a.blocks.some((b) => b.kind === "wait")).toBe(false);
+    expect(a.skipped.map((x) => x.title)).toContain("pausar-novas"); // o aviso aparece com o motivo
   });
 });
 
