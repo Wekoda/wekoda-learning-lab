@@ -80,14 +80,14 @@
             "verbo-sein"
           ],
           "level": "guided",
+          "evidence": "memorization",
           "text": "Ihr {{1}} aus Brasilien.",
           "answers": {
             "1": [
               "seid"
             ]
           },
-          "explanation": "Com ihr, sein vira seid (irregular: não segue a terminação -t dos regulares).",
-          "evidence": "memorization"
+          "explanation": "Com ihr, sein vira seid (irregular: não segue a terminação -t dos regulares)."
         },
         {
           "type": "multiple_choice",
@@ -96,6 +96,7 @@
             "verbo-sein"
           ],
           "level": "recognition",
+          "evidence": "memorization",
           "prompt": "Complete: „Du ___ neu hier.“",
           "options": [
             {
@@ -122,8 +123,7 @@
               "correct": false,
               "feedback": "Não: seid é a forma de ihr. Com du: bist."
             }
-          ],
-          "evidence": "memorization"
+          ]
         }
       ]
     },
@@ -141,14 +141,14 @@
             "verbo-haben"
           ],
           "level": "guided",
+          "evidence": "memorization",
           "text": "Ana {{1}} Durst.",
           "answers": {
             "1": [
               "hat"
             ]
           },
-          "explanation": "Ana = sie (ela): haben vira hat, sem o b.",
-          "evidence": "memorization"
+          "explanation": "Ana = sie (ela): haben vira hat, sem o b."
         },
         {
           "type": "multiple_choice",
@@ -157,6 +157,7 @@
             "verbo-haben"
           ],
           "level": "recognition",
+          "evidence": "comprehension",
           "prompt": "Como se diz „estou com fome“?",
           "options": [
             {
@@ -191,6 +192,7 @@
         "verbo-sein"
       ],
       "level": "guided",
+      "evidence": "memorization",
       "text": "Wir {{1}} aus Brasilien, und Mia und Tom {{2}} aus Wien.",
       "answers": {
         "1": [
@@ -200,8 +202,7 @@
           "sind"
         ]
       },
-      "explanation": "wir sind; Mia und Tom = sie (eles): sie sind.",
-      "evidence": "memorization"
+      "explanation": "wir sind; Mia und Tom = sie (eles): sie sind."
     },
     {
       "type": "multiple_choice",
@@ -210,6 +211,7 @@
         "verbo-sein"
       ],
       "level": "recognition",
+      "evidence": "memorization",
       "prompt": "Complete: „Die Schule ___ groß.“",
       "options": [
         {
@@ -230,8 +232,7 @@
           "correct": false,
           "feedback": "Não: bist é a forma de du. Die Schule = sie: ist."
         }
-      ],
-      "evidence": "memorization"
+      ]
     },
     {
       "type": "cloze",
@@ -240,14 +241,14 @@
         "verbo-haben"
       ],
       "level": "guided",
+      "evidence": "memorization",
       "text": "{{1}} du heute Zeit?",
       "answers": {
         "1": [
           "Hast"
         ]
       },
-      "explanation": "Com du, haben perde o b: du hast. Na pergunta de sim ou não, o verbo vem primeiro.",
-      "evidence": "memorization"
+      "explanation": "Com du, haben perde o b: du hast. Na pergunta de sim ou não, o verbo vem primeiro."
     },
     {
       "type": "cloze",
@@ -256,14 +257,14 @@
         "verbo-haben"
       ],
       "level": "guided",
+      "evidence": "memorization",
       "text": "Ihr {{1}} Brötchen und Äpfel.",
       "answers": {
         "1": [
           "habt"
         ]
       },
-      "explanation": "Com ihr: habt (hab + t).",
-      "evidence": "memorization"
+      "explanation": "Com ihr: habt (hab + t)."
     },
     {
       "type": "multiple_choice",
@@ -272,6 +273,7 @@
         "verbo-sein"
       ],
       "level": "guided",
+      "evidence": "comprehension",
       "prompt": "Como se diz „tenho 40 anos“?",
       "options": [
         {
@@ -304,6 +306,7 @@
         "verbo-haben"
       ],
       "level": "open",
+      "evidence": "comprehension",
       "text": "Ich {{1}} müde, und ich {{2}} Durst.",
       "answers": {
         "1": [
@@ -324,6 +327,7 @@
         "verbo-sein"
       ],
       "level": "open",
+      "evidence": "memorization",
       "text": "Você pergunta a dois amigos se eles estão cansados: {{1}} ihr müde?",
       "answers": {
         "1": [
@@ -347,8 +351,7 @@
           },
           "explanation": "Com du, sein vira bist. Na pergunta de sim ou não, o verbo vem primeiro: Bist du neu hier?"
         }
-      ],
-      "evidence": "memorization"
+      ]
     },
     {
       "type": "cloze",
@@ -357,6 +360,7 @@
         "verbo-haben"
       ],
       "level": "guided",
+      "evidence": "memorization",
       "text": "Lena {{1}} heute Zeit.",
       "answers": {
         "1": [
@@ -380,8 +384,7 @@
           },
           "explanation": "Com du, haben perde o b: hast."
         }
-      ],
-      "evidence": "memorization"
+      ]
     },
     {
       "type": "cloze",
@@ -390,6 +393,7 @@
         "verbo-sein"
       ],
       "level": "guided",
+      "evidence": "comprehension",
       "text": "Anna und ich {{1}} aus Köln.",
       "answers": {
         "1": [
@@ -422,6 +426,7 @@
         "verbo-sein"
       ],
       "level": "transfer",
+      "evidence": "application",
       "text": "Sua mãe tem 60 anos. Em alemão: Meine Mutter {{1}} 60 Jahre alt.",
       "answers": {
         "1": [
@@ -454,6 +459,7 @@
         "verbo-haben"
       ],
       "level": "transfer",
+      "evidence": "application",
       "prompt": "Depois do futebol, você quer dizer ao seu amigo que está com sede. O que diz?",
       "options": [
         {
@@ -529,6 +535,7 @@
         "verbo-haben"
       ],
       "level": "open",
+      "evidence": "comprehension",
       "prompt": "Um colega escreveu: „Ich habe müde, aber ich bin Zeit.“ Qual é a correção?",
       "options": [
         {

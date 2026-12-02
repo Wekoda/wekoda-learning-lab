@@ -126,6 +126,7 @@
             "numeros-0-100"
           ],
           "level": "recognition",
+          "evidence": "comprehension",
           "prompt": "No diálogo, a feirante devolve „siebenunddreißig Euro“. Quanto é?",
           "options": [
             {
@@ -156,6 +157,7 @@
             "numeros-0-100"
           ],
           "level": "guided",
+          "evidence": "comprehension",
           "text": "Das macht {{1}} Euro. (13)",
           "answers": {
             "1": [
@@ -232,6 +234,7 @@
         "numeros-0-100"
       ],
       "level": "recognition",
+      "evidence": "comprehension",
       "prompt": "Como se escreve 21?",
       "options": [
         {
@@ -278,6 +281,7 @@
         "numeros-0-100"
       ],
       "level": "open",
+      "evidence": "comprehension",
       "text": "Ich bin {{1}} Jahre alt. (36)",
       "answers": {
         "1": [
@@ -374,6 +378,7 @@
         "numeros-0-100"
       ],
       "level": "transfer",
+      "evidence": "application",
       "prompt": "Leia a nota da feira: „Kartoffeln, zwei Kilo: vier Euro · Milch: ein Euro zwanzig · Käse: sechs Euro achtzig“. O cliente paga com zwanzig Euro. Qual é o troco?",
       "options": [
         {
@@ -464,6 +469,7 @@
         "numeros-0-100"
       ],
       "level": "open",
+      "evidence": "comprehension",
       "text": "Escreva em algarismos: „vierundfünfzig“ = {{1}}",
       "answers": {
         "1": [
@@ -496,6 +502,7 @@
         "numeros-0-100"
       ],
       "level": "open",
+      "evidence": "comprehension",
       "text": "Na etiqueta está „72 €“. Escreva o preço por extenso: {{1}} Euro",
       "answers": {
         "1": [
@@ -528,6 +535,7 @@
         "numeros-0-100"
       ],
       "level": "open",
+      "evidence": "comprehension",
       "text": "Escreva por extenso: 77 = {{1}} · 39 = {{2}}",
       "answers": {
         "1": [

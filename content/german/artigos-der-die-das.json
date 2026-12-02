@@ -109,6 +109,7 @@
             "genero-artigo-definido"
           ],
           "level": "recognition",
+          "evidence": "comprehension",
           "prompt": "Complete: „Wo ist der Koffer? – ___ ist dort.“",
           "options": [
             {
@@ -139,6 +140,7 @@
             "genero-artigo-definido"
           ],
           "level": "guided",
+          "evidence": "comprehension",
           "prompt": "Palavra nova: „Schülerin“ (aluna). Qual é o artigo?",
           "options": [
             {
@@ -177,6 +179,7 @@
             "artigo-indefinido"
           ],
           "level": "guided",
+          "evidence": "comprehension",
           "text": "Das ist {{1}} Flasche.",
           "answers": {
             "1": [
@@ -192,6 +195,7 @@
             "artigo-indefinido"
           ],
           "level": "recognition",
+          "evidence": "comprehension",
           "prompt": "Complete: „Das ist ein Haus. ___ Haus ist groß.“",
           "options": [
             {
@@ -225,6 +229,7 @@
         "genero-artigo-definido"
       ],
       "level": "recognition",
+      "evidence": "memorization",
       "prompt": "Qual é o artigo de „Foto“?",
       "options": [
         {
@@ -246,8 +251,7 @@
           "correct": false,
           "feedback": "Não: é das Foto (o pronome é es: Wo ist es?)."
         }
-      ],
-      "evidence": "memorization"
+      ]
     },
     {
       "type": "cloze",
@@ -256,6 +260,7 @@
         "genero-artigo-definido"
       ],
       "level": "guided",
+      "evidence": "comprehension",
       "text": "„Brötchen“ termina no diminutivo -chen. Complete: {{1}} Brötchen ist gut.",
       "answers": {
         "1": [
@@ -271,6 +276,7 @@
         "genero-artigo-definido"
       ],
       "level": "guided",
+      "evidence": "comprehension",
       "text": "Die Lampe ist neu. {{1}} ist schön.",
       "answers": {
         "1": [
@@ -286,6 +292,7 @@
         "genero-artigo-definido"
       ],
       "level": "guided",
+      "evidence": "comprehension",
       "text": "Wo ist {{1}} Glas? – Es ist hier.",
       "answers": {
         "1": [
@@ -301,6 +308,7 @@
         "genero-artigo-definido"
       ],
       "level": "recognition",
+      "evidence": "memorization",
       "prompt": "Qual destas palavras leva das?",
       "options": [
         {
@@ -321,8 +329,7 @@
           "correct": false,
           "feedback": "Não: die Mutter; para pessoas, o gênero costuma seguir o sexo."
         }
-      ],
-      "evidence": "memorization"
+      ]
     },
     {
       "type": "cloze",
@@ -331,6 +338,7 @@
         "artigo-indefinido"
       ],
       "level": "guided",
+      "evidence": "comprehension",
       "text": "Das ist {{1}} Tisch. {{2}} Tisch ist klein.",
       "answers": {
         "1": [
@@ -349,6 +357,7 @@
         "artigo-indefinido"
       ],
       "level": "recognition",
+      "evidence": "comprehension",
       "prompt": "Qual combina com „die Uhr“?",
       "options": [
         {
@@ -372,6 +381,7 @@
         "artigo-indefinido"
       ],
       "level": "open",
+      "evidence": "comprehension",
       "prompt": "Você lê „ein Glas“. Dá para saber o gênero de Glas só pelo ein?",
       "options": [
         {
@@ -403,6 +413,7 @@
         "genero-artigo-definido"
       ],
       "level": "guided",
+      "evidence": "comprehension",
       "text": "Wo ist {{1}} Bahnhof (estação)? – Er ist dort.",
       "answers": {
         "1": [
@@ -435,6 +446,7 @@
         "genero-artigo-definido"
       ],
       "level": "open",
+      "evidence": "comprehension",
       "prompt": "Palavra nova: „Kätzchen“ (gatinho). Qual é o artigo, e por quê?",
       "options": [
         {
@@ -496,6 +508,7 @@
         "genero-artigo-definido"
       ],
       "level": "open",
+      "evidence": "comprehension",
       "prompt": "Um amigo escreve: „Mein Computer ist alt. Er ist sehr langsam (lento).“ Qual é o artigo de „Computer“?",
       "options": [
         {
@@ -556,6 +569,7 @@
         "artigo-indefinido"
       ],
       "level": "guided",
+      "evidence": "comprehension",
       "text": "Das ist {{1}} Banane. (die Banane)",
       "answers": {
         "1": [
@@ -589,6 +603,7 @@
         "artigo-indefinido"
       ],
       "level": "transfer",
+      "evidence": "application",
       "text": "Você descreve por mensagem a sala do seu apartamento novo para um amigo. Complete com ein/eine ou der/die/das: Hier ist {{1}} Sofa (das Sofa). {{2}} Sofa ist neu.",
       "answers": {
         "1": [

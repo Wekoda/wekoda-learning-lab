@@ -62,6 +62,7 @@
             "saudacoes"
           ],
           "level": "recognition",
+          "evidence": "comprehension",
           "prompt": "Quando se diz „Gute Nacht!“?",
           "options": [
             {
@@ -92,6 +93,7 @@
             "saudacoes"
           ],
           "level": "guided",
+          "evidence": "comprehension",
           "text": "– Wie geht es {{1}}, Herr Lima? – Gut, danke.",
           "answers": {
             "1": [
@@ -111,6 +113,7 @@
         "saudacoes"
       ],
       "level": "recognition",
+      "evidence": "comprehension",
       "prompt": "São 8h e você entra na padaria. Como cumprimenta?",
       "options": [
         {
@@ -141,6 +144,7 @@
         "saudacoes"
       ],
       "level": "recognition",
+      "evidence": "memorization",
       "prompt": "Qual destas despedidas é informal (amigos, família)?",
       "options": [
         {
@@ -161,8 +165,7 @@
           "correct": false,
           "feedback": "Não: Guten Tag é cumprimento de chegada, não despedida."
         }
-      ],
-      "evidence": "memorization"
+      ]
     },
     {
       "type": "cloze",
@@ -171,6 +174,7 @@
         "saudacoes"
       ],
       "level": "guided",
+      "evidence": "comprehension",
       "text": "– Hallo, Tom! Wie geht's? – Gut, danke. Und {{1}}?",
       "answers": {
         "1": [
@@ -186,6 +190,7 @@
         "saudacoes"
       ],
       "level": "guided",
+      "evidence": "memorization",
       "prompt": "Lena pergunta: „Wie geht's?“ Você está mais ou menos. O que responde?",
       "options": [
         {
@@ -215,14 +220,14 @@
         "saudacoes"
       ],
       "level": "open",
+      "evidence": "memorization",
       "text": "Escreva o cumprimento neutro do meio do dia, seguro com quem você não conhece: {{1}}!",
       "answers": {
         "1": [
           "Guten Tag"
         ]
       },
-      "explanation": "Guten Tag serve durante o dia, com desconhecidos e conhecidos.",
-      "evidence": "memorization"
+      "explanation": "Guten Tag serve durante o dia, com desconhecidos e conhecidos."
     }
   ],
   "assessment": [
@@ -233,6 +238,7 @@
         "saudacoes"
       ],
       "level": "transfer",
+      "evidence": "application",
       "prompt": "Às 20h você entra numa farmácia em Munique. A farmacêutica não conhece você. O que você diz ao entrar?",
       "options": [
         {
@@ -307,6 +313,7 @@
         "saudacoes"
       ],
       "level": "guided",
+      "evidence": "comprehension",
       "text": "Seu professor, o senhor Krause, pergunta: „Wie geht es Ihnen?“ Responda e devolva a pergunta: Gut, danke. Und {{1}}?",
       "answers": {
         "1": [
@@ -339,6 +346,7 @@
         "saudacoes"
       ],
       "level": "open",
+      "evidence": "memorization",
       "text": "Escreva a despedida informal que você diz a um amigo no fim da aula: {{1}}, Jonas! Bis bald!",
       "answers": {
         "1": [
@@ -366,8 +374,7 @@
           },
           "explanation": "Com quem você trata por Sie: Auf Wiedersehen (no sul e na Áustria também Auf Wiederschauen). Tschüss seria informal."
         }
-      ],
-      "evidence": "memorization"
+      ]
     },
     {
       "type": "multiple_choice",
@@ -376,6 +383,7 @@
         "saudacoes"
       ],
       "level": "open",
+      "evidence": "comprehension",
       "prompt": "Ana, brasileira, chega a uma festa às 21h e diz a todos: „Gute Nacht!“ Os alemães estranham. Por quê?",
       "options": [
         {
