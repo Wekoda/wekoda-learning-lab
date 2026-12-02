@@ -46,13 +46,14 @@ describe("keyScrollTarget", () => {
     expect(keyScrollTarget("Home", starts, 900, max)).toBe(0);
     expect(keyScrollTarget("End", starts, 0, max)).toBe(max);
   });
-  it("setas andam exatamente um item", () => {
-    expect(keyScrollTarget("ArrowRight", starts, 0, max)).toBe(starts[0]);
-    expect(keyScrollTarget("ArrowRight", starts, starts[0], max)).toBe(starts[1]);
-    expect(keyScrollTarget("ArrowRight", starts, starts[3], max)).toBe(starts[4]);
-    expect(keyScrollTarget("ArrowLeft", starts, starts[4], max)).toBe(starts[3]);
+  it("setas andam exatamente um item (a partir do início, já a primeira tecla anda)", () => {
+    // item i alinhado = rolagem i × 88 (o padding de 2 px do primeiro item é descontado)
+    expect(keyScrollTarget("ArrowRight", starts, 0, max)).toBe(88);
+    expect(keyScrollTarget("ArrowRight", starts, 88, max)).toBe(176);
+    expect(keyScrollTarget("ArrowRight", starts, 3 * 88, max)).toBe(4 * 88);
+    expect(keyScrollTarget("ArrowLeft", starts, 4 * 88, max)).toBe(3 * 88);
     // no meio de um item: a seta para a esquerda alinha o início dele
-    expect(keyScrollTarget("ArrowLeft", starts, starts[4] + 30, max)).toBe(starts[4]);
+    expect(keyScrollTarget("ArrowLeft", starts, 4 * 88 + 30, max)).toBe(4 * 88);
   });
   it("setas param nas pontas", () => {
     expect(keyScrollTarget("ArrowLeft", starts, 0, max)).toBe(0);

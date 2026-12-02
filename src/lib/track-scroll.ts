@@ -35,12 +35,15 @@ export function keyScrollTarget(key: string, itemStarts: number[], scrollLeft: n
   const m = Math.max(0, max);
   if (key === "Home") return 0;
   if (key === "End") return m;
+  // alinha cada item onde o primeiro fica com rolagem 0 (desconta o padding inicial do contêiner)
+  const pad = itemStarts[0] ?? 0;
+  const aligned = itemStarts.map((s) => s - pad);
   if (key === "ArrowRight") {
-    const next = itemStarts.find((s) => s > scrollLeft + 1);
+    const next = aligned.find((s) => s > scrollLeft + 1);
     return clamp(next ?? m, 0, m);
   }
   if (key === "ArrowLeft") {
-    const prev = [...itemStarts].reverse().find((s) => s < scrollLeft - 1);
+    const prev = [...aligned].reverse().find((s) => s < scrollLeft - 1);
     return clamp(prev ?? 0, 0, m);
   }
   return null;
