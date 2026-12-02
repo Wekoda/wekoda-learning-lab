@@ -976,11 +976,11 @@
     {
       "type": "numeric",
       "id": "ql-av-altura-14ms",
-      "evidence": "application",
+      "evidence": "comprehension",
       "conceptIds": [
         "queda-livre"
       ],
-      "level": "transfer",
+      "level": "open",
       "prompt": "Uma pedra é solta do repouso num poço e atinge a água a 14 m/s. De que altura acima da água ela caiu? Despreze o ar e use g = 9,8 m/s².",
       "answer": 10,
       "unit": "m",
@@ -993,7 +993,7 @@
           "conceptIds": [
             "queda-livre"
           ],
-          "level": "transfer",
+          "level": "open",
           "prompt": "Uma mergulhadora se deixa cair de uma plataforma, partindo do repouso, e entra na água a 11,2 m/s. A que altura acima da água estava a plataforma? Trate a mergulhadora como um ponto, despreze o ar e use g = 9,8 m/s².",
           "answer": 6.4,
           "unit": "m",
@@ -1006,7 +1006,7 @@
           "conceptIds": [
             "queda-livre"
           ],
-          "level": "transfer",
+          "level": "open",
           "prompt": "Numa torre de testes da qual o ar foi retirado, uma esfera é solta do repouso e um sensor na base registra que ela chega a 21 m/s. De que altura ela caiu? Use g = 9,8 m/s².",
           "answer": 22.5,
           "unit": "m",
@@ -1328,11 +1328,11 @@
     {
       "type": "multiple_choice",
       "id": "ql-av-explicacao-massa",
-      "evidence": "application",
+      "evidence": "comprehension",
       "conceptIds": [
         "queda-livre"
       ],
-      "level": "transfer",
+      "level": "guided",
       "prompt": "Sem ar, uma esfera de aço maciça e uma bola de madeira do mesmo tamanho caem com a mesma aceleração, embora o peso da esfera de aço seja muito maior. Qual é a explicação?",
       "options": [
         {
@@ -1362,7 +1362,7 @@
           "conceptIds": [
             "queda-livre"
           ],
-          "level": "transfer",
+          "level": "guided",
           "prompt": "Numa câmara de vácuo, uma moeda e uma pena são soltas juntas e caem lado a lado, embora o peso da moeda seja muito maior. Qual é a explicação?",
           "options": [
             {
@@ -1399,7 +1399,7 @@
           "conceptIds": [
             "queda-livre"
           ],
-          "level": "transfer",
+          "level": "guided",
           "prompt": "Um colega afirma: \"um tijolo com o dobro do peso de outro cai com o dobro da aceleração\". Sem ar, os dois tijolos, soltos juntos da mesma altura, caem lado a lado. O que está errado no raciocínio do colega?",
           "options": [
             {

@@ -419,9 +419,9 @@
     {
       "type": "multiple_choice",
       "id": "vet-av-impossivel",
-      "evidence": "application",
+      "evidence": "comprehension",
       "conceptIds": ["vetores-2d"],
-      "level": "transfer",
+      "level": "guided",
       "prompt": "Dois rebocadores puxam um navio com forças de 30 kN e 40 kN, e os comandantes podem escolher a direção de cada cabo. Qual valor NÃO pode ser o módulo da força resultante dos dois?",
       "options": [
         {"id": "a", "text": "80 kN", "correct": true, "feedback": "Isso: forças se somam como vetores, e o maior módulo possível é 30 + 40 = 70 kN, com os dois cabos no mesmo sentido. 80 kN é impossível."},
@@ -434,7 +434,7 @@
           "type": "multiple_choice",
           "id": "vet-av-impossivel-v2",
           "conceptIds": ["vetores-2d"],
-          "level": "transfer",
+          "level": "guided",
           "prompt": "Um avião faz dois voos seguidos em linha reta: um de 500 km e outro de 1200 km, em direções que você não conhece. Qual valor NÃO pode ser a distância, em linha reta, entre o ponto de partida e o de chegada?",
           "options": [
             {"id": "a", "text": "1800 km", "correct": true, "feedback": "Isso: os deslocamentos se somam como vetores, e o maior módulo possível é 500 + 1200 = 1700 km. 1800 km é impossível."},
@@ -451,22 +451,22 @@
       "evidence": "application",
       "conceptIds": ["vetores-2d"],
       "level": "transfer",
-      "prompt": "Um avião mantém o nariz apontado para o norte e voa a 240 km/h em relação ao ar. O vento sopra para leste a 70 km/h. Qual é a rapidez do avião em relação ao solo?",
-      "answer": 250,
+      "prompt": "Um avião mantém o nariz apontado para o norte e voa a 240 km/h em relação ao ar. O vento sopra para nordeste (45° entre o norte e o leste) a 70 km/h. Qual é a rapidez do avião em relação ao solo? Responda com 3 algarismos significativos.",
+      "answer": 293.7,
       "unit": "km/h",
       "relativeTolerance": 0.02,
-      "solution": "A velocidade em relação ao solo é a soma vetorial da velocidade em relação ao ar (240 km/h para o norte) com a do vento (70 km/h para leste). São perpendiculares: √(240² + 70²) = √(57 600 + 4900) = √62 500 = 250 km/h. Somar os módulos (310 km/h) só valeria com o vento a favor.",
+      "solution": "Leste = +x, norte = +y. Avião em relação ao ar: (0; 240) km/h. Vento: (70 · cos 45°; 70 · sen 45°) ≈ (49,5; 49,5) km/h. Soma: (49,5; 289,5) km/h. Rapidez: √(49,5² + 289,5²) ≈ 294 km/h. Somar os módulos (310 km/h) só valeria com o vento soprando para o norte; Pitágoras com 240 e 70 (250 km/h) só valeria com o vento perpendicular.",
       "variants": [
         {
           "type": "numeric",
           "id": "vet-av-aviao-vento-v2",
           "conceptIds": ["vetores-2d"],
           "level": "transfer",
-          "prompt": "Um drone sobe na vertical a 5,0 m/s enquanto o vento o arrasta na horizontal a 12 m/s. Qual é a rapidez do drone em relação ao solo?",
-          "answer": 13,
+          "prompt": "Um barco aponta para o norte e anda a 5,0 m/s em relação à água. A correnteza leva a água a 3,0 m/s para sudeste (45° entre o sul e o leste). Qual é a rapidez do barco em relação à margem? Responda com 3 algarismos significativos.",
+          "answer": 3.576,
           "unit": "m/s",
           "relativeTolerance": 0.02,
-          "solution": "As duas velocidades são perpendiculares e se somam como vetores: √(5,0² + 12²) = √(25 + 144) = √169 = 13 m/s. Somar os módulos (17 m/s) só valeria se as duas tivessem a mesma direção e o mesmo sentido."
+          "solution": "Leste = +x, norte = +y. Barco em relação à água: (0; 5,0) m/s. Correnteza: (3,0 · cos 45°; −3,0 · sen 45°) ≈ (2,12; −2,12) m/s. Soma: (2,12; 2,88) m/s. Rapidez: √(2,12² + 2,88²) ≈ 3,58 m/s. Somar os módulos (8,0 m/s) ou usar Pitágoras com 5,0 e 3,0 (5,83 m/s) ignora o ângulo de 45°."
         }
       ]
     }

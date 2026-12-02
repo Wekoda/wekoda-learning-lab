@@ -367,11 +367,11 @@
           "id": "mru-av-perseguicao-v2",
           "conceptIds": ["mru"],
           "level": "open",
-          "prompt": "Duas formigas estão a 90 cm uma da outra numa trilha reta e andam uma em direção à outra, a 2 cm/s e 1 cm/s constantes. Depois de quanto tempo elas se encontram?",
-          "answer": 30,
+          "prompt": "Num corredor reto, um cão a 8 m/s persegue um gato a 6 m/s que está 30 m à frente, no mesmo sentido. Os dois mantêm a velocidade. Depois de quanto tempo o cão alcança o gato?",
+          "answer": 15,
           "unit": "s",
           "relativeTolerance": 0.02,
-          "solution": "Origem na primeira formiga: x_1 = 2t e x_2 = 90 − 1t (em cm). Igualando: 3t = 90, logo t = 30 s. Em sentidos opostos, a distância diminui pela soma das rapidezes (3 cm/s). Conferência: 60 cm + 30 cm = 90 cm."
+          "solution": "Origem no cão: x_C = 8t e x_G = 30 + 6t. Igualando: 8t = 30 + 6t, logo 2t = 30 e t = 15 s. No mesmo sentido, a distância diminui pela diferença das rapidezes (2 m/s). Conferência: x_C = 120 m e x_G = 30 + 90 = 120 m."
         }
       ]
     },
@@ -381,33 +381,33 @@
       "evidence": "application",
       "conceptIds": ["mru"],
       "level": "transfer",
-      "prompt": "Um trem de 120 m de comprimento entra num túnel de 480 m a 15 m/s constantes. Por quanto tempo alguma parte do trem fica dentro do túnel?",
-      "answer": 40,
+      "prompt": "Um trem de 120 m de comprimento atravessa um túnel de 480 m a 15 m/s constantes. Por quanto tempo o trem fica inteiro dentro do túnel?",
+      "answer": 24,
       "unit": "s",
       "relativeTolerance": 0.02,
-      "solution": "Acompanhe a frente do trem: a primeira parte entra quando a frente chega à boca do túnel; a última sai quando a traseira deixa o túnel, ou seja, quando a frente já andou 480 + 120 = 600 m. Tempo: 600 / 15 = 40 s. Usar só os 480 m (32 s) ignora o comprimento do trem.",
+      "solution": "Acompanhe a frente do trem: ele fica inteiro dentro a partir do momento em que a traseira entra (a frente andou 120 m túnel adentro) até a frente chegar à saída (a frente andou 480 m). Nesse período a frente anda 480 − 120 = 360 m: 360 / 15 = 24 s. Somar os comprimentos (600 m, 40 s) daria o tempo em que alguma parte está dentro.",
       "variants": [
         {
           "type": "numeric",
           "id": "mru-av-tunel-v2",
           "conceptIds": ["mru"],
           "level": "transfer",
-          "prompt": "Um trem de 120 m de comprimento atravessa um túnel de 480 m a 15 m/s constantes. Por quanto tempo o trem fica inteiro dentro do túnel?",
-          "answer": 24,
+          "prompt": "Uma composição de metrô de 90 m de comprimento passa sem parar ao longo de uma plataforma de 150 m, a 12 m/s constantes. Por quanto tempo a composição fica inteira ao lado da plataforma?",
+          "answer": 5,
           "unit": "s",
           "relativeTolerance": 0.02,
-          "solution": "Acompanhe a frente do trem: ele fica inteiro dentro a partir do momento em que a traseira entra (a frente andou 120 m túnel adentro) até a frente chegar à saída (a frente andou 480 m). Nesse período a frente anda 480 − 120 = 360 m: 360 / 15 = 24 s. Somar os comprimentos (600 m, 40 s) daria o tempo em que alguma parte está dentro."
+          "solution": "Acompanhe a frente da composição: ela fica inteira ao lado da plataforma a partir do momento em que a traseira passa pelo começo da plataforma (a frente já avançou 90 m ao longo dela) até a frente chegar ao fim da plataforma (a frente avançou 150 m). Nesse período a frente anda 150 − 90 = 60 m: 60 / 12 = 5 s. Somar os comprimentos (240 m, 20 s) daria o tempo em que alguma parte está ao lado da plataforma."
         },
         {
           "type": "numeric",
           "id": "mru-av-tunel-v3",
           "conceptIds": ["mru"],
           "level": "transfer",
-          "prompt": "Um comboio de caminhões de 60 m de comprimento, a 10 m/s constantes, atravessa uma ponte de 90 m. Quanto tempo passa entre a entrada do primeiro caminhão na ponte e a saída do último?",
-          "answer": 15,
+          "prompt": "Um comboio de caminhões de 60 m de comprimento atravessa uma ponte de 90 m a 10 m/s constantes. Por quanto tempo o comboio fica inteiro sobre a ponte?",
+          "answer": 3,
           "unit": "s",
           "relativeTolerance": 0.02,
-          "solution": "Acompanhe a frente do comboio: ela entra na ponte e, quando a traseira sai, já andou 90 + 60 = 150 m. Tempo: 150 / 10 = 15 s. Usar só os 90 m da ponte (9 s) ignora o comprimento do comboio."
+          "solution": "Acompanhe a frente do comboio: ele fica inteiro sobre a ponte a partir do momento em que a traseira entra (a frente já avançou 60 m ponte adentro) até a frente chegar ao fim da ponte (a frente avançou 90 m). Nesse período a frente anda 90 − 60 = 30 m: 30 / 10 = 3 s. Somar os comprimentos (150 m, 15 s) daria o tempo entre a entrada do primeiro caminhão e a saída do último."
         }
       ]
     },
@@ -428,11 +428,11 @@
           "id": "mru-av-trovao-v2",
           "conceptIds": ["mru"],
           "level": "transfer",
-          "prompt": "Um barco emite um pulso de som para o fundo do mar e recebe o eco 0,80 s depois. O som anda a 1500 m/s na água. Qual é a profundidade do mar ali?",
-          "answer": 600,
+          "prompt": "Num show, você vê o clarão de um fogo de artifício e ouve o estouro 1,5 s depois. O som anda a 340 m/s no ar, e a luz chega praticamente no mesmo instante da explosão. A que distância de você o fogo explodiu?",
+          "answer": 510,
           "unit": "m",
           "relativeTolerance": 0.02,
-          "solution": "Em 0,80 s o som anda 1500 · 0,80 = 1200 m, mas esse é o caminho de ida e volta. A profundidade é a metade: 600 m."
+          "solution": "A luz leva um tempo desprezível, então os 1,5 s são o tempo de viagem do som, só de ida (não há eco). Em MRU: d = v · t = 340 · 1,5 = 510 m. Dividir por 2, como no eco, daria 255 m."
         }
       ]
     },

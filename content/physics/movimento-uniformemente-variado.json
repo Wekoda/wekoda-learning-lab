@@ -879,11 +879,11 @@
     {
       "type": "numeric",
       "id": "mruv-av-grafico-trapezio",
-      "evidence": "application",
+      "evidence": "comprehension",
       "conceptIds": [
         "mruv"
       ],
-      "level": "transfer",
+      "level": "open",
       "prompt": "No gráfico v×t de um corredor, a velocidade sobe em linha reta de 4 m/s (em t = 0) até 10 m/s (em t = 6 s). Qual foi o deslocamento nesse intervalo?",
       "answer": 42,
       "unit": "m",
@@ -896,7 +896,7 @@
           "conceptIds": [
             "mruv"
           ],
-          "level": "transfer",
+          "level": "open",
           "prompt": "No gráfico v×t de um trem chegando a uma estação, a velocidade cai em linha reta de 20 m/s (em t = 0) até 8 m/s (em t = 10 s). Qual foi o deslocamento do trem nesse intervalo?",
           "answer": 140,
           "unit": "m",
@@ -909,7 +909,7 @@
           "conceptIds": [
             "mruv"
           ],
-          "level": "transfer",
+          "level": "open",
           "prompt": "Um elevador sobe ganhando velocidade. No gráfico v×t dele (para cima positivo), a velocidade sobe em linha reta de 1 m/s (em t = 0) até 3 m/s (em t = 2,5 s). Quantos metros o elevador subiu nesse intervalo?",
           "answer": 5,
           "unit": "m",
@@ -926,27 +926,27 @@
         "mruv"
       ],
       "level": "transfer",
-      "prompt": "Um carro anda para frente e está freando. Como são os sentidos da velocidade e da aceleração dele?",
+      "prompt": "Um carro anda de ré e está ganhando velocidade. Como são os sentidos da velocidade e da aceleração dele?",
       "options": [
         {
           "id": "a",
-          "text": "Velocidade para frente, aceleração para trás",
+          "text": "As duas para trás",
           "correct": true,
-          "feedback": "Isso: a velocidade aponta para onde o carro vai; a aceleração aponta no sentido em que a velocidade está mudando. Como ela diminui, a aceleração é oposta ao movimento."
+          "feedback": "Isso: de ré, o carro se desloca para trás, e a velocidade aponta para onde ele se desloca. Como a velocidade está aumentando, a aceleração tem o mesmo sentido dela."
         },
         {
           "id": "b",
-          "text": "As duas para frente, porque o carro anda para frente",
+          "text": "Velocidade para trás, aceleração para frente, porque o carro está acelerando",
           "correct": false,
-          "feedback": "A aceleração não precisa apontar para onde o objeto vai. Se apontasse para frente, a velocidade aumentaria, e o carro não estaria freando.",
-          "misconception": "achar que a aceleração tem sempre o sentido do movimento"
+          "feedback": "\"Acelerar\" no sentido de ganhar velocidade não quer dizer aceleração para frente. Com a velocidade para trás, uma aceleração para frente faria a velocidade diminuir: o carro estaria freando a ré.",
+          "misconception": "achar que ganhar velocidade significa aceleração para frente (positiva)"
         },
         {
           "id": "c",
-          "text": "Velocidade para frente, aceleração zero, porque a velocidade está diminuindo",
+          "text": "As duas para frente, porque a frente do carro aponta para frente e ele está acelerando",
           "correct": false,
-          "feedback": "Velocidade diminuindo também é velocidade mudando, e qualquer mudança de velocidade é aceleração. Aceleração zero só quando a velocidade fica constante.",
-          "misconception": "achar que só existe aceleração quando a velocidade aumenta"
+          "feedback": "O sentido da velocidade é o sentido em que o carro se desloca, não para onde a frente dele aponta: de ré, ele se desloca para trás. E, como a velocidade está aumentando, a aceleração tem o mesmo sentido dela: também para trás.",
+          "misconception": "confundir a orientação do veículo com o sentido da velocidade"
         }
       ],
       "variants": [
@@ -957,27 +957,27 @@
             "mruv"
           ],
           "level": "transfer",
-          "prompt": "Um carro anda de ré e está ganhando velocidade. Como são os sentidos da velocidade e da aceleração dele?",
+          "prompt": "Uma bola foi empurrada rampa acima e ainda está subindo, cada vez mais devagar. Como são os sentidos da velocidade e da aceleração dela?",
           "options": [
             {
               "id": "a",
-              "text": "As duas para trás",
+              "text": "Velocidade rampa acima, aceleração rampa abaixo",
               "correct": true,
-              "feedback": "Isso: de ré, o carro se desloca para trás, e a velocidade aponta para onde ele se desloca. Como a velocidade está aumentando, a aceleração tem o mesmo sentido dela."
+              "feedback": "Isso: a velocidade aponta para onde a bola vai (rampa acima); a aceleração aponta no sentido em que a velocidade está mudando. Como ela diminui, a aceleração é oposta ao movimento, rampa abaixo."
             },
             {
               "id": "b",
-              "text": "Velocidade para trás, aceleração para frente, porque o carro está acelerando",
+              "text": "As duas rampa acima, porque a bola está subindo",
               "correct": false,
-              "feedback": "\"Acelerar\" no sentido de ganhar velocidade não quer dizer aceleração para frente. Com a velocidade para trás, uma aceleração para frente faria a velocidade diminuir: o carro estaria freando a ré.",
-              "misconception": "achar que ganhar velocidade significa aceleração para frente (positiva)"
+              "feedback": "A aceleração não precisa apontar para onde o objeto vai. Se apontasse rampa acima, a bola subiria cada vez mais depressa, e não cada vez mais devagar.",
+              "misconception": "achar que a aceleração tem sempre o sentido do movimento"
             },
             {
               "id": "c",
-              "text": "As duas para frente, porque a frente do carro aponta para frente e ele está acelerando",
+              "text": "Velocidade rampa acima, aceleração zero, porque a velocidade está diminuindo",
               "correct": false,
-              "feedback": "O sentido da velocidade é o sentido em que o carro se desloca, não para onde a frente dele aponta: de ré, ele se desloca para trás. E, como a velocidade está aumentando, a aceleração tem o mesmo sentido dela: também para trás.",
-              "misconception": "confundir a orientação do veículo com o sentido da velocidade"
+              "feedback": "Velocidade diminuindo também é velocidade mudando, e qualquer mudança de velocidade é aceleração. Aceleração zero só quando a velocidade fica constante.",
+              "misconception": "achar que só existe aceleração quando a velocidade aumenta"
             }
           ]
         },
