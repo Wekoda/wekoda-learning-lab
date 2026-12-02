@@ -1,0 +1,962 @@
+{
+  "id": "artigos-der-die-das",
+  "discipline": "german",
+  "trackId": "alemao-a1",
+  "moduleId": "primeiros-passos",
+  "order": 7,
+  "title": "Der Koffer, ein Koffer: artigos",
+  "version": 1,
+  "status": "in_review",
+  "level": "A1",
+  "estimatedMinutes": 35,
+  "whyItMatters": "Em alemão, o artigo é a etiqueta de gênero de cada substantivo, e esse gênero volta em outras palavras: no pronome (der Koffer → er), em ein ou eine e, mais adiante, nos casos. Quem guarda a palavra com o artigo e sabe ler as pistas do contexto erra muito menos, inclusive com palavras que nunca viu.",
+  "objectives": [
+    "Recuperar o artigo definido de substantivos do dia a dia e usar as pistas confiáveis: pessoas (der Vater, die Mutter, das Kind), -in do feminino → die, -chen de diminutivo → das.",
+    "Escolher o artigo interpretando o contexto, inclusive pelo pronome que retoma o substantivo (der → er, die → sie, das → es).",
+    "Usar ein/eine no nominativo para apresentar algo novo e der/die/das para algo já conhecido (ligado ao A1 do CEFR: descrever com frases simples onde mora)."
+  ],
+  "prerequisiteConceptIds": [
+    "verbo-sein",
+    "pronomes-pessoais"
+  ],
+  "activation": [
+    {
+      "type": "cloze",
+      "id": "at-ar-ist",
+      "conceptIds": [
+        "verbo-sein"
+      ],
+      "level": "guided",
+      "text": "Das Haus {{1}} groß. (sein)",
+      "answers": {
+        "1": [
+          "ist"
+        ]
+      },
+      "explanation": "das Haus = es: ist."
+    },
+    {
+      "type": "multiple_choice",
+      "id": "at-ar-sie-plural",
+      "conceptIds": [
+        "pronomes-pessoais"
+      ],
+      "level": "recognition",
+      "prompt": "Lembre: qual pronome substitui „Mia und Tom“?",
+      "options": [
+        {
+          "id": "sie",
+          "text": "sie (eles)",
+          "correct": true,
+          "feedback": "Isso: Mia und Tom = sie (eles)."
+        },
+        {
+          "id": "ihr",
+          "text": "ihr",
+          "correct": false,
+          "feedback": "Não: ihr é „vocês“, quando você fala com eles. Falando deles: sie."
+        },
+        {
+          "id": "er",
+          "text": "er",
+          "correct": false,
+          "feedback": "Não: er é „ele“, uma pessoa só. Mia und Tom = sie."
+        }
+      ]
+    },
+    {
+      "type": "multiple_choice",
+      "id": "at-ar-previsao-vater",
+      "conceptIds": [
+        "genero-artigo-definido"
+      ],
+      "level": "recognition",
+      "prompt": "Antes de ler, arrisque: qual é o artigo de „Vater“ (pai)?",
+      "options": [
+        {
+          "id": "der",
+          "text": "der Vater",
+          "correct": true,
+          "feedback": "Isso: der Vater. Para pessoas, o gênero costuma seguir o sexo."
+        },
+        {
+          "id": "die",
+          "text": "die Vater",
+          "correct": false,
+          "feedback": "Não: Vater (pai) é masculino: der Vater."
+        },
+        {
+          "id": "das",
+          "text": "das Vater",
+          "correct": false,
+          "feedback": "Não: Vater (pai) é masculino: der Vater."
+        }
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "genero-e-pronome",
+      "title": "der, die, das: pistas e pronomes",
+      "newConceptId": "genero-artigo-definido",
+      "body": "Leia o diálogo e toque nas palavras que não conhece.\n\n> – Lena, wo ist der Koffer?\n> – Er ist dort. Und die Flasche ist hier.\n> – Und das Foto? Wo ist es?\n> – Es ist auch hier. Das Foto ist alt.\n> – Wer ist das?\n> – Das ist mein Vater. Er ist Lehrer. Und das ist meine Mutter. Sie ist Lehrerin.\n\nTodo substantivo alemão tem gênero, e o artigo definido no nominativo mostra qual: **der** (masculino), **die** (feminino), **das** (neutro). O gênero do português não ajuda: der Koffer é „a mala“, das Foto é „a foto“. Por isso a regra de ouro continua: guarde cada palavra com o artigo.\n\nAlgumas pistas são confiáveis:\n\n- **pessoas**: o gênero costuma seguir o sexo: der Vater, der Bruder, die Mutter. Exceção importante: das Kind (a criança).\n- **-in** que forma o feminino de profissões e nacionalidades: sempre die. der Lehrer → die Lehrerin.\n- **-chen** de diminutivo: sempre das. das Brötchen (o pãozinho).\n\n**O gênero volta no pronome.** er, sie e es retomam o substantivo pelo gênero da palavra, também quando ela é uma coisa: der Koffer → **er**, die Flasche → **sie**, das Foto → **es**. Em português diríamos „a mala? ela está ali“; em alemão, como é der Koffer, a resposta é Er ist dort. O caminho inverso também funciona: se a resposta é Es ist hier, a palavra é das.",
+      "equationIds": [],
+      "quickCheck": [
+        {
+          "type": "multiple_choice",
+          "id": "qc-ar-er-koffer",
+          "conceptIds": [
+            "genero-artigo-definido"
+          ],
+          "level": "recognition",
+          "prompt": "Complete: „Wo ist der Koffer? – ___ ist dort.“",
+          "options": [
+            {
+              "id": "er",
+              "text": "Er",
+              "correct": true,
+              "feedback": "Isso: der Koffer é masculino, então o pronome é er."
+            },
+            {
+              "id": "sie",
+              "text": "Sie",
+              "correct": false,
+              "feedback": "Não: em português „a mala“ é feminino, mas é der Koffer, e o pronome segue a palavra alemã: er.",
+              "misconception": "gênero do português"
+            },
+            {
+              "id": "es",
+              "text": "Es",
+              "correct": false,
+              "feedback": "Não: es retoma palavras com das. der Koffer → er."
+            }
+          ]
+        },
+        {
+          "type": "multiple_choice",
+          "id": "qc-ar-schuelerin",
+          "conceptIds": [
+            "genero-artigo-definido"
+          ],
+          "level": "guided",
+          "prompt": "Palavra nova: „Schülerin“ (aluna). Qual é o artigo?",
+          "options": [
+            {
+              "id": "die",
+              "text": "die Schülerin",
+              "correct": true,
+              "feedback": "Isso: o -in que forma o feminino de uma pessoa é sempre die."
+            },
+            {
+              "id": "der",
+              "text": "der Schülerin",
+              "correct": false,
+              "feedback": "Não: der Schüler é o aluno; com o -in do feminino, a palavra passa a ser die: die Schülerin."
+            },
+            {
+              "id": "das",
+              "text": "das Schülerin",
+              "correct": false,
+              "feedback": "Não: o -in que forma o feminino de uma pessoa é sempre die."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ein-eine",
+      "title": "ein, eine: algo novo",
+      "newConceptId": "artigo-indefinido",
+      "body": "> – Was ist das, Lena?\n> – Das ist ein Radio. Das Radio ist alt, aber gut.\n> – Und das? Ist das eine Lampe?\n> – Ja, das ist eine Lampe. Die Lampe ist neu.\n> – Und hier ist ein Brötchen.\n> – Danke!\n\nO artigo indefinido (um, uma) no nominativo tem duas formas:\n\n- **ein** para palavras com der ou das: der Koffer → ein Koffer, das Radio → ein Radio\n- **eine** para palavras com die: die Lampe → eine Lampe\n\nComo em português, ein/eine apresenta algo novo ou qualquer um (Das ist ein Radio: é um rádio); depois que se sabe de qual se fala, entra der/die/das (Das Radio ist alt: o rádio é velho).\n\nDuas observações:\n\n- eine mostra o feminino, mas ein não separa masculino de neutro: só der ou das resolvem. Por isso guarde a palavra com der/die/das, não com ein.\n- Estas formas valem para o sujeito e depois de sein (Das ist ein Radio). No objeto masculino a forma muda (einen), assunto da lição de Akkusativ.\n\nein/eine não tem plural: ein Radio, zwei Radios (veja a lição de plural).",
+      "equationIds": [],
+      "quickCheck": [
+        {
+          "type": "cloze",
+          "id": "qc-ar-eine",
+          "conceptIds": [
+            "artigo-indefinido"
+          ],
+          "level": "guided",
+          "text": "Das ist {{1}} Flasche.",
+          "answers": {
+            "1": [
+              "eine"
+            ]
+          },
+          "explanation": "die Flasche é feminina: eine Flasche."
+        },
+        {
+          "type": "multiple_choice",
+          "id": "qc-ar-das-haus",
+          "conceptIds": [
+            "artigo-indefinido"
+          ],
+          "level": "recognition",
+          "prompt": "Complete: „Das ist ein Haus. ___ Haus ist groß.“",
+          "options": [
+            {
+              "id": "das",
+              "text": "Das",
+              "correct": true,
+              "feedback": "Isso: a casa já foi apresentada (ein Haus); agora se sabe de qual se fala: das Haus."
+            },
+            {
+              "id": "ein",
+              "text": "Ein",
+              "correct": false,
+              "feedback": "Não: ein apresenta algo novo. Na segunda frase a casa já é conhecida: das Haus."
+            },
+            {
+              "id": "der",
+              "text": "Der",
+              "correct": false,
+              "feedback": "Não: Haus é neutro: das Haus."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "practice": [
+    {
+      "type": "multiple_choice",
+      "id": "pr-ar-foto",
+      "conceptIds": [
+        "genero-artigo-definido"
+      ],
+      "level": "recognition",
+      "prompt": "Qual é o artigo de „Foto“?",
+      "options": [
+        {
+          "id": "das",
+          "text": "das Foto",
+          "correct": true,
+          "feedback": "Isso: das Foto. Como no diálogo: Das Foto ist alt."
+        },
+        {
+          "id": "die",
+          "text": "die Foto",
+          "correct": false,
+          "feedback": "Não: em português „a foto“ é feminino, mas em alemão é das Foto. Guarde a palavra com o artigo.",
+          "misconception": "gênero do português"
+        },
+        {
+          "id": "der",
+          "text": "der Foto",
+          "correct": false,
+          "feedback": "Não: é das Foto (o pronome é es: Wo ist es?)."
+        }
+      ]
+    },
+    {
+      "type": "cloze",
+      "id": "pr-ar-broetchen",
+      "conceptIds": [
+        "genero-artigo-definido"
+      ],
+      "level": "guided",
+      "text": "„Brötchen“ termina no diminutivo -chen. Complete: {{1}} Brötchen ist gut.",
+      "answers": {
+        "1": [
+          "Das"
+        ]
+      },
+      "explanation": "O diminutivo -chen é sempre das: das Brötchen."
+    },
+    {
+      "type": "cloze",
+      "id": "pr-ar-lampe-sie",
+      "conceptIds": [
+        "genero-artigo-definido"
+      ],
+      "level": "guided",
+      "text": "Die Lampe ist neu. {{1}} ist schön.",
+      "answers": {
+        "1": [
+          "Sie"
+        ]
+      },
+      "explanation": "die Lampe é feminina; o pronome que a retoma é sie."
+    },
+    {
+      "type": "cloze",
+      "id": "pr-ar-glas",
+      "conceptIds": [
+        "genero-artigo-definido"
+      ],
+      "level": "guided",
+      "text": "Wo ist {{1}} Glas? – Es ist hier.",
+      "answers": {
+        "1": [
+          "das"
+        ]
+      },
+      "explanation": "A resposta usa es, que retoma palavras neutras: das Glas."
+    },
+    {
+      "type": "multiple_choice",
+      "id": "pr-ar-kind",
+      "conceptIds": [
+        "genero-artigo-definido"
+      ],
+      "level": "recognition",
+      "prompt": "Qual destas palavras leva das?",
+      "options": [
+        {
+          "id": "kind",
+          "text": "Kind (criança)",
+          "correct": true,
+          "feedback": "Isso: das Kind. É a exceção importante entre as pessoas."
+        },
+        {
+          "id": "vater",
+          "text": "Vater (pai)",
+          "correct": false,
+          "feedback": "Não: der Vater; para pessoas, o gênero costuma seguir o sexo."
+        },
+        {
+          "id": "mutter",
+          "text": "Mutter (mãe)",
+          "correct": false,
+          "feedback": "Não: die Mutter; para pessoas, o gênero costuma seguir o sexo."
+        }
+      ]
+    },
+    {
+      "type": "cloze",
+      "id": "pr-ar-ein-tisch",
+      "conceptIds": [
+        "artigo-indefinido"
+      ],
+      "level": "guided",
+      "text": "Das ist {{1}} Tisch. {{2}} Tisch ist klein.",
+      "answers": {
+        "1": [
+          "ein"
+        ],
+        "2": [
+          "Der"
+        ]
+      },
+      "explanation": "Primeiro a mesa é apresentada (ein Tisch); depois já se sabe de qual se fala (der Tisch). Tisch é masculino: ein / der."
+    },
+    {
+      "type": "multiple_choice",
+      "id": "pr-ar-eine-uhr",
+      "conceptIds": [
+        "artigo-indefinido"
+      ],
+      "level": "recognition",
+      "prompt": "Qual combina com „die Uhr“?",
+      "options": [
+        {
+          "id": "eine",
+          "text": "eine Uhr",
+          "correct": true,
+          "feedback": "Isso: die → eine."
+        },
+        {
+          "id": "ein",
+          "text": "ein Uhr",
+          "correct": false,
+          "feedback": "Não: ein é para palavras com der ou das. die Uhr → eine Uhr."
+        }
+      ]
+    },
+    {
+      "type": "multiple_choice",
+      "id": "pr-ar-ein-genero",
+      "conceptIds": [
+        "artigo-indefinido"
+      ],
+      "level": "open",
+      "prompt": "Você lê „ein Glas“. Dá para saber o gênero de Glas só pelo ein?",
+      "options": [
+        {
+          "id": "nao",
+          "text": "Não: ein serve para der e para das; é preciso saber que é das Glas.",
+          "correct": true,
+          "feedback": "Isso: ein não separa masculino de neutro. Por isso se guarda a palavra com der/die/das."
+        },
+        {
+          "id": "masc",
+          "text": "Sim: ein é sempre masculino.",
+          "correct": false,
+          "feedback": "Não: ein também serve para neutros (ein Radio, ein Glas)."
+        },
+        {
+          "id": "neutro",
+          "text": "Sim: ein é sempre neutro.",
+          "correct": false,
+          "feedback": "Não: ein também serve para masculinos (ein Tisch, ein Koffer)."
+        }
+      ]
+    }
+  ],
+  "assessment": [
+    {
+      "type": "cloze",
+      "id": "av-ar-pronome-artigo",
+      "conceptIds": [
+        "genero-artigo-definido"
+      ],
+      "level": "guided",
+      "text": "Wo ist {{1}} Bahnhof (estação)? – Er ist dort.",
+      "answers": {
+        "1": [
+          "der"
+        ]
+      },
+      "explanation": "O pronome er retoma palavras masculinas: der Bahnhof.",
+      "variants": [
+        {
+          "type": "cloze",
+          "id": "av-ar-pronome-artigo-v2",
+          "conceptIds": [
+            "genero-artigo-definido"
+          ],
+          "level": "guided",
+          "text": "Wo ist {{1}} Gurke (pepino)? – Sie ist hier.",
+          "answers": {
+            "1": [
+              "die"
+            ]
+          },
+          "explanation": "O pronome sie, aqui com o verbo no singular (ist), retoma uma palavra feminina: die Gurke."
+        }
+      ]
+    },
+    {
+      "type": "multiple_choice",
+      "id": "av-ar-regra",
+      "conceptIds": [
+        "genero-artigo-definido"
+      ],
+      "level": "open",
+      "prompt": "Palavra nova: „Kätzchen“ (gatinho). Qual é o artigo, e por quê?",
+      "options": [
+        {
+          "id": "das",
+          "text": "das: o diminutivo -chen é sempre neutro.",
+          "correct": true,
+          "feedback": "Isso: das Kätzchen, como das Brötchen."
+        },
+        {
+          "id": "der",
+          "text": "der: „gatinho“ é masculino em português.",
+          "correct": false,
+          "feedback": "Não: o gênero não passa do português; o -chen de diminutivo é sempre das.",
+          "misconception": "gênero do português"
+        },
+        {
+          "id": "die",
+          "text": "die: palavras de animais pequenos são femininas.",
+          "correct": false,
+          "feedback": "Não existe essa regra. O que decide aqui é o -chen de diminutivo: das."
+        }
+      ],
+      "variants": [
+        {
+          "type": "multiple_choice",
+          "id": "av-ar-regra-v2",
+          "conceptIds": [
+            "genero-artigo-definido"
+          ],
+          "level": "open",
+          "prompt": "Palavra nova: „Ärztin“ (médica). Qual é o artigo, e por quê?",
+          "options": [
+            {
+              "id": "die",
+              "text": "die: o -in que forma o feminino de profissões é sempre die.",
+              "correct": true,
+              "feedback": "Isso: die Ärztin, como die Lehrerin."
+            },
+            {
+              "id": "der",
+              "text": "der: a palavra vem de der Arzt (médico), que é masculino.",
+              "correct": false,
+              "feedback": "Não: com o -in do feminino a palavra passa a ser die, como der Lehrer → die Lehrerin."
+            },
+            {
+              "id": "das",
+              "text": "das: profissões são neutras.",
+              "correct": false,
+              "feedback": "Não existe essa regra. O -in do feminino é sempre die."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "multiple_choice",
+      "id": "av-ar-mensagem",
+      "conceptIds": [
+        "genero-artigo-definido"
+      ],
+      "level": "open",
+      "prompt": "Um amigo escreve: „Mein Computer ist alt. Er ist sehr langsam (lento).“ Qual é o artigo de „Computer“?",
+      "options": [
+        {
+          "id": "der",
+          "text": "der Computer",
+          "correct": true,
+          "feedback": "Isso: o pronome er mostra que a palavra é masculina. (mein não ajuda: serve para der e para das.)"
+        },
+        {
+          "id": "das",
+          "text": "das Computer",
+          "correct": false,
+          "feedback": "Não: se fosse das, o pronome seria es. O texto diz er: der Computer."
+        },
+        {
+          "id": "die",
+          "text": "die Computer",
+          "correct": false,
+          "feedback": "Não: com die seria meine e sie. O texto diz mein e er: der Computer."
+        }
+      ],
+      "variants": [
+        {
+          "type": "multiple_choice",
+          "id": "av-ar-mensagem-v2",
+          "conceptIds": [
+            "genero-artigo-definido"
+          ],
+          "level": "open",
+          "prompt": "Uma amiga escreve: „Mein Handy ist neu. Es ist sehr klein.“ Qual é o artigo de „Handy“ (celular)?",
+          "options": [
+            {
+              "id": "das",
+              "text": "das Handy",
+              "correct": true,
+              "feedback": "Isso: o pronome es mostra que a palavra é neutra. (mein serve para der e para das.)"
+            },
+            {
+              "id": "der",
+              "text": "der Handy",
+              "correct": false,
+              "feedback": "Não: se fosse der, o pronome seria er. O texto diz es: das Handy."
+            },
+            {
+              "id": "die",
+              "text": "die Handy",
+              "correct": false,
+              "feedback": "Não: com die seria meine e sie. O texto diz mein e es: das Handy."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "cloze",
+      "id": "av-ar-ein-eine",
+      "conceptIds": [
+        "artigo-indefinido"
+      ],
+      "level": "guided",
+      "text": "Das ist {{1}} Banane. (die Banane)",
+      "answers": {
+        "1": [
+          "eine"
+        ]
+      },
+      "explanation": "die → eine: eine Banane.",
+      "variants": [
+        {
+          "type": "cloze",
+          "id": "av-ar-ein-eine-v2",
+          "conceptIds": [
+            "artigo-indefinido"
+          ],
+          "level": "guided",
+          "text": "Das ist {{1}} Kino. (das Kino)",
+          "answers": {
+            "1": [
+              "ein"
+            ]
+          },
+          "explanation": "das → ein: ein Kino."
+        }
+      ]
+    },
+    {
+      "type": "cloze",
+      "id": "av-ar-descrever",
+      "conceptIds": [
+        "genero-artigo-definido",
+        "artigo-indefinido"
+      ],
+      "level": "transfer",
+      "text": "Você descreve por mensagem a sala do seu apartamento novo para um amigo. Complete com ein/eine ou der/die/das: Hier ist {{1}} Sofa (das Sofa). {{2}} Sofa ist neu.",
+      "answers": {
+        "1": [
+          "ein"
+        ],
+        "2": [
+          "Das"
+        ]
+      },
+      "explanation": "Primeira menção, algo que o amigo ainda não conhece: ein Sofa (das → ein). Depois já se sabe de qual se fala: das Sofa.",
+      "variants": [
+        {
+          "type": "cloze",
+          "id": "av-ar-descrever-v2",
+          "conceptIds": [
+            "genero-artigo-definido",
+            "artigo-indefinido"
+          ],
+          "level": "transfer",
+          "text": "Você descreve por mensagem a cozinha do seu apartamento novo para uma amiga. Complete com ein/eine ou der/die/das: Hier ist {{1}} Uhr (die Uhr). {{2}} Uhr ist alt.",
+          "answers": {
+            "1": [
+              "eine"
+            ],
+            "2": [
+              "Die"
+            ]
+          },
+          "explanation": "Primeira menção, algo que a amiga ainda não conhece: eine Uhr (die → eine). Depois já se sabe de qual se fala: die Uhr."
+        }
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "id": "card-ar-pronome",
+      "conceptIds": [
+        "genero-artigo-definido"
+      ],
+      "front": "der Koffer, die Flasche, das Foto: qual pronome retoma cada um?",
+      "back": "er · sie · es (o pronome segue o gênero da palavra, também para coisas)",
+      "context": "Wo ist der Koffer? – Er ist dort."
+    },
+    {
+      "id": "card-ar-chen",
+      "conceptIds": [
+        "genero-artigo-definido"
+      ],
+      "front": "Artigo de todo diminutivo em -chen",
+      "back": "das: das Brötchen · plural die Brötchen",
+      "context": "Hier ist ein Brötchen."
+    },
+    {
+      "id": "card-ar-lehrerin",
+      "conceptIds": [
+        "genero-artigo-definido"
+      ],
+      "front": "Feminino de „der Lehrer“, com artigo e plural",
+      "back": "die Lehrerin · plural die Lehrerinnen (o -in do feminino é sempre die)",
+      "context": "Meine Mutter ist Lehrerin."
+    },
+    {
+      "id": "card-ar-ein-eine",
+      "conceptIds": [
+        "artigo-indefinido"
+      ],
+      "front": "ein ou eine? ___ Lampe",
+      "back": "eine Lampe (die → eine; der e das → ein)",
+      "context": "Das ist eine Lampe. Die Lampe ist neu."
+    }
+  ],
+  "vocab": [
+    {
+      "pos": "noun",
+      "lemma": "Koffer",
+      "gender": "der",
+      "plural": "Koffer",
+      "level": "A1",
+      "translation": "mala",
+      "example": "Wo ist der Koffer?"
+    },
+    {
+      "pos": "noun",
+      "lemma": "Flasche",
+      "gender": "die",
+      "plural": "Flaschen",
+      "level": "A1",
+      "translation": "garrafa",
+      "example": "Die Flasche ist hier."
+    },
+    {
+      "pos": "noun",
+      "lemma": "Foto",
+      "gender": "das",
+      "plural": "Fotos",
+      "level": "A1",
+      "translation": "foto",
+      "example": "Das Foto ist alt."
+    },
+    {
+      "pos": "noun",
+      "lemma": "Vater",
+      "gender": "der",
+      "plural": "Väter",
+      "level": "A1",
+      "translation": "pai",
+      "example": "Das ist mein Vater."
+    },
+    {
+      "pos": "noun",
+      "lemma": "Mutter",
+      "gender": "die",
+      "plural": "Mütter",
+      "level": "A1",
+      "translation": "mãe",
+      "example": "Das ist meine Mutter."
+    },
+    {
+      "pos": "noun",
+      "lemma": "Bruder",
+      "gender": "der",
+      "plural": "Brüder",
+      "level": "A1",
+      "translation": "irmão",
+      "example": "Das ist mein Bruder."
+    },
+    {
+      "pos": "noun",
+      "lemma": "Lehrer",
+      "gender": "der",
+      "plural": "Lehrer",
+      "level": "A1",
+      "translation": "professor",
+      "example": "Er ist Lehrer."
+    },
+    {
+      "pos": "noun",
+      "lemma": "Lehrerin",
+      "gender": "die",
+      "plural": "Lehrerinnen",
+      "level": "A1",
+      "translation": "professora",
+      "example": "Sie ist Lehrerin."
+    },
+    {
+      "pos": "noun",
+      "lemma": "Kind",
+      "gender": "das",
+      "plural": "Kinder",
+      "level": "A1",
+      "translation": "criança",
+      "example": "Das Kind ist hier."
+    },
+    {
+      "pos": "noun",
+      "lemma": "Brötchen",
+      "gender": "das",
+      "plural": "Brötchen",
+      "level": "A1",
+      "translation": "pãozinho",
+      "example": "Hier ist ein Brötchen."
+    },
+    {
+      "pos": "noun",
+      "lemma": "Radio",
+      "gender": "das",
+      "plural": "Radios",
+      "level": "A1",
+      "translation": "rádio",
+      "example": "Das Radio ist alt, aber gut."
+    },
+    {
+      "pos": "noun",
+      "lemma": "Lampe",
+      "gender": "die",
+      "plural": "Lampen",
+      "level": "A1",
+      "translation": "luminária",
+      "example": "Die Lampe ist neu."
+    },
+    {
+      "pos": "verb",
+      "lemma": "sein",
+      "separable": false,
+      "irregular": true,
+      "perfektAux": "sein",
+      "partizip2": "gewesen",
+      "level": "A1",
+      "translation": "ser, estar",
+      "example": "Das Foto ist alt."
+    },
+    {
+      "pos": "other",
+      "lemma": "der",
+      "level": "A1",
+      "translation": "o (artigo definido masculino)",
+      "example": "Wo ist der Koffer?"
+    },
+    {
+      "pos": "other",
+      "lemma": "die",
+      "level": "A1",
+      "translation": "a (artigo definido feminino)",
+      "example": "Die Flasche ist hier."
+    },
+    {
+      "pos": "other",
+      "lemma": "das",
+      "level": "A1",
+      "translation": "o, a (artigo definido neutro); isto (em Das ist…)",
+      "example": "Das Foto ist alt."
+    },
+    {
+      "pos": "other",
+      "lemma": "ein",
+      "level": "A1",
+      "translation": "um, uma (artigo indefinido para der e das)",
+      "example": "Das ist ein Radio."
+    },
+    {
+      "pos": "other",
+      "lemma": "eine",
+      "level": "A1",
+      "translation": "uma (artigo indefinido para die)",
+      "example": "Das ist eine Lampe."
+    },
+    {
+      "pos": "pronoun",
+      "lemma": "er",
+      "level": "A1",
+      "translation": "ele; retoma palavra com der",
+      "example": "Er ist dort."
+    },
+    {
+      "pos": "pronoun",
+      "lemma": "sie",
+      "level": "A1",
+      "translation": "ela; retoma palavra com die",
+      "example": "Sie ist Lehrerin."
+    },
+    {
+      "pos": "pronoun",
+      "lemma": "es",
+      "level": "A1",
+      "translation": "ele, ela; retoma palavra com das",
+      "example": "Es ist auch hier."
+    },
+    {
+      "pos": "pronoun",
+      "lemma": "mein",
+      "level": "A1",
+      "translation": "meu (com der e das)",
+      "example": "Das ist mein Vater."
+    },
+    {
+      "pos": "pronoun",
+      "lemma": "meine",
+      "level": "A1",
+      "translation": "minha (com die)",
+      "example": "Das ist meine Mutter."
+    },
+    {
+      "pos": "adverb",
+      "lemma": "wo",
+      "level": "A1",
+      "translation": "onde",
+      "example": "Wo ist der Koffer?"
+    },
+    {
+      "pos": "adverb",
+      "lemma": "wer",
+      "level": "A1",
+      "translation": "quem",
+      "example": "Wer ist das?"
+    },
+    {
+      "pos": "adverb",
+      "lemma": "was",
+      "level": "A1",
+      "translation": "o que",
+      "example": "Was ist das, Lena?"
+    },
+    {
+      "pos": "adverb",
+      "lemma": "hier",
+      "level": "A1",
+      "translation": "aqui",
+      "example": "Die Flasche ist hier."
+    },
+    {
+      "pos": "adverb",
+      "lemma": "dort",
+      "level": "A1",
+      "translation": "ali, lá",
+      "example": "Er ist dort."
+    },
+    {
+      "pos": "adverb",
+      "lemma": "auch",
+      "level": "A1",
+      "translation": "também",
+      "example": "Es ist auch hier."
+    },
+    {
+      "pos": "conjunction",
+      "lemma": "und",
+      "level": "A1",
+      "translation": "e",
+      "example": "Und die Flasche ist hier."
+    },
+    {
+      "pos": "conjunction",
+      "lemma": "aber",
+      "level": "A1",
+      "translation": "mas",
+      "example": "Das Radio ist alt, aber gut."
+    },
+    {
+      "pos": "adjective",
+      "lemma": "alt",
+      "level": "A1",
+      "translation": "velho",
+      "example": "Das Foto ist alt."
+    },
+    {
+      "pos": "adjective",
+      "lemma": "neu",
+      "level": "A1",
+      "translation": "novo",
+      "example": "Die Lampe ist neu."
+    },
+    {
+      "pos": "adjective",
+      "lemma": "gut",
+      "level": "A1",
+      "translation": "bom",
+      "example": "Das Radio ist alt, aber gut."
+    },
+    {
+      "pos": "adjective",
+      "lemma": "schön",
+      "level": "A1",
+      "translation": "bonito",
+      "example": "Die Lampe ist schön."
+    },
+    {
+      "pos": "other",
+      "lemma": "ja",
+      "level": "A1",
+      "translation": "sim",
+      "example": "Ja, das ist eine Lampe."
+    },
+    {
+      "pos": "phrase",
+      "lemma": "danke",
+      "level": "A1",
+      "translation": "obrigado, obrigada",
+      "example": "Danke!"
+    }
+  ],
+  "sourceRefs": [
+    {
+      "sourceId": "coe-cefr-companion-2020",
+      "locator": "Cap. 3, escala Sustained monologue: describing experience, A1 (p. 63: descrever a si mesmo, o que faz e onde mora com frases simples; paráfrase). A descrição de um cômodo na avaliação é extensão do projeto, não descritor do CEFR. Página conforme o registro de 2026-12-01 em docs/SOURCES.md; o PDF não foi reaberto na redação desta lição (rm.coe.int bloqueado pelo proxy da nuvem): reconferir",
+      "summary": "Descritor can-do usado como referência de competência para a produção da avaliação; a explicação, os diálogos e os exercícios foram escritos para o projeto."
+    },
+    {
+      "sourceId": "de-wiktionary",
+      "locator": "Verbetes a conferir no wikitext bruto (não verificados na redação: de.wiktionary.org bloqueado pelo proxy da nuvem): Lehrerin, Schülerin, Ärztin, Arzt, Kätzchen, Computer, Handy; sufixos -in (feminino) e -chen (diminutivo); pronomes er, sie, es; artigos ein/eine. Koffer, Flasche, Foto, Vater, Mutter, Bruder, Lehrer, Schüler, Kind, Brötchen, Radio, Lampe, Tisch, Glas, Uhr, Bahnhof, Gurke, Banane, Kino, Sofa e Haus conferidos em 2026-12-01 (docs/VALIDATION.md, Fase 7b)",
+      "summary": "Referência de gênero, plural, sufixos de gênero e pronomes; texto próprio, sem copiar verbetes."
+    }
+  ]
+}
