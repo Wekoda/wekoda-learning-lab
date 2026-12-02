@@ -852,6 +852,16 @@
   ],
   "sourceRefs": [
     {
+      "sourceId": "mit-ocw-8-01sc-2016",
+      "locator": "Lesson 3, 3.4 Projectile Motion: https://ocw.mit.edu/courses/8-01sc-classical-mechanics-fall-2016/pages/week-1-kinematics/3-4-projectile-motion/",
+      "summary": "Espinha dorsal da lição (ADR-0019): lançamento tratado como dois movimentos independentes, horizontal com velocidade constante e vertical com aceleração −g. Conferidos em 2026-12-02 título, URL e a existência da transcrição oficial em PDF; o conteúdo do vídeo ainda não foi conferido trecho a trecho (fica para a conferência da Fase 8.3)."
+    },
+    {
+      "sourceId": "mit-ocw-8-01sc-2016",
+      "locator": "Livro-texto (notas de 2022), Chapter 5: Two Dimensional Kinematics: https://ocw.mit.edu/courses/8-01sc-classical-mechanics-fall-2016/pages/online-textbook/",
+      "summary": "Texto de apoio da Lesson 3. Conferidos em 2026-12-02 só o título do capítulo e a URL; seções não verificadas."
+    },
+    {
       "sourceId": "openstax-university-physics-1",
       "locator": "Seção 4.3 Projectile Motion",
       "summary": "Independência dos movimentos horizontal e vertical, tempo de voo, altura máxima e alcance em solo plano."
