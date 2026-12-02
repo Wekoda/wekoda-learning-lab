@@ -10,8 +10,23 @@ export const Id = z
 
 export const Discipline = z.enum(["physics", "german"]);
 export const Cefr = z.enum(["A1", "A2", "B1", "B2", "C1", "C2"]);
+/** Estado de validação de uma fonte. */
 export const ValidationStatus = z.enum(["draft", "in_review", "validated", "deprecated"]);
+/**
+ * Ciclo de vida de uma lição (docs/DATA_MODEL.md, "Ciclo de vida das lições").
+ * Só `published` entra no fluxo de aprendizagem (progresso, domínio, cartões, recomendações).
+ * `validated` e `published` exigem fontes `validated` (com direitos conferidos); ver load.ts.
+ */
+export const LessonStatus = z.enum(["draft", "in_review", "validated", "published", "archived"]);
+export type LessonStatus = z.infer<typeof LessonStatus>;
 export const UsageMode = z.enum(["embed", "quote", "link-only"]);
+
+/**
+ * platform "user" (texto do próprio Paulo) dispensa direitos e `ingest` na ingestão: o id precisa deixar isso
+ * explícito, para uma ficha de terceiro não ganhar a exceção só trocando a plataforma. Mesma regra do Python
+ * (tools/ingest/wekoda_ingest/model.py, USER_ID_PREFIXES).
+ */
+export const USER_SOURCE_ID_PREFIXES = ["paulo-", "user-"] as const;
 
 /** Ficha pública de uma fonte (o texto integral fica só no knowledge.db). */
 export const Source = z.object({
@@ -29,8 +44,22 @@ export const Source = z.object({
   /** Data em que licença e termos foram conferidos na fonte. Obrigatória para usar em conteúdo `validated`. */
   rightsCheckedAt: z.iso.date().nullable(),
   validation: ValidationStatus,
+  /**
+   * Se o texto/áudio da fonte pode ser gravado no knowledge.db para curadoria local (tools/ingest).
+   * Independe de `usageMode` (o que o conteúdo publicado faz). Ausente = "forbidden" (padrão seguro).
+   * Ex.: Coffee Break German é link-only no conteúdo, mas "allowed" (áudio do feed oficial transcrito localmente);
+   * OpenStax é "forbidden". Ver docs/INGESTION.md.
+   */
+  ingest: z.enum(["allowed", "forbidden"]).optional(),
+  /** Transcrição publicada no feed (podcast:transcript): "official" = do autor/humana; ausente = origem não verificada (ASR). */
+  feedTranscript: z.enum(["official", "unverified"]).optional(),
 }).refine((s) => s.validation !== "validated" || s.rightsCheckedAt !== null, {
   message: "fonte validated precisa de rightsCheckedAt",
+}).refine((s) => s.ingest !== "allowed" || s.rightsCheckedAt !== null, {
+  message: "ingest allowed precisa de rightsCheckedAt",
+}).refine((s) => s.platform !== "user" || USER_SOURCE_ID_PREFIXES.some((p) => s.id.startsWith(p)), {
+  message: `fonte com platform "user" precisa de id começando com ${USER_SOURCE_ID_PREFIXES.join(" ou ")}`,
+  path: ["id"],
 });
 export type Source = z.infer<typeof Source>;
 
@@ -60,6 +89,8 @@ export const Concept = z.object({
   name: z.string().min(1),
   description: z.string().min(1),
   prerequisites: z.array(Id).default([]),
+  /** Onde o conceito é tratado nas fontes (ex.: "Lesson 1.6 Derivatives", "Seção 3.4"). sourceId conferido em load.ts. */
+  refs: z.array(z.object({ sourceId: Id, locator: z.string().min(1) })).optional(),
 });
 export type Concept = z.infer<typeof Concept>;
 
@@ -106,40 +137,79 @@ const ChoiceOption = z.object({
   misconception: z.string().optional(),
 });
 
-export const Exercise = z.discriminatedUnion("type", [
-  z.object({
-    type: z.literal("multiple_choice"),
-    id: Id,
-    conceptIds: z.array(Id).min(1),
-    level: z.enum(["recognition", "guided", "open", "transfer"]),
-    prompt: z.string().min(1),
-    options: z
-      .array(ChoiceOption)
-      .min(2)
-      .refine((o) => o.filter((x) => x.correct).length === 1, { message: "exatamente uma alternativa correta" }),
-  }),
-  z.object({
-    type: z.literal("numeric"),
-    id: Id,
-    conceptIds: z.array(Id).min(1),
-    level: z.enum(["recognition", "guided", "open", "transfer"]),
-    prompt: z.string().min(1),
-    answer: z.number(),
-    unit: z.string().min(1),
-    relativeTolerance: z.number().positive().max(0.1),
-    solution: z.string().min(1),
-  }),
-  z.object({
-    type: z.literal("cloze"),
-    id: Id,
-    conceptIds: z.array(Id).min(1),
-    level: z.enum(["recognition", "guided", "open", "transfer"]),
-    /** Texto com lacunas marcadas como {{1}}, {{2}}... */
-    text: z.string().regex(/\{\{\d+\}\}/, "precisa ter ao menos uma lacuna {{n}}"),
-    answers: z.record(z.string(), z.array(z.string().min(1)).min(1)),
-    explanation: z.string().min(1),
-  }),
-]);
+export const ExerciseLevel = z.enum(["recognition", "guided", "open", "transfer"]);
+
+const MultipleChoiceBody = z.object({
+  type: z.literal("multiple_choice"),
+  id: Id,
+  conceptIds: z.array(Id).min(1),
+  level: ExerciseLevel,
+  prompt: z.string().min(1),
+  options: z
+    .array(ChoiceOption)
+    .min(2)
+    .refine((o) => o.filter((x) => x.correct).length === 1, { message: "exatamente uma alternativa correta" }),
+});
+const NumericBody = z.object({
+  type: z.literal("numeric"),
+  id: Id,
+  conceptIds: z.array(Id).min(1),
+  level: ExerciseLevel,
+  prompt: z.string().min(1),
+  answer: z.number(),
+  unit: z.string().min(1),
+  relativeTolerance: z.number().positive().max(0.1),
+  solution: z.string().min(1),
+});
+const ClozeBody = z.object({
+  type: z.literal("cloze"),
+  id: Id,
+  conceptIds: z.array(Id).min(1),
+  level: ExerciseLevel,
+  /** Texto com lacunas marcadas como {{1}}, {{2}}... */
+  text: z.string().regex(/\{\{\d+\}\}/, "precisa ter ao menos uma lacuna {{n}}"),
+  answers: z.record(z.string(), z.array(z.string().min(1)).min(1)),
+  explanation: z.string().min(1),
+});
+
+/**
+ * Versão alternativa de um exercício, para reavaliação (o mesmo item com outros dados/enunciado/alternativas).
+ * Tem o próprio id (kebab-case, único no catálogo) e as mesmas regras de resposta do item base; o tipo, o nível e
+ * os conceitos precisam ser os mesmos do item base (conferido no Exercise abaixo).
+ */
+export const ExerciseVariant = z.discriminatedUnion("type", [MultipleChoiceBody, NumericBody, ClozeBody]);
+export type ExerciseVariant = z.infer<typeof ExerciseVariant>;
+
+const Variants = z.array(ExerciseVariant).min(1).optional();
+
+/** Lacunas do texto ({{n}}) e chaves de `answers` precisam coincidir. */
+function clozeIssues(e: ExerciseVariant): string[] {
+  if (e.type !== "cloze") return [];
+  const inText = [...new Set([...e.text.matchAll(/\{\{(\d+)\}\}/g)].map((m) => m[1]))].sort();
+  const keys = Object.keys(e.answers).sort();
+  return inText.join() === keys.join() ? [] : [`${e.id}: lacunas do texto (${inText.join(", ")}) diferentes das respostas (${keys.join(", ")})`];
+}
+
+export const Exercise = z
+  .discriminatedUnion("type", [
+    MultipleChoiceBody.extend({ variants: Variants }),
+    NumericBody.extend({ variants: Variants }),
+    ClozeBody.extend({ variants: Variants }),
+  ])
+  .superRefine((ex, ctx) => {
+    for (const m of clozeIssues(ex)) ctx.addIssue({ code: "custom", message: m });
+    const seen = new Set([ex.id]);
+    const concepts = [...ex.conceptIds].sort().join();
+    for (const [i, v] of (ex.variants ?? []).entries()) {
+      const at = { path: ["variants", i] };
+      if (seen.has(v.id)) ctx.addIssue({ code: "custom", ...at, message: `variante ${v.id} repete um id do item ${ex.id}` });
+      seen.add(v.id);
+      if (v.type !== ex.type) ctx.addIssue({ code: "custom", ...at, message: `variante ${v.id}: tipo ${v.type} diferente do item base (${ex.type})` });
+      if (v.level !== ex.level) ctx.addIssue({ code: "custom", ...at, message: `variante ${v.id}: nível ${v.level} diferente do item base (${ex.level})` });
+      if ([...v.conceptIds].sort().join() !== concepts) ctx.addIssue({ code: "custom", ...at, message: `variante ${v.id}: conceitos diferentes do item base` });
+      for (const m of clozeIssues(v)) ctx.addIssue({ code: "custom", ...at, message: m });
+    }
+  });
 export type Exercise = z.infer<typeof Exercise>;
 
 export const Card = z.object({
@@ -206,7 +276,7 @@ export const Lesson = z
     order: z.number().int().positive(),
     title: z.string().min(1),
     version: z.number().int().positive(),
-    status: ValidationStatus,
+    status: LessonStatus,
     level: z.union([Cefr, z.enum(["intro", "intermediate", "advanced"])]),
     estimatedMinutes: z.number().int().min(5).max(60),
     whyItMatters: z.string().min(1),

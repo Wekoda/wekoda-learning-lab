@@ -168,7 +168,7 @@
       "id": "plural",
       "title": "Ein Ei, zehn Eier: o plural",
       "newConceptId": "plural",
-      "body": "> Ein Tag, sieben Tage. Ein Markt, zwei Märkte.\n> Eine Tomate, drei Tomaten. Eine Zitrone, vier Zitronen.\n> Ein Glas, sechs Gläser. Ein Ei, zehn Eier.\n> Ein Auto, zwei Autos. Ein Brötchen, acht Brötchen.\n> Ein Apfel, neun Äpfel. Die Äpfel sind rot.\n\nNo nominativo, todo plural leva o artigo **die**, nos três gêneros: der Tag → die Tage, die Tomate → die Tomaten, das Ei → die Eier. O artigo indefinido ein/eine não tem plural: ein Ei, zehn Eier.\n\nO plural tem vários padrões. Há tendências úteis, mas guarde cada substantivo com artigo **e** plural:\n\n- **-e**, às vezes com trema: der Tag → Tage, der Markt → Märkte\n- **-n / -en**: femininos terminados em -e ganham -n (die Tomate → Tomaten, die Zitrone → Zitronen); muitos outros femininos ganham -en (die Uhr → Uhren)\n- **-er**, com trema quando a vogal é a, o ou u: das Glas → Gläser, das Buch → Bücher, das Ei → Eier\n- **-s**: muitas palavras estrangeiras e terminadas em vogal que não seja -e: das Auto → Autos, das Foto → Fotos\n- **sem mudança** (às vezes só com trema): masculinos e neutros terminados em -er, -el ou -chen: das Brötchen → Brötchen, das Fenster → Fenster, der Apfel → Äpfel\n\nDepois de um número, unidades de medida e moeda masculinas ou neutras (Kilo, Liter, Euro, Glas) ficam sem plural, na forma igual à do singular: zwei Kilo, vier Euro, zwei Glas Wasser. O verbo vai para o plural mesmo assim: Zwei Kilo kosten sieben Euro. Unidades femininas vão ao plural: zwei Flaschen.",
+      "body": "> Ein Tag, sieben Tage. Ein Markt, zwei Märkte.\n> Eine Tomate, drei Tomaten. Eine Zitrone, vier Zitronen.\n> Ein Glas, sechs Gläser. Ein Ei, zehn Eier.\n> Ein Auto, zwei Autos. Ein Brötchen, acht Brötchen.\n> Ein Apfel, neun Äpfel. Die Äpfel sind rot.\n\nNo nominativo, todo plural leva o artigo **die**, nos três gêneros: der Tag → die Tage, die Tomate → die Tomaten, das Ei → die Eier. O artigo indefinido ein/eine não tem plural: ein Ei, zehn Eier.\n\nO plural tem vários padrões. Há tendências úteis, mas guarde cada substantivo com artigo **e** plural:\n\n- **-e**, às vezes com trema: der Tag → Tage, der Markt → Märkte\n- **-n / -en**: femininos terminados em -e ganham -n (die Tomate → Tomaten, die Zitrone → Zitronen); muitos outros femininos ganham -en (die Uhr → Uhren)\n- **-er**, com trema quando a vogal é a, o ou u: das Glas → Gläser, das Buch → Bücher, das Ei → Eier\n- **-s**: muitas palavras estrangeiras e terminadas em vogal que não seja -e: das Auto → Autos, das Foto → Fotos\n- **sem mudança** (às vezes só com trema): masculinos e neutros terminados em -er, -el ou -chen: das Brötchen → Brötchen, das Fenster → Fenster, der Apfel → Äpfel\n\nDepois de um número, unidades de medida e moeda masculinas ou neutras (Kilo, Liter, Euro) costumam ficar na forma do singular: zwei Kilo, vier Euro, drei Liter. O verbo vai para o plural mesmo assim: Zwei Kilo kosten sieben Euro. Unidades femininas vão ao plural: zwei Flaschen.",
       "equationIds": [],
       "quickCheck": [
         {
@@ -385,6 +385,67 @@
           "correct": false,
           "feedback": "Não: achtzehn é 18. Some 4,00 + 1,20 + 6,80 = 12,00 € e tire de 20: sobram 8 € (acht Euro)."
         }
+      ],
+      "variants": [
+        {
+          "type": "multiple_choice",
+          "id": "av-np-nota-troco-v2",
+          "conceptIds": [
+            "numeros-0-100"
+          ],
+          "level": "transfer",
+          "prompt": "Leia a conta da feira: „Ein Kilo Tomaten: drei Euro · Sechs Eier: zwei Euro fünfzig · Fünf Zitronen: zwei Euro fünfzig“. O cliente paga com zwanzig Euro. Qual é o troco?",
+          "options": [
+            {
+              "id": "a",
+              "text": "zwölf Euro",
+              "correct": true,
+              "feedback": "Isso: 3,00 + 2,50 + 2,50 = 8,00 €; 20 − 8 = 12 € (zwölf Euro)."
+            },
+            {
+              "id": "b",
+              "text": "acht Euro",
+              "correct": false,
+              "feedback": "Não: acht Euro (8 €) é o total da compra. O troco é 20 − 8 = 12 € (zwölf Euro)."
+            },
+            {
+              "id": "c",
+              "text": "achtundzwanzig Euro",
+              "correct": false,
+              "feedback": "Não: achtundzwanzig é 28, a soma de 20 + 8. O troco é a diferença: 20 − 8 = 12 € (zwölf Euro)."
+            }
+          ]
+        },
+        {
+          "type": "multiple_choice",
+          "id": "av-np-nota-troco-v3",
+          "conceptIds": [
+            "numeros-0-100"
+          ],
+          "level": "transfer",
+          "prompt": "Leia: „Ana ist fünfundvierzig Jahre alt. Jonas ist dreizehn Jahre alt.“ Quantos anos Ana tem a mais que Jonas?",
+          "options": [
+            {
+              "id": "a",
+              "text": "zweiunddreißig Jahre",
+              "correct": true,
+              "feedback": "Isso: fünfundvierzig = 45 (fünf + und + vierzig) e dreizehn = 13; 45 − 13 = 32 (zweiunddreißig)."
+            },
+            {
+              "id": "b",
+              "text": "dreiundzwanzig Jahre",
+              "correct": false,
+              "feedback": "Não: dreiundzwanzig é 23, com os algarismos de 32 trocados. Em alemão a unidade vem primeiro: 32 = zwei + und + dreißig.",
+              "misconception": "ordem do português (dezena primeiro)"
+            },
+            {
+              "id": "c",
+              "text": "achtundfünfzig Jahre",
+              "correct": false,
+              "feedback": "Não: achtundfünfzig (58) é a soma das idades, 45 + 13. A pergunta pede a diferença: 45 − 13 = 32 (zweiunddreißig)."
+            }
+          ]
+        }
       ]
     },
     {
@@ -394,13 +455,30 @@
         "numeros-0-100"
       ],
       "level": "open",
-      "text": "Escreva em algarismos: „vierundsechzig“ = {{1}}",
+      "text": "Escreva em algarismos: „vierundfünfzig“ = {{1}}",
       "answers": {
         "1": [
-          "64"
+          "54"
         ]
       },
-      "explanation": "vier (4) + und + sechzig (60): a unidade vem primeiro na fala, mas o número é 64."
+      "explanation": "vier (4) + und + fünfzig (50): a unidade vem primeiro na fala, mas o número é 54.",
+      "variants": [
+        {
+          "type": "cloze",
+          "id": "av-np-64-algarismos-v2",
+          "conceptIds": [
+            "numeros-0-100"
+          ],
+          "level": "open",
+          "text": "Escreva em algarismos: „achtundvierzig“ = {{1}}",
+          "answers": {
+            "1": [
+              "48"
+            ]
+          },
+          "explanation": "acht (8) + und + vierzig (40): a unidade vem primeiro na fala, mas o número é 48."
+        }
+      ]
     },
     {
       "type": "cloze",
@@ -415,7 +493,24 @@
           "zweiundsiebzig"
         ]
       },
-      "explanation": "Unidade primeiro, depois und e a dezena: zwei + und + siebzig. Atenção: siebzig perde o -en de sieben."
+      "explanation": "Unidade primeiro, depois und e a dezena: zwei + und + siebzig. Atenção: siebzig perde o -en de sieben.",
+      "variants": [
+        {
+          "type": "cloze",
+          "id": "av-np-etiqueta-72-v2",
+          "conceptIds": [
+            "numeros-0-100"
+          ],
+          "level": "open",
+          "text": "Na etiqueta está „91 €“. Escreva o preço por extenso: {{1}} Euro",
+          "answers": {
+            "1": [
+              "einundneunzig"
+            ]
+          },
+          "explanation": "Unidade primeiro, depois und e a dezena: ein + und + neunzig. Atenção: antes de und, eins perde o -s (einundneunzig, e não „einsundneunzig“)."
+        }
+      ]
     },
     {
       "type": "cloze",
@@ -434,7 +529,28 @@
           "neununddreissig"
         ]
       },
-      "explanation": "Unidade + und + dezena, numa palavra só. 77: sieben mantém o -en antes de und, mas a dezena é siebzig (sem -en): siebenundsiebzig. 39: neun + und + dreißig (com ß; neununddreissig quando não há ß no teclado)."
+      "explanation": "Unidade + und + dezena, numa palavra só. 77: sieben mantém o -en antes de und, mas a dezena é siebzig (sem -en): siebenundsiebzig. 39: neun + und + dreißig (com ß; neununddreissig quando não há ß no teclado).",
+      "variants": [
+        {
+          "type": "cloze",
+          "id": "av-np-77-39-v2",
+          "conceptIds": [
+            "numeros-0-100"
+          ],
+          "level": "open",
+          "text": "Escreva por extenso: 79 = {{1}} · 33 = {{2}}",
+          "answers": {
+            "1": [
+              "neunundsiebzig"
+            ],
+            "2": [
+              "dreiunddreißig",
+              "dreiunddreissig"
+            ]
+          },
+          "explanation": "Unidade + und + dezena, numa palavra só. 79: neun + und + siebzig (a dezena 70 perde o -en de sieben): neunundsiebzig. 33: drei + und + dreißig (com ß; dreiunddreissig quando não há ß no teclado)."
+        }
+      ]
     },
     {
       "type": "cloze",
@@ -449,7 +565,24 @@
           "sechzig"
         ]
       },
-      "explanation": "Em 60 o s de sechs cai: sechzig (como em sechzehn, 16)."
+      "explanation": "Em 60 o s de sechs cai: sechzig (como em sechzehn, 16).",
+      "variants": [
+        {
+          "type": "cloze",
+          "id": "av-np-corrigir-sechzig-v2",
+          "conceptIds": [
+            "numeros-0-100"
+          ],
+          "level": "open",
+          "text": "Ache o erro: no recibo está „sechsundsechszig Euro“ (66 €). Escreva a forma correta: {{1}} Euro",
+          "answers": {
+            "1": [
+              "sechsundsechzig"
+            ]
+          },
+          "explanation": "Na dezena 60 o s de sechs cai (sechzig), mas a unidade 6 continua sechs: sechs + und + sechzig."
+        }
+      ]
     },
     {
       "type": "cloze",
@@ -464,7 +597,39 @@
           "Bananen"
         ]
       },
-      "explanation": "Feminino terminado em -e ganha -n no plural: Banane → Bananen."
+      "explanation": "Feminino terminado em -e ganha -n no plural: Banane → Bananen.",
+      "variants": [
+        {
+          "type": "cloze",
+          "id": "av-np-compra-bananen-v2",
+          "conceptIds": [
+            "plural"
+          ],
+          "level": "transfer",
+          "text": "Na feira: „Haben Sie auch {{1}}?“ (die Gurke)",
+          "answers": {
+            "1": [
+              "Gurken"
+            ]
+          },
+          "explanation": "Feminino terminado em -e ganha -n no plural: Gurke → Gurken."
+        },
+        {
+          "type": "cloze",
+          "id": "av-np-compra-bananen-v3",
+          "conceptIds": [
+            "plural"
+          ],
+          "level": "transfer",
+          "text": "No mercado: „Fünf {{1}} kosten zwei Euro.“ (die Birne)",
+          "answers": {
+            "1": [
+              "Birnen"
+            ]
+          },
+          "explanation": "Feminino terminado em -e ganha -n no plural: Birne → Birnen."
+        }
+      ]
     },
     {
       "type": "cloze",
@@ -479,7 +644,39 @@
           "Taxis"
         ]
       },
-      "explanation": "Palavra estrangeira terminada em vogal que não é -e: plural com -s, como das Auto → die Autos. das Taxi → die Taxis."
+      "explanation": "Palavra estrangeira terminada em vogal que não é -e: plural com -s, como das Auto → die Autos. das Taxi → die Taxis.",
+      "variants": [
+        {
+          "type": "cloze",
+          "id": "av-np-taxis-v2",
+          "conceptIds": [
+            "plural"
+          ],
+          "level": "transfer",
+          "text": "„Zwei {{1}} kosten achtzig Euro.“ (das Radio)",
+          "answers": {
+            "1": [
+              "Radios"
+            ]
+          },
+          "explanation": "Palavra estrangeira terminada em vogal que não é -e: plural com -s. das Radio → die Radios. Em algumas regiões, sobretudo no sul da Alemanha, na Áustria e na Suíça, também se diz der Radio para o aparelho; o plural continua die Radios."
+        },
+        {
+          "type": "cloze",
+          "id": "av-np-taxis-v3",
+          "conceptIds": [
+            "plural"
+          ],
+          "level": "transfer",
+          "text": "„Wir haben zwei {{1}}.“ (das Sofa)",
+          "answers": {
+            "1": [
+              "Sofas"
+            ]
+          },
+          "explanation": "Palavra estrangeira terminada em vogal que não é -e: plural com -s. das Sofa → die Sofas."
+        }
+      ]
     },
     {
       "type": "multiple_choice",
@@ -508,6 +705,39 @@
           "correct": false,
           "feedback": "Não: die aqui é o artigo do plural. No singular o artigo é das: das Kind.",
           "misconception": "tomar o die do plural como gênero do singular"
+        }
+      ],
+      "variants": [
+        {
+          "type": "multiple_choice",
+          "id": "av-np-singular-kinder-v2",
+          "conceptIds": [
+            "plural"
+          ],
+          "level": "open",
+          "prompt": "„Die Häuser sind groß.“ Qual é o singular de „Häuser“, com o artigo?",
+          "options": [
+            {
+              "id": "a",
+              "text": "das Haus",
+              "correct": true,
+              "feedback": "Isso: das Haus → die Häuser, plural em -er com trema (a → ä). No singular, sem -er e sem trema."
+            },
+            {
+              "id": "b",
+              "text": "das Häus",
+              "correct": false,
+              "feedback": "Não: o trema aparece só no plural (Häuser). O singular perde o -er e o trema: das Haus.",
+              "misconception": "manter o trema do plural no singular"
+            },
+            {
+              "id": "c",
+              "text": "die Haus",
+              "correct": false,
+              "feedback": "Não: die aqui é o artigo do plural. No singular o artigo é das: das Haus.",
+              "misconception": "tomar o die do plural como gênero do singular"
+            }
+          ]
         }
       ]
     },
@@ -538,6 +768,37 @@
           "correct": false,
           "feedback": "Não: no nominativo, o plural não leva der. Todo plural leva die: Die Kinos sind groß."
         }
+      ],
+      "variants": [
+        {
+          "type": "multiple_choice",
+          "id": "av-np-corrigir-kinos-v2",
+          "conceptIds": [
+            "plural"
+          ],
+          "level": "open",
+          "prompt": "Esta frase tem um erro: „Der Kurse sind gut.“ Qual é a correção?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Die Kurse sind gut.",
+              "correct": true,
+              "feedback": "Isso: no nominativo, todo plural leva die, mesmo quando o singular é der Kurs."
+            },
+            {
+              "id": "b",
+              "text": "Der Kurs sind gut.",
+              "correct": false,
+              "feedback": "Não: assim o sujeito fica no singular, e o verbo precisaria ser ist. Com Kurse (plural), o artigo é die."
+            },
+            {
+              "id": "c",
+              "text": "Das Kurse sind gut.",
+              "correct": false,
+              "feedback": "Não: no nominativo, o plural não leva das. Todo plural leva die: Die Kurse sind gut."
+            }
+          ]
+        }
       ]
     },
     {
@@ -553,7 +814,40 @@
           "Lehrer"
         ]
       },
-      "explanation": "Masculinos em -er geralmente não mudam no plural: der Lehrer → die Lehrer."
+      "explanation": "Masculinos em -er geralmente não mudam no plural: der Lehrer → die Lehrer.",
+      "variants": [
+        {
+          "type": "cloze",
+          "id": "av-np-lehrer-v2",
+          "conceptIds": [
+            "plural"
+          ],
+          "level": "transfer",
+          "text": "„Hier lernen zwölf {{1}} Deutsch.“ (der Schüler)",
+          "answers": {
+            "1": [
+              "Schüler",
+              "Schueler"
+            ]
+          },
+          "explanation": "Masculinos em -er geralmente não mudam no plural: der Schüler → die Schüler (Schueler quando não há ü no teclado)."
+        },
+        {
+          "type": "cloze",
+          "id": "av-np-lehrer-v3",
+          "conceptIds": [
+            "plural"
+          ],
+          "level": "transfer",
+          "text": "„Ich habe zwei {{1}}.“ (der Koffer)",
+          "answers": {
+            "1": [
+              "Koffer"
+            ]
+          },
+          "explanation": "Masculinos em -er geralmente não mudam no plural: der Koffer → die Koffer."
+        }
+      ]
     }
   ],
   "cards": [
@@ -1062,7 +1356,7 @@
   "sourceRefs": [
     {
       "sourceId": "coe-cefr-companion-2020",
-      "locator": "Escalas ilustrativas, nível A1: troca de informações (lidar com números, quantidades, preço e hora; pedir e dar coisas)",
+      "locator": "Cap. 3, escala Obtaining goods and services, A1 (p. 78: lidar com números, quantidades, preço e horas); Information exchange, A1 (p. 79: expressar números, quantidades e preço de forma limitada). Conferido no PDF oficial em 2026-12-01",
       "summary": "Descritor can-do usado como objetivo da lição; o diálogo, a explicação e os exercícios foram escritos para o projeto."
     },
     {
@@ -1072,7 +1366,7 @@
     },
     {
       "sourceId": "de-wiktionary",
-      "locator": "Verbetes: Tomate, Ei, Zitrone, Apfel, Markt, Tag, Glas, Auto, Foto, Brötchen, Kilo, Euro, Jahr, kosten, machen, haben, Taxi, Bahnhof, warten (conferência no site pendente: o Wiktionary não abriu neste ambiente)",
+      "locator": "Verbetes (gênero e plural) conferidos no site em 2026-12-01: Tomate, Ei, Zitrone, Apfel, Tag, Glas, Auto, Radio, Kind, Banane, Gurke, Birne, Schüler, Liter, Buch, Fenster, Haus, Kurs, Schule, Markt, Foto, Brötchen, Kilo, Euro, Jahr, Taxi, Sofa, Kino, Koffer, Flasche, Uhr, Lehrer, Bahnhof. Verbos ainda não conferidos: kosten, machen, haben, warten",
       "summary": "Referência de gênero, plural e conjugação dos itens do vocabulário"
     }
   ]

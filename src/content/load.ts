@@ -77,6 +77,9 @@ function crossCheck(c: Catalog): string[] {
   const sources = new Set(c.sources.map((s) => s.id));
   const exerciseIds = new Set<string>();
   const cardIds = new Set<string>();
+  for (const t of c.tracks)
+    for (const k of t.concepts)
+      for (const r of k.refs ?? []) if (!sources.has(r.sourceId)) errors.push(`${t.id}: conceito ${k.id}: fonte inexistente ${r.sourceId}`);
   for (const l of c.lessons) {
     if (!tracks.has(l.trackId)) errors.push(`${l.id}: trilha inexistente ${l.trackId}`);
     const ids = [
@@ -88,17 +91,29 @@ function crossCheck(c: Catalog): string[] {
     for (const id of ids) if (!concepts.has(id)) errors.push(`${l.id}: conceito inexistente ${id}`);
     for (const r of [...l.sourceRefs, ...l.cards.flatMap((k) => (k.sourceRef ? [k.sourceRef] : []))])
       if (!sources.has(r.sourceId)) errors.push(`${l.id}: fonte inexistente ${r.sourceId}`);
+    // ids de exercícios e de variantes são únicos no catálogo inteiro (a tentativa grava o item base e a variante)
     for (const e of allExercises(l)) {
-      if (exerciseIds.has(e.id)) errors.push(`${l.id}: exercício repetido ${e.id}`);
-      exerciseIds.add(e.id);
+      for (const id of [e.id, ...(e.variants ?? []).map((v) => v.id)]) {
+        if (exerciseIds.has(id)) errors.push(`${l.id}: exercício repetido ${id}`);
+        exerciseIds.add(id);
+      }
+    }
+    // Cadeado (ADR-0017 §4): dominar um conceito exige acertar um item transfer da avaliação publicada que o marca.
+    // Se esse item estiver na avaliação de uma lição que tem o conceito como PRÉ-REQUISITO, a lição fica bloqueada
+    // até o conceito ser dominado, e o conceito só se domina respondendo a lição bloqueada. Recusado aqui.
+    for (const e of l.assessment) {
+      if (e.level !== "transfer") continue;
+      for (const c of e.conceptIds.filter((x) => l.prerequisiteConceptIds.includes(x)))
+        errors.push(`${l.id}: item transfer de avaliação ${e.id} marca o conceito pré-requisito ${c} (o domínio de ${c} dependeria de uma lição que ${c} bloqueia)`);
     }
     for (const k of l.cards) {
       if (cardIds.has(k.id)) errors.push(`${l.id}: cartão repetido ${k.id}`);
       cardIds.add(k.id);
     }
-    if (l.status === "validated") {
-      const bad = l.sourceRefs.filter((r) => c.sources.find((s) => s.id === r.sourceId)?.validation !== "validated");
-      if (bad.length) errors.push(`${l.id}: lição validated usa fonte não validada (${bad.map((b) => b.sourceId).join(", ")})`);
+    if (l.status === "validated" || l.status === "published") {
+      // publicada exige o mesmo que validada: fontes da lição validated (o schema de Source exige rightsCheckedAt)
+      const bad = [...new Set(l.sourceRefs.map((r) => r.sourceId))].filter((id) => c.sources.find((s) => s.id === id)?.validation !== "validated");
+      if (bad.length) errors.push(`${l.id}: lição ${l.status} usa fonte não validada (${bad.join(", ")})`);
     }
   }
   return errors;

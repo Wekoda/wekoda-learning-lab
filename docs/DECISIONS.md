@@ -38,11 +38,11 @@ Formato: contexto → decisão → consequências. Status: `proposta`, `aceita`,
 **Decisão.** Sempre `--engine local`, `--out-dir D:\ClaudeWatch\runs`, primeira passada `--detail transcript`. Ver `docs/INGESTION.md`.
 **Consequências.** Nada sai do PC; transcrição sem legenda é lenta em CPU.
 
-## ADR-0007 — `.npmrc` com `legacy-peer-deps` — proposta (2026-11-30)
+## ADR-0007 — `.npmrc` com `legacy-peer-deps` — substituída (2026-11-30; revista em 2026-12-01)
 
-**Contexto.** Na instalação de teste (npm 10.9.9) o `npm install` falhou com "Cannot read properties of null (reading 'edgesOut')" ao resolver dependências opcionais do Vitest 4.1.
-**Decisão.** `legacy-peer-deps=true` no `.npmrc` do projeto.
-**Consequências.** Verificar no PC do Paulo (npm atualizado) se ainda é necessário; remover se não for.
+**Contexto.** Na instalação de teste (npm 10.9.9) o `npm install` falhou com "Cannot read properties of null (reading 'edgesOut')" e a saída provisória foi `legacy-peer-deps=true` no `.npmrc`. Em 2026-12-01 a auditoria pedida pelo Paulo mostrou que não há conflito de peer dependencies: todos os peers obrigatórios estão satisfeitos (react/react-dom 19.3.1 para next 16.4.6, vite 8.4.0 para vitest 4.1.12, @types/react 19.3.3, playwright-core 1.63.0 para @axe-core/playwright). O erro é um bug do resolvedor do npm 10.9.x (`#loadPeerSet` em `@npmcli/arborist`), que só aparece ao resolver do zero, sem lockfile, a cadeia de peers opcionais `vite → @vitejs/devtools → vitest@*`. Com o `package-lock.json` presente ele não ocorre, e o npm 11.21.3 resolve mesmo sem lockfile. Não há configuração de npm de usuário nem global nem variável de ambiente interferindo.
+**Decisão.** Remover o `.npmrc`. Sem `overrides`, sem `--force` e sem mudança de versão. O lockfile muda só a marcação de `@playwright/test`, `playwright` e `playwright-core` (`dev` → `devOptional`, por serem peer opcional do next). O `package-lock.json` é obrigatório no repositório; se for preciso regenerá-lo, usar npm ≥ 11.
+**Consequências.** `npm install` e `npm ci` sem flags passam (npm 10.9.9 e 11.21.3), assim como typecheck, Vitest, content:check, build e Playwright. O projeto não tem linter (criar um exige dependência nova e aprovação). Verificação no PC do Paulo (Node 26): ver `docs/VALIDATION.md`.
 
 ## ADR-0008 — UI sem Tailwind, shadcn/ui e Recharts — aceita (2026-12-01)
 
@@ -74,13 +74,14 @@ Formato: contexto → decisão → consequências. Status: `proposta`, `aceita`,
 **Decisão.** (1) Cada item de avaliação aceita uma resposta por dia; o app trava o item e mostra quando libera, e só tentativas com ≥ 1 dia da anterior contam. (2) Uma revisão "De novo" zera as revisões espaçadas anteriores do conceito. (3) As 2 revisões espaçadas exigidas precisam estar em sessões separadas por ≥ 20 h. Também: o tipo de tentativa é decidido no servidor, as alternativas são embaralhadas de forma estável por exercício, o jogo der/die/das não usa substantivos da avaliação e a retenção do Painel ignora os passos de aprendizagem do mesmo dia.
 **Consequências.** Dominar um conceito leva no mínimo dois dias com revisão. Limiares em `THRESHOLDS` (`src/learning/mastery.ts`) continuam hipóteses a calibrar na Fase 6.
 
-## ADR-0013 — Ingestão só de fontes com download oficial — proposta (2026-12-01, aguarda aprovação do Paulo no PR da Fase 5)
+## ADR-0013 — Ingestão só de fontes com download oficial — aceita (aprovada pelo Paulo em 2026-12-01)
 
 **Contexto.** A conferência de licenças da Fase 5 mostrou que os Termos do YouTube proíbem baixar conteúdo e acessar o serviço por meios automatizados sem permissão, e que o OpenStax é CC BY-NC-SA 4.0 e pede que o texto não alimente IA generativa. O Paulo escolheu "só downloads oficiais" e pediu o Coffee Break German como base.
 **Decisão.** Os adaptadores (`tools/ingest`, Python com uv e só biblioteca padrão) gravam evidência apenas de: arquivos do `<enclosure>` de feeds RSS oficiais, downloads oferecidos pelo próprio autor (ex.: MIT OCW), legendas/arquivos locais e texto do usuário. YouTube entra só como link ou player oficial, com metadados via oEmbed. O texto do OpenStax não entra no banco. A Watch roda sempre com `--engine local`.
 **Consequências.** Menos fontes de vídeo no começo; o Coffee Break German e o MIT OCW cobrem alemão e física. Liberar o YouTube exige nova decisão.
+**Condições do Paulo na aprovação.** Preservar rastreabilidade, licença e atribuição das fontes; Watch só com arquivos locais cujo processamento é autorizado; cache e prevenção de duplicidade; falhas de ingestão registradas sem interromper o pipeline.
 
-## ADR-0014 — Motor de aprendizagem: fila diária, ajustes e recomendações explicadas — proposta (2026-12-01, aguarda aprovação do Paulo no PR da Fase 6)
+## ADR-0014 — Motor de aprendizagem: fila diária, ajustes e recomendações explicadas — aceita (aprovada pelo Paulo em 2026-12-01)
 
 **Contexto.** A Fase 6 pede revisão espaçada, histórico de desempenho e recomendações a partir de resultados reais. O desenho pedagógico (§6, P4, P8, P9, §8) exige ciclo diário curto, intercalação, nenhuma métrica de exposição e critérios de sucesso medidos.
 **Decisão.**
@@ -91,8 +92,9 @@ Formato: contexto → decisão → consequências. Status: `proposta`, `aceita`,
 5. **Histórico** registra mudanças de estado em `mastery_event`; autoavaliação em `reflection` não é evidência de domínio.
 6. **Critérios do §8** calculados no app: retenção espaçada em 4 semanas × alvo, acerto de primeira na avaliação dos conceitos dominados (meta 70%), lições concluídas com autoavaliação.
 **Consequências.** Sem dependência nova. As regras são simples e testáveis; um otimizador de parâmetros do FSRS fica para depois de existir histórico suficiente (o `review_log` já guarda o necessário).
+**Condições do Paulo na aprovação.** Retenção inicial de 90%, ajustável; domínio só por evidência objetiva de desempenho; diferenciar memorização, compreensão e aplicação; recomendações explicáveis e baseadas em indicadores reais.
 
-## ADR-0015 — Endurecimento da Fase 7 (QA) — proposta (2026-12-01, aguarda aprovação do Paulo no PR da Fase 7)
+## ADR-0015 — Endurecimento da Fase 7 (QA) — aceita (aprovada pelo Paulo em 2026-12-01)
 
 **Contexto.** Cinco revisões independentes (segurança, arquitetura, pedagogia, acessibilidade, funcionalidade) apontaram riscos que não dependem de funcionalidade nova.
 **Decisão.**
@@ -103,4 +105,47 @@ Formato: contexto → decisão → consequências. Status: `proposta`, `aceita`,
 5. **Dias por calendário** (não por 24 h), para o horário de verão não deslocar as janelas.
 6. **Cartão de palavra**: a frente esconde o artigo (`___ Buch`) e o substantivo conta para o conceito "gênero e artigo definido".
 **Consequências.** Sem dependência nova. Abrir o app pelo IP da máquina (celular) passa a exigir `WEKODA_ALLOWED_HOSTS` e fica para a Fase 8, junto com autenticação.
+**Condições do Paulo na aprovação.** Acesso só por localhost nesta fase; consistência transacional entre respostas, progresso e domínio; proteção contra respostas e registros duplicados; persistência validada após reiniciar o app; arquitetura preparada para o acesso seguro pelo celular na Fase 8 sem retrabalho estrutural. Fase 8 só depois de a Fase 7 estar concluída e validada.
+
+## ADR-0016 — Ciclo de vida das lições: só lições publicadas contam — aceita (pedido do Paulo em 2026-12-01)
+
+**Contexto.** O Paulo pediu lições em rascunho visíveis no catálogo, com estados claros, bloqueio no fluxo regular, visão completa em modo de desenvolvimento e currículo planejado, nos dois laboratórios.
+**Decisão.**
+1. `Lesson.status`: `draft`, `in_review`, `validated`, `published`, `archived` (as fontes mantêm os estados próprios). `published` exige o que `validated` exige: toda fonte de `sourceRefs` validada.
+2. Catálogo (`/fisica`, `/alemao`) mostra todas as lições com o estado escrito (cor e borda só reforçam), filtro por estado na URL (funciona sem JavaScript), arquivadas ocultas por padrão e o currículo planejado na ordem da trilha.
+3. Só lições publicadas alimentam progresso, avaliação, cartões, revisão espaçada, recomendações e domínio. A regra é aplicada no servidor duas vezes (Server Action e `progress.ts`, `NotPublishedError`) e nas leituras por tabelas temporárias `scope_*` montadas a partir do catálogo. Nada é apagado: se uma lição for publicada de novo, a evidência antiga volta a contar.
+4. `WEKODA_DEV_MODE=1` (só esse valor) abre lições não publicadas em prévia: corrige prática e verificação sem gravar nada e **esconde a avaliação**, para não estragar o "item de avaliação não visto" do único aluno.
+5. Testes usam uma cópia publicada do conteúdo em `.e2e-data/` (`e2e/prepare-content.ts`); o app não tem código que trate rascunho como publicado.
+**Consequências.** Enquanto nenhuma lição real estiver publicada, o Painel, as revisões e o Histórico do Paulo aparecem vazios (os dados continuam no `progress.db`). Publicar exige revisão e aprovação do Paulo (regra 7). Os cartões continuam envelhecendo no FSRS e podem acumular revisões atrasadas quando as lições forem publicadas.
+
+## ADR-0017 — Duplicidade, persistência, três dimensões e variantes — aceita (condições do Paulo nas ADRs 0014 e 0015)
+
+**Contexto.** Condições do Paulo: proteção contra respostas e registros duplicados, persistência validada após reiniciar, diferenciar memorização, compreensão e aplicação, domínio só por evidência objetiva, versões diferentes dos exercícios para reavaliação.
+**Decisão.**
+1. **Idempotência.** Toda Server Action que grava (exceto a visita à lição, protegida por uma linha por lição e seção por dia) recebe uma chave UUID por envio, gravada em `action_receipt` na mesma transação (`BEGIN IMMEDIATE`); repetir a chave devolve o resultado guardado; chave de outra ação ou outro alvo é recusada; recusas (`ok:false`, item travado, versão velha) não gravam recibo. Guardas naturais: versão do cartão na revisão (cartão já revisado → nada é gravado), conclusão idempotente, uma visita por lição e seção por dia, autoavaliação idêntica no mesmo dia não duplica. No navegador, trava síncrona e `aria-busy` durante o envio.
+2. **Persistência.** `openProgressDb` é o único caminho de abertura e migração. `npm run verify:persistence` grava e confere em dois processos Node separados, numa pasta temporária (recusa a pasta real). Há teste com banco em arquivo e e2e que reinicia o servidor.
+3. **Três dimensões por conceito**, só com lições publicadas: **memorização** = cartões (última revisão por cartão, lembrança espaçada, estabilidade FSRS); **compreensão** = itens `recognition`, `guided` e `open` (o jogo de artigos conta aqui); **aplicação** = itens `transfer`. Estados "sem evidência", "em desenvolvimento" e "sólido" (≥ 80% com evidência mínima). Aparecem no Histórico e nas recomendações com os números ("lembra 9 de 10 cartões, mas acertou 0 de 2 itens de aplicação"). Exposição nunca conta.
+4. **Domínio** (ADR-0012 mais uma condição): avaliação ≥ 80% (última tentativa contável por item) + 2 revisões espaçadas bem-sucedidas em sessões ≥ 20 h depois do último lapso + **se a avaliação publicada do conceito tem item `transfer`, pelo menos um deles certo na última tentativa contável** (acerto em prática não substitui). Retido continua igual.
+5. **Variantes.** Exercícios podem ter `variants` (mesmo tipo, nível e conceitos). Primeira tentativa usa a base; a reavaliação mostra primeiro uma versão **ainda não vista** (semente id + data) e, quando todas já foram vistas, a vista há mais tempo, nunca a da última tentativa. Item travado continua mostrando a versão já respondida, para o enunciado novo não aparecer um dia antes. O **servidor** recalcula a versão esperada na transação e recusa qualquer outra (`stale`, sem gravar), inclusive a base já vista com gabarito; grava `attempt.variant_id`; as variantes nunca vão ao navegador. Na prévia (`WEKODA_DEV_MODE=1`) há seletor de versão para conferir prática e verificação. Domínio e estatísticas continuam pelo item base.
+**Consequências.** Sem dependência nova. Migrações progress 0004 e 0005. Dominar conceitos com item transfer fica mais exigente. Limiares das dimensões são hipóteses a calibrar com dados. Recibos não expiram (uma linha pequena por envio).
+
+## ADR-0018 — Ingestão: PDFs com Poppler, transcrição configurável, benchmark e rastreabilidade — aceita (diretrizes do Paulo em 2026-12-01)
+
+**Contexto.** PDFs acadêmicos e transcrições precisam de proveniência completa e licença. O PC é Windows, Ryzen 7 5700G, 16 GB, sem GPU NVIDIA; o `pdftotext` que aparece primeiro no PATH é o xpdf do Git. Condições da ADR-0013: rastreabilidade/licença/atribuição, Watch só com arquivo local autorizado, cache e prevenção de duplicidade, falhas registradas sem parar o lote.
+**Decisão.**
+1. **PDF** pelo Poppler (`pdfinfo -isodates`, `pdftotext`, `pdftoppm`, `pdfimages`), localizado por `WEKODA_POPPLER_BIN` antes do PATH, com aviso se o executável não for Poppler. Página = índice físico. Páginas sem texto ficam `needs_ocr` (ou `blank`), sem OCR automático. PyMuPDF só se já estiver instalado. Análise visual de equações, gráficos e tabelas por PNG descartável + `visual-note`.
+2. **Ingestão permitida por ficha.** Campo `ingest: "allowed" | "forbidden"` (padrão `forbidden`; `allowed` exige `rightsCheckedAt`), separado de `usageMode` (o que o conteúdo mostra). OpenStax é `forbidden`. Uma checagem única (`require_ingest_allowed`) roda antes de gravar qualquer segmento, em todos os comandos; texto do próprio Paulo (`platform: "user"`) é a exceção.
+3. **Transcrição sem modelo fixo**: padrão `small`/`cpu`/`int8` (desenvolvimento e passada preliminar); modelo, device e compute type por opção ou `WEKODA_ASR_*`, repassados à Watch por `WATCH_WHISPERX_*` (nomes conferidos na Watch 0.3.2); idioma sempre explícito. Legenda ou transcrição oficial autorizada vem primeiro (no 8.01SC há SRT oficiais). Cache por sha256 + modelo + idioma + trecho. Toda saída de modelo, e a transcrição de feed de origem não verificada, é `asr` e nunca validada.
+4. **Benchmark** (`benchmark`) com tempo, RTF, memória de pico amostrada (PowerShell/CIM; /proc), WER (NFC, minúsculas, preservando ä/ö/ü/ß) e qualidade de timestamps. **Resultado no PC (2026-12-01, Ryzen 7 5700G, CPU int8):** em inglês técnico (MIT 8.01, 339 s, referência = SRT oficial) os dois modelos empatam (WER 1,3% small × 1,2% large-v3), e o small é 2,4× mais rápido (RTF 0,44 × 1,07; pico 2,0 GB × 5,8 GB). No Coffee Break German (alemão e inglês misturados, sem referência oficial) o small descartou o inglês, traduziu falas para o alemão e entrou em repetição ("auch, auch, auch…"); o large-v3 transcreveu corretamente as duas línguas (RTF 1,35; pico 6,3 GB). **Escolha:** `large-v3` para todo áudio em alemão ou misto que vire conteúdo; `small` para desenvolvimento, testes e inglês sem legenda oficial (o 8.01SC usa as legendas oficiais). Os marcadores de tempo da Watch vêm a cada ~30 s, então o benchmark ainda não mede a qualidade dos timestamps do modelo.
+5. **Rastreabilidade**: cada execução registra etapa, entrada, sha256, cópia da licença e da atribuição, modelo/device/compute type; segmentos apontam para a execução (`trace`). Proveniência inclui sha256[:12] e faixa/trecho, para nada ser sobrescrito por engano. Lotes registram a falha e seguem (código 1 no fim).
+**Consequências.** Migrações knowledge 0002 e 0003 (depois da 0003, rodar `register-all`). Nenhuma dependência nova. Gravações antigas com proveniência no formato anterior continuam no banco.
+
+## ADR-0019 — Currículo de física: MIT 8.01SC como espinha dorsal — aceita (diretriz do Paulo em 2026-12-01)
+
+**Contexto.** O Paulo definiu o MIT 8.01SC Classical Mechanics (Fall 2016) como espinha dorsal, o 18.01SC como referência de matemática, e OpenStax, PhET e 3Blue1Brown como complementos, com ordem progressiva, lições estruturadas (não catálogo de vídeos) e licenças preservadas.
+**Decisão.**
+1. A trilha de física (`content/physics/track.json`) segue a ordem do 8.01SC (56 conceitos), com **matemática sob demanda**: os conceitos `mat-*` entram quando a física precisa (o 8.01SC usa integral na semana 1, muito antes do 18.01SC). Cada conceito pode ter `refs` (fonte + locator) para 8.01SC, 18.01SC e OpenStax; o content:check confere que a fonte existe.
+2. Licenças: MIT OCW é CC BY-NC-SA 4.0 e os termos de 08/11/2026 permitem uso com IA com atribuição, sem fins comerciais e ShareAlike (texto integral da cláusula ainda não conferido; fichas em revisão). Exercícios adaptados do MIT publicados em `content/` ficam sob CC BY-NC-SA 4.0 com atribuição. OpenStax só como link e locator. PhET: CC BY-NC desde 30/03/2026, só link ou embed oficial. 3Blue1Brown: licença não verificada, só link com tempo.
+3. Transcrições de física vêm dos PDFs e SRT oficiais do 8.01SC; WhisperX só para áudio sem legenda oficial.
+**Consequências.** Os pré-requisitos da trilha não travam lições (ADR-0011: só os `prerequisiteConceptIds` da lição bloqueiam). A linha da trilha passa a ter 56 conceitos. As referências do 8.01SC nas lições existentes entram quando a transcrição oficial estiver no `knowledge.db`, com resumo conferido.
 

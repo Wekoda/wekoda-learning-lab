@@ -1,6 +1,7 @@
 "use client";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { markWord } from "../app/actions";
+import { keyPerSubmission } from "../lib/idempotency";
 import { SpeakButton } from "./SpeakButton";
 
 export type WordInfo = {
@@ -18,7 +19,7 @@ const POS: Record<string, string> = { noun: "substantivo", verb: "verbo", adject
 
 /** Leitor do Deutsch Lab: cada palavra conhecida pelo léxico da lição é um botão. */
 export function Reader({
-  uid, name, lessonId, paragraphs, forms, words, initial,
+  uid, name, lessonId, paragraphs, forms, words, initial, preview,
 }: {
   uid: string;
   name: string;
@@ -27,11 +28,15 @@ export function Reader({
   forms: Record<string, string>; // forma minúscula → lema
   words: Record<string, WordInfo>; // lema → verbete
   initial: Record<string, Status>;
+  /** Modo prévia (lição não publicada): a marcação muda só na tela, nada é gravado nem vira cartão. */
+  preview?: boolean;
 }) {
   const [status, setStatus] = useState<Record<string, Status>>(initial);
   const [sel, setSel] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [err, setErr] = useState<string | null>(null);
+  const keys = useRef(keyPerSubmission()).current;
+  const inFlight = useRef(false); // uma marcação por vez
 
   const tokens = useMemo(
     () => paragraphs.map((p) => p.split(/(\p{L}+)/u).map((t) => ({ t, lemma: /^\p{L}+$/u.test(t) ? forms[t.toLocaleLowerCase("de-DE")] : undefined }))),
@@ -43,14 +48,17 @@ export function Reader({
   const st = (l: string): Status => status[l] ?? "new";
 
   async function set(next: "new" | "learning" | "known") {
-    if (!sel) return;
+    if (!sel || inFlight.current) return;
+    inFlight.current = true;
     setSaving(true); setErr(null);
     try {
-      await markWord(lessonId, sel, next);
+      if (!preview) await markWord(lessonId, sel, next, keys.key(JSON.stringify([sel, next])));
+      keys.done();
       setStatus({ ...status, [sel]: next });
     } catch {
       setErr("Não deu para salvar. Tente de novo.");
     } finally {
+      inFlight.current = false;
       setSaving(false);
     }
   }
@@ -94,12 +102,12 @@ export function Reader({
               {w.forms && <><dt>Presente</dt><dd lang="de">{w.forms}</dd></>}
               {w.perfekt && <><dt>Perfekt</dt><dd lang="de">{w.perfekt}</dd></>}
             </dl>
-            <div className="state-btns" role="group" aria-label="Estado desta palavra">
+            <div className="state-btns" role="group" aria-label="Estado desta palavra" aria-busy={saving || undefined}>
               {([["new", "Nova"], ["learning", "Aprendendo"], ["known", "Conhecida"]] as const).map(([v, l]) => (
                 <button key={v} type="button" aria-pressed={st(w.lemma) === v} aria-disabled={saving || undefined} onClick={() => { if (!saving) set(v); }}>{l}</button>
               ))}
             </div>
-            <p className="muted" style={{ fontSize: "var(--step--1)" }}>&quot;Aprendendo&quot; cria um cartão de revisão com a frase de exemplo.</p>
+            <p className="muted" style={{ fontSize: "var(--step--1)" }}>{preview ? "Modo prévia: a marcação fica só na tela e não cria cartão." : <>&quot;Aprendendo&quot; cria um cartão de revisão com a frase de exemplo.</>}</p>
             {err && <div className="feedback bad"><strong>{err}</strong></div>}
           </>
         )}

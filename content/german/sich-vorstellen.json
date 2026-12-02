@@ -12,7 +12,7 @@
   "whyItMatters": "Se apresentar é a primeira conversa em qualquer língua. Com três verbos e as terminações do presente você já diz quem é, de onde vem e onde mora.",
   "objectives": [
     "Dizer o nome, a origem e onde mora (CEFR A1: apresentar-se).",
-    "Conjugar heißen, kommen e wohnen com ich, du e wir.",
+    "Conjugar no presente heißen, kommen, wohnen e outros verbos regulares nesse tempo, como lernen e arbeiten, com ich, du, er/sie e wir.",
     "Reconhecer que todo substantivo tem um artigo: der, die ou das."
   ],
   "prerequisiteConceptIds": [
@@ -47,7 +47,7 @@
       "id": "der-die-das",
       "title": "der, die, das",
       "newConceptId": "genero-artigo-definido",
-      "body": "> Mein Tisch ist klein, aber meine Lampe ist groß. Das Buch liegt auf dem Tisch.\n> Das Fenster ist groß, aber die Uhr ist klein.\n\nEm alemão, todo substantivo tem gênero: masculino (**der**), feminino (**die**) ou neutro (**das**). O gênero quase nunca dá para adivinhar pelo significado, então guarde cada palavra **com o artigo**: der Tisch, die Lampe, das Buch. Os substantivos sempre começam com letra maiúscula.",
+      "body": "> Mein Tisch ist klein, aber meine Lampe ist groß. Das Buch liegt auf dem Tisch.\n> Das Fenster ist groß, aber die Uhr ist klein.\n> Der Stuhl ist klein, aber die Tür ist groß.\n\nEm alemão, todo substantivo tem gênero: masculino (**der**), feminino (**die**) ou neutro (**das**). O gênero quase nunca dá para adivinhar pelo significado, então guarde cada palavra **com o artigo**: der Tisch, die Lampe, das Buch. Os substantivos sempre começam com letra maiúscula.",
       "equationIds": [],
       "quickCheck": [
         {
@@ -201,14 +201,31 @@
         "presente-ich-du-wir"
       ],
       "level": "open",
-      "text": "Er {{1}} Lukas.",
+      "text": "Er {{1}} Lukas. (heißen)",
       "answers": {
         "1": [
           "heißt",
           "heisst"
         ]
       },
-      "explanation": "Com er o verbo leva -t: heiß + t = heißt."
+      "explanation": "Com er o verbo leva -t: heiß + t = heißt.",
+      "variants": [
+        {
+          "type": "cloze",
+          "id": "av-er-heisst-v2",
+          "conceptIds": [
+            "presente-ich-du-wir"
+          ],
+          "level": "open",
+          "text": "Er {{1}} Deutsch. (lernen)",
+          "answers": {
+            "1": [
+              "lernt"
+            ]
+          },
+          "explanation": "Com er o verbo leva -t: lern + t = lernt."
+        }
+      ]
     },
     {
       "type": "cloze",
@@ -217,13 +234,30 @@
         "presente-ich-du-wir"
       ],
       "level": "open",
-      "text": "Woher {{1}} du?",
+      "text": "Woher {{1}} du? (kommen)",
       "answers": {
         "1": [
           "kommst"
         ]
       },
-      "explanation": "Com du: komm + st = kommst."
+      "explanation": "Com du: komm + st = kommst.",
+      "variants": [
+        {
+          "type": "cloze",
+          "id": "av-woher-kommst-v2",
+          "conceptIds": [
+            "presente-ich-du-wir"
+          ],
+          "level": "open",
+          "text": "Du {{1}} in Deutschland. (wohnen)",
+          "answers": {
+            "1": [
+              "wohnst"
+            ]
+          },
+          "explanation": "Com du: radical + -st, wohn + st = wohnst."
+        }
+      ]
     },
     {
       "type": "cloze",
@@ -232,13 +266,30 @@
         "presente-ich-du-wir"
       ],
       "level": "open",
-      "text": "Ich {{1}} in Berlin.",
+      "text": "Ich {{1}} in Berlin. (wohnen)",
       "answers": {
         "1": [
           "wohne"
         ]
       },
-      "explanation": "Com ich: wohn + e = wohne."
+      "explanation": "Com ich: wohn + e = wohne.",
+      "variants": [
+        {
+          "type": "cloze",
+          "id": "av-ich-wohne-v2",
+          "conceptIds": [
+            "presente-ich-du-wir"
+          ],
+          "level": "open",
+          "text": "Ich {{1}} in São Paulo. (arbeiten)",
+          "answers": {
+            "1": [
+              "arbeite"
+            ]
+          },
+          "explanation": "Com ich: radical + -e, arbeit + e = arbeite. O -e- extra de arbeiten aparece com du e er/sie (du arbeitest, er arbeitet); com ich a terminação já é -e."
+        }
+      ]
     },
     {
       "type": "multiple_choice",
@@ -268,6 +319,38 @@
           "correct": true,
           "feedback": "Isso: das Fenster (a janela)."
         }
+      ],
+      "variants": [
+        {
+          "type": "multiple_choice",
+          "id": "av-das-fenster-v2",
+          "conceptIds": [
+            "genero-artigo-definido"
+          ],
+          "level": "recognition",
+          "prompt": "Qual é o artigo de „Stuhl“?",
+          "options": [
+            {
+              "id": "der",
+              "text": "der Stuhl",
+              "correct": true,
+              "feedback": "Isso: der Stuhl (a cadeira)."
+            },
+            {
+              "id": "die",
+              "text": "die Stuhl",
+              "correct": false,
+              "feedback": "Não: em português „a cadeira“ é feminino, mas o gênero não passa para o alemão: é der Stuhl. Não há terminação que indique o gênero; guarde „der Stuhl“ inteiro.",
+              "misconception": "gênero do português"
+            },
+            {
+              "id": "das",
+              "text": "das Stuhl",
+              "correct": false,
+              "feedback": "Não: das é o artigo neutro, mas Stuhl é masculino: der Stuhl. Não há regra de terminação aqui; guarde „der Stuhl“ inteiro."
+            }
+          ]
+        }
       ]
     },
     {
@@ -296,7 +379,38 @@
           "id": "das",
           "text": "das Uhr",
           "correct": false,
-          "feedback": "Não: das é o artigo neutro (como em das Fenster), mas Uhr é feminina: die Uhr, como no texto. Não há regra de terminação aqui; guarde „die Uhr“ inteiro."
+          "feedback": "Não: das é o artigo neutro, mas Uhr é feminina: die Uhr, como no texto. Não há regra de terminação aqui; guarde „die Uhr“ inteiro."
+        }
+      ],
+      "variants": [
+        {
+          "type": "multiple_choice",
+          "id": "av-die-uhr-v2",
+          "conceptIds": [
+            "genero-artigo-definido"
+          ],
+          "level": "recognition",
+          "prompt": "Qual é o artigo de „Tür“?",
+          "options": [
+            {
+              "id": "der",
+              "text": "der Tür",
+              "correct": false,
+              "feedback": "Não: der é o artigo masculino, e Tür é feminina: die Tür. Não há terminação que indique o gênero; guarde „die Tür“ inteiro."
+            },
+            {
+              "id": "die",
+              "text": "die Tür",
+              "correct": true,
+              "feedback": "Isso: die Tür (a porta). Aqui o gênero coincide com o português, mas é coincidência: muitas palavras têm gêneros diferentes nas duas línguas, por isso guarde sempre o artigo junto."
+            },
+            {
+              "id": "das",
+              "text": "das Tür",
+              "correct": false,
+              "feedback": "Não: das é o artigo neutro, mas Tür é feminina: die Tür. Não há regra de terminação aqui; guarde „die Tür“ inteiro."
+            }
+          ]
         }
       ]
     }
@@ -610,12 +724,12 @@
   "sourceRefs": [
     {
       "sourceId": "coe-cefr-companion-2020",
-      "locator": "Escalas ilustrativas, nível A1 (apresentar-se, perguntas e respostas simples sobre si)",
+      "locator": "Cap. 3: Conversation, A1 (p. 74); Sustained monologue: describing experience, A1 (p. 63). Dizer o próprio nome e perguntar o dos outros fica no Pre-A1 da mesma escala. Conferido no PDF oficial em 2026-12-01",
       "summary": "Descritor can-do usado como objetivo da lição; o texto e os exercícios foram escritos para o projeto."
     },
     {
       "sourceId": "de-wiktionary",
-      "locator": "Verbetes: arbeiten, heißen, wohnen, sein, Lampe, Buch, Tisch, Fenster, Uhr, Name (conferência no site pendente: o Wiktionary não abriu neste ambiente)",
+      "locator": "Verbetes (gênero e plural) conferidos no site em 2026-12-01: Tisch, Lampe, Buch, Fenster, Apfel, Mutter, Deutsch, Stuhl, Tür, Uhr, Name, Lehrer. Verbos ainda não conferidos: arbeiten, heißen, kommen, lernen, liegen, wohnen, sein",
       "summary": "Referência de gênero, plural e conjugação usados na lição e nos cartões"
     }
   ]

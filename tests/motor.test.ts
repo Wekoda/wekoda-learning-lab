@@ -2,6 +2,7 @@
 import { describe, expect, it, beforeEach } from "vitest";
 import { DatabaseSync } from "node:sqlite";
 import { migrate } from "../src/db/migrate";
+import { asPublished } from "./helpers";
 import { loadCatalog } from "../src/content/load";
 import {
   completeLesson, conceptStats, dailyQueue, designCriteria, exerciseHistory, getSettings, history, interleave,
@@ -10,7 +11,7 @@ import {
 import { pickInterleaved, recommend, type RecommendInput } from "../src/learning/recommend";
 import { preview, newCardRow } from "../src/learning/scheduler";
 
-const { catalog } = loadCatalog();
+const catalog = asPublished(loadCatalog().catalog); // cópia de teste: lições tratadas como publicadas
 const lesson = (id: string) => catalog.lessons.find((l) => l.id === id)!;
 const physics = lesson("lancamento-obliquo");
 const discOf = (c: string) => catalog.tracks.find((t) => t.concepts.some((x) => x.id === c))?.discipline;
@@ -103,8 +104,8 @@ describe("histórico e critérios", () => {
     expect(masteredLast7Days(db, t0)).toEqual([]);
   });
   it("minutos por disciplina e calibração vêm das tentativas", () => {
-    recordAttempt(db, { exerciseId: "a", conceptIds: ["componentes-velocidade"], context: "practice", answer: {}, correct: false, confidence: 4, durationMs: 120_000, contentVersion: 1 }, t0);
-    recordAttempt(db, { exerciseId: "b", conceptIds: ["componentes-velocidade"], context: "practice", answer: {}, correct: true, confidence: 1, durationMs: 60_000, contentVersion: 1 }, t0);
+    recordAttempt(db, { exerciseId: "pr-alcance-30", conceptIds: ["componentes-velocidade"], context: "practice", answer: {}, correct: false, confidence: 4, durationMs: 120_000, contentVersion: 1 }, t0);
+    recordAttempt(db, { exerciseId: "pr-altura-60", conceptIds: ["componentes-velocidade"], context: "practice", answer: {}, correct: true, confidence: 1, durationMs: 60_000, contentVersion: 1 }, t0);
     const h = history(db, discOf, t0);
     expect(h.days.at(-1)).toMatchObject({ physics: 3, german: 0 });
     expect(h.calibration.find((c) => c.confidence === 4)).toEqual({ confidence: 4, n: 1, ok: 0 });
@@ -154,7 +155,7 @@ describe("recomendações", () => {
   it("lição bloqueada diz o que falta para liberar", () => {
     const r = recommend({
       ...base(), gate: (l) => (l.discipline === "physics" ? { locked: true, blocking: ["mruv"] } : { locked: false, blocking: [] }),
-      details: { mruv: { state: "practicing", score: 0.9, evidence: 5, detail: { assessed: 4, assessmentScore: 1, spacedReviews: 1, lapsedRecently: false } } },
+      details: { mruv: { state: "practicing", score: 0.9, evidence: 5, detail: { assessed: 4, assessmentScore: 1, spacedReviews: 1, lapsedRecently: false, transferItems: 0, transferCorrect: 0 } } },
     });
     const l = r.find((x) => x.id.startsWith("liberar-"))!;
     expect(l.reason).toBe("Falta: 1 revisão espaçada em dias diferentes.");
@@ -180,8 +181,8 @@ describe("recomendações", () => {
 
 describe("prática intercalada", () => {
   it("só usa prática e verificação rápida de conceitos já praticados, no máximo 2 por conceito", () => {
-    recordAttempt(db, { exerciseId: "x", conceptIds: ["componentes-velocidade"], context: "practice", answer: {}, correct: false, confidence: 2, durationMs: 1000, contentVersion: 1 }, t0);
-    recordAttempt(db, { exerciseId: "y", conceptIds: ["alcance-lancamento"], context: "practice", answer: {}, correct: true, confidence: 2, durationMs: 1000, contentVersion: 1 }, t0);
+    recordAttempt(db, { exerciseId: "pr-alcance-30", conceptIds: ["componentes-velocidade"], context: "practice", answer: {}, correct: false, confidence: 2, durationMs: 1000, contentVersion: 1 }, t0);
+    recordAttempt(db, { exerciseId: "pr-altura-60", conceptIds: ["alcance-lancamento"], context: "practice", answer: {}, correct: true, confidence: 2, durationMs: 1000, contentVersion: 1 }, t0);
     const picked = pickInterleaved(catalog.lessons, masteryStates(db), conceptStats(db, t0), exerciseHistory(db), 6, day(1));
     const assessmentIds = new Set(catalog.lessons.flatMap((l) => l.assessment.map((e) => e.id)));
     expect(picked.length).toBeGreaterThan(0);

@@ -1,0 +1,120 @@
+"""Transcrição configurável (sem amarrar o projeto a um modelo) e chave de cache.
+
+Modelo, device e compute type vêm da CLI (`--model`, `--device`, `--compute-type`) ou das variáveis
+WEKODA_ASR_MODEL / WEKODA_ASR_DEVICE / WEKODA_ASR_COMPUTE_TYPE. Padrões: small / cpu / int8
+(desenvolvimento e passada preliminar no PC do Paulo: Ryzen 7 5700G, 16 GB, sem GPU NVIDIA).
+`large-v3` é para conteúdo definitivo, escolhido pelo benchmark (comando `benchmark`).
+
+A Watch 0.3.2 não tem opção de CLI para isso: ela lê só variáveis de ambiente (ou ~/.config/watch/.env; a variável
+do processo vale mais). Os nomes abaixo foram conferidos no PC do Paulo em 2026-12-01 (config.py linhas 154–159 e
+local_whisperx.py linhas 19–37 da Watch 0.3.2). Se uma versão futura mudar os nomes, ajuste só WATCH_ENV.
+
+Transcrição gerada por modelo (qualquer um, inclusive large-v3) é SEMPRE kind='asr' e nunca conta como validada:
+validar é trabalho do curador/reviewer-agent comparando com o áudio.
+"""
+from __future__ import annotations
+
+import hashlib
+import os
+import re
+from dataclasses import dataclass
+from pathlib import Path
+
+GENERATED_KIND = "asr"  # nunca 'caption': legenda oficial é outra coisa
+
+# Único lugar com os nomes das variáveis que a Watch lê (conferidos no PC, Watch 0.3.2).
+WATCH_ENV = {
+    "model": "WATCH_WHISPERX_MODEL",
+    "device": "WATCH_WHISPERX_DEVICE",
+    "compute_type": "WATCH_WHISPERX_COMPUTE_TYPE",
+    "language": "WATCH_WHISPERX_LANGUAGE",
+    "batch_size": "WATCH_WHISPERX_BATCH_SIZE",
+}
+
+DEFAULTS = {"model": "small", "device": "cpu", "compute_type": "int8"}
+# Modelos aceitos pela Watch 0.3.2 (conferido no PC): tiny, base, small, medium, large, large-v1/v2/v3,
+# large-v3-turbo, turbo e variantes .en.
+MODELS = {"tiny", "base", "small", "medium", "large", "large-v1", "large-v2", "large-v3", "large-v3-turbo", "turbo",
+          "tiny.en", "base.en", "small.en", "medium.en"}
+DEVICES = {"cpu", "cuda"}
+COMPUTE_TYPES = {"default", "int8", "float16", "float32"}
+ENGINE = "watch-local:whisperx"
+
+
+@dataclass(frozen=True)
+class AsrConfig:
+    model: str = DEFAULTS["model"]
+    device: str = DEFAULTS["device"]
+    compute_type: str = DEFAULTS["compute_type"]
+    batch_size: int | None = None
+
+    def validate(self) -> "AsrConfig":
+        if self.model not in MODELS:
+            raise ValueError(f"modelo desconhecido: {self.model!r} (aceitos: {', '.join(sorted(MODELS))})")
+        if self.device not in DEVICES:
+            raise ValueError(f"device inválido: {self.device!r} (cpu ou cuda)")
+        if self.compute_type not in COMPUTE_TYPES:
+            raise ValueError(f"compute type inválido: {self.compute_type!r} ({', '.join(sorted(COMPUTE_TYPES))})")
+        if self.device == "cpu" and self.compute_type == "float16":
+            raise ValueError("float16 não roda em CPU; use int8 (padrão) ou float32")
+        if self.batch_size is not None and not 1 <= self.batch_size <= 64:
+            raise ValueError("batch size entre 1 e 64")
+        return self
+
+    def watch_env(self, language: str) -> dict[str, str]:
+        """Variáveis para o processo da Watch. O idioma vai sempre (de/en/pt), para não depender da detecção automática."""
+        if not re.fullmatch(r"[a-z]{2}", language):
+            raise ValueError("idioma com duas letras (de, en, pt)")
+        env = {WATCH_ENV["model"]: self.model, WATCH_ENV["device"]: self.device,
+               WATCH_ENV["compute_type"]: self.compute_type, WATCH_ENV["language"]: language}
+        if self.batch_size:
+            env[WATCH_ENV["batch_size"]] = str(self.batch_size)
+        return env
+
+
+def config(model: str | None = None, device: str | None = None, compute_type: str | None = None,
+           batch_size: int | None = None) -> AsrConfig:
+    """CLI > variáveis WEKODA_ASR_* > padrões (small/cpu/int8)."""
+    return AsrConfig(
+        model=model or os.environ.get("WEKODA_ASR_MODEL") or DEFAULTS["model"],
+        device=device or os.environ.get("WEKODA_ASR_DEVICE") or DEFAULTS["device"],
+        compute_type=compute_type or os.environ.get("WEKODA_ASR_COMPUTE_TYPE") or DEFAULTS["compute_type"],
+        batch_size=batch_size,
+    ).validate()
+
+
+def file_sha256(path: Path, chunk: int = 1 << 20) -> str:
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        while b := f.read(chunk):
+            h.update(b)
+    return h.hexdigest()
+
+
+def norm_clip(t: str | None) -> str:
+    """'4:00', '04:00', '240' → '240' (segundos), para a chave de cache não depender da grafia."""
+    if not t:
+        return ""
+    parts = t.strip().split(":")
+    try:
+        secs = 0.0
+        for p in parts:
+            secs = secs * 60 + float(p)
+    except ValueError as e:
+        raise ValueError(f"tempo inválido: {t!r}") from e
+    return f"{secs:g}"
+
+
+@dataclass(frozen=True)
+class CacheKey:
+    media_sha256: str
+    media_bytes: int
+    model: str
+    language: str
+    clip_start: str = ""
+    clip_end: str = ""
+
+
+def cache_key(media: Path, model: str, language: str, start: str | None = None, end: str | None = None) -> CacheKey:
+    media = Path(media)
+    return CacheKey(file_sha256(media), media.stat().st_size, model, language, norm_clip(start), norm_clip(end))

@@ -1,0 +1,15 @@
+{
+  "id": "phet-colorado",
+  "url": "https://phet.colorado.edu/",
+  "title": "PhET Interactive Simulations",
+  "author": "PhET Interactive Simulations, University of Colorado Boulder",
+  "platform": "other",
+  "language": "en",
+  "discipline": "physics",
+  "level": "variado",
+  "license": "CC BY-NC desde 30/03/2026 (blog oficial da PhET); versões anteriores a 29/03/2026 em CC BY 4.0 com atribuição obrigatória; página de licenças atual não conferida (não renderizou)",
+  "usageMode": "link-only",
+  "reliability": "institutional",
+  "rightsCheckedAt": null,
+  "validation": "draft"
+}

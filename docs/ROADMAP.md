@@ -11,11 +11,12 @@ Legenda: ✅ concluído com evidência · 🟡 em andamento · ⬜ planejado
 | 4. MVP | 🟡 2026-12-01 | App Next.js com persistência local, exercícios, revisões (ts-fsrs), leitor e jogo de artigos; 1+1 lições de exemplo | 48 testes de unidade + 10 e2e passando na nuvem; revisão independente feita e corrigida (ADR-0012); rodado no PC do Paulo em 2026-12-01 (68 testes, build e app no ar; e2e só na nuvem). Skills `create-*-lesson` e `validate-knowledge` ficam para a Fase 5, junto com o conteúdo real |
 | 5. Ingestão | 🟡 2026-12-01 | Adaptadores, `SOURCES.md` completo, 3+3 lições validadas, skill `ingest-source` | Adaptadores testados com arquivos de exemplo; 3+3 lições com revisão independente (física `in_review`, alemão `draft`); ingestão real no PC feita em 2026-12-01 (1 episódio do Coffee Break, 63 segmentos); falta a aprovação final do Paulo |
 | 6. Motor de aprendizagem | 🟡 2026-12-01 | Retenção ajustável, fila diária com limite e intercalação, recomendações explicadas, prática intercalada, histórico (minutos, acerto, calibração, retenção, eventos, critérios do §8), autoavaliação, telas Hoje/Histórico/Ajustes, skill `generate-flashcards` (ADR-0014) | 16 testes de unidade novos com datas fixas + 12 e2e com axe; falta aprovação do Paulo |
-| 7. QA | 🟡 2026-12-01 | Revisões independentes em 5 eixos + conteúdo, correções, skill `audit-app` (ADR-0015) | 68 testes de unidade, 30 Python, 13 e2e com axe passando na nuvem; falta aprovação do Paulo e rodar no PC |
+| 7. QA | 🟡 2026-12-01 | 7a: revisões independentes em 5 eixos + conteúdo, skill `audit-app` (ADR-0015). 7b: ciclo de vida das lições (ADR-0016), recibos contra duplicidade, `verify:persistence`, dimensões memorização/compreensão/aplicação e versões alternativas (ADR-0017), Poppler e ASR configurável com benchmark small × large-v3 no PC (ADR-0018), currículo MIT 8.01SC com 56 conceitos (ADR-0019), causa do `legacy-peer-deps` (ADR-0007) | Evidências em `VALIDATION.md` (linhas 7b): 155 testes Vitest, 82 Python, 18 e2e com axe, `verify:persistence` 15/15 e build na nuvem; benchmark, PDF e testes Python rodados no PC. Falta: correções de interface da auditoria, verificação final no PC e aprovação do Paulo |
 | 8. Entrega | ⬜ | PWA, backup, docs finais | App em uso no PC e no celular (rede local) |
 
 ## Próximos passos imediatos
 
-1. Paulo roda o MVP no PC (`npm install`, `npm test`, `npm run build`, `npm start`) e revisa o PR da Fase 4.
-2. Conferir licenças de OpenStax e CEFR em `docs/SOURCES.md` para as lições saírem de `draft`.
-3. Fase 5: ingestão e 3+3 lições validadas.
+1. Fechar a Fase 7: integrar as correções de interface da auditoria, repetir a verificação completa na nuvem e no PC e registrar em `VALIDATION.md`.
+2. Paulo revisa o PR da Fase 7b e decide quais lições publicar (sem lição `published`, o Painel fica vazio).
+3. No PC, depois do merge: `npm ci`, `npm run db:migrate`, `uv run python -m wekoda_ingest register-all` (migração 0003 do `knowledge.db`) e reiniciar o servidor.
+4. Fase 8 (PWA, backup, celular na rede de casa) só começa com a aprovação do Paulo; a preparação está em `ARCHITECTURE.md`.

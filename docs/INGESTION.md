@@ -52,7 +52,8 @@ Já está assim no seu PC (`~/.config/watch/.env`): motor `local`, transcrição
 ### Limites conhecidos
 
 - WhisperX roda em CPU: um vídeo de 20 min sem legenda pode levar vários minutos.
-- O modelo `small` pode errar em alemão rápido; `large-v3` (2,9 GB, ~6 GB de RAM) é a alternativa, com aprovação.
+- Benchmark no PC do Paulo (2026-12-01, CPU int8; ADR-0018): inglês técnico, small e large-v3 empatam em WER (1,3% × 1,2%) e o small é 2,4× mais rápido; alemão misturado com inglês, o small traduz e entra em repetição, o large-v3 acerta. Use **`--model large-v3` para alemão e áudio misto** que vire conteúdo (RTF ~1,35, pico ~6,3 GB de RAM: feche programas pesados) e `small` para testes. Resultado completo em `D:\ClaudeWatch\bench\resultado.md` (PC) e em `docs/VALIDATION.md`.
+- No Windows o cache do Hugging Face pode falhar ao criar symlink (`WinError 1314`) no fim do download; o conteúdo já está em `blobs/`: copie o blob para o nome que faltou em `snapshots/` (não é preciso ativar o Modo de Desenvolvedor).
 - A Watch baixa mídia com yt-dlp; isso é feito só para estudo pessoal e o arquivo é descartado (ver `CONTENT_POLICY.md`).
 - Watch não funciona no app em produção nem em sessões de nuvem sem o seu PC.
 
@@ -60,25 +61,109 @@ Já está assim no seu PC (`~/.config/watch/.env`): motor `local`, transcrição
 
 | Comando | Entrada | O que faz | Estado |
 |---|---|---|---|
-| `register` / `register-all` | `content/sources/*.json` | Valida a ficha e grava em `source` | testado |
+| `register` / `register-all` | `content/sources/*.json` | Valida a ficha e grava em `source`; no lote, ficha inválida é registrada como falha e as outras seguem | testado |
 | `subtitle` | .srt / .vtt | Remove marcação e repetição de legenda rolante, junta em janelas de ~30 s | testado |
 | `html` | página salva | Texto por parágrafo com o título da seção; ignora script, menu e rodapé | testado |
-| `pdf` | PDF aberto | Texto por página (precisa do `pdftotext`, que **não** está instalado: pedir aprovação antes) | implementado |
+| `pdf` | um ou vários PDFs | Texto por página (Poppler), metadados do `pdfinfo`, páginas sem texto marcadas `needs_ocr` | testado na nuvem (Poppler 24.02); **não verificado no PC** |
+| `pdf-info` | PDF | Só os metadados (título, autor, páginas, datas) | testado na nuvem |
+| `pdf-render` / `clean-run` | PDF + páginas | PNG das páginas escolhidas numa pasta descartável; `clean-run` apaga a pasta | testado na nuvem |
+| `visual-note` | texto do curador | Descrição de equação/gráfico/tabela/quadro como segmento `visual_note` (página ou tempo); cada nota tem proveniência própria (`visual-note:p<N>:n-<hash do texto>`), então várias notas na mesma página convivem; a mesma nota de novo é pulada (`--force` regrava) | testado |
+| `ocr-pending` | banco | Lista as páginas de PDF que precisam de OCR | testado |
 | `text` | texto colado / .md | Parágrafos | testado |
 | `rss-list` | feed oficial | Lista episódios, arquivo oferecido e transcrição publicada | testado (feed de exemplo) |
-| `rss-episode` | feed + episódio | Usa a transcrição do feed se houver; senão baixa o arquivo do `<enclosure>`, roda a Watch local e grava; apaga a mídia | testado no PC (2026-12-01, 1 episódio) |
-| `watch` | arquivo local | Watch com `--engine local`, `--out-dir` descartável, `--detail transcript`; recusa URLs e cookies | testado no PC via `rss-episode` (2026-12-01) |
+| `rss-episode` | feed + episódio(s) | Usa a transcrição publicada no feed se houver (VTT/SRT/JSON/HTML/texto; `asr` salvo se a ficha a declarar oficial); senão baixa o arquivo do `<enclosure>`, roda a Watch local e grava; apaga a mídia. `--index 0,1,2` processa vários | versão anterior testada no PC (2026-12-01, 1 episódio); mudanças da Fase 7b e da revisão de 2026-12-01 **não verificadas no PC** |
+| `watch` | arquivo(s) local(is) | Watch com `--engine local`, `--out-dir` descartável, `--detail transcript`, modelo configurável e cache; recusa URLs, cookies e fonte sem ingestão permitida | idem |
+| `benchmark` | áudios locais + referências | Compara modelos nos mesmos arquivos: tempo, memória de pico, segmentos, WER, timestamps | testado; **executado no PC em 2026-12-01** (small × large-v3) |
+| `trace` | id do segmento | Fonte, licença, atribuição e execução (modelo, arquivo, sha256) do segmento | testado |
 | `youtube-meta` | URL do YouTube | Título e canal via oEmbed, sem baixar | implementado |
 | `note`, `search`, `stats` | — | Notas de curadoria, busca FTS5 (acentos e ß/ss), contagens | testado |
-| `check` | `content/` + banco | validate-knowledge: direitos, citações conferidas na evidência, tempos dentro da duração, segmentos, alertas de injeção | testado |
+| `check` | `content/` + banco | validate-knowledge: direitos, citações conferidas na evidência, tempos dentro da duração, segmentos, alertas de injeção; **erro** se uma fonte sem ingestão permitida tem segmentos no banco; **alerta** para execuções que ficaram em `running` (processo morto, Ctrl+C) | testado |
 
 Todo segmento passa por `safety.suspicious`: frases que parecem ordens a uma IA viram `injection_flag` (nunca são seguidas).
+
+## Rastreabilidade, duplicidade e falhas (Fase 7b, migração `knowledge/0002`)
+
+- **Cada execução** fica em `ingestion_run`: adaptador, status (`running`, `ok`, `skipped`, `failed`), **etapa** (`precheck`, `hash`, `download`, `extract`, `transcribe`, `parse`, `store`…), mensagem, arquivo/feed de entrada (`input_ref`), `content_sha256`, **cópia da licença e da atribuição** da fonte naquele momento, e modelo/device/compute type quando há transcrição.
+- **Cada segmento** aponta para a execução que o gravou (`segment.run_id`). `trace <id>` mostra fonte, URL, licença atual, licença e atribuição da execução, arquivo, sha256, modelo e os metadados da execução (`run_meta`, ex.: origem da transcrição do feed).
+- **Proveniência = chave de substituição.** Toda proveniência de arquivo inclui os 12 primeiros caracteres do sha256 e, quando há, a faixa ou o trecho:
+  - PDF: `document-pdf:sha-<12>` (inteiro) ou `document-pdf:sha-<12>:p<ini>-<fim>` (`--first/--last`; `fim` = até o fim). Ingerir p.1 e depois p.2 guarda as duas; o PDF inteiro é outra chave (pode repetir páginas, nunca apaga).
+  - `text`, `html`, `subtitle`: `<rótulo>:sha-<12>`; o rótulo é o `--provenance` (padrão `user-text`, `document-html`, `subtitle-file`). `a.txt` e `b.txt` não se apagam.
+  - `watch`: `watch-local:whisperx-<modelo>:<idioma>:sha-<12>[:t<ini>-<fim>]` (trecho em segundos, normalizado); `--provenance` troca só o rótulo. Passada visual (`--detail` diferente de `transcript` ou `--timestamps`) ganha `:visual` e não substitui a de texto. Dois arquivos com nomes parecidos têm sha256 diferentes.
+  - Episódio de podcast: `watch-local:whisperx-<modelo>:<idioma>:ep-<id>[:t<ini>-<fim>]`; transcrição do feed: `feed-transcript-unverified:<idioma>:ep-<id>` ou, se a ficha declarar oficial, `podcast-transcript:<idioma>:ep-<id>`.
+  - `visual-note`: `visual-note:p<N>:n-<12 do sha256 do texto>` ou `visual-note:t<s>:n-<…>`.
+- **Substituição** só acontece com `--force` e só na **mesma** chave (mesmo arquivo, mesma faixa/trecho, mesmo modelo/idioma). Segmentos de outra faixa, trecho ou arquivo nunca são apagados.
+- **Duplicidade**: documentos e legendas têm chave por conteúdo (`sha256` do arquivo + faixa, tabela `ingested_item`); o mesmo PDF com outro nome, ou em outra fonte, não é gravado de novo (`skipped`). Episódios de podcast têm chave estável pelo feed + `guid` (+ trecho), conferida **antes** de baixar. Um item só conta como "já ingerido" se os segmentos daquela proveniência ainda são os que **aquela execução** gravou (`segment.run_id = ingested_item.run_id`; o mesmo vale para o cache de transcrição). Assim, num banco antigo em que `b.txt` sobrescreveu `a.txt` na proveniência fixa `user-text`, `a.txt` volta a ser ingerido (agora com chave própria) em vez de "pulado". `--force` regrava.
+- **Pulado não é falha**: duplicado ou em cache imprime `pulado: …` e sai com 0, também nos comandos de um arquivo (`text`, `html`, `subtitle`, `visual-note`).
+- **Lotes** (`register-all`, `pdf a.pdf b.pdf`, `watch a.m4a b.m4a`, `rss-episode --index 0,1,2`, `benchmark` com vários arquivos): um item que falha é registrado (`failed`, com etapa e mensagem) e os demais continuam; no fim o comando sai com código 1 se algum falhou. Fichas inválidas no `register-all` ficam registradas sem fonte (`source_id` nulo).
+- **Execução interrompida**: uma execução que ficou em `running` (processo morto antes de registrar o fim) aparece como alerta no `check` (`running_runs`). Confira a etapa e rode o item de novo.
+- **Watch só com arquivo local de fonte autorizada**: `watch`, `rss-episode` e `benchmark` passam pela mesma checagem de ingestão (abaixo); sem ela, nada é baixado nem transcrito. URLs (inclusive YouTube) continuam recusadas.
+
+## Quem pode gravar evidência (`ingest` na ficha, migração `knowledge/0003`)
+
+`usageMode` diz o que o **conteúdo publicado** faz com a fonte (`embed`, `quote`, `link-only`). Ele não diz se o texto ou o áudio pode entrar no `knowledge.db`. Isso fica num campo próprio da ficha `content/sources/<id>.json`:
+
+| Campo | Valores | Padrão (ausente) | Efeito |
+|---|---|---|---|
+| `ingest` | `"allowed"`, `"forbidden"` | `"forbidden"` | Só `"allowed"` (e com `rightsCheckedAt`) permite gravar segmentos, baixar ou transcrever. O schema recusa `"allowed"` sem `rightsCheckedAt` |
+| `feedTranscript` | `"official"`, `"unverified"` | origem não verificada | Transcrição publicada no feed (`podcast:transcript`) só vira `caption` com `"official"` |
+
+**Checagem única** (`store.require_ingest_allowed`), na etapa `precheck` de toda execução que grava segmento (`pdf`, `html`, `text`, `subtitle`, `visual-note`, `watch`, `rss-episode`) e no `benchmark` (que transcreve), e de novo dentro de `replace_segments` como salvaguarda: fonte registrada, `rights_checked_at` preenchido e `ingest = 'allowed'`. **Exceção**: fonte com `platform: "user"` (texto do próprio Paulo), que dispensa os dois, desde que o id comece com `paulo-` ou `user-` (o `validate` da ficha exige o prefixo; ficha antiga sem ele no banco passa pelas checagens normais). `check` e `register` avisam quando uma ficha `user` tem URL externa (http/https fora de `localhost`), que sugere material de terceiro. A recusa fica em `ingestion_run` como `failed`, etapa `precheck`; em lote, os outros itens seguem; o comando sai com 1. No `rss-episode` a recusa acontece antes de baixar até o feed.
+
+Fichas atuais: `coffee-break-german` é `link-only` no conteúdo **e** `ingest: "allowed"` (o áudio do feed oficial é transcrito localmente para curadoria, como em `SOURCES.md`); `mit-ocw-8-01sc-2016` e `mit-ocw-18-01sc-2010` são `"allowed"`; `openstax-university-physics-1` é `"forbidden"` (explícito); as demais não declaram e ficam proibidas (PhET, DW, CEFR e Wiktionary também não têm `rightsCheckedAt`).
+
+**Depois de atualizar** (migração 0003): as fontes já registradas ficam `forbidden` até rodar `register-all` de novo, que copia o campo da ficha para o banco. Segmentos gravados antes por uma fonte proibida aparecem como **erro** no `check` e devem ser apagados.
+
+## PDFs acadêmicos (Poppler)
+
+- **Executáveis**: `pdfinfo` (metadados), `pdftotext` (texto), `pdftoppm` (imagens de páginas), `pdfimages` (saber se a página sem texto tem imagem). Procurados primeiro na pasta `WEKODA_POPPLER_BIN`, depois no PATH.
+- **Atenção no PC do Paulo**: o `pdftotext` que aparece primeiro no PATH é o do Git for Windows (xpdf 4.06, `C:\Program Files\Git\ucrt64\bin`), não o do Poppler 26.09. Por isso defina `WEKODA_POPPLER_BIN` com a pasta `bin` do Poppler. Se o executável usado não for do Poppler (a versão do xpdf diz "xpdfreader"), o comando avisa.
+- **Texto por página**: o número gravado em `segment.page` é o **índice físico** da página no arquivo (1 = primeira página do PDF), que é o que `pdftotext -f/-l` e `pdftoppm` usam. O número impresso (rótulo, ex. "xii") só é gravado em `document_page.label` quando o PyMuPDF está instalado. Referências bibliográficas e numeração ficam no texto da página como estão.
+- **Modo**: o padrão é a ordem de leitura do `pdftotext` (melhor para artigos em duas colunas); `--layout` preserva a disposição física (melhor para tabelas).
+- **Páginas sem camada de texto** (menos de 25 letras/dígitos): `needs_ocr` se têm imagem (provável digitalização) ou se não dá para saber; `blank` se não têm imagem. Ficam em `document_page` e no `meta_json` da execução; `ocr-pending` lista. **OCR não é feito**: só quando não houver texto e com decisão própria.
+- **PyMuPDF** (`import fitz`) é **opcional**: se estiver instalado, entra quando o `pdftotext` falta/falha ou quando uma página vem vazia pelo `pdftotext` mas tem texto pelo PyMuPDF. Sem ele, tudo segue só com o Poppler. Não é dependência do projeto.
+- **Análise visual** (equações, gráficos, tabelas, diagramas): `pdf-render <pdf> --pages 3,7` gera PNG a 150 dpi numa pasta descartável dentro de `WEKODA_WATCH_OUT`; o curador olha, descreve em texto (equação em LaTeX) e grava com `visual-note --page N`; depois `clean-run <pasta>`. Como na passada visual da Watch, a imagem não é guardada.
+
+## Transcrição configurável (WhisperX via Watch local)
+
+- **Configuração**: `--model`, `--device`, `--compute-type` (e `--batch-size`) no `watch`/`rss-episode`, ou `WEKODA_ASR_MODEL`, `WEKODA_ASR_DEVICE`, `WEKODA_ASR_COMPUTE_TYPE`. Padrões: **`small` / `cpu` / `int8`** (desenvolvimento, testes e passada preliminar). **`large-v3`** para conteúdo definitivo (podcasts em alemão, aulas com terminologia científica), depois do benchmark.
+- **Como chega à Watch**: a Watch 0.3.2 não tem opção de linha de comando para isso; ela lê `WATCH_WHISPERX_MODEL`, `WATCH_WHISPERX_DEVICE`, `WATCH_WHISPERX_COMPUTE_TYPE` (default/int8/float16/float32), `WATCH_WHISPERX_BATCH_SIZE` (padrão 8) e `WATCH_WHISPERX_LANGUAGE` do ambiente (ou de `~/.config/watch/.env`; a variável do processo vale mais). Nomes conferidos no PC em 2026-12-01 (`config.py` 154–159, `local_whisperx.py` 19–37). O idioma vai **sempre** explícito (`de`/`en`), para não depender da detecção automática. Os nomes ficam num só lugar (`wekoda_ingest/transcribe.py`, `WATCH_ENV`).
+- **Cache**: chave = sha256 do arquivo + modelo + idioma + trecho (`--start/--end`, normalizados em segundos). Se já existe transcrição com essa chave e seus segmentos (gravados por aquela execução) ainda estão no banco, a Watch **não** roda de novo (`skipped`); se ela foi feita para outra fonte, os segmentos são reaproveitados sem transcrever. `--force` refaz. Passadas visuais (`--detail` diferente de `transcript` ou `--timestamps`) não usam nem alimentam o cache; repetir a mesma passada visual exige `--force`.
+- **Proveniência**: `watch-local:whisperx-<modelo>:<idioma>:sha-<12>[:t<ini>-<fim>]` (ou `…:ep-<id>[:t…]` nos episódios). Assim `small` e `large-v3` do mesmo arquivo convivem para comparação, e um trecho não substitui a transcrição completa. Gravações anteriores usam `watch-local:whisperx-<modelo>:<idioma>:<nome do arquivo, 40 caracteres>` (até a revisão de 2026-12-01) ou `watch-local:whisperx:<idioma>:…` (antes da Fase 7b, modelo não registrado); continuam no banco.
+- **Legendas oficiais primeiro**: se a fonte publica legenda/transcrição (no feed, `podcast:transcript` em VTT, SRT, JSON, HTML ou texto; ou um arquivo `.srt/.vtt` do autor via `subtitle`), ela é usada e nada é transcrito. O feed não diz se a transcrição é humana ou de máquina: por padrão ela é gravada como **`asr`**, com proveniência `feed-transcript-unverified:…` e a nota de origem "transcrição do feed (origem não verificada)" nos metadados da execução (`trace` mostra em `run_meta.origin`). Só vira `caption` se a ficha declarar `"feedTranscript": "official"` (depois de conferir que o autor a publica como transcrição oficial/humana).
+- **ASR nunca é validado**: tudo o que um modelo gera, **inclusive `large-v3`**, é gravado como `kind = 'asr'` (o banco recusa outro valor em `transcription.kind`). Validação pedagógica é do curador/reviewer-agent conferindo com o áudio.
+- **Rede**: a Watch não define `HF_HOME`. No PC, `~/.cache/huggingface` e `~/.cache/torch` já apontam para o D:, mas a consulta ao Hugging Face falhou pelo Avast sem `HF_HOME` explícito; continue definindo `HF_HOME`, `TORCH_HOME`, `REQUESTS_CA_BUNDLE` e `SSL_CERT_FILE` só no processo (bloco do PowerShell abaixo). O wrapper repassa o ambiente do processo à Watch.
+
+## Benchmark de modelos
+
+`benchmark` roda cada modelo (`--models small,large-v3`) sobre os mesmos arquivos locais e mede:
+
+| Medida | Como |
+|---|---|
+| Tempo de parede | relógio do processo da Watch (inclui carregar o modelo, como no uso real) |
+| RTF | tempo ÷ duração do áudio (duração por `wave` para .wav ou `ffprobe`; ou `duration_s` no manifesto) |
+| Memória de pico | **amostrada de fora a cada ~0,5 s**, só com biblioteca padrão (psutil não está no PC e não será instalado). Windows: um PowerShell auxiliar consulta `Get-CimInstance Win32_Process` e soma o `WorkingSetSize` da Watch e de todos os descendentes (ela chama `whisperx.exe`); também guarda o maior `PeakWorkingSetSize` de um processo da árvore. Linux: o mesmo pela `/proc` (VmRSS/VmHWM). Picos mais curtos que o intervalo podem escapar da soma; por isso as duas medidas |
+| Segmentos | número de deixas da saída |
+| WER | só com referência confiável (`<áudio>.ref.txt` ao lado, `--ref áudio=ref.txt` ou `ref` no manifesto): distância de edição por palavras, minúsculas, sem pontuação, **mantendo ä/ö/ü/ß** (`Straße` ≠ `Strasse`). Apóstrofo (`'`, `’`, `ʼ`…) e hífen **dentro** da palavra são apagados igualmente na referência e na hipótese, juntando a palavra (`geht's` = `gehts`; `E-Mail` = `Email`); hífen solto (`Hin- und`) vira espaço. **Continuam contando como erro**: números por extenso × algarismos (`drei` ≠ `3`), hífen × espaço (`E-Mail` ≠ `E Mail`) e contração × forma longa (`geht's` ≠ `geht es`). Prefira referências escritas no mesmo estilo que o modelo usa |
+| Timestamps | inícios monotônicos, fim ≥ início, sobreposições, segmentos além da duração, maior lacuna e cobertura (união dos intervalos ÷ duração) |
+
+Saída: Markdown na tela e nos arquivos `--json` / `--md`. Cada medição também vai para `ingestion_run` (adaptador `benchmark`). Um arquivo que falha é registrado e os outros seguem. O benchmark **não** valida transcrição: a saída de qualquer modelo continua sendo ASR.
+
+Manifesto (caminhos relativos ao arquivo do manifesto):
+
+```json
+[
+  {"file": "amostras/fisica-en-01.wav", "lang": "en", "ref": "amostras/fisica-en-01.ref.txt", "source": "id-da-fonte-de-fisica", "label": "aula 1, 2 min"},
+  {"file": "amostras/cbg-de-01.wav", "lang": "de", "source": "coffee-break-german", "label": "episódio, 2 min"}
+]
+```
+
+Amostras: trechos curtos (1–3 min) de fontes **registradas com direitos conferidos**; a referência só conta se for confiável (legenda oficial, transcrição do autor, ou transcrição conferida pelo Paulo).
 
 ## Regras de fonte decididas na Fase 5
 
 - **YouTube**: só link ou player oficial. Nada de yt-dlp nem Watch em URL do YouTube (Termos do YouTube; decisão do Paulo em 2026-12-01). O wrapper da Watch só aceita arquivo local e recusa qualquer URL (inclusive do YouTube); liberar exige nova decisão do Paulo e mudança de código.
 - **Podcasts**: só o arquivo do feed RSS oficial. Transcrições pagas não são usadas.
-- **OpenStax**: o texto não entra no banco (o livro pede que não alimente IA). Fica como referência por seção.
+- **OpenStax**: o texto não entra no banco (o livro pede que não alimente IA). Fica como referência por seção. A ficha declara `"ingest": "forbidden"` e todo comando que grava segmento recusa a fonte (etapa `precheck`).
 
 ## Como rodar no PC (PowerShell, na pasta do projeto)
 
@@ -92,10 +177,26 @@ $env:HF_HOME = "D:\ClaudeWatch\huggingface"
 $env:TORCH_HOME = "D:\ClaudeWatch\torch"
 $env:REQUESTS_CA_BUNDLE = "$HOME\.config\watch\ca-bundle-avast.pem"
 $env:SSL_CERT_FILE = $env:REQUESTS_CA_BUNDLE
+# Poppler: a pasta bin do Poppler 26.09 (ajuste o caminho; o pdftotext do PATH é o xpdf do Git)
+$env:WEKODA_POPPLER_BIN = "<pasta do Poppler>\Library\bin"
+# Modelo de transcrição (opcional; padrão small/cpu/int8)
+$env:WEKODA_ASR_MODEL = "small"
 cd tools\ingest
-uv run python -m wekoda_ingest register-all
+uv run python -m wekoda_ingest register-all   # também depois de atualizar: copia `ingest`/`feedTranscript` das fichas
 uv run python -m wekoda_ingest rss-list https://feeds.acast.com/public/shows/coffeebreakgerman --limit 5
 uv run python -m wekoda_ingest rss-episode https://feeds.acast.com/public/shows/coffeebreakgerman --index 0 --source coffee-break-german --lang de
+uv run python -m wekoda_ingest rss-episode https://feeds.acast.com/public/shows/coffeebreakgerman --index 0,1 --source coffee-break-german --lang de --model large-v3
+uv run python -m wekoda_ingest watch "D:\Amostras\aula.m4a" --source <id> --lang en --model small --start 0:00 --end 10:00
+# PDFs
+uv run python -m wekoda_ingest pdf-info "D:\Fontes\notas.pdf"
+uv run python -m wekoda_ingest pdf "D:\Fontes\notas.pdf" --source <id>
+uv run python -m wekoda_ingest ocr-pending --source <id>
+uv run python -m wekoda_ingest pdf-render "D:\Fontes\notas.pdf" --pages 12,15
+uv run python -m wekoda_ingest visual-note --source <id> --page 12 --text "Diagrama de corpo livre: peso m g para baixo, normal N para cima; equação \(N - mg = 0\)."
+uv run python -m wekoda_ingest clean-run "D:\ClaudeWatch\runs\pdf-xxxx"
+# Benchmark (amostras curtas; não grava segmentos)
+uv run python -m wekoda_ingest benchmark --manifest "D:\Amostras\bench.json" --models small,large-v3 --device cpu --compute-type int8 --json "D:\Amostras\bench-resultado.json" --md "D:\Amostras\bench-resultado.md"
+uv run python -m wekoda_ingest trace 123
 uv run python -m wekoda_ingest stats
 uv run python -m wekoda_ingest check
 uv run python -m unittest discover -s tests -t .   # ou: py -3 -m unittest ... ("python" no PATH pode ser o atalho da Microsoft Store)

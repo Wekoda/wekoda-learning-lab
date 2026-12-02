@@ -7,6 +7,8 @@
  *   e depois do último lapso.
  * - avaliação: vale a última tentativa "contável" de cada item. Uma tentativa só conta se a anterior
  *   contada do mesmo item tem ≥ 1 dia; refazer na hora (depois de ver o gabarito) não muda a nota.
+ * - aplicação (condição do Paulo na ADR-0014): se a avaliação publicada do conceito tem item de nível transfer,
+ *   dominar exige que pelo menos um desses itens esteja certo na sua última tentativa contável.
  * - retido: dominado E alguma dessas revisões com ≥ 21 dias de intervalo.
  * - lapso: uma revisão "De novo" (1) zera as revisões espaçadas anteriores do conceito.
  * Exposição nunca conta como evidência de domínio (CLAUDE.md, regra 6).
@@ -45,10 +47,16 @@ export type ConceptEvidence = {
   viewed: boolean;
   attempts: { exerciseId: string; context: "quick_check" | "practice" | "assessment" | "interleaved"; correct: boolean; at: string }[];
   reviews: { rating: number; elapsedDays: number; at: string }[];
+  /** Itens de avaliação publicados do conceito com nível transfer (vazio = a regra de aplicação não se aplica). */
+  transferItems?: string[];
 };
 
 /** O que falta para o próximo estado (usado nas recomendações, nunca inventado). */
-export type MasteryDetail = { assessed: number; assessmentScore: number; spacedReviews: number; lapsedRecently: boolean };
+export type MasteryDetail = {
+  assessed: number; assessmentScore: number; spacedReviews: number; lapsedRecently: boolean;
+  /** Itens transfer da avaliação do conceito (0 = não exigido) e quantos estão certos na última tentativa contável. */
+  transferItems: number; transferCorrect: number;
+};
 export type Mastery = { state: MasteryState; score: number; evidence: number; detail?: MasteryDetail };
 
 export function computeMastery(e: ConceptEvidence): Mastery {
@@ -77,8 +85,14 @@ export function computeMastery(e: ConceptEvidence): Mastery {
     spaced.push(r);
   }
 
-  const detail: MasteryDetail = { assessed: assessed.length, assessmentScore, spacedReviews: spaced.length, lapsedRecently: lastLapse >= 0 && lastLapse >= reviews.length - 2 };
-  const mastered = assessed.length > 0 && assessmentScore >= THRESHOLDS.assessment && spaced.length >= THRESHOLDS.spacedReviews;
+  const transfer = new Set(e.transferItems ?? []);
+  const transferCorrect = assessed.filter((a) => transfer.has(a.exerciseId) && a.correct).length;
+  const detail: MasteryDetail = {
+    assessed: assessed.length, assessmentScore, spacedReviews: spaced.length, lapsedRecently: lastLapse >= 0 && lastLapse >= reviews.length - 2,
+    transferItems: transfer.size, transferCorrect,
+  };
+  const mastered = assessed.length > 0 && assessmentScore >= THRESHOLDS.assessment && spaced.length >= THRESHOLDS.spacedReviews
+    && (transfer.size === 0 || transferCorrect >= 1);
   if (!mastered) return { state: "practicing", score, evidence, detail };
   const retained = spaced.some((r) => r.elapsedDays >= THRESHOLDS.retainedGapDays);
   return { state: retained ? "retained" : "mastered", score, evidence, detail };

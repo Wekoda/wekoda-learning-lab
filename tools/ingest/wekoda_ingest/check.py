@@ -10,7 +10,7 @@ import sqlite3
 import unicodedata
 from pathlib import Path
 
-from .model import Source, ValidationError
+from .model import Source, ValidationError, is_user_source
 
 PUBLISHED = {"in_review", "validated"}
 
@@ -38,6 +38,7 @@ def check(db: sqlite3.Connection | None, content: Path) -> dict:
             if f.stem != s.id:
                 errors.append(f"{f.name}: nome do arquivo difere do id {s.id}")
             sources[s.id] = s
+            warnings.extend(s.warnings())
         except (ValidationError, KeyError) as e:
             errors.append(f"{f.name}: {e}")
 
@@ -70,16 +71,30 @@ def check(db: sqlite3.Connection | None, content: Path) -> dict:
             if db is not None and r["sourceId"] in db_sources:
                 _check_ref(db, lid, r, db_sources[r["sourceId"]], errors, warnings)
 
-    flags, failed = [], []
+    flags, failed, running = [], [], []
     if db is not None:
         flags = [dict(r) for r in db.execute("SELECT source_id, excerpt FROM injection_flag ORDER BY id")]
         failed = [dict(r) for r in db.execute("SELECT source_id, adapter, message, started_at FROM ingestion_run WHERE status='failed' ORDER BY id DESC LIMIT 20")]
+        # execução que nunca terminou (processo morto, Ctrl+C fora do tratamento): a evidência pode estar incompleta
+        running = [dict(r) for r in db.execute(
+            "SELECT id, source_id, adapter, stage, input_ref, started_at FROM ingestion_run WHERE status='running' ORDER BY id")]
+        for r in running:
+            warnings.append(f"execução {r['id']} ({r['adapter']}, {r['source_id'] or 'sem fonte'}, {r['input_ref'] or '-'}) ficou em "
+                            f"'running' desde {r['started_at']} na etapa {r['stage'] or '?'}: foi interrompida? confira e rode de novo")
+        # fonte que não permite ingestão (ficha: ingest ausente/forbidden) não pode ter evidência gravada
+        for r in db.execute("SELECT source_id, COUNT(*) n FROM segment GROUP BY source_id"):
+            sid = r["source_id"]
+            s = sources.get(sid)
+            platform = s.platform if s else (db_sources.get(sid) or {}).get("platform")
+            ingest = s.ingest if s else (db_sources.get(sid) or {}).get("ingest")
+            if not is_user_source(platform, sid) and ingest != "allowed":
+                errors.append(f"fonte {sid} não permite ingestão (ingest={ingest or 'forbidden'}) mas tem {r['n']} segmento(s) no knowledge.db: apague-os")
         for r in db.execute("SELECT id, source_id FROM segment WHERE length(trim(text)) = 0 OR (end_s IS NOT NULL AND start_s IS NOT NULL AND end_s < start_s)"):
             errors.append(f"segmento {r['id']} de {r['source_id']} vazio ou com tempo invertido")
         for f_ in flags:
             warnings.append(f"injection_flag em {f_['source_id']}: {f_['excerpt'][:80]}")
     return {"sources": len(sources), "lessons": lessons, "errors": errors, "warnings": warnings,
-            "injection_flags": len(flags), "failed_runs": failed}
+            "injection_flags": len(flags), "failed_runs": failed, "running_runs": running}
 
 
 def _check_ref(db, lid, r, src, errors, warnings):

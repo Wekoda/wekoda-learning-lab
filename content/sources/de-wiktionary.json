@@ -7,9 +7,9 @@
   "language": "de",
   "discipline": "german",
   "level": "referência lexical",
-  "license": "Licença livre da Wikimedia (CC BY-SA, a confirmar: o rodapé não veio na leitura de 2026-12-01)",
+  "license": "CC BY-SA 4.0 (rodapé atual dos verbetes, conferido em 2026-12-01; a página Wiktionary:Lizenzbestimmungen está desatualizada e ainda cita CC BY-SA 3.0 e GFDL). Uso: só referência de fatos lexicais (gênero, plural) com texto próprio, sem copiar verbetes; cópia de texto exigiria atribuição e ShareAlike",
   "usageMode": "link-only",
   "reliability": "unknown",
-  "rightsCheckedAt": null,
+  "rightsCheckedAt": "2026-12-01",
   "validation": "draft"
 }

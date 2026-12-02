@@ -5,7 +5,7 @@ import { migrate } from "../src/db/migrate";
 describe("knowledge.db", () => {
   it("aplica migrações uma única vez", () => {
     const db = new DatabaseSync(":memory:");
-    expect(migrate(db, "knowledge")).toEqual(["0001_init.sql"]);
+    expect(migrate(db, "knowledge")).toEqual(["0001_init.sql", "0002_pdf_transcricao.sql", "0003_ingestao_permitida.sql"]);
     expect(migrate(db, "knowledge")).toEqual([]);
   });
 
@@ -37,7 +37,7 @@ describe("knowledge.db", () => {
 describe("progress.db", () => {
   it("aplica migrações e separa exposição de tentativa", () => {
     const db = new DatabaseSync(":memory:");
-    expect(migrate(db, "progress")).toEqual(["0001_init.sql", "0002_cards_mvp.sql", "0003_motor.sql"]);
+    expect(migrate(db, "progress")).toEqual(["0001_init.sql", "0002_cards_mvp.sql", "0003_motor.sql", "0004_idempotencia.sql", "0005_variantes.sql"]);
     const tables = (db.prepare("SELECT name FROM sqlite_master WHERE type='table'").all() as { name: string }[])
       .map((t) => t.name);
     expect(tables).toEqual(expect.arrayContaining(["lesson_view", "attempt", "card_state", "review_log", "concept_mastery"]));

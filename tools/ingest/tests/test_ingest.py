@@ -104,14 +104,12 @@ class Feed(unittest.TestCase):
 class Watch(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
         self.env = mock.patch.dict(os.environ, {"WEKODA_WATCH_OUT": self.tmp.name, "WEKODA_WATCH_CMD": "watch"})
         self.env.start()
+        self.addCleanup(self.env.stop)
         self.media = Path(self.tmp.name) / "aula.mp4"
         self.media.write_bytes(b"0")
-
-    def tearDown(self):
-        self.env.stop()
-        self.tmp.cleanup()
 
     def test_sempre_motor_local_e_pasta_descartavel(self):
         args = watch.build_args(str(self.media), lang="en")
@@ -205,7 +203,7 @@ class Banco(unittest.TestCase):
     def setUp(self):
         self.db = store.connect(":memory:")
         self.addCleanup(self.db.close)
-        store.upsert_source(self.db, src())
+        store.upsert_source(self.db, src(rights_checked_at="2026-12-01", ingest="allowed"))
 
     def test_migracao_idempotente_e_compativel(self):
         self.assertEqual(store.migrate(self.db), [])
@@ -249,18 +247,16 @@ class Banco(unittest.TestCase):
 class Check(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
         self.content = Path(self.tmp.name)
         (self.content / "sources").mkdir()
         (self.content / "german").mkdir()
-        s = src(rights_checked_at="2026-12-01", usage_mode="quote")
+        s = src(rights_checked_at="2026-12-01", usage_mode="quote", ingest="allowed")
         (self.content / "sources" / f"{s.id}.json").write_text(json.dumps(s.to_content_json()), encoding="utf-8")
         self.db = store.connect(":memory:")
         self.addCleanup(self.db.close)
         store.upsert_source(self.db, s)
         store.replace_segments(self.db, s.id, subtitle.segments_from_file(FX / "rolling.vtt", "youtube-captions:de"))
-
-    def tearDown(self):
-        self.tmp.cleanup()
 
     def lesson(self, **ref):
         r = {"sourceId": "dw-nicos-weg-a1", "summary": "Nico se apresenta", **ref}

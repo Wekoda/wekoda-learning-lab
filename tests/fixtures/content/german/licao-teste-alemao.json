@@ -1,0 +1,40 @@
+{
+  "id": "licao-teste-alemao",
+  "discipline": "german",
+  "trackId": "trilha-teste-alemao",
+  "moduleId": "modulo-teste",
+  "order": 1,
+  "title": "Lição de teste (alemão)",
+  "version": 1,
+  "status": "published",
+  "level": "A1",
+  "estimatedMinutes": 10,
+  "whyItMatters": "Fixture de teste.",
+  "objectives": ["Cumprimentar"],
+  "sections": [
+    {
+      "id": "secao-saudacao",
+      "title": "Saudação",
+      "newConceptId": "saudacao-teste",
+      "body": "> Guten Tag. Das ist ein Tisch.",
+      "quickCheck": [
+        { "type": "multiple_choice", "id": "de-qc-hallo", "conceptIds": ["saudacao-teste"], "level": "recognition", "prompt": "Hallo significa?",
+          "options": [
+            { "id": "a", "text": "Olá", "correct": true, "feedback": "Certo." },
+            { "id": "b", "text": "Tchau", "correct": false, "feedback": "Não." }
+          ] }
+      ]
+    }
+  ],
+  "practice": [
+    { "type": "cloze", "id": "de-pr-tag", "conceptIds": ["saudacao-teste"], "level": "guided", "text": "Guten {{1}}.", "answers": { "1": ["Tag"] }, "explanation": "Guten Tag." }
+  ],
+  "assessment": [
+    { "type": "cloze", "id": "de-av-morgen", "conceptIds": ["saudacao-teste"], "level": "open", "text": "Guten {{1}}!", "answers": { "1": ["Morgen"] }, "explanation": "Guten Morgen." }
+  ],
+  "vocab": [
+    { "pos": "noun", "lemma": "Tisch", "gender": "der", "plural": "Tische", "level": "A1", "translation": "mesa", "example": "Das ist ein Tisch." },
+    { "pos": "noun", "lemma": "Buch", "gender": "das", "plural": "Bücher", "level": "A1", "translation": "livro", "example": "Das ist ein Buch." }
+  ],
+  "sourceRefs": [{ "sourceId": "fonte-teste", "locator": "fixture", "summary": "Fixture de teste." }]
+}

@@ -2,7 +2,10 @@
 import { useEffect } from "react";
 import { recordLessonView } from "../app/actions";
 
-/** Registra exposição: a abertura da lição e cada seção que aparece na tela (uma vez por visita). */
+/**
+ * Registra exposição: a abertura da lição e cada seção que aparece na tela (uma vez por visita).
+ * O servidor guarda no máximo uma linha por lição e seção por dia (essa guarda dispensa chave de idempotência).
+ */
 export function ViewTracker({ lessonId, sectionIds }: { lessonId: string; sectionIds: string[] }) {
   useEffect(() => {
     recordLessonView(lessonId, null).catch(() => {});

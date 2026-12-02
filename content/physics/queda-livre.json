@@ -115,7 +115,7 @@
       "id": "aceleracao-da-gravidade",
       "title": "Todos caem com a mesma aceleração",
       "newConceptId": "queda-livre",
-      "body": "**Queda livre** é o movimento de um corpo sob a ação apenas da gravidade. Perto da superfície da Terra, e **desprezando a resistência do ar**, todo corpo em queda livre tem a mesma aceleração, apontando para baixo:\n\ng = 9,8 m/s²\n\nO valor medido perto da superfície é cerca de 9,81 m/s² e varia um pouco com o lugar. Aqui usamos 9,8 m/s². Isso vale para uma pedra, uma bola de tênis ou uma bigorna: a massa não entra na conta.\n\n**Prévia das leis de Newton (sem fonte nesta lição).** A fonte citada nesta lição sustenta o fato (sem ar, a aceleração de queda não depende da massa), não a explicação abaixo; o *porquê* será estudado, com fonte própria, no módulo de dinâmica. A ideia, adiantada: um corpo mais pesado é puxado com mais força, mas também tem mais massa (mais inércia, mais resistência a mudar de velocidade), e as duas coisas crescem na mesma proporção. O efeito se cancela, e a aceleração é a mesma.\n\nUma pena cai devagar no dia a dia por causa do ar, cujo efeito é grande para um corpo tão leve e largo, e não por ser leve em si; sem ar, ela acompanharia a bigorna.\n\nComo a aceleração é constante, queda livre é um MRUV na vertical, com a = g. Para um corpo **solto do repouso**, tomando o sentido para baixo como positivo:\n\n- velocidade depois de t segundos: v = g · t;\n- distância caída: d = g · t² / 2.\n\nNão confunda: g é quanto a velocidade **ganha** por segundo (9,8 m/s a cada segundo), não a velocidade em si.\n\nVolte à sua previsão do início: sem ar, a bola de boliche e a de tênis chegam **juntas**. As duas ganham 9,8 m/s a cada segundo, partem do repouso e caem a mesma altura.",
+      "body": "**Queda livre** é o movimento de um corpo sob a ação apenas da gravidade. Perto da superfície da Terra, e **desprezando a resistência do ar**, todo corpo em queda livre tem a mesma aceleração, apontando para baixo:\n\ng = 9,8 m/s²\n\nO valor medido perto da superfície é cerca de 9,81 m/s² e varia um pouco com o lugar. Aqui usamos 9,8 m/s². Isso vale para uma pedra, uma bola de tênis ou uma bigorna: a massa não entra na conta.\n\n**Prévia das leis de Newton.** O *porquê* será estudado em detalhe no módulo de dinâmica, onde aparece a relação peso = massa × g (OpenStax, seção 5.4). A ideia, adiantada: um corpo mais pesado é puxado com mais força, mas também tem mais massa (mais inércia, mais resistência a mudar de velocidade), e as duas coisas crescem na mesma proporção. O efeito se cancela, e a aceleração é a mesma.\n\nUma pena cai devagar no dia a dia por causa do ar, cujo efeito é grande para um corpo tão leve e largo, e não por ser leve em si; sem ar, ela acompanharia a bigorna.\n\nComo a aceleração é constante, queda livre é um MRUV na vertical, com a = g. Para um corpo **solto do repouso**, tomando o sentido para baixo como positivo:\n\n- velocidade depois de t segundos: v = g · t;\n- distância caída: d = g · t² / 2.\n\nNão confunda: g é quanto a velocidade **ganha** por segundo (9,8 m/s a cada segundo), não a velocidade em si.\n\nVolte à sua previsão do início: sem ar, a bola de boliche e a de tênis chegam **juntas**. As duas ganham 9,8 m/s a cada segundo, partem do repouso e caem a mesma altura.",
       "equationIds": [
         "eq-ql-velocidade-repouso",
         "eq-ql-distancia-repouso"
@@ -902,7 +902,22 @@
       "answer": 20.421,
       "unit": "m/s",
       "relativeTolerance": 0.02,
-      "solution": "Agora v₀ ≠ 0. Com o sentido para baixo positivo, v² = v₀² + 2gh = 5² + 2 · 9,8 · 20 = 25 + 392 = 417, então v = √417 ≈ 20,4 m/s. Conferência: 20 = 5t + 4,9t² dá t ≈ 1,573 s; v = 5 + 9,8 · 1,573 ≈ 20,4 m/s."
+      "solution": "Agora v₀ ≠ 0. Com o sentido para baixo positivo, v² = v₀² + 2gh = 5² + 2 · 9,8 · 20 = 25 + 392 = 417, então v = √417 ≈ 20,4 m/s. Conferência: 20 = 5t + 4,9t² dá t ≈ 1,573 s; v = 5 + 9,8 · 1,573 ≈ 20,4 m/s.",
+      "variants": [
+        {
+          "type": "numeric",
+          "id": "ql-av-lancada-para-baixo-v2",
+          "conceptIds": [
+            "queda-livre"
+          ],
+          "level": "open",
+          "prompt": "De uma ponte a 15 m acima de um rio, um menino arremessa uma pedrinha verticalmente para baixo a 8 m/s. Com que velocidade ela atinge a água? Despreze o ar e use g = 9,8 m/s².",
+          "answer": 18.921,
+          "unit": "m/s",
+          "relativeTolerance": 0.02,
+          "solution": "Agora v₀ ≠ 0. Com o sentido para baixo positivo, v² = v₀² + 2gh = 8² + 2 · 9,8 · 15 = 64 + 294 = 358, então v = √358 ≈ 18,9 m/s. Conferência: 15 = 8t + 4,9t² dá t ≈ 1,114 s; v = 8 + 9,8 · 1,114 ≈ 18,9 m/s."
+        }
+      ]
     },
     {
       "type": "numeric",
@@ -915,7 +930,35 @@
       "answer": 0.5858,
       "unit": "s",
       "relativeTolerance": 0.03,
-      "solution": "Tempo total: t = √(2 · 19,6/9,8) = √4 = 2 s. Tempo da primeira metade (9,8 m): t₁ = √(2 · 9,8/9,8) = √2 ≈ 1,414 s. Segunda metade: 2 − 1,414 ≈ 0,586 s. Ela leva menos tempo porque já chega rápida à metade."
+      "solution": "Tempo total: t = √(2 · 19,6/9,8) = √4 = 2 s. Tempo da primeira metade (9,8 m): t₁ = √(2 · 9,8/9,8) = √2 ≈ 1,414 s. Segunda metade: 2 − 1,414 ≈ 0,586 s. Ela leva menos tempo porque já chega rápida à metade.",
+      "variants": [
+        {
+          "type": "numeric",
+          "id": "ql-av-metade-final-v2",
+          "conceptIds": [
+            "queda-livre"
+          ],
+          "level": "transfer",
+          "prompt": "Um operário deixa cair uma chave, a partir do repouso, do alto de um andaime a 44,1 m do chão (sem ar, g = 9,8 m/s²). Quanto tempo a chave leva para percorrer os últimos 24,5 m da queda?",
+          "answer": 1,
+          "unit": "s",
+          "relativeTolerance": 0.03,
+          "solution": "Tempo total: t = √(2 · 44,1/9,8) = √9 = 3 s. Os primeiros 44,1 − 24,5 = 19,6 m levam t₁ = √(2 · 19,6/9,8) = √4 = 2 s. Últimos 24,5 m: 3 − 2 = 1 s. Mais da metade da altura cai em só um terço do tempo, porque a chave já chega rápida a esse trecho."
+        },
+        {
+          "type": "numeric",
+          "id": "ql-av-metade-final-v3",
+          "conceptIds": [
+            "queda-livre"
+          ],
+          "level": "transfer",
+          "prompt": "Uma pedra é solta do repouso na boca de um poço de mina e cai 78,4 m até a água do fundo (sem ar, g = 9,8 m/s²). Quanto tempo ela leva para percorrer a segunda metade da queda (os últimos 39,2 m)? Use √2 ≈ 1,414.",
+          "answer": 1.1716,
+          "unit": "s",
+          "relativeTolerance": 0.03,
+          "solution": "Tempo total: t = √(2 · 78,4/9,8) = √16 = 4 s. Primeira metade (39,2 m): t₁ = √(2 · 39,2/9,8) = √8 = 2√2 ≈ 2,828 s. Segunda metade: 4 − 2,828 ≈ 1,17 s. Ela leva bem menos tempo que na primeira metade porque já chega rápida ao meio do poço."
+        }
+      ]
     },
     {
       "type": "numeric",
@@ -928,7 +971,35 @@
       "answer": 10,
       "unit": "m",
       "relativeTolerance": 0.02,
-      "solution": "De v² = 2gh: h = v²/(2g) = 14² / 19,6 = 196/19,6 = 10 m. Conferência: t = 14/9,8 ≈ 1,43 s; v_m = 7 m/s; 7 · 1,43 ≈ 10 m."
+      "solution": "De v² = 2gh: h = v²/(2g) = 14² / 19,6 = 196/19,6 = 10 m. Conferência: t = 14/9,8 ≈ 1,43 s; v_m = 7 m/s; 7 · 1,43 ≈ 10 m.",
+      "variants": [
+        {
+          "type": "numeric",
+          "id": "ql-av-altura-14ms-v2",
+          "conceptIds": [
+            "queda-livre"
+          ],
+          "level": "transfer",
+          "prompt": "Uma mergulhadora se deixa cair de uma plataforma, partindo do repouso, e entra na água a 11,2 m/s. A que altura acima da água estava a plataforma? Trate a mergulhadora como um ponto, despreze o ar e use g = 9,8 m/s².",
+          "answer": 6.4,
+          "unit": "m",
+          "relativeTolerance": 0.02,
+          "solution": "De v² = 2gh: h = v²/(2g) = 11,2²/19,6 = 125,44/19,6 = 6,4 m. Conferência: t = 11,2/9,8 ≈ 1,143 s; v_m = 5,6 m/s; 5,6 · 1,143 ≈ 6,4 m."
+        },
+        {
+          "type": "numeric",
+          "id": "ql-av-altura-14ms-v3",
+          "conceptIds": [
+            "queda-livre"
+          ],
+          "level": "transfer",
+          "prompt": "Numa torre de testes da qual o ar foi retirado, uma esfera é solta do repouso e um sensor na base registra que ela chega a 21 m/s. De que altura ela caiu? Use g = 9,8 m/s².",
+          "answer": 22.5,
+          "unit": "m",
+          "relativeTolerance": 0.02,
+          "solution": "De v² = 2gh: h = v²/(2g) = 21² / 19,6 = 441/19,6 = 22,5 m. Conferência: t = 21/9,8 ≈ 2,14 s; v_m = 10,5 m/s; 10,5 · 2,143 ≈ 22,5 m."
+        }
+      ]
     },
     {
       "type": "numeric",
@@ -941,7 +1012,22 @@
       "answer": 9.8995,
       "unit": "m/s",
       "relativeTolerance": 0.02,
-      "solution": "No topo v = 0: H = v₀²/(2g) → v₀ = √(2gH) = √(2 · 9,8 · 5) = √98 ≈ 9,90 m/s. Conferência: H = 9,8995²/19,6 = 98/19,6 = 5 m."
+      "solution": "No topo v = 0: H = v₀²/(2g) → v₀ = √(2gH) = √(2 · 9,8 · 5) = √98 ≈ 9,90 m/s. Conferência: H = 9,8995²/19,6 = 98/19,6 = 5 m.",
+      "variants": [
+        {
+          "type": "numeric",
+          "id": "ql-av-velocidade-para-5m-v2",
+          "conceptIds": [
+            "queda-livre"
+          ],
+          "level": "open",
+          "prompt": "Num chafariz, um jato de água sai do bico verticalmente para cima e chega a 1,8 m acima dele. Com que velocidade a água sai do bico? Despreze o ar e use g = 9,8 m/s².",
+          "answer": 5.9397,
+          "unit": "m/s",
+          "relativeTolerance": 0.02,
+          "solution": "No topo v = 0: H = v₀²/(2g) → v₀ = √(2gH) = √(2 · 9,8 · 1,8) = √35,28 ≈ 5,94 m/s. Conferência: H = 5,94²/19,6 ≈ 35,28/19,6 = 1,8 m."
+        }
+      ]
     },
     {
       "type": "numeric",
@@ -954,7 +1040,22 @@
       "answer": 6.875,
       "unit": "m",
       "relativeTolerance": 0.02,
-      "solution": "y = y₀ + v₀·t − g·t²/2 = 15 · 2,5 − 9,8 · 6,25/2 = 37,5 − 30,625 ≈ 6,88 m. Nesse instante ela já desce: o topo foi em t = 15/9,8 ≈ 1,53 s e v = 15 − 9,8 · 2,5 = −9,5 m/s. Atenção ao sinal: com +g·t²/2 sairia 68,1 m, o que é impossível (a altura máxima é 15²/19,6 ≈ 11,5 m)."
+      "solution": "y = y₀ + v₀·t − g·t²/2 = 15 · 2,5 − 9,8 · 6,25/2 = 37,5 − 30,625 ≈ 6,88 m. Nesse instante ela já desce: o topo foi em t = 15/9,8 ≈ 1,53 s e v = 15 − 9,8 · 2,5 = −9,5 m/s. Atenção ao sinal: com +g·t²/2 sairia 68,1 m, o que é impossível (a altura máxima é 15²/19,6 ≈ 11,5 m).",
+      "variants": [
+        {
+          "type": "numeric",
+          "id": "ql-av-altura-descendo-v2",
+          "conceptIds": [
+            "queda-livre"
+          ],
+          "level": "open",
+          "prompt": "Um malabarista joga uma clava verticalmente para cima a 9 m/s, a partir de y₀ = 0 (eixo para cima). Qual é a altura da clava em t = 1,5 s? Trate a clava como um ponto, despreze o ar e use g = 9,8 m/s².",
+          "answer": 2.475,
+          "unit": "m",
+          "relativeTolerance": 0.02,
+          "solution": "y = y₀ + v₀·t − g·t²/2 = 9 · 1,5 − 9,8 · 2,25/2 = 13,5 − 11,025 ≈ 2,48 m. Nesse instante ela já desce: o topo foi em t = 9/9,8 ≈ 0,92 s e v = 9 − 9,8 · 1,5 = −5,7 m/s. Atenção ao sinal: com +g·t²/2 sairia 24,5 m, o que é impossível (a altura máxima é 9²/19,6 ≈ 4,13 m)."
+        }
+      ]
     },
     {
       "type": "numeric",
@@ -967,7 +1068,22 @@
       "answer": 14.7,
       "unit": "m/s",
       "relativeTolerance": 0.02,
-      "solution": "Por simetria, a subida dura metade do tempo total: t_s = 1,5 s. No topo v = 0, então 0 = v₀ − g·t_s → v₀ = 9,8 · 1,5 = 14,7 m/s. Conferência: tempo total 2v₀/g = 29,4/9,8 = 3 s."
+      "solution": "Por simetria, a subida dura metade do tempo total: t_s = 1,5 s. No topo v = 0, então 0 = v₀ − g·t_s → v₀ = 9,8 · 1,5 = 14,7 m/s. Conferência: tempo total 2v₀/g = 29,4/9,8 = 3 s.",
+      "variants": [
+        {
+          "type": "numeric",
+          "id": "ql-av-v0-tempo-total-v2",
+          "conceptIds": [
+            "queda-livre"
+          ],
+          "level": "open",
+          "prompt": "Num aquecimento de vôlei, uma jogadora toca a bola verticalmente para cima e ela volta à altura das mãos 1,6 s depois. Com que velocidade a bola saiu das mãos? Despreze o ar e use g = 9,8 m/s².",
+          "answer": 7.84,
+          "unit": "m/s",
+          "relativeTolerance": 0.02,
+          "solution": "Por simetria, a subida dura metade do tempo total: t_s = 0,8 s. No topo v = 0, então 0 = v₀ − g·t_s → v₀ = 9,8 · 0,8 = 7,84 m/s. Conferência: tempo total 2v₀/g = 15,68/9,8 = 1,6 s."
+        }
+      ]
     },
     {
       "type": "multiple_choice",
@@ -1004,6 +1120,82 @@
           "feedback": "A mudança de sentido não interrompe a aceleração: a velocidade varia do mesmo jeito antes e depois do topo, e a tabela permite calcular essa taxa.",
           "misconception": "mudança de sentido interrompe a aceleração"
         }
+      ],
+      "variants": [
+        {
+          "type": "multiple_choice",
+          "id": "ql-av-topo-sensor-v2",
+          "conceptIds": [
+            "queda-livre"
+          ],
+          "level": "transfer",
+          "prompt": "Um vídeo quadro a quadro de uma moeda jogada verticalmente para cima (eixo para cima positivo, sem ar) dá: em t = 0,8 s, v = +1,96 m/s; em t = 1,0 s, v = 0; em t = 1,2 s, v = −1,96 m/s. Qual é a aceleração da moeda em t = 1,0 s?",
+          "options": [
+            {
+              "id": "a",
+              "text": "−9,8 m/s², a mesma de antes e de depois desse instante",
+              "correct": true,
+              "feedback": "Isso: a velocidade cai 1,96 m/s a cada 0,2 s, também ao atravessar o topo. A taxa é −1,96/0,2 = −9,8 m/s² o tempo todo, inclusive no instante em que v = 0."
+            },
+            {
+              "id": "b",
+              "text": "Zero, porque a velocidade é zero em t = 1,0 s",
+              "correct": false,
+              "feedback": "Os dados mostram o contrário: a velocidade continua mudando ao passar por t = 1,0 s (de +1,96 para −1,96 m/s). Aceleração é a taxa de variação da velocidade, não a velocidade.",
+              "misconception": "no ponto mais alto a aceleração é zero"
+            },
+            {
+              "id": "c",
+              "text": "−1,96 m/s², porque a velocidade cai 1,96 m/s entre um registro e o seguinte",
+              "correct": false,
+              "feedback": "Os registros estão separados por 0,2 s, não por 1 s. Uma variação de −1,96 m/s em 0,2 s corresponde a −9,8 m/s²."
+            },
+            {
+              "id": "d",
+              "text": "Não dá para calcular, porque no topo a moeda muda de sentido",
+              "correct": false,
+              "feedback": "A mudança de sentido não interrompe a aceleração: a velocidade varia do mesmo jeito antes e depois do topo, e os registros permitem calcular essa taxa.",
+              "misconception": "mudança de sentido interrompe a aceleração"
+            }
+          ]
+        },
+        {
+          "type": "multiple_choice",
+          "id": "ql-av-topo-sensor-v3",
+          "conceptIds": [
+            "queda-livre"
+          ],
+          "level": "transfer",
+          "prompt": "Um radar mede a velocidade de uma pedra lançada verticalmente para cima por um estilingue (eixo para cima positivo, sem ar): em t = 0,6 s, v = +2,94 m/s; em t = 0,9 s, v = 0; em t = 1,2 s, v = −2,94 m/s. Qual é a aceleração da pedra em t = 0,9 s?",
+          "options": [
+            {
+              "id": "a",
+              "text": "−9,8 m/s², a mesma de antes e de depois desse instante",
+              "correct": true,
+              "feedback": "Isso: a velocidade cai 2,94 m/s a cada 0,3 s, também ao atravessar o topo. A taxa é −2,94/0,3 = −9,8 m/s² o tempo todo, inclusive no instante em que v = 0."
+            },
+            {
+              "id": "b",
+              "text": "Zero, porque a velocidade é zero em t = 0,9 s",
+              "correct": false,
+              "feedback": "A velocidade continua mudando ao passar por t = 0,9 s (de +2,94 para −2,94 m/s). Aceleração é a taxa de variação da velocidade, não a velocidade.",
+              "misconception": "no ponto mais alto a aceleração é zero"
+            },
+            {
+              "id": "c",
+              "text": "−2,94 m/s², porque a velocidade cai 2,94 m/s entre um registro e o seguinte",
+              "correct": false,
+              "feedback": "Os registros estão separados por 0,3 s, não por 1 s. Uma variação de −2,94 m/s em 0,3 s corresponde a −9,8 m/s²."
+            },
+            {
+              "id": "d",
+              "text": "+9,8 m/s², porque a partir do topo a pedra começa a cair e ganha velocidade",
+              "correct": false,
+              "feedback": "Ganhar rapidez na descida não troca o sinal da aceleração. Com o eixo para cima, a velocidade vai de 0 para −2,94 m/s: fica mais negativa, então a aceleração continua −9,8 m/s².",
+              "misconception": "achar que a aceleração troca de sinal quando o corpo passa a cair"
+            }
+          ]
+        }
       ]
     },
     {
@@ -1035,6 +1227,83 @@
           "feedback": "O trecho horizontal significaria aceleração zero, com a bola parada no topo por um tempo. A velocidade só passa por zero num instante: como a aceleração continua −9,8 m/s², a reta atravessa v = 0 sem parar.",
           "misconception": "a bola fica parada no topo"
         }
+      ],
+      "variants": [
+        {
+          "type": "multiple_choice",
+          "id": "ql-av-grafico-vertical-v2",
+          "conceptIds": [
+            "queda-livre"
+          ],
+          "level": "transfer",
+          "prompt": "Uma bola é lançada para cima e apanhada na mesma altura. Agora tome o eixo para baixo como positivo. Como é o gráfico v×t do voo inteiro (sem ar)?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Uma única reta ascendente, de inclinação +9,8 m/s², que vai de −v₀ a +v₀ e cruza v = 0 no topo",
+              "correct": true,
+              "feedback": "Isso: com o eixo para baixo, a aceleração é +g o tempo todo. A velocidade começa negativa (−v₀, a bola sobe), zera no topo e termina em +v₀ (a bola desce)."
+            },
+            {
+              "id": "b",
+              "text": "Uma única reta descendente, de inclinação −9,8 m/s², que cruza v = 0 no topo",
+              "correct": false,
+              "feedback": "Essa é a resposta com o eixo para cima positivo. Aqui o eixo aponta para baixo, no mesmo sentido de g: a aceleração vale +9,8 m/s² e a reta sobe.",
+              "misconception": "achar que g é sempre negativa, qualquer que seja o eixo"
+            },
+            {
+              "id": "c",
+              "text": "Uma reta que desce até v = 0 e depois sobe de novo, em forma de V",
+              "correct": false,
+              "feedback": "Esse desenho mostra a rapidez (sem sinal), não a velocidade. Com o eixo para baixo, na subida a velocidade é negativa e vai de −v₀ a 0; na descida fica positiva e continua crescendo: a inclinação é +9,8 m/s² o tempo todo.",
+              "misconception": "confundir rapidez e velocidade"
+            },
+            {
+              "id": "d",
+              "text": "Uma reta que sobe até v = 0, fica horizontal por um tempo no topo e depois continua subindo",
+              "correct": false,
+              "feedback": "O trecho horizontal significaria aceleração zero, com a bola parada no topo por um tempo. A velocidade só passa por zero num instante: como a aceleração continua +9,8 m/s², a reta atravessa v = 0 sem parar.",
+              "misconception": "a bola fica parada no topo"
+            }
+          ]
+        },
+        {
+          "type": "multiple_choice",
+          "id": "ql-av-grafico-vertical-v3",
+          "conceptIds": [
+            "queda-livre"
+          ],
+          "level": "transfer",
+          "prompt": "Da beira de um poço seco, uma bola é lançada para cima a v₀ e, na volta, passa pela beira e cai até o fundo. Com o eixo para cima positivo, como é o gráfico v×t do lançamento até o instante de tocar o fundo (sem ar)?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Uma única reta descendente, de inclinação −9,8 m/s², que cruza v = 0 no topo e termina abaixo de −v₀",
+              "correct": true,
+              "feedback": "Isso: a aceleração é −g o tempo todo, então a inclinação nunca muda. Na beira a velocidade volta a −v₀; como a bola continua caindo até o fundo, a velocidade fica ainda mais negativa."
+            },
+            {
+              "id": "b",
+              "text": "Uma reta que desce até v = 0 e depois sobe de novo, em forma de V",
+              "correct": false,
+              "feedback": "Esse desenho mostra a rapidez (sem sinal), não a velocidade. Na descida a velocidade é negativa e continua diminuindo: a inclinação continua −9,8 m/s².",
+              "misconception": "confundir rapidez e velocidade"
+            },
+            {
+              "id": "c",
+              "text": "Uma reta que desce até v = 0 e depois continua descendo mais inclinada, porque na queda a bola acelera mais",
+              "correct": false,
+              "feedback": "A bola ganha rapidez na queda, mas sempre no mesmo ritmo: 9,8 m/s a cada segundo, igual ao que perdia na subida. Inclinação constante, reta única.",
+              "misconception": "achar que a aceleração aumenta durante a queda"
+            },
+            {
+              "id": "d",
+              "text": "Uma única reta descendente, de inclinação −9,8 m/s², que termina exatamente em −v₀, pela simetria",
+              "correct": false,
+              "feedback": "A simetria só garante −v₀ ao voltar à altura de lançamento (a beira). Depois disso a bola ainda cai até o fundo do poço e continua ganhando velocidade para baixo."
+            }
+          ]
+        }
       ]
     },
     {
@@ -1065,6 +1334,75 @@
           "feedback": "Sem ar, tamanho e forma não importam: qualquer corpo cai com aceleração g. O tamanho só pesa quando há resistência do ar.",
           "misconception": "corpo mais pesado cai mais rápido"
         }
+      ],
+      "variants": [
+        {
+          "type": "multiple_choice",
+          "id": "ql-av-explicacao-massa-v2",
+          "conceptIds": [
+            "queda-livre"
+          ],
+          "level": "transfer",
+          "prompt": "Numa câmara de vácuo, uma moeda e uma pena são soltas juntas e caem lado a lado, embora o peso da moeda seja muito maior. Qual é a explicação?",
+          "options": [
+            {
+              "id": "a",
+              "text": "O peso da moeda é maior, mas a massa dela, que resiste a mudanças de velocidade, também é maior na mesma proporção",
+              "correct": true,
+              "feedback": "Isso: o peso cresce na mesma proporção da massa. Mais força puxando, mas também mais massa para acelerar; o resultado é a mesma aceleração g. (A justificativa completa vem no módulo de dinâmica.)"
+            },
+            {
+              "id": "b",
+              "text": "No vácuo não há gravidade, então nada puxa uma mais que a outra",
+              "correct": false,
+              "feedback": "Se não houvesse gravidade, nenhuma das duas cairia. O vácuo tira o ar, não a gravidade: as duas caem com aceleração g.",
+              "misconception": "achar que no vácuo não há gravidade"
+            },
+            {
+              "id": "c",
+              "text": "A gravidade puxa as duas com a mesma força",
+              "correct": false,
+              "feedback": "A força da gravidade (o peso) é maior na moeda. O que é igual é a aceleração, porque a massa maior compensa a força maior."
+            },
+            {
+              "id": "d",
+              "text": "A moeda cai um pouco mais rápido, mas a diferença é pequena demais para ver",
+              "correct": false,
+              "feedback": "Sem ar não há diferença nenhuma, nem pequena: qualquer corpo cai com a mesma aceleração g. A diferença do dia a dia vem do ar.",
+              "misconception": "corpo mais pesado cai mais rápido"
+            }
+          ]
+        },
+        {
+          "type": "multiple_choice",
+          "id": "ql-av-explicacao-massa-v3",
+          "conceptIds": [
+            "queda-livre"
+          ],
+          "level": "transfer",
+          "prompt": "Um colega afirma: \"um tijolo com o dobro do peso de outro cai com o dobro da aceleração\". Sem ar, os dois tijolos, soltos juntos da mesma altura, caem lado a lado. O que está errado no raciocínio do colega?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Dobrar o peso também dobra a massa a ser acelerada; força e massa crescem juntas e a aceleração continua g",
+              "correct": true,
+              "feedback": "Isso: o tijolo mais pesado é puxado com o dobro da força, mas também tem o dobro da massa (o dobro de inércia). O efeito se cancela, e os dois caem com g. (A justificativa completa vem no módulo de dinâmica.)"
+            },
+            {
+              "id": "b",
+              "text": "Nada: o mais pesado cai com o dobro da aceleração, mas a diferença só aparece em alturas grandes",
+              "correct": false,
+              "feedback": "Se a aceleração fosse o dobro, a diferença apareceria em qualquer altura: o tijolo pesado chegaria ao chão bem antes. Sem ar, os dois chegam juntos.",
+              "misconception": "corpo mais pesado cai mais rápido"
+            },
+            {
+              "id": "c",
+              "text": "Os dois tijolos são puxados com a mesma força pela gravidade",
+              "correct": false,
+              "feedback": "O tijolo com o dobro do peso é puxado com o dobro da força: peso é a própria força da gravidade. O que é igual é a aceleração, porque a massa também dobra."
+            }
+          ]
+        }
       ]
     },
     {
@@ -1094,6 +1432,38 @@
           "correct": false,
           "feedback": "Ela fica com velocidade zero só por um instante, no topo. Depois a gravidade a acelera para baixo de novo.",
           "misconception": "no ponto mais alto a aceleração é zero"
+        }
+      ],
+      "variants": [
+        {
+          "type": "multiple_choice",
+          "id": "ql-av-volta-mao-v2",
+          "conceptIds": [
+            "queda-livre"
+          ],
+          "level": "guided",
+          "prompt": "Para sacar, uma tenista joga a bola verticalmente para cima a 7 m/s, mas desiste e a apanha na mesma altura. Desprezando o ar, com que velocidade a bola volta à mão dela?",
+          "options": [
+            {
+              "id": "a",
+              "text": "7 m/s, para baixo",
+              "correct": true,
+              "feedback": "Isso: sem ar o movimento é simétrico. A bola perde 7 m/s na subida e ganha os mesmos 7 m/s na descida, no mesmo tempo."
+            },
+            {
+              "id": "b",
+              "text": "Mais de 7 m/s, porque na descida a gravidade ajuda o movimento",
+              "correct": false,
+              "feedback": "A gravidade muda a velocidade no mesmo ritmo na subida e na descida (9,8 m/s por segundo), e a descida até a mão dura o mesmo tempo que a subida. Ela recupera exatamente os 7 m/s que perdeu.",
+              "misconception": "achar que a gravidade age mais na descida do que na subida"
+            },
+            {
+              "id": "c",
+              "text": "Menos de 7 m/s, porque gastou energia subindo",
+              "correct": false,
+              "feedback": "Sem resistência do ar não há perda: a mesma aceleração g que a freou na subida a acelera na descida, pelo mesmo tempo."
+            }
+          ]
         }
       ]
     },
@@ -1130,6 +1500,82 @@
           "correct": false,
           "feedback": "27,5 é, em metros, a distância percorrida nesse segundo (3 · 1 + 4,9 · (3² − 2²)), não o ganho de velocidade.",
           "misconception": "confundir aceleração com distância por segundo"
+        }
+      ],
+      "variants": [
+        {
+          "type": "multiple_choice",
+          "id": "ql-av-ganho-por-segundo-v2",
+          "conceptIds": [
+            "queda-livre"
+          ],
+          "level": "transfer",
+          "prompt": "Uma bola é lançada verticalmente para cima a 25 m/s (sem ar, g = 9,8 m/s²). Quanto a velocidade dela diminui entre t = 1 s e t = 2 s de voo?",
+          "options": [
+            {
+              "id": "a",
+              "text": "9,8 m/s",
+              "correct": true,
+              "feedback": "Isso: g é a variação de velocidade por segundo, qualquer que seja a velocidade inicial ou o segundo escolhido. Conferência: v(1) = 25 − 9,8 = 15,2 m/s; v(2) = 25 − 19,6 = 5,4 m/s; diferença 9,8 m/s (a bola ainda sobe até t ≈ 2,55 s)."
+            },
+            {
+              "id": "b",
+              "text": "19,6 m/s",
+              "correct": false,
+              "feedback": "19,6 m/s é a perda acumulada em 2 s (g · 2). A pergunta pede só a perda dentro de um segundo, de t = 1 s a t = 2 s."
+            },
+            {
+              "id": "c",
+              "text": "15,2 m/s",
+              "correct": false,
+              "feedback": "15,2 m/s é a velocidade da bola em t = 1 s (25 − 9,8), não quanto ela muda até t = 2 s. A variação em 1 s é só g · 1 s.",
+              "misconception": "confundir a velocidade com a variação da velocidade"
+            },
+            {
+              "id": "d",
+              "text": "10,3 m/s",
+              "correct": false,
+              "feedback": "10,3 é, em metros, a distância subida nesse segundo (y(2) − y(1) = 30,4 − 20,1), não a variação de velocidade.",
+              "misconception": "confundir aceleração com distância por segundo"
+            }
+          ]
+        },
+        {
+          "type": "multiple_choice",
+          "id": "ql-av-ganho-por-segundo-v3",
+          "conceptIds": [
+            "queda-livre"
+          ],
+          "level": "transfer",
+          "prompt": "Um saco de areia é solto do repouso de um balão parado a 200 m de altura (despreze o ar, g = 9,8 m/s²). Quanto a velocidade do saco aumenta entre t = 4 s e t = 5 s de queda?",
+          "options": [
+            {
+              "id": "a",
+              "text": "9,8 m/s",
+              "correct": true,
+              "feedback": "Isso: g é o ganho de velocidade por segundo, em qualquer segundo da queda. Conferência: v(4) = 9,8 · 4 = 39,2 m/s; v(5) = 9,8 · 5 = 49 m/s; diferença 9,8 m/s (em 5 s o saco caiu 122,5 m, ainda longe do chão)."
+            },
+            {
+              "id": "b",
+              "text": "49 m/s",
+              "correct": false,
+              "feedback": "49 m/s é o ganho acumulado em 5 s (g · 5), ou seja, a velocidade em t = 5 s. A pergunta pede só o ganho dentro de um segundo, de t = 4 s a t = 5 s."
+            },
+            {
+              "id": "c",
+              "text": "4,9 m/s",
+              "correct": false,
+              "feedback": "O fator 1/2 aparece na distância (d = g·t²/2), não na velocidade. A velocidade cresce g a cada segundo: v = g·t.",
+              "misconception": "levar o fator 1/2 da equação da distância para a velocidade"
+            },
+            {
+              "id": "d",
+              "text": "44,1 m/s",
+              "correct": false,
+              "feedback": "44,1 é, em metros, a distância caída nesse segundo (4,9 · (5² − 4²)), não o ganho de velocidade.",
+              "misconception": "confundir aceleração com distância por segundo"
+            }
+          ]
         }
       ]
     }
@@ -1173,6 +1619,11 @@
       "sourceId": "openstax-university-physics-1",
       "locator": "Seção 3.4 Motion with Constant Acceleration",
       "summary": "Equações do movimento com aceleração constante aplicadas aqui ao eixo vertical, inclusive a relação entre velocidades e deslocamento sem o tempo."
+    },
+    {
+      "sourceId": "openstax-university-physics-1",
+      "locator": "Seção 5.4 Mass and Weight",
+      "summary": "Peso w = mg (eqs. 5.8 e 5.9). O livro parte do resultado experimental de Galileu (todo corpo em queda livre tem a = g) e, pela segunda lei, obtém w = mg; a leitura inversa usada na lição (peso proporcional à massa, logo a = g) é síntese do projeto."
     }
   ]
 }

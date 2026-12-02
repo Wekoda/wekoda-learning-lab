@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { catalog, conceptById, db, LAB } from "../lib/data";
+import { catalog, conceptById, db, LAB, learnableLessons } from "../lib/data";
 import { dashboard, getSettings, masteredLast7Days } from "../db/progress";
 import { Legend, TrackLine } from "../components/Track";
 import { RetentionChart } from "../components/RetentionChart";
@@ -24,7 +24,8 @@ export default function Painel() {
   const settings = getSettings(db());
   // só conta o que continua dominado hoje (um lapso depois tira da meta)
   const masteredWeek = masteredLast7Days(db(), now).filter((c) => states[c] === "mastered" || states[c] === "retained").length;
-  const { tracks, lessons } = catalog();
+  const { tracks } = catalog();
+  const lessons = learnableLessons(); // só publicadas entram no fluxo de estudo
   const cont = (d.lastLesson && d.lastLesson.status !== "completed" && lessons.find((l) => l.id === d.lastLesson!.lessonId)) || lessons.find((l) => statuses[l.id] !== "completed");
   const contSection = cont && d.lastLesson?.lessonId === cont.id ? cont.sections.find((s) => s.id === d.lastLesson!.sectionId) : undefined;
   const pct = Math.min(1, d.minutesToday / d.goalMinutes);
@@ -59,8 +60,11 @@ export default function Painel() {
               {statuses[cont.id] ? "Continuar a lição" : "Abrir a lição"}
             </Link>
           </div>
+        ) : lessons.length === 0 ? (
+          <div className="panel"><h2 className="h-card">Nenhuma lição publicada ainda</h2>
+            <p className="muted">As lições em construção aparecem no catálogo de <Link href="/fisica">Física</Link> e de <Link href="/alemao">Alemão</Link>, mas só entram no estudo depois de publicadas.</p></div>
         ) : (
-          <div className="panel"><h2 className="h-card">Todas as lições concluídas</h2><p className="muted">Mantenha as revisões em dia; novas lições entram na trilha quando forem revisadas.</p></div>
+          <div className="panel"><h2 className="h-card">Todas as lições concluídas</h2><p className="muted">Mantenha as revisões em dia; novas lições entram na trilha quando forem publicadas.</p></div>
         )}
         <div className="panel">
           <h2 className="h-card">Meta do dia</h2>

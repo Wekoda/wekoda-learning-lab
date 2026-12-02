@@ -26,6 +26,9 @@ Plataforma pessoal de estudo de Física e Alemão (A1→B2) do Paulo. Interface 
 - Node 26 (≥ 24 exigido), Python 3.14 + uv, FFmpeg, yt-dlp, Deno, Watch 0.3.2 (motor local/WhisperX).
 - **Avast intercepta HTTPS**: se `npm`/`uv`/`pip` falhar com erro de certificado, use só no processo `NODE_EXTRA_CA_CERTS` ou `SSL_CERT_FILE`/`REQUESTS_CA_BUNDLE` apontando para `~\.config\watch\ca-bundle-avast.pem`. Nunca desative verificação TLS.
 - C: tem pouco espaço: caches e saídas pesadas no D:.
+- Poppler 26.09 (winget, PATH do usuário). O `pdftotext` que aparece primeiro no PATH é o xpdf do Git: defina `WEKODA_POPPLER_BIN` para a pasta `Library\bin` do Poppler.
+- `python` no PATH é o atalho da Microsoft Store: use `py -3` ou `uv run python`.
+- npm sem `legacy-peer-deps` (ADR-0007): nunca use `--force` nem `--legacy-peer-deps`; o `package-lock.json` é obrigatório; para regenerá-lo, npm ≥ 11.
 
 ## Comandos
 
@@ -34,13 +37,21 @@ npm test              # Vitest
 npm run typecheck     # tsc
 npm run content:check # valida content/ (schemas + equações)
 npm run db:migrate    # aplica migrações em WEKODA_DATA_DIR
+npm run build         # build de produção
+npx playwright test --trace off  # e2e + axe (só na nuvem; no PC o download do Chromium falha)
+npm run verify:persistence       # grava, reinicia e confere numa pasta temporária
+cd tools/ingest; uv run python -m unittest discover -s tests -t .  # ingestão
 ```
 
 Depois de uma falha, rode de novo só o que falhou.
 
-## Watch (curadoria apenas)
+## Estados das lições
 
-Sempre `--engine local --out-dir D:\ClaudeWatch\runs`; primeira passada `--detail transcript`; `--sub-lang de|en`. Detalhes em `docs/INGESTION.md`. Apague a pasta da execução depois de salvar a evidência no `knowledge.db`.
+`draft` → `in_review` → `validated` → `published` (→ `archived`). Só lições `published` alimentam progresso, avaliação, cartões e revisão (ADR-0016). Publicar exige revisão independente e aprovação do Paulo. `WEKODA_DEV_MODE=1` abre rascunhos em prévia, sem gravar nada e sem mostrar a avaliação.
+
+## Watch e transcrição (curadoria apenas)
+
+Sempre `--engine local --out-dir D:\ClaudeWatch\runs`; primeira passada `--detail transcript`; `--sub-lang de|en`. Legenda oficial primeiro (o MIT 8.01SC tem SRT oficiais). Modelo configurável (`--model small|large-v3`, CPU int8; ADR-0018); só fontes com `ingest: "allowed"` na ficha podem gravar texto no `knowledge.db`. Transcrição de modelo é sempre `asr`, nunca validada. Detalhes em `docs/INGESTION.md`. Apague a pasta da execução depois de salvar a evidência no `knowledge.db`.
 
 ## Mapa
 

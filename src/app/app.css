@@ -2,8 +2,9 @@
 .h-card { font-size: var(--step-1); font-weight: 650; }
 .h-ui { font-family: var(--font-ui); font-size: var(--step-2); }
 h3.h-ui { font-size: var(--step-1); }
-.h-card a, h3 a { text-decoration: none; }
-.h-card a:hover, h3 a:hover { text-decoration: underline; }
+.h-card a, h3 a, .lesson-item h4 a { text-decoration: none; }
+.h-card a:hover, h3 a:hover, .lesson-item h4 a:hover { text-decoration: underline; }
+.lesson-item h4 { font-size: var(--step-1); font-weight: 650; line-height: 1.15; text-wrap: balance; margin: 0; }
 .lab-phys .btn-lab { background: var(--phys); color: var(--sheet); }
 .lab-deu .btn-lab { background: var(--deu); color: var(--sheet); }
 .btn[disabled] { opacity: .6; cursor: progress; }
@@ -33,7 +34,7 @@ h3.h-ui { font-size: var(--step-1); }
 .sources ul { margin: 0; padding-left: 1.2em; }
 blockquote { margin: 0; padding-left: 14px; border-left: 3px solid var(--lab); font-style: italic; }
 
-.lesson-list ul { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.lesson-cards { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
 .lesson-item { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
 .lesson-item > div { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .concept-chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; font-size: var(--step--1); }
@@ -73,8 +74,6 @@ blockquote { margin: 0; padding-left: 14px; border-left: 3px solid var(--lab); f
 .mini-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 18px; margin-top: 10px; }
 .mini-chart { margin: 0; display: flex; flex-direction: column; gap: 6px; }
 .mini-chart figcaption { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
-.mini-chart svg, #calibracao svg { width: 100%; height: auto; }
-.mini-chart svg text, #calibracao svg text { fill: var(--ink-2); font-size: 12px; }
 .table-wrap { overflow-x: auto; margin-top: 10px; }
 table.data { border-collapse: collapse; width: 100%; font-size: var(--step--1); }
 table.data th, table.data td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--rule); vertical-align: top; }
@@ -98,7 +97,6 @@ table.data tbody th { font-weight: 600; }
   .recs li .btn { justify-self: start; }
 }
 .btn-ink { background: var(--ink); color: var(--sheet); }
-#calibracao svg text { font-size: 13px; }
 .by-concept { margin: 6px 0; padding-left: 1.2em; }
 
 /* Fase 7 (acessibilidade) */
@@ -113,3 +111,74 @@ table.data tbody th { font-weight: 600; }
 .as-table summary { cursor: pointer; color: var(--ink-2); min-height: 32px; display: inline-flex; align-items: center; }
 .head-pills { max-width: 100%; }
 .head-pills .sample { white-space: normal; border-radius: var(--r-s); max-width: 100%; }
+
+/* Ciclo de vida das lições: estado sempre escrito; cor e borda só reforçam */
+.item-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 0; }
+.status-badge { font-size: var(--step--1); font-weight: 600; padding: 1px 9px; border-radius: 999px; border: 1px solid currentColor; white-space: nowrap; background: var(--sheet); }
+.status-draft { color: var(--warn); border-style: dashed; }
+.status-in_review { color: var(--warn); }
+.status-validated { color: var(--ink); }
+.status-published { color: var(--ok); background: var(--ok-soft); }
+.status-archived { color: var(--ink-2); border-style: dotted; }
+.status-planned { color: var(--ink-2); border-style: dashed; }
+.lesson-item.unpublished { border-style: dashed; }
+.lesson-list .status-filter ul { list-style: none; margin: 8px 0; padding: 0; display: flex; flex-direction: row; flex-wrap: wrap; gap: 8px; }
+.status-filter a { display: inline-flex; align-items: center; gap: 4px; min-height: 36px; padding: 2px 12px; border: 1px solid var(--rule); border-radius: 999px; background: var(--sheet); color: var(--ink); text-decoration: none; font-size: var(--step--1); }
+.status-filter a:hover { border-color: var(--ink-2); }
+.status-filter a[aria-current="page"] { background: var(--ink); color: var(--sheet); border-color: var(--ink); font-weight: 600; }
+.preview-banner { margin: 0 0 16px; padding: 10px 14px; border: 2px dashed var(--warn); border-radius: var(--r-s); background: var(--sheet); }
+.preview-banner p { margin: 4px 0 0; color: var(--ink-2); font-size: var(--step--1); }
+.preview-versions { margin: 8px 0 -4px; font-size: var(--step--1); }
+.preview-versions a[aria-current] { font-weight: 600; }
+.dev-flag { color: var(--warn); font-weight: 600; }
+.lesson-summary { max-width: 72ch; display: flex; flex-direction: column; gap: 20px; }
+
+/* Trilho com muitos conceitos: sombra nas bordas só do lado em que há mais (TrackScroller marca data-more-*) */
+.track-scroll { position: relative; min-width: 0; }
+.track-scroll::before, .track-scroll::after { content: ""; position: absolute; top: 0; bottom: 0; width: 32px; pointer-events: none; z-index: 2; opacity: 0; }
+.track-scroll::before { left: 0; background: linear-gradient(to right, color-mix(in srgb, var(--ink) 22%, transparent), transparent 3px), linear-gradient(to right, var(--sheet) 25%, transparent); }
+.track-scroll::after { right: 0; background: linear-gradient(to left, color-mix(in srgb, var(--ink) 22%, transparent), transparent 3px), linear-gradient(to left, var(--sheet) 25%, transparent); }
+.track-scroll[data-more-start]::before, .track-scroll[data-more-end]::after { opacity: 1; }
+.track-pos { font-size: var(--step--1); color: var(--ink-2); }
+.lab-neutral { --lab: var(--ink-2); --lab-soft: var(--grid); } /* legenda do Painel, que mostra os dois laboratórios */
+
+/* Catálogo: lições primeiro; a trilha completa em lista compacta numerada (uma linha por conceito) */
+.lesson-list > .h-sub, .outline .h-sub { font-size: var(--step-0); font-weight: 650; margin-top: 18px; }
+.outline { display: flex; flex-direction: column; gap: 6px; }
+.outline > p { font-size: var(--step--1); }
+.outline-list { margin: 6px 0 0; padding: 0 0 0 3.2em; font-size: .9375rem; background: var(--sheet); border: 1px solid var(--rule); border-radius: var(--r-m); padding-block: 6px; padding-right: 14px; }
+.outline-list li { padding: 4px 0; border-top: 1px solid var(--grid); line-height: 1.35; }
+.outline-list li:first-child { border-top: 0; }
+.outline-list li::marker { color: var(--ink-2); font-variant-numeric: tabular-nums; font-size: var(--step--1); }
+.o-name { font-weight: 600; }
+.o-pre { color: var(--ink-2); font-size: var(--step--1); }
+.o-lesson { font-size: var(--step--1); }
+.o-lesson a { font-weight: 600; color: var(--lab); }
+
+/* Histórico: conceitos em tabela (≥ 600 px) ou em blocos com as dimensões em linhas (< 600 px) */
+.nowrap { white-space: nowrap; }
+.narrow-only { display: none; }
+.concept-blocks { list-style: none; margin: 10px 0 0; padding: 0; flex-direction: column; gap: 10px; font-size: var(--step--1); }
+.concept-blocks li { border: 1px solid var(--rule); border-radius: var(--r-s); padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; }
+.concept-blocks .cb-name { font-size: .9375rem; }
+.concept-blocks .kv { font-size: var(--step--1); gap: 2px 12px; }
+@media (max-width: 599px) {
+  .wide-only { display: none; }
+  .concept-blocks.narrow-only { display: flex; }
+}
+
+/* Gráficos: desenho no SVG esticado (0–100), rótulos em HTML com tamanho fixo (não encolhem em tela estreita) */
+.plot { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 8px; padding-top: 10px; margin-top: 4px; font: 400 12px/1.2 var(--font-ui); color: var(--ink-2); }
+.plot.plot-cal { padding-top: 24px; }
+.plot-y { position: relative; min-width: 2.4em; }
+.plot-y span { position: absolute; right: 0; transform: translateY(-50%); white-space: nowrap; }
+.plot-area { position: relative; height: var(--plot-h, 150px); min-width: 0; }
+.plot .plot-area > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; display: block; }
+.plot-x { grid-column: 2; position: relative; height: 22px; }
+.plot-x span { position: absolute; top: 6px; transform: translateX(-50%); white-space: nowrap; }
+.plot-x span.first { transform: none; }
+.plot-x span.last { transform: translateX(-100%); }
+.plot-cols { grid-column: 2; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; padding-top: 6px; text-align: center; }
+.plot-note, .plot-val { position: absolute; white-space: nowrap; }
+.plot-val { color: var(--ink); font-weight: 600; }
+.plot-empty { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; padding: 0 12px; margin: 0; font-size: 13px; color: var(--ink-2); }

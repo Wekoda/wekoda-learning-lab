@@ -32,6 +32,7 @@
     "src",
     "tests",
     "e2e",
+    "scripts",
     "next.config.ts",
     "playwright.config.ts",
     ".next/types/**/*.ts",

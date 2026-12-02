@@ -6,6 +6,7 @@
 import type { Exercise, Lesson } from "../content/schemas";
 import type { Mastery, MasteryState } from "./mastery";
 import { THRESHOLDS } from "./mastery";
+import { DIMENSION_LABEL, dimensionOfLevel, dimensionSentence, weakestDimension, type ConceptDimensions, type Dimension } from "./dimensions";
 
 export type ConceptEvidenceStat = {
   attempts: number; correct: number;
@@ -36,6 +37,10 @@ export type RecommendInput = {
   gate: (l: Lesson) => { locked: boolean; blocking: string[] };
   minutes7: { physics: number; german: number };
   hasInterleaving: boolean;
+  /** Memorização, compreensão e aplicação por conceito (src/learning/dimensions.ts). */
+  dimensions?: Record<string, ConceptDimensions>;
+  /** Exercícios (id do item base) com pelo menos uma tentativa: para não falar em "refazer" o que nunca foi feito. */
+  answered?: ReadonlySet<string>;
 };
 
 const pct = (x: number) => `${Math.round(x * 100)}%`;
@@ -49,6 +54,40 @@ export function whereTaught(lessons: Lesson[], conceptId: string) {
     if (s) return { lesson: l, section: s };
   }
   return null;
+}
+
+/**
+ * Onde estão os itens de uma dimensão (compreensão ou aplicação) de um conceito, nas lições recebidas (publicadas):
+ * primeiro a prática, depois a verificação rápida de uma seção, por último a avaliação. null = nenhum item; a
+ * recomendação fica sem link em vez de mandar para uma parte da lição sem itens daquela dimensão.
+ * `assessmentAnswered`: algum item desta dimensão na avaliação já foi respondido (só então faz sentido "refazer").
+ */
+export function dimensionTarget(lessons: Lesson[], conceptId: string, dim: Exclude<Dimension, "memorization">, answered: ReadonlySet<string> = new Set()) {
+  const fits = (e: Exercise) => e.conceptIds.includes(conceptId) && dimensionOfLevel(e.level) === dim;
+  const assessmentAnswered = lessons.some((l) => l.assessment.some((e) => fits(e) && answered.has(e.id)));
+  const practice = lessons.find((l) => l.practice.some(fits));
+  if (practice) return { where: "practice" as const, href: `/licao/${practice.id}#pratica`, cta: "Praticar na lição", assessmentAnswered };
+  for (const l of lessons) {
+    const s = l.sections.find((x) => x.quickCheck.some(fits));
+    if (s) return { where: "quick_check" as const, href: `/licao/${l.id}#${s.id}`, cta: `Rever "${s.title}"`, assessmentAnswered };
+  }
+  const assessment = lessons.find((l) => l.assessment.some(fits));
+  if (assessment) return { where: "assessment" as const, href: `/licao/${assessment.id}#avaliacao`, cta: "Ir para a avaliação", assessmentAnswered };
+  return { where: null, href: undefined, cta: undefined, assessmentAnswered };
+}
+
+/** O que fazer com uma dimensão fraca, sem falar em refazer a avaliação quando ela não foi feita. */
+function dimensionAdvice(dim: Exclude<Dimension, "memorization">, t: ReturnType<typeof dimensionTarget>): string {
+  const redo = " (cada item da avaliação pode ser refeito um dia depois da última resposta)";
+  if (dim === "application") {
+    if (t.where === "practice" || t.where === "quick_check") return ` Pratique os itens em contexto novo da lição${t.assessmentAnswered ? ` antes de refazer a avaliação${redo}` : ""}.`;
+    if (t.where === "assessment" && t.assessmentAnswered) return ` Refaça o item de aplicação da avaliação${redo}.`;
+    return "";
+  }
+  if (t.where === "practice") return " Releia a explicação e refaça a prática.";
+  if (t.where === "quick_check") return " Releia a explicação e refaça a verificação rápida.";
+  if (t.where === "assessment" && t.assessmentAnswered) return ` Releia a explicação antes de refazer a avaliação${redo}.`;
+  return " Releia a explicação.";
 }
 
 export function recommend(i: RecommendInput): Recommendation[] {
@@ -86,13 +125,47 @@ export function recommend(i: RecommendInput): Recommendation[] {
     if (w.s.recentAttempts >= 3 && w.s.recentErrors) parts.push(`${w.s.recentErrors} erros em ${w.s.recentAttempts} tentativas nos últimos 14 dias`);
     if (w.s.recentLapses) parts.push(`${w.s.recentLapses} ${w.s.recentLapses === 1 ? "revisão esquecida" : "revisões esquecidas"} ("De novo")`);
     const conf = w.s.overconfidentErrors ? ` ${w.s.overconfidentErrors} ${w.s.overconfidentErrors === 1 ? "erro veio" : "erros vieram"} com confiança alta: releia a explicação antes de praticar de novo.` : "";
+    const dims = i.dimensions?.[w.c];
+    const weakDim = dims && weakestDimension(dims);
     out.push({
       id: `reforcar-${w.c}`, kind: "reinforce", discipline: where?.lesson.discipline,
       title: `Reforçar: ${i.conceptName(w.c)}`,
-      reason: `${parts.join(" e ")}.${conf}`,
+      reason: `${parts.join(" e ")}.${conf}${dims && weakDim ? ` ${DIMENSION_LABEL[weakDim]} é o ponto fraco: ${dimensionSentence(dims, weakDim).replace(/^./, (c) => c.toLowerCase())}` : ""}`,
       href: where ? `/licao/${where.lesson.id}#${where.section.id}` : undefined,
       cta: where ? `Rever "${where.section.title}"` : undefined,
     });
+  }
+
+  // 2b. Dimensão fraca (memorização × compreensão × aplicação) em conceito ainda não dominado, com os números.
+  // Só dimensão COM evidência (n > 0) e taxa abaixo do limiar (weakestDimension): falta de resposta não vira
+  // "reforço" na frente da próxima lição. Fica no grupo "reforço" da ADR-0014 §3 (depois das revisões).
+  if (i.dimensions) {
+    const covered = new Set(weak.map((w) => w.c));
+    const gaps = Object.entries(i.dimensions)
+      .filter(([c]) => !covered.has(c) && !isMastered(i.states[c]))
+      .map(([c, dims]) => ({ c, dims, d: weakestDimension(dims) }))
+      .filter((x): x is { c: string; dims: ConceptDimensions; d: NonNullable<typeof x.d> } => x.d !== null)
+      .sort((a, b) => (a.dims[a.d].rate ?? 0) - (b.dims[b.d].rate ?? 0) || a.c.localeCompare(b.c))
+      .slice(0, 2);
+    for (const g of gaps) {
+      const where = whereTaught(i.lessons, g.c);
+      if (g.d === "memorization") {
+        out.push({
+          id: `dimensao-${g.c}`, kind: "reinforce", discipline: where?.lesson.discipline,
+          title: `Reforçar ${DIMENSION_LABEL[g.d].toLowerCase()}: ${i.conceptName(g.c)}`,
+          reason: `${dimensionSentence(g.dims, g.d)} Revise os cartões no dia em que vencem.`,
+          href: "/revisoes", cta: "Revisar cartões",
+        });
+        continue;
+      }
+      const t = dimensionTarget(i.lessons, g.c, g.d, i.answered);
+      out.push({
+        id: `dimensao-${g.c}`, kind: "reinforce", discipline: where?.lesson.discipline,
+        title: `Reforçar ${DIMENSION_LABEL[g.d].toLowerCase()}: ${i.conceptName(g.c)}`,
+        reason: dimensionSentence(g.dims, g.d) + dimensionAdvice(g.d, t),
+        href: t.href, cta: t.cta,
+      });
+    }
   }
 
   // 3. Avaliação começada e não terminada.
@@ -136,10 +209,11 @@ export function recommend(i: RecommendInput): Recommendation[] {
       const missing: string[] = [];
       if (!d || d.assessed === 0) missing.push("fazer a avaliação da lição");
       else if (d.assessmentScore < THRESHOLDS.assessment) missing.push(`subir a avaliação de ${pct(d.assessmentScore)} para ${pct(THRESHOLDS.assessment)} (refazer itens a partir do dia seguinte)`);
+      if (d && d.transferItems > 0 && d.transferCorrect === 0) missing.push(`acertar pelo menos 1 dos ${d.transferItems} ${d.transferItems === 1 ? "item" : "itens"} de aplicação (transferência) da avaliação`);
       if (!d || d.spacedReviews < THRESHOLDS.spacedReviews) missing.push(`${THRESHOLDS.spacedReviews - (d?.spacedReviews ?? 0)} ${THRESHOLDS.spacedReviews - (d?.spacedReviews ?? 0) === 1 ? "revisão espaçada" : "revisões espaçadas"} em dias diferentes`);
       const where = whereTaught(i.lessons, c);
       out.push({
-        id: `liberar-${next.id}`, kind: d && d.assessmentScore >= THRESHOLDS.assessment && d.assessed > 0 ? "wait" : "next", discipline: disc,
+        id: `liberar-${next.id}`, kind: d && d.assessmentScore >= THRESHOLDS.assessment && d.assessed > 0 && !(d.transferItems > 0 && d.transferCorrect === 0) ? "wait" : "next", discipline: disc,
         href: where ? `/licao/${where.lesson.id}` : undefined, cta: where ? "Abrir a lição do pré-requisito" : undefined,
         title: `Para abrir "${next.title}", domine ${i.conceptName(c)}`,
         reason: `Falta: ${missing.join(" e ")}.`,
