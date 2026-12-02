@@ -1,7 +1,7 @@
 /**
  * Backups do Wekoda (ADR-0021). Usa WEKODA_DATA_DIR (padrão ./data).
  *
- *   npm run backup                          faz backup + teste de restauração + retenção (+ espelho se WEKODA_BACKUP_MIRROR)
+ *   npm run backup [-- --data <pasta>]      faz backup + teste de restauração + retenção (+ espelho se WEKODA_BACKUP_MIRROR)
  *   npm run backup -- list                  lista os backups e o resultado do teste de restauração
  *   npm run backup -- test <pasta>          repete o teste de restauração de um backup (pasta temporária)
  *   npm run backup -- restore <pasta> --confirm   restauração real (servidor parado; bancos atuais vão para substituido-*)
@@ -12,10 +12,15 @@ import { appendFileSync, existsSync, mkdirSync, readdirSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { createBackup, mirror, prune, readManifest, restore, testRestore } from "../src/ops/backup";
 
-const dataDir = resolve(process.env.WEKODA_DATA_DIR ?? "./data");
+// --data <pasta> (usado pela tarefa agendada, que não define variáveis de ambiente) tem precedência sobre WEKODA_DATA_DIR
+const argv = process.argv.slice(2);
+const di = argv.indexOf("--data");
+const dataArg = di >= 0 ? argv.splice(di, 2)[1] : undefined;
+const dataDir = resolve(dataArg ?? process.env.WEKODA_DATA_DIR ?? "./data");
+process.env.WEKODA_DATA_DIR = dataDir;
 const projectDir = resolve(import.meta.dirname, "..");
 const root = join(dataDir, "backups");
-const [cmd = "create", arg, flag] = process.argv.slice(2);
+const [cmd = "create", arg, flag] = argv;
 
 function log(msg: string) {
   const line = `${new Date().toISOString()} ${msg}`;

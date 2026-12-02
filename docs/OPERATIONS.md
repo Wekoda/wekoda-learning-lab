@@ -15,8 +15,8 @@ Cria duas tarefas no Agendador do usuário:
 
 | Tarefa | Quando | O que faz |
 |---|---|---|
-| Wekoda - Servidor | 30 s após o logon | `start-wekoda.ps1`: sobe `next start` em 127.0.0.1:3000 sem janela; espera `/api/health`; reinicia até 5 vezes se cair |
-| Wekoda - Backup | 12:30 todo dia, ao ligar se perdeu o horário, e 10 min após o logon | `backup-wekoda.ps1` → `npm run backup` |
+| Wekoda - Servidor | 30 s após o logon | `start-wekoda.mjs`: sobe `next start` em 127.0.0.1:3000 sem janela; espera `/api/health`; reinicia até 5 vezes se cair |
+| Wekoda - Backup | 12:30 todo dia, ao ligar se perdeu o horário, e 10 min após o logon | `scripts/backup.ts create` (mesmo que `npm run backup`) |
 
 - Conferir: `Get-ScheduledTask -TaskName "Wekoda*"`; `Invoke-WebRequest http://127.0.0.1:3000/api/health`.
 - Logs: `D:\WekodaData\logs\server-AAAA-MM-DD.log` (14 dias) e `backup.log`.
