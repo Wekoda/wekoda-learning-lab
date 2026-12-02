@@ -4,7 +4,7 @@
  * ("modo prévia"), mas nada é gravado; concluir, marcar palavra e autoavaliação continuam recusados.
  */
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
-import { mkdtempSync } from "node:fs";
+import { cpSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { newIdempotencyKey } from "../src/lib/idempotency";
@@ -18,7 +18,15 @@ let data: typeof import("../src/lib/data");
 
 beforeAll(async () => {
   process.env.WEKODA_DATA_DIR = dataDir;
-  delete process.env.WEKODA_CONTENT_DIR;
+  // cópia do conteúdo real com as lições publicadas devolvidas a in_review (estes testes exercitam a recusa)
+  const content = mkdtempSync(join(tmpdir(), "wekoda-actions-content-"));
+  cpSync("content", content, { recursive: true });
+  for (const d of ["physics", "german"]) for (const f of readdirSync(join(content, d))) {
+    const p = join(content, d, f);
+    const j = JSON.parse(readFileSync(p, "utf8"));
+    if (j.status === "published") writeFileSync(p, JSON.stringify({ ...j, status: "in_review" }));
+  }
+  process.env.WEKODA_CONTENT_DIR = content;
   delete process.env.WEKODA_DEV_MODE;
   actions = await import("../src/app/actions");
   data = await import("../src/lib/data");

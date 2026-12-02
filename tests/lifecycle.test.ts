@@ -17,7 +17,9 @@ import {
 } from "../src/db/progress";
 import { asPublished } from "./helpers";
 
-const real = loadCatalog().catalog; // conteúdo real: tudo draft/in_review hoje
+const actual = loadCatalog().catalog; // conteúdo real, com as lições já publicadas
+// Base dos testes de "não publicada": o conteúdo real com as publicadas devolvidas a in_review.
+const real: Catalog = { ...actual, lessons: actual.lessons.map((l) => (l.status === "published" ? { ...l, status: "in_review" as const } : l)) };
 const published = asPublished(real);
 const lesson = (c: Catalog, id: string) => c.lessons.find((l) => l.id === id)!;
 const t0 = new Date("2026-12-01T15:00:00Z");
@@ -31,12 +33,12 @@ describe("schema e content:check", () => {
   });
 
   it("nenhuma lição real mudou de estado", () => {
-    expect(Object.fromEntries(real.lessons.map((l) => [l.id, l.status]))).toEqual({
+    expect(Object.fromEntries(actual.lessons.map((l) => [l.id, l.status]))).toEqual({
       "grandezas-e-unidades": "published", "escalares-e-vetores": "published", "posicao-velocidade-aceleracao": "published",
       "movimento-retilineo-uniforme": "published",
       "movimento-uniformemente-variado": "published", "queda-livre": "published", "lancamento-obliquo": "draft",
-      "sich-vorstellen": "draft", "perguntas-w": "draft", "numeros-e-plural": "draft",
-      "saudacoes-e-despedidas": "in_review", "pronomes-pessoais": "in_review", "sein-und-haben": "in_review", "artigos-der-die-das": "in_review",
+      "sich-vorstellen": "published", "perguntas-w": "draft", "numeros-e-plural": "published",
+      "saudacoes-e-despedidas": "published", "pronomes-pessoais": "published", "sein-und-haben": "published", "artigos-der-die-das": "published",
     });
   });
 
@@ -58,7 +60,9 @@ describe("schema e content:check", () => {
       const p = join(dir, file);
       writeFileSync(p, JSON.stringify({ ...JSON.parse(readFileSync(p, "utf8")), status }));
     };
-    // sich-vorstellen cita fontes ainda em draft
+    // fonte de volta a draft na cópia: lição published/validated que a cita é recusada
+    const src = join(dir, "sources/de-wiktionary.json");
+    writeFileSync(src, JSON.stringify({ ...JSON.parse(readFileSync(src, "utf8")), validation: "draft" }));
     set("german/sich-vorstellen.json", "published");
     set("german/perguntas-w.json", "validated");
     set("german/numeros-e-plural.json", "archived");
@@ -71,8 +75,8 @@ describe("schema e content:check", () => {
 
 describe("escopo de aprendizagem", () => {
   it("só lições publicadas entram", () => {
-    const published = real.lessons.filter((l) => l.status === "published").map((l) => l.id);
-    expect([...learningScope(real).lessons].sort()).toEqual([...published].sort());
+    const pub = actual.lessons.filter((l) => l.status === "published").map((l) => l.id);
+    expect([...learningScope(actual).lessons].sort()).toEqual([...pub].sort());
     const none = real.lessons.map((l) => (l.status === "published" ? { ...l, status: "in_review" as const } : l));
     expect(learningScope({ lessons: none })).toEqual({ lessons: [], exercises: [], cards: [], concepts: [] });
     const one = { lessons: none.map((l) => (l.id === "sich-vorstellen" ? { ...l, status: "published" as const } : l)) };
