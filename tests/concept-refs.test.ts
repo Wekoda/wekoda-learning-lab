@@ -30,7 +30,7 @@ describe("Concept.refs", () => {
     const dir = mkdtempSync(join(tmpdir(), "wekoda-cadeado-"));
     cpSync("tests/fixtures/content", dir, { recursive: true });
     const p = join(dir, "physics/licao-teste.json");
-    const write = (patch: (l: { prerequisiteConceptIds: string[]; assessment: { id: string; level: string }[] }) => void) => {
+    const write = (patch: (l: { prerequisiteConceptIds: string[]; assessment: { id: string; level: string; evidence?: string }[] }) => void) => {
       const l = JSON.parse(readFileSync("tests/fixtures/content/physics/licao-teste.json", "utf8"));
       patch(l);
       writeFileSync(p, JSON.stringify(l));
@@ -40,12 +40,12 @@ describe("Concept.refs", () => {
     // t-av-sem-transfer marca conceito-sem-transfer; vira transfer numa lição que tem esse conceito como pré-requisito
     expect(write((l) => {
       l.prerequisiteConceptIds = ["conceito-sem-transfer"];
-      l.assessment.find((e) => e.id === "t-av-sem-transfer")!.level = "transfer";
+      Object.assign(l.assessment.find((e) => e.id === "t-av-sem-transfer")!, { level: "transfer", evidence: "application" });
     })).toContain(msg);
     // item que não é transfer marcando o pré-requisito: não cria cadeado
     expect(write((l) => { l.prerequisiteConceptIds = ["conceito-sem-transfer"]; })).toEqual([]);
     // transfer sem ser pré-requisito: ok
-    expect(write((l) => { l.assessment.find((e) => e.id === "t-av-sem-transfer")!.level = "transfer"; })).toEqual([]);
+    expect(write((l) => { Object.assign(l.assessment.find((e) => e.id === "t-av-sem-transfer")!, { level: "transfer", evidence: "application" }); })).toEqual([]);
   });
 
   it("a trilha real de física só cita fontes registradas", () => {

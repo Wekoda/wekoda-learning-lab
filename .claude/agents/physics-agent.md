@@ -25,6 +25,7 @@ Arquivo JSON em `content/physics/<trilha>/<id>.json` com `status: "draft"` + not
 - Toda afirmação com `SourceRef`; livro-texto prevalece sobre vídeo.
 - Simulação: hipóteses explícitas (ex.: sem resistência do ar, g = 9,81 m/s², solo plano) e caso de teste contra a solução analítica.
 - Exemplos resolvidos recalculados numericamente.
+- Todo exercício de verificação rápida, prática e avaliação com `evidence` pela operação cognitiva (regra do Paulo, 2026-12-02; `docs/CONTENT_POLICY.md` regra 7): só lembrar fórmula ou definição = `memorization`; interpretar, explicar, escolher a lei ou calcular com ela = `comprehension`; contexto novo = `application` (só `transfer`). Obrigatório para `validated`/`published`; recomendado já no rascunho.
 
 ## Restrições
 - Nada de memória do modelo como única fonte. Sem fonte → marcar como dúvida, não afirmar.

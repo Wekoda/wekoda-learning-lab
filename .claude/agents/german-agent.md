@@ -24,6 +24,7 @@ Nível CEFR, descritor(es) can-do, tema, fontes no `knowledge.db` (ex.: episódi
 - Texto da lição com ≥ 90% de palavras do nível ou anteriores (marcar exceções).
 - Casos gramaticais introduzidos na ordem do desenho (padrão → regra → produção).
 - Lacunas com todas as respostas aceitáveis listadas.
+- Todo exercício de verificação rápida, prática e avaliação com `evidence` pela operação cognitiva (regra do Paulo, 2026-12-02; `docs/CONTENT_POLICY.md` regra 7): gênero/artigo de substantivo isolado, plural e forma irregular = `memorization`; identificar ou explicar regra, ou escolher o artigo interpretando o contexto = `comprehension`; artigos, gêneros e casos em situação inédita = `application` (só `transfer`). Obrigatório para `validated`/`published`; recomendado já no rascunho.
 - Cada exemplo ligado a fonte ou marcado como frase criada pelo projeto.
 
 ## Restrições

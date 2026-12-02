@@ -18,7 +18,7 @@
       "newConceptId": "conceito-teste",
       "body": "Fixture de teste.",
       "quickCheck": [
-        { "type": "multiple_choice", "id": "t-qc", "conceptIds": ["conceito-teste"], "level": "recognition", "prompt": "Quanto é 1 + 1?",
+        { "type": "multiple_choice", "id": "t-qc", "conceptIds": ["conceito-teste"], "level": "recognition", "evidence": "comprehension", "prompt": "Quanto é 1 + 1?",
           "options": [
             { "id": "a", "text": "2", "correct": true, "feedback": "Certo." },
             { "id": "b", "text": "3", "correct": false, "feedback": "Não." }
@@ -31,25 +31,25 @@
       "newConceptId": "conceito-sem-transfer",
       "body": "Fixture de teste.",
       "quickCheck": [
-        { "type": "numeric", "id": "t-qc-dobro", "conceptIds": ["conceito-sem-transfer"], "level": "recognition", "prompt": "Dobro de 3?", "answer": 6, "unit": "m", "relativeTolerance": 0.01, "solution": "2 × 3 = 6." }
+        { "type": "numeric", "id": "t-qc-dobro", "conceptIds": ["conceito-sem-transfer"], "level": "recognition", "evidence": "comprehension", "prompt": "Dobro de 3?", "answer": 6, "unit": "m", "relativeTolerance": 0.01, "solution": "2 × 3 = 6." }
       ]
     }
   ],
   "practice": [
-    { "type": "numeric", "id": "t-pr-guiado", "conceptIds": ["conceito-teste"], "level": "guided", "prompt": "Distância a 2 m/s por 3 s?", "answer": 6, "unit": "m", "relativeTolerance": 0.01, "solution": "d = v·t = 6 m." },
-    { "type": "multiple_choice", "id": "t-pr-transfer", "conceptIds": ["conceito-teste"], "level": "transfer", "prompt": "Contexto novo: qual lei usar?",
+    { "type": "numeric", "id": "t-pr-guiado", "conceptIds": ["conceito-teste"], "level": "guided", "evidence": "comprehension", "prompt": "Distância a 2 m/s por 3 s?", "answer": 6, "unit": "m", "relativeTolerance": 0.01, "solution": "d = v·t = 6 m." },
+    { "type": "multiple_choice", "id": "t-pr-transfer", "conceptIds": ["conceito-teste"], "level": "transfer", "evidence": "application", "prompt": "Contexto novo: qual lei usar?",
       "options": [
         { "id": "a", "text": "A mesma", "correct": true, "feedback": "Certo." },
         { "id": "b", "text": "Outra", "correct": false, "feedback": "Não." }
       ] }
   ],
   "assessment": [
-    { "type": "numeric", "id": "t-av-aberto", "conceptIds": ["conceito-teste"], "level": "open", "prompt": "Distância a 4 m/s por 5 s?", "answer": 20, "unit": "m", "relativeTolerance": 0.01, "solution": "d = 4 · 5 = 20 m.",
+    { "type": "numeric", "id": "t-av-aberto", "conceptIds": ["conceito-teste"], "level": "open", "evidence": "comprehension", "prompt": "Distância a 4 m/s por 5 s?", "answer": 20, "unit": "m", "relativeTolerance": 0.01, "solution": "d = 4 · 5 = 20 m.",
       "variants": [
         { "type": "numeric", "id": "t-av-aberto-v2", "conceptIds": ["conceito-teste"], "level": "open", "prompt": "Distância a 6 m/s por 5 s?", "answer": 30, "unit": "m", "relativeTolerance": 0.01, "solution": "d = 6 · 5 = 30 m." },
         { "type": "numeric", "id": "t-av-aberto-v3", "conceptIds": ["conceito-teste"], "level": "open", "prompt": "Distância a 3 m/s por 4 s?", "answer": 12, "unit": "m", "relativeTolerance": 0.01, "solution": "d = 3 · 4 = 12 m." }
       ] },
-    { "type": "multiple_choice", "id": "t-av-transfer", "conceptIds": ["conceito-teste"], "level": "transfer", "prompt": "Situação nova: o que acontece?",
+    { "type": "multiple_choice", "id": "t-av-transfer", "conceptIds": ["conceito-teste"], "level": "transfer", "evidence": "application", "prompt": "Situação nova: o que acontece?",
       "options": [
         { "id": "a", "text": "Resposta certa", "correct": true, "feedback": "Certo." },
         { "id": "b", "text": "Resposta errada", "correct": false, "feedback": "Não." }
@@ -61,7 +61,7 @@
             { "id": "b", "text": "Certa na variante", "correct": true, "feedback": "Certo (variante)." }
           ] }
       ] },
-    { "type": "numeric", "id": "t-av-sem-transfer", "conceptIds": ["conceito-sem-transfer"], "level": "open", "prompt": "Triplo de 3?", "answer": 9, "unit": "m", "relativeTolerance": 0.01, "solution": "3 × 3 = 9." }
+    { "type": "numeric", "id": "t-av-sem-transfer", "conceptIds": ["conceito-sem-transfer"], "level": "open", "evidence": "comprehension", "prompt": "Triplo de 3?", "answer": 9, "unit": "m", "relativeTolerance": 0.01, "solution": "3 × 3 = 9." }
   ],
   "cards": [
     { "id": "t-card-1", "conceptIds": ["conceito-teste"], "front": "d = ?", "back": "v·t", "context": "Fixture de teste." },

@@ -66,6 +66,11 @@ export function articleGameNouns(lesson: Lesson): string[] {
   return lesson.vocab.filter((v) => v.pos === "noun" && v.plural !== null && !word(v.lemma).test(assessed)).map((v) => v.lemma);
 }
 
+/** Exercícios que entram nas dimensões (verificação rápida, prática, avaliação; a ativação fica de fora). */
+export function dimensionExercises(lesson: Lesson): Exercise[] {
+  return [...lesson.sections.flatMap((s) => s.quickCheck), ...lesson.practice, ...lesson.assessment];
+}
+
 export function allExercises(lesson: Lesson): Exercise[] {
   return [...lesson.activation, ...lesson.sections.flatMap((s) => s.quickCheck), ...lesson.practice, ...lesson.assessment];
 }
@@ -114,6 +119,10 @@ function crossCheck(c: Catalog): string[] {
       // publicada exige o mesmo que validada: fontes da lição validated (o schema de Source exige rightsCheckedAt)
       const bad = [...new Set(l.sourceRefs.map((r) => r.sourceId))].filter((id) => c.sources.find((s) => s.id === id)?.validation !== "validated");
       if (bad.length) errors.push(`${l.id}: lição ${l.status} usa fonte não validada (${bad.join(", ")})`);
+      // dimensão explícita (ADR-0017 §3): na publicação, cada item que conta precisa dizer a operação cognitiva
+      // (a regra pelo nível é só a transição para rascunhos). Variantes herdam do item base; ativação não conta.
+      for (const e of dimensionExercises(l))
+        if (e.evidence === undefined) errors.push(`${l.id}: lição ${l.status} tem exercício sem evidence: ${e.id} (memorization, comprehension ou application)`);
     }
   }
   return errors;
