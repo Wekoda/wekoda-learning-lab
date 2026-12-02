@@ -1,6 +1,6 @@
 /** Trilho de conceitos: rolagem até o conceito atual, teclas e indicação de conteúdo dos lados. */
 import { describe, expect, it } from "vitest";
-import { centerScroll, keyScrollTarget, scrollEdges, trackSummary } from "../src/lib/track-scroll";
+import { centerScroll, focusScroll, keyScrollTarget, scrollEdges, trackSummary } from "../src/lib/track-scroll";
 
 // 56 itens de 88 px a partir de 2 px (padding do <ol>), área visível de 300 px
 const starts = Array.from({ length: 56 }, (_, i) => 2 + i * 88);
@@ -20,6 +20,24 @@ describe("centerScroll", () => {
     expect(centerScroll(starts[0], 88, view, scrollWidth)).toBe(0);
     expect(centerScroll(starts[55], 88, view, scrollWidth)).toBe(max);
     expect(centerScroll(0, 88, 1000, 500)).toBe(0); // cabe tudo: nada a rolar
+  });
+});
+
+describe("focusScroll", () => {
+  const item = (i: number) => ({ start: starts[i], end: starts[i] + 88 });
+  it("mostra o atual e os em prática quando cabem juntos (largura grande)", () => {
+    const wide = 1000;
+    const left = focusScroll(item(10), [item(16), item(17)], wide, scrollWidth);
+    for (const i of [10, 16, 17]) {
+      expect(starts[i] - left).toBeGreaterThanOrEqual(0);
+      expect(starts[i] + 88 - left).toBeLessThanOrEqual(wide);
+    }
+  });
+  it("quando não cabem, o atual manda (centralizado); os que cabem entram do mais perto ao mais longe", () => {
+    expect(focusScroll(item(10), [item(16), item(17)], view, scrollWidth)).toBe(centerScroll(starts[10], 88, view, scrollWidth));
+    const left = focusScroll(item(10), [item(40), item(11)], view, scrollWidth);
+    expect(starts[10] - left).toBeGreaterThanOrEqual(0);
+    expect(starts[11] + 88 - left).toBeLessThanOrEqual(view);
   });
 });
 

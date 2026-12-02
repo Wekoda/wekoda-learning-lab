@@ -10,6 +10,23 @@ export function centerScroll(itemStart: number, itemWidth: number, viewWidth: nu
   return clamp(Math.round(itemStart - (viewWidth - itemWidth) / 2), 0, max);
 }
 
+type Span = { start: number; end: number };
+
+/**
+ * scrollLeft ao abrir: o conceito atual sempre visível e, se couberem junto, os conceitos em prática mais
+ * próximos dele (do mais perto ao mais longe). O conjunto que cabe fica centralizado.
+ */
+export function focusScroll(current: Span, practicing: Span[], viewWidth: number, scrollWidth: number): number {
+  let { start, end } = current;
+  const mid = (x: Span) => (x.start + x.end) / 2;
+  const near = [...practicing].sort((a, b) => Math.abs(mid(a) - mid(current)) - Math.abs(mid(b) - mid(current)));
+  for (const x of near) {
+    const s = Math.min(start, x.start), e = Math.max(end, x.end);
+    if (e - s <= viewWidth) { start = s; end = e; }
+  }
+  return centerScroll(start, end - start, viewWidth, scrollWidth);
+}
+
 /**
  * Alvo da rolagem para uma tecla com o trilho em foco: Home/End vão ao início/fim; as setas andam um item
  * (para o início do próximo item ainda não alinhado à esquerda). Outras teclas: null (comportamento padrão).

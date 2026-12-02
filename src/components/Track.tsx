@@ -20,7 +20,7 @@ export function TrackLine({ track, states, current }: { track: T; states: Record
             const prev = track.concepts[i - 1];
             const done = !!prev && ["mastered", "retained"].includes(s(prev.id)) && s(c.id) !== "unseen";
             return (
-              <li key={c.id} className={done ? "done" : ""} aria-current={c.id === current ? "step" : undefined}>
+              <li key={c.id} className={done ? "done" : ""} data-state={s(c.id)} aria-current={c.id === current ? "step" : undefined}>
                 <MasteryNode state={s(c.id)} />
                 <span>{c.name}<span className="visually-hidden">: {STATE_LABEL[s(c.id)]}{c.id === current ? ", próximo a estudar" : ""}</span></span>
               </li>

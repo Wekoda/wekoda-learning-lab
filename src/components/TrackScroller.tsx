@@ -1,10 +1,10 @@
 "use client";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { centerScroll, keyScrollTarget, scrollEdges } from "../lib/track-scroll";
+import { focusScroll, keyScrollTarget, scrollEdges } from "../lib/track-scroll";
 
 /**
  * Envolve o trilho (<ol class="track-line">): ao carregar, rola só o trilho (nunca a página) até o conceito
- * atual; Home/End e setas andam por item quando o trilho tem foco; marca as bordas em que há mais conteúdo.
+ * atual (e os em prática, se couberem junto); Home/End e setas andam por item com o trilho em foco; marca as bordas com mais conteúdo.
  * Sem JavaScript o trilho continua rolável como antes.
  */
 export function TrackScroller({ children }: { children: ReactNode }) {
@@ -18,8 +18,10 @@ export function TrackScroller({ children }: { children: ReactNode }) {
       const e = scrollEdges(ol.scrollLeft, ol.clientWidth, ol.scrollWidth);
       return old.start === e.start && old.end === e.end ? old : e;
     });
+    const span = (li: HTMLElement) => ({ start: li.offsetLeft, end: li.offsetLeft + li.offsetWidth });
     const cur = ol.querySelector<HTMLElement>(':scope > li[aria-current="step"]');
-    if (cur) ol.scrollTo({ left: centerScroll(cur.offsetLeft, cur.offsetWidth, ol.clientWidth, ol.scrollWidth), behavior: behavior() });
+    const practicing = Array.from(ol.querySelectorAll<HTMLElement>(':scope > li[data-state="practicing"]'), span);
+    if (cur) ol.scrollTo({ left: focusScroll(span(cur), practicing, ol.clientWidth, ol.scrollWidth), behavior: behavior() });
     update();
     const onKey = (e: KeyboardEvent) => {
       if (e.target !== ol || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
