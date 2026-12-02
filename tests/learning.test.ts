@@ -160,6 +160,8 @@ describe("lacuna: maiúscula e resposta quase certa (2026-12-02)", () => {
     expect(grade(ex, { blanks: { "1": "Tomaten" } }).correct).toBe(true);
     const lower = { ...base, text: "Und {{1}}?", answers: { "1": ["dir"] } };
     expect(grade(lower, { blanks: { "1": "Dir" } }).correct).toBe(true);
+    const both = { ...base, text: "{{1}}", answers: { "1": ["Sie", "sie"] } };
+    expect(grade(both, { blanks: { "1": "sie" } }).correct).toBe(true); // a minúscula também está na lista
   });
   it("nearMiss dá feedback próprio sem contar como acerto", () => {
     const ex = { ...base, text: "Und {{1}}?", answers: { "1": ["dir"] }, nearMiss: { "1": [{ answers: ["du"], feedback: "Quase: dativo." }] } };

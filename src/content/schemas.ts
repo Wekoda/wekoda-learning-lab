@@ -250,7 +250,14 @@ function clozeIssues(e: ExerciseVariant): string[] {
   if (e.type !== "cloze") return [];
   const inText = [...new Set([...e.text.matchAll(/\{\{(\d+)\}\}/g)].map((m) => m[1]))].sort();
   const keys = Object.keys(e.answers).sort();
-  return inText.join() === keys.join() ? [] : [`${e.id}: lacunas do texto (${inText.join(", ")}) diferentes das respostas (${keys.join(", ")})`];
+  const issues = inText.join() === keys.join() ? [] : [`${e.id}: lacunas do texto (${inText.join(", ")}) diferentes das respostas (${keys.join(", ")})`];
+  for (const [k, list] of Object.entries(e.nearMiss ?? {})) {
+    if (!(k in e.answers)) issues.push(`${e.id}: nearMiss da lacuna ${k}, que não existe`);
+    const ok = new Set((e.answers[k] ?? []).map((x) => x.trim().toLocaleLowerCase("de-DE")));
+    for (const n of list) for (const x of n.answers)
+      if (ok.has(x.trim().toLocaleLowerCase("de-DE"))) issues.push(`${e.id}: nearMiss repete uma resposta aceita (${x})`);
+  }
+  return issues;
 }
 
 export const Exercise = z

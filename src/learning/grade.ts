@@ -52,9 +52,11 @@ export function grade(ex: ExerciseVariant, a: Answer): Graded {
       const notes: string[] = [];
       for (const [k, accepted] of Object.entries(ex.answers)) {
         const typed = (a.blanks?.[k] ?? "").trim();
-        const hit = accepted.find((x) => norm(x) === norm(typed));
-        // maiúscula obrigatória: se a resposta aceita começa com maiúscula (substantivo, Sie/Ihnen), minúscula é erro de ortografia
-        const caseMiss = hit !== undefined && isUpper(hit[0]) && !isUpper(typed[0]);
+        const hits = accepted.filter((x) => norm(x) === norm(typed));
+        // maiúscula obrigatória: se toda resposta aceita que bate começa com maiúscula (substantivo, Sie/Ihnen), minúscula é erro de ortografia
+        const caseOk = hits.find((x) => !isUpper(x[0]) || isUpper(typed[0]));
+        const hit = caseOk ?? hits[0];
+        const caseMiss = hits.length > 0 && caseOk === undefined;
         blanks[k] = hit !== undefined && !caseMiss;
         if (caseMiss) notes.push(`Quase: em alemão „${hit}“ se escreve com inicial maiúscula.`);
         else if (hit === undefined) {
