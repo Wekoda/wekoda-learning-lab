@@ -88,6 +88,8 @@ Exposição ≠ domínio. O app registra os dois separadamente.
 | Revisão FSRS bem-sucedida após ≥ 1 dia | Evidência de retenção | Alto |
 | Errou / lapso em revisão | Evidência contrária | Reduz |
 
+**Três dimensões** (ADR-0017 §3), mostradas ao lado do estado: **memorização** (cartões e itens de recuperação: gênero e artigo de substantivo isolado, plural, formas irregulares, fórmula ou definição decorada; inclui o jogo der/die/das), **compreensão** (identificar ou explicar uma regra, interpretar o contexto para escolher a forma) e **aplicação** (usar a regra numa situação inédita, itens de transferência). O que define a dimensão é a operação cognitiva que o item exige, não o formato: uma múltipla escolha pode ser memorização ou compreensão. Recuperação lexical nunca conta como compreensão ou aplicação. Os limiares de "sólido" também são hipóteses iniciais.
+
 **Estados de um conceito**: `não visto` → `exposto` → `em prática` → `dominado` (avaliação ≥ 80% **e** ≥ 2 revisões espaçadas bem-sucedidas, a primeira com ≥ 1 dia de intervalo) → `retido` (revisão bem-sucedida com intervalo ≥ 21 dias). Lapsos rebaixam o estado.
 
 Os limiares (80%, 1 dia, 21 dias) são **hipóteses iniciais** registradas em `docs/DECISIONS.md` e serão ajustados com os dados reais de uso. A fórmula exata fica em `src/learning/mastery.ts` (Fase 6) com testes.
