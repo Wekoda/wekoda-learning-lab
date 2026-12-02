@@ -31,7 +31,7 @@ export function ExerciseCard({
   lockedUntil?: string;
   /** Item da prática intercalada (/hoje): grava com contexto "interleaved". */
   interleaved?: boolean;
-  /** Item da rodada intercalada que não está mais na seleção do servidor (respondido há pouco): não muda de versão. */
+  /** Item da rodada intercalada que não está mais na seleção do servidor (respondido há pouco, seleção mudou ou virou o dia): não muda de versão. */
   gone?: boolean;
 }) {
   const [choice, setChoice] = useState<string>();
@@ -55,12 +55,13 @@ export function ExerciseCard({
   const latestSig = JSON.stringify(latest);
   const update = versionUpdate({
     shown: JSON.stringify(ex), latest: latestSig, showingResult: !!result, pending, gone,
-    draft: { choice, value, blanks, conf }, stale: staleSig !== null,
+    draft: { choice, value, blanks, conf }, staleSig,
   });
   if (update.switch) {
     setEx(latest);
     setChoice(undefined); setValue(""); setBlanks({}); setConf(null); setMsg(null);
     setNotice(update.notice);
+    if (update.clearStale) setStaleSig(null);
   }
   const shownNotice = cardNotice({ staleSig, refreshing, gone, latest: latestSig, notice });
   const started = useRef<number>(Date.now());
@@ -114,9 +115,9 @@ export function ExerciseCard({
   const canRetry = context !== "assessment";
   // Lacuna sem instrução no texto ("{{1}} Tisch ist klein."): instrução curta visível, que também entra no nome do formulário.
   const instruction = ex.type === "cloze" ? clozeInstruction(ex.text, ex.blanks.length) : null;
-  const lockText = lock &&`Você já respondeu este item. Ele pode ser refeito a partir de ${new Date(lock).toLocaleString("pt-BR", { weekday: "long", hour: "2-digit", minute: "2-digit" })}.`;
+  const lockText = lock && `Você já respondeu este item. Ele pode ser refeito a partir de ${new Date(lock).toLocaleString("pt-BR", { weekday: "long", hour: "2-digit", minute: "2-digit" })}.`;
   return (
-    <form id={id} className="check exercise" onSubmit={onSubmit} noValidate aria-labelledby={instruction ? `${id}-i ${id}-q` : `${id}-q`} aria-busy={pending || undefined}>
+    <form id={id} className="check exercise" onSubmit={onSubmit} noValidate aria-labelledby={instruction ? `${id}-i ${id}-q` : `${id}-q`} aria-busy={pending || refreshing || undefined}>
       {title && <p className="ex-kind">{title}</p>}
       {ex.type === "multiple_choice" && (
         <fieldset disabled={locked}>

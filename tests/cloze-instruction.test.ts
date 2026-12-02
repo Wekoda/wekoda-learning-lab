@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { clozeInstruction } from "../src/components/cloze-instruction";
+import { clozeInstruction, INSTRUCTS } from "../src/components/cloze-instruction";
 import { allExercises, loadCatalog } from "../src/content/load";
 
 describe("clozeInstruction: instrução visível das lacunas", () => {
@@ -19,7 +19,7 @@ describe("clozeInstruction: instrução visível das lacunas", () => {
     const cloze = catalog.lessons.flatMap((l) => allExercises(l)).flatMap((e) => [e, ...(e.variants ?? [])]).flatMap((e) => (e.type === "cloze" ? [e] : []));
     expect(cloze.length).toBeGreaterThan(10);
     for (const e of cloze) {
-      const instructsInText = /\b(complete|escreva|transforme|ache o erro)\b/i.test(e.text);
+      const instructsInText = INSTRUCTS.test(e.text.replace(/\{\{\d+\}\}/g, " "));
       expect(clozeInstruction(e.text, Object.keys(e.answers).length) === null, `${e.id}: ${e.text}`).toBe(instructsInText);
     }
   });

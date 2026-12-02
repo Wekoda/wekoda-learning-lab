@@ -7,8 +7,9 @@ const empty: Draft = { choice: undefined, value: "", blanks: {}, conf: null };
 const sig = (o: unknown) => JSON.stringify(o);
 const A = sig({ type: "numeric", id: "x", prompt: "A", unit: "m" });
 const B = sig({ type: "numeric", id: "x", variantId: "x-v2", prompt: "B", unit: "m" });
+const C = sig({ type: "numeric", id: "x", variantId: "x-v3", prompt: "C", unit: "m" });
 const upd = (over: Partial<Parameters<typeof versionUpdate>[0]> = {}) =>
-  versionUpdate({ shown: A, latest: B, showingResult: false, pending: false, gone: false, draft: empty, stale: false, ...over });
+  versionUpdate({ shown: A, latest: B, showingResult: false, pending: false, gone: false, draft: empty, staleSig: null, ...over });
 
 describe("hasDraft", () => {
   it("vazio não é resposta em andamento", () => {
@@ -33,11 +34,11 @@ describe("versionUpdate: troca de versão vinda do servidor", () => {
     expect(upd({ gone: true })).toEqual({ switch: false });
   });
   it("sem nada preenchido: troca sem aviso", () => {
-    expect(upd()).toEqual({ switch: true, notice: null });
+    expect(upd()).toEqual({ switch: true, notice: null, clearStale: false });
   });
   it("com resposta parcial: troca e avisa que a resposta foi limpa", () => {
-    expect(upd({ draft: { ...empty, value: "12" } })).toEqual({ switch: true, notice: NOTICE.updated });
-    expect(upd({ draft: { ...empty, conf: 4 } })).toEqual({ switch: true, notice: NOTICE.updated });
+    expect(upd({ draft: { ...empty, value: "12" } })).toEqual({ switch: true, notice: NOTICE.updated, clearStale: false });
+    expect(upd({ draft: { ...empty, conf: 4 } })).toEqual({ switch: true, notice: NOTICE.updated, clearStale: false });
     expect(NOTICE.updated).toBe("O exercício foi atualizado; sua resposta anterior foi limpa.");
   });
   it("só a ordem das alternativas mudou (outro dia na avaliação): também é troca, com aviso", () => {
@@ -47,10 +48,15 @@ describe("versionUpdate: troca de versão vinda do servidor", () => {
     };
     const [d1, d2] = ["2026-12-01", "2026-12-02"].map((day) => toPublicVersion("mc", v, null, day));
     expect(d1.type === "multiple_choice" && d2.type === "multiple_choice" && d1.options.map((o) => o.id).join() !== d2.options.map((o) => o.id).join()).toBe(true);
-    expect(upd({ shown: sig(d1), latest: sig(d2), draft: { ...empty, choice: "b" } })).toEqual({ switch: true, notice: NOTICE.updated });
+    expect(upd({ shown: sig(d1), latest: sig(d2), draft: { ...empty, choice: "b" } })).toEqual({ switch: true, notice: NOTICE.updated, clearStale: false });
   });
-  it("depois de uma recusa por versão velha: troca sem o aviso genérico (o do stale já diz que limpou)", () => {
-    expect(upd({ stale: true, draft: { ...empty, value: "12" } })).toEqual({ switch: true, notice: null });
+  it("depois de uma recusa por versão velha: a troca que sai da versão recusada vem sem o aviso genérico e mantém a recusa", () => {
+    expect(upd({ staleSig: A, draft: { ...empty, value: "12" } })).toEqual({ switch: true, notice: null, clearStale: false });
+  });
+  it("troca seguinte, já fora da versão recusada: encerra a recusa e avisa se apagar uma resposta nova", () => {
+    // stale em A → refresh trouxe B (aluno começa a responder B) → outra troca B → C: a resposta em B não some calada
+    expect(upd({ shown: B, latest: C, staleSig: A, draft: { ...empty, value: "7" } })).toEqual({ switch: true, notice: NOTICE.updated, clearStale: true });
+    expect(upd({ shown: B, latest: C, staleSig: A })).toEqual({ switch: true, notice: null, clearStale: true });
   });
 });
 
@@ -75,7 +81,8 @@ describe("cardNotice: aviso depois de uma recusa por versão velha", () => {
   it("item saiu da rodada intercalada: avisa e desabilita o envio (sem laço de reenvio da versão velha)", () => {
     expect(cardNotice({ ...base, gone: true })).toEqual({ text: NOTICE.gone, blocked: true });
     expect(cardNotice({ ...base, gone: true, latest: A })).toEqual({ text: NOTICE.gone, blocked: true });
-    expect(NOTICE.gone).toContain("Este item saiu da rodada de hoje");
+    expect(NOTICE.gone).toContain("Este item saiu da rodada atual");
+    expect(NOTICE.gone).toContain("Recarregue a página");
   });
   it("fora da rodada mas sem recusa (ex.: respondido nesta aba e 'Tentar de novo'): envio liberado", () => {
     expect(cardNotice({ ...base, staleSig: null, gone: true })).toEqual({ text: null, blocked: false });

@@ -7,7 +7,7 @@
  *   Item que saiu da rodada intercalada (`gone`) não troca: não há versão mais nova para mostrar.
  * - Stale: o servidor recusou a versão enviada (nada gravado) e a página é recarregada (router.refresh). Depois do
  *   refresh: versão nova → "carregamos a versão atual"; a MESMA versão → "recarregue a página" (não afirma que
- *   carregou); item fora da rodada → "saiu da rodada de hoje", com o envio desabilitado (reenviar a versão velha só
+ *   carregou); item fora da rodada → "saiu da rodada atual", pede para recarregar, com o envio desabilitado (reenviar a versão velha só
  *   seria recusado de novo).
  */
 
@@ -20,7 +20,7 @@ export const NOTICE = {
   staleLoading: `${STALE} Buscando a versão atual…`,
   staleLoaded: `${STALE} Carregamos a versão atual e sua resposta anterior foi limpa: responda de novo.`,
   staleSame: `${STALE} Recarregue a página para ver a versão atual.`,
-  gone: "Este item saiu da rodada de hoje (ele foi respondido há pouco, talvez em outra aba). Nada foi gravado.",
+  gone: "Este item saiu da rodada atual (foi respondido há pouco, a seleção mudou ou virou o dia). Nada foi gravado. Recarregue a página para uma nova rodada.",
 } as const;
 
 /** Há algo preenchido que a troca de versão apagaria? */
@@ -30,14 +30,21 @@ export function hasDraft(d: Draft): boolean {
 
 /**
  * O card deve trocar para a versão que o servidor mandou? `shown`/`latest`: assinaturas (JSON) da versão na tela e da
- * recebida; mudam também quando só a ordem das alternativas muda. `stale`: há uma recusa por versão velha pendente
- * (o aviso dela já diz que a resposta foi limpa).
+ * recebida; mudam também quando só a ordem das alternativas muda. `staleSig`: assinatura da versão recusada como
+ * velha (null = sem recusa pendente).
+ * Só a troca que SAI da versão recusada fica sem o aviso genérico (o aviso do stale já diz que a resposta foi limpa) e
+ * mantém a recusa pendente; qualquer troca seguinte encerra a recusa (`clearStale`) e avisa se apagar uma resposta.
  */
 export function versionUpdate(a: {
-  shown: string; latest: string; showingResult: boolean; pending: boolean; gone: boolean; draft: Draft; stale: boolean;
-}): { switch: false } | { switch: true; notice: string | null } {
+  shown: string; latest: string; showingResult: boolean; pending: boolean; gone: boolean; draft: Draft; staleSig: string | null;
+}): { switch: false } | { switch: true; notice: string | null; clearStale: boolean } {
   if (a.showingResult || a.pending || a.gone || a.shown === a.latest) return { switch: false };
-  return { switch: true, notice: !a.stale && hasDraft(a.draft) ? NOTICE.updated : null };
+  const leavingStale = a.staleSig !== null && a.shown === a.staleSig;
+  return {
+    switch: true,
+    notice: !leavingStale && hasDraft(a.draft) ? NOTICE.updated : null,
+    clearStale: !leavingStale && a.staleSig !== null,
+  };
 }
 
 /**

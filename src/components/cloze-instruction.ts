@@ -4,7 +4,7 @@
  * ("Complete a pergunta: ...", "Escreva por extenso: ...", "Transforme em pergunta...", "Ache o erro..."), não
  * duplica.
  */
-const INSTRUCTS = /\b(complete|preencha|escreva|reescreva|transforme|ache|corrija|conjugue|traduza)\b/i;
+export const INSTRUCTS = /\b(complete|preencha|escreva|reescreva|transforme|ache|corrija|conjugue|traduza)\b/i;
 
 export function clozeInstruction(text: string, blanks: number): string | null {
   if (INSTRUCTS.test(text.replace(/\{\{\d+\}\}/g, " "))) return null;
