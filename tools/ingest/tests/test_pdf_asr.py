@@ -165,6 +165,8 @@ class PdfPoppler(Base):
 
 class PdfSemPoppler(Base):
     def test_mensagem_clara_sem_poppler_nem_pymupdf(self):
+        # "sem Poppler" de verdade: sem a pasta configurada (no PC ela existe) e nada no PATH
+        os.environ.pop("WEKODA_POPPLER_BIN", None)
         with mock.patch.object(document.shutil, "which", return_value=None), mock.patch.object(document, "_fitz", return_value=None):
             with self.assertRaises(document.PopplerMissing) as cm:
                 document.pdf_extract(self.dir / "x.pdf", warn=lambda m: None)
