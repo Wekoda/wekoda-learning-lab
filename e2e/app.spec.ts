@@ -88,6 +88,60 @@ test("duplo clique rápido em Conferir grava 1 tentativa (e dois envios no mesmo
   expect(count("mruv-qc-v-apos-2s")).toBe(1);
 });
 
+test("versão velha (stale): outra aba recebe aviso, troca para a versão atual, limpa a resposta e o reenvio grava", async ({ context }) => {
+  // Dado de teste: o item tem base + 2 variantes só na cópia do e2e (ver VARIANT_ITEM em e2e/prepare-content.ts).
+  const ID = "mruv-pr-onibus-velocidade", LESSON = "/licao/movimento-uniformemente-variado";
+  const tries = () => {
+    const db = new DatabaseSync(".e2e-data/progress.db", { readOnly: true });
+    const r = db.prepare("SELECT variant_id v, context c FROM attempt WHERE exercise_id = ? ORDER BY id").all(ID) as { v: string | null; c: string }[];
+    db.close();
+    return r;
+  };
+  const a = await context.newPage(), b = await context.newPage();
+  await a.goto(LESSON);
+  await b.goto(LESSON);
+  const prompt = (p: Page) => ex(p, ID).locator(".ex-prompt");
+  const base = (await prompt(a).textContent())!;
+  await expect(prompt(b)).toHaveText(base); // primeira vez: as duas abas mostram a base
+  expect(tries()).toEqual([]);
+
+  // Aba A: responde a base; "Tentar de novo" mostra uma variante; responde a variante. A versão esperada agora é a
+  // outra variante (ainda não vista), e a base deixou de valer (não é a escolhida nem a da última tentativa).
+  await answerValue(a, ID, "14");
+  await ex(a, ID).getByRole("button", { name: "Tentar de novo" }).click();
+  await expect(prompt(a)).not.toHaveText(base);
+  const seenInA = (await prompt(a).textContent())!;
+  await answerValue(a, ID, "1");
+  const afterA = tries();
+  expect(afterA.map((t) => t.v === null)).toEqual([true, false]);
+
+  // Aba B: ainda mostra a base e envia. O servidor recusa (nada gravado) e o card troca para a versão atual.
+  const fb = ex(b, ID);
+  await fb.locator("input").first().fill("14");
+  await fb.getByRole("button", { name: "Certeza", exact: true }).click();
+  await fb.getByRole("button", { name: "Conferir resposta" }).click();
+  await expect(fb).toContainText("Este item mudou de versão");
+  await expect(fb).toContainText("Carregamos a versão atual");
+  await expect(fb.locator(".feedback")).toHaveCount(0);
+  await expect(prompt(b)).not.toHaveText(base);
+  await expect(prompt(b)).not.toHaveText(seenInA);
+  await expect(fb.locator("input").first()).toHaveValue(""); // resposta da versão velha limpa
+  await expect(fb.getByRole("button", { name: "Certeza", exact: true })).toHaveAttribute("aria-pressed", "false");
+  expect(tries()).toEqual(afterA);
+
+  // Reenvio na versão nova: gravado, com a terceira versão (nem a base nem a vista na aba A).
+  await answerValue(b, ID, "8");
+  await expect(fb).not.toContainText("Este item mudou de versão");
+  const all = tries();
+  expect(all).toHaveLength(3);
+  expect(all[2].c).toBe("practice");
+  expect(all[2].v).not.toBeNull();
+  expect(all[2].v).not.toBe(afterA[1].v);
+  expect(new Set(all.map((t) => t.v)).size).toBe(3);
+  await a.close();
+  await b.close();
+});
+
 test("Simulação: lançar exige previsão e só então mostra o alcance", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/licao/lancamento-obliquo#simulacao");
