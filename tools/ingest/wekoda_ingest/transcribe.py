@@ -112,25 +112,29 @@ def norm_clip(t: str | None) -> str:
 
 @dataclass(frozen=True)
 class CacheKey:
-    """Chave de cache: arquivo (sha256) + modelo + idioma ('de'/'en'/'pt' forçado ou 'auto') + trecho + perfil +
-    device + compute type + tamanho dos trechos (0 = arquivo de uma vez). Mudar qualquer parte transcreve de novo."""
+    """Chave de cache = configuração EFETIVA: arquivo (sha256) + modelo + idioma ('de'/'en'/'pt' forçado ou 'auto') +
+    trecho + device + compute type + tamanho dos trechos (0 = de uma vez) + batch size (0 = padrão da Watch) + versão
+    da Watch ('' = desconhecida, casa com qualquer uma). O perfil NÃO entra: perfis com a mesma configuração (ou
+    `--model` à mão, ou uma transcrição legada) compartilham o cache. Mudar qualquer parte transcreve de novo."""
     media_sha256: str
     media_bytes: int
     model: str
     language: str
     clip_start: str = ""
     clip_end: str = ""
-    profile: str = ""
     device: str = ""
     compute_type: str = ""
     chunk_s: int = 0
+    batch_size: int = 0
+    watch_version: str = ""
 
 
 def cache_key(media: Path, model: str, language: str, start: str | None = None, end: str | None = None, *,
-              profile: str = "", device: str = "", compute_type: str = "", chunk_s: int | None = None) -> CacheKey:
+              device: str = "", compute_type: str = "", chunk_s: int | None = None, batch_size: int | None = None,
+              watch_version: str | None = None) -> CacheKey:
     media = Path(media)
     return CacheKey(file_sha256(media), media.stat().st_size, model, language, norm_clip(start), norm_clip(end),
-                    profile, device, compute_type, int(chunk_s or 0))
+                    device, compute_type, int(chunk_s or 0), int(batch_size or 0), watch_version or "")
 
 
 def media_duration(path: Path) -> float | None:

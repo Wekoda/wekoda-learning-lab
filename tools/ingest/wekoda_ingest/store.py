@@ -278,61 +278,97 @@ def record_item(db: sqlite3.Connection, *, item_key: str, variant: str, source_i
         (item_key, variant, source_id, provenance, adapter, input_ref, run_id))
 
 
-TRANSCRIPTION_KEY = ("media_sha256", "model", "language", "clip_start", "clip_end", "profile", "device", "compute_type",
-                     "chunk_s")
+# Chave de cache = configuração EFETIVA (o perfil é só metadado): o mesmo large-v3/de/cpu/int8 serve para o perfil
+# `de`, para `--model large-v3 --lang de` (manual) e para uma transcrição legada (antes da 0004).
+TRANSCRIPTION_KEY = ("media_sha256", "model", "language", "clip_start", "clip_end", "device", "compute_type", "chunk_s",
+                     "batch_size")
+# Versão da Watch (ex.: '0.3.2') também entra, mas como curinga: '' = desconhecida e casa com qualquer versão
+# (registro legado, ou WEKODA_WATCH_CMD sem a pasta do plugin). Versões conhecidas e diferentes não casam.
+_INT_KEYS = ("chunk_s", "batch_size")
 
 
 def _key_args(key: dict) -> tuple:
-    return tuple((key.get(k) or (0 if k == "chunk_s" else "")) for k in TRANSCRIPTION_KEY)
+    return tuple((key.get(k) or (0 if k in _INT_KEYS else "")) for k in TRANSCRIPTION_KEY)
 
 
-# Comparação da chave: NULL (registro antigo) conta como '' (ou 0 em chunk_s), como em _key_args.
-_KEY_WHERE = " AND ".join(f"COALESCE({k}, {'0' if k == 'chunk_s' else repr('')}) = ?" for k in TRANSCRIPTION_KEY)
+# Comparação da chave: NULL (registro antigo) conta como '' (ou 0 nos inteiros), como em _key_args.
+_KEY_WHERE = " AND ".join(f"COALESCE({k}, {'0' if k in _INT_KEYS else repr('')}) = ?" for k in TRANSCRIPTION_KEY)
+_VERSION_WHERE = "(COALESCE(watch_version, '') = '' OR ? = '' OR watch_version = ?)"
 
 
 def find_transcription(db: sqlite3.Connection, key: dict) -> list[dict]:
-    """Transcrições já gravadas com a MESMA chave de cache (arquivo, modelo, idioma, trecho, perfil, device, compute
-    type, trechos) cujos segmentos (gravados por aquela execução) ainda estão no banco."""
-    rows = db.execute(f"SELECT * FROM transcription WHERE {_KEY_WHERE} ORDER BY id DESC", _key_args(key)).fetchall()
+    """Transcrições já gravadas com a mesma configuração efetiva (arquivo, modelo, idioma forçado ou 'auto', trecho,
+    device, compute type, trechos, batch size e versão da Watch quando conhecida dos dois lados) cujos segmentos
+    (gravados por aquela execução) ainda estão no banco. O perfil não entra."""
+    v = key.get("watch_version") or ""
+    rows = db.execute(f"SELECT * FROM transcription WHERE {_KEY_WHERE} AND {_VERSION_WHERE} ORDER BY id DESC",
+                      (*_key_args(key), v, v)).fetchall()
     return [dict(r) for r in rows if has_segments(db, r["source_id"], r["provenance"], r["run_id"])]
+
+
+def _archive_reviews(db: sqlite3.Connection, rows: list, replaced_by_run: int | None) -> list[dict]:
+    """Revisões humanas de transcrições que vão ser substituídas: ficam registradas em ingestion_run ('asr-review',
+    etapa 'archive') com quem, quando e a nota, em vez de sumir com o registro."""
+    out = []
+    for r in rows:
+        if r["review_status"] == "unreviewed":
+            continue
+        info = {k: r[k] for k in ("id", "provenance", "model", "profile", "review_status", "reviewed_by", "reviewed_at", "review_note")}
+        log_run(db, r["source_id"], "asr-review", "ok",
+                f"revisão anterior arquivada: transcrição {r['id']} ({r['review_status']} por {r['reviewed_by']} em {r['reviewed_at']}) "
+                f"substituída pela execução {replaced_by_run}; a nova começa unreviewed",
+                stage="archive", input_ref=r["provenance"], model=r["model"], profile=r["profile"],
+                meta={"archived_review": info, "replaced_by_run": replaced_by_run})
+        out.append(info)
+    return out
 
 
 def record_transcription(db: sqlite3.Connection, *, source_id: str, provenance: str, key: dict, engine: str, segments: int,
                          run_id: int | None = None, media_bytes: int | None = None, wall_s: float | None = None,
                          audio_duration_s: float | None = None, language_requested: str | None = None,
                          language_detected: str | None = None, model_version: str | None = None,
-                         tool_version: str | None = None, config: dict | None = None, quality: dict | None = None) -> int:
+                         tool_version: str | None = None, config: dict | None = None, quality: dict | None = None,
+                         profile: str | None = None) -> tuple[int, list[dict]]:
     """Registra a transcrição gerada: sempre kind='asr' e review_status='unreviewed' (revisão só por ação humana,
     `review_transcription`). Outra transcrição com a mesma (fonte, proveniência) teve os segmentos substituídos
-    agora, então seu registro de cache sai; o mesmo para outra com a mesma chave na mesma fonte."""
+    agora, então seu registro de cache sai; o mesmo para outra com a mesma chave na mesma fonte. Se alguma delas
+    tinha revisão humana, a revisão é arquivada em ingestion_run (na mesma transação) e devolvida para o aviso.
+    Devolve (id, revisões arquivadas)."""
     k = dict(zip(TRANSCRIPTION_KEY, _key_args(key)))
+    v = key.get("watch_version") or ""
     rtf = round(wall_s / audio_duration_s, 3) if wall_s and audio_duration_s else None
     dumps_ = lambda o: json.dumps(o, ensure_ascii=False, sort_keys=True) if o else None  # noqa: E731
     db.execute("BEGIN")
     try:
-        db.execute("DELETE FROM transcription WHERE source_id = ? AND provenance = ?", (source_id, provenance))
-        db.execute(f"DELETE FROM transcription WHERE {_KEY_WHERE} AND source_id = ?", (*k.values(), source_id))
+        old = db.execute(f"""SELECT * FROM transcription WHERE source_id = ? AND (provenance = ?
+                                OR ({_KEY_WHERE} AND COALESCE(watch_version, '') = ?))""",
+                         (source_id, provenance, *k.values(), v)).fetchall()
+        archived = _archive_reviews(db, old, run_id)
+        db.executemany("DELETE FROM transcription WHERE id = ?", [(r["id"],) for r in old])
         cur = db.execute(
             """INSERT INTO transcription(source_id, provenance, run_id, media_sha256, media_bytes, model, language, clip_start,
-                                         clip_end, profile, device, compute_type, chunk_s, engine, kind, segments, wall_s,
-                                         audio_duration_s, rtf, language_requested, language_detected, model_version,
-                                         tool_version, config_json, quality_json, review_status)
-               VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,'asr',?,?,?,?,?,?,?,?,?,?,'unreviewed')""",
+                                         clip_end, profile, device, compute_type, chunk_s, batch_size, watch_version, engine,
+                                         kind, segments, wall_s, audio_duration_s, rtf, language_requested, language_detected,
+                                         model_version, tool_version, config_json, quality_json, review_status)
+               VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,'asr',?,?,?,?,?,?,?,?,?,?,'unreviewed')""",
             (source_id, provenance, run_id, k["media_sha256"], media_bytes, k["model"], k["language"], k["clip_start"],
-             k["clip_end"], k["profile"] or "legado", k["device"] or None, k["compute_type"] or None, k["chunk_s"], engine,
-             segments, wall_s, audio_duration_s, rtf, language_requested, language_detected, model_version, tool_version,
-             dumps_(config), dumps_(quality)))
+             k["clip_end"], profile or "manual", k["device"] or None, k["compute_type"] or None, k["chunk_s"], k["batch_size"],
+             v, engine, segments, wall_s, audio_duration_s, rtf, language_requested, language_detected, model_version,
+             tool_version, dumps_(config), dumps_(quality)))
         db.execute("COMMIT")
     except Exception:
         db.execute("ROLLBACK")
         raise
-    return cur.lastrowid
+    return cur.lastrowid, archived
 
 
 def review_transcription(db: sqlite3.Connection, transcription_id: int, status: str, reviewer: str,
                          note: str | None = None) -> dict:
-    """Muda o status de revisão de uma transcrição ASR. Só por ação humana explícita (comando `asr-review`, com o
-    nome de quem conferiu com o áudio). Nomes de agente são recusados. "reviewed" não muda kind: continua 'asr'."""
+    """Muda o status de revisão de uma transcrição ASR (comando `asr-review`, com o nome de quem conferiu com o áudio).
+    "reviewed" não muda kind: continua 'asr'. A mudança e o registro em ingestion_run vão na mesma transação.
+
+    Recusar nomes que parecem de agente é POLÍTICA, não garantia: o código não tem como provar que foi uma pessoa.
+    A regra (CLAUDE.md, regra 7) é que agentes não rodam este comando; o nome e a hora ficam registrados."""
     if status not in REVIEW_STATUSES:
         raise ValueError(f"status de revisão inválido: {status!r} ({', '.join(REVIEW_STATUSES)})")
     who = (reviewer or "").strip()
@@ -343,15 +379,23 @@ def review_transcription(db: sqlite3.Connection, transcription_id: int, status: 
     row = db.execute("SELECT * FROM transcription WHERE id = ?", (transcription_id,)).fetchone()
     if not row:
         raise ValueError(f"transcrição {transcription_id} não existe")
-    if status == "unreviewed":
-        db.execute("UPDATE transcription SET review_status='unreviewed', reviewed_by=NULL, reviewed_at=NULL, review_note=? WHERE id = ?",
-                   (note, transcription_id))
-    else:
-        db.execute("UPDATE transcription SET review_status=?, reviewed_by=?, reviewed_at=?, review_note=? WHERE id = ?",
-                   (status, who, now_iso(), note, transcription_id))
-    log_run(db, row["source_id"], "asr-review", "ok", f"transcrição {transcription_id}: {row['review_status']} → {status} por {who}",
-            stage="review", input_ref=row["provenance"], model=row["model"], profile=row["profile"],
-            meta={"transcription_id": transcription_id, "from": row["review_status"], "to": status, "reviewer": who, "note": note})
+    previous = {k: row[k] for k in ("review_status", "reviewed_by", "reviewed_at", "review_note")}
+    db.execute("BEGIN")
+    try:
+        if status == "unreviewed":
+            db.execute("UPDATE transcription SET review_status='unreviewed', reviewed_by=NULL, reviewed_at=NULL, review_note=? WHERE id = ?",
+                       (note, transcription_id))
+        else:
+            db.execute("UPDATE transcription SET review_status=?, reviewed_by=?, reviewed_at=?, review_note=? WHERE id = ?",
+                       (status, who, now_iso(), note, transcription_id))
+        log_run(db, row["source_id"], "asr-review", "ok", f"transcrição {transcription_id}: {row['review_status']} → {status} por {who}",
+                stage="review", input_ref=row["provenance"], model=row["model"], profile=row["profile"],
+                meta={"transcription_id": transcription_id, "from": row["review_status"], "to": status, "reviewer": who,
+                      "note": note, "previous": previous})
+        db.execute("COMMIT")
+    except Exception:
+        db.execute("ROLLBACK")
+        raise
     return dict(db.execute("SELECT * FROM transcription WHERE id = ?", (transcription_id,)).fetchone())
 
 

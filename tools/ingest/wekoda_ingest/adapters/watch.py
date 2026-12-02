@@ -53,11 +53,17 @@ def out_root() -> Path:
     return Path(os.environ.get("WEKODA_WATCH_OUT", r"D:\ClaudeWatch\runs"))
 
 
-def tool_version() -> str:
-    """Versão da Watch para `ingestion_run.tool_version`. A Watch não a informa na saída; ela é tirada da pasta do
-    plugin no WEKODA_WATCH_CMD (ex.: .../claude-video/watch/0.3.2/skills/...). Sem isso: versão não informada."""
+def watch_version() -> str:
+    """Versão da Watch tirada da pasta do plugin no WEKODA_WATCH_CMD (ex.: .../claude-video/watch/0.3.2/skills/...),
+    ou '' se não der para saber (a Watch não informa a versão na saída). Entra na chave de cache como curinga."""
     m = re.search(r"[\\/]watch[\\/](\d+(?:\.\d+)+)[\\/]", os.environ.get("WEKODA_WATCH_CMD", ""))
-    return f"watch {m.group(1)} (pasta do plugin)" if m else "watch (versão não informada)"
+    return m.group(1) if m else ""
+
+
+def tool_version() -> str:
+    """Versão da Watch para `ingestion_run.tool_version` (ver watch_version)."""
+    v = watch_version()
+    return f"watch {v} (pasta do plugin)" if v else "watch (versão não informada)"
 
 
 def build_args(target: str, *, lang: str | None, detail: str = "transcript", start: str | None = None, end: str | None = None,
@@ -255,20 +261,54 @@ def parse_output(run_dir: Path | None, stdout: str, provenance: str, *, requeste
                               fallback_language=t.info.get("language"))
 
 
-def clip_times(cues: list[Cue], start: float, end: float | None, tol: float = 1.0) -> tuple[list[Cue], str]:
-    """Tempos de um trecho (--start/--end). A Watch pode devolvê-los no tempo do arquivo (absolutos) ou contados do
-    início do trecho (relativos); o que a 0.3.2 faz NÃO foi verificado. Decide pelos dados:
-    - início 0, ou todas as deixas começam em `start` ou depois: 'absoluto' (nada muda);
-    - todas começam antes de `start` e cabem na duração do trecho: 'relativo' (soma `start`);
-    - outro caso: 'ambíguo' (nada muda; fica registrado para o curador conferir)."""
+def classify_clip(cues: list[Cue], start: float, end: float | None, tol: float = 1.0) -> str:
+    """Como a saída de UM trecho (--start/--end) conta o tempo. A Watch pode devolver tempos do arquivo (absolutos)
+    ou contados do início do trecho (relativos); o que a 0.3.2 faz NÃO foi verificado. Pelos dados:
+    - 'neutro': trecho começa em 0 (ou não há deixas): as duas leituras dão o mesmo;
+    - 'absoluto': todas as deixas cabem em [start, end] e não em [0, end - start];
+    - 'relativo': todas cabem em [0, end - start] e não em [start, end];
+    - 'ambíguo': cabem nas duas (ex.: só uma deixa perto da borda) ou em nenhuma.
+    Tolerância `tol` (1 s) nas bordas. Sem `end` (duração desconhecida): todas a partir de `start` = absoluto
+    presumido; todas antes = relativo; misturado = ambíguo."""
     if not cues or start <= 0:
-        return cues, "absoluto"
-    if all(c.start >= start - tol for c in cues):
-        return cues, "absoluto"
-    length = (end - start) if end is not None else None
-    if all(c.start < start - tol for c in cues) and (length is None or all(c.end <= length + tol for c in cues)):
-        return [Cue(c.start + start, c.end + start, c.text, c.language, dict(c.quality)) for c in cues], "relativo"
-    return cues, "ambíguo"
+        return "neutro"
+    if end is None:
+        if all(c.start >= start - tol for c in cues):
+            return "absoluto"
+        return "relativo" if all(c.start < start - tol for c in cues) else "ambíguo"
+    fits_abs = all(c.start >= start - tol and c.end <= end + tol for c in cues)
+    fits_rel = all(c.start >= -tol and c.end <= (end - start) + tol for c in cues)
+    if fits_abs and not fits_rel:
+        return "absoluto"
+    if fits_rel and not fits_abs:
+        return "relativo"
+    return "ambíguo"
+
+
+class ClipTimesError(RuntimeError):
+    """Não dá para saber se os tempos dos trechos são absolutos ou relativos: nada é gravado."""
+
+
+def decide_clip_times(passes: list[tuple[list[Cue], float, float | None]]) -> tuple[str, list[str]]:
+    """Decide UMA vez para todos os trechos (`passes` = [(deixas, início, fim)]): todos os trechos que permitem
+    decidir precisam concordar. Ambíguo ou discordante: ClipTimesError (quem chama não grava segmentos nem cache).
+    Devolve (decisão, classificação de cada trecho)."""
+    each = [classify_clip(c, s, e) for c, s, e in passes]
+    decided = {x for x in each if x != "neutro"}
+    detail = ", ".join(f"{s:g}-{'fim' if e is None else f'{e:g}'}: {x}" for (_, s, e), x in zip(passes, each))
+    if "ambíguo" in decided:
+        raise ClipTimesError(f"tempos dos trechos ambíguos (absolutos × relativos), nada foi gravado [{detail}]. "
+                             "Confira a saída da Watch com --keep e rode de novo sem --start/--chunk-s ou com outro tamanho")
+    if len(decided) > 1:
+        raise ClipTimesError(f"trechos discordam sobre os tempos (absolutos × relativos), nada foi gravado [{detail}]")
+    return (decided.pop() if decided else "absoluto"), each
+
+
+def apply_clip_times(cues: list[Cue], start: float, mode: str) -> list[Cue]:
+    """Leva as deixas para o relógio do arquivo: soma `start` se os tempos são relativos."""
+    if mode != "relativo" or start <= 0:
+        return cues
+    return [Cue(c.start + start, c.end + start, c.text, c.language, dict(c.quality)) for c in cues]
 
 
 def _num(v) -> float | None:

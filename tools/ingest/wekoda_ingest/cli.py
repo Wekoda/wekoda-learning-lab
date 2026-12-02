@@ -343,35 +343,42 @@ def _fmt_t(t: float) -> str:
 
 def _run_watch_pass(a, media: Path, plan, start: str | None, end: str | None) -> tuple[list, dict]:
     """Uma chamada da Watch (arquivo inteiro, trecho pedido ou um dos trechos do modo por trechos). Devolve as
-    deixas (com tempos no relógio do arquivo) e o que a saída informou. A pasta da execução é apagada."""
+    deixas como vieram (sem mexer nos tempos: a decisão absoluto × relativo é tomada uma vez para todos os trechos,
+    em _transcribe) e o que a saída informou. A pasta da execução é apagada."""
     run_dir, out = watch.run(str(media), lang=plan.language, asr=plan.config, detail=a.detail, start=start, end=end,
                              timestamps=a.timestamps, resolution=a.resolution)
     try:
         tr = watch.read_transcript(run_dir, out)
         s0 = float(transcribe.norm_clip(start) or 0)
         e0 = float(transcribe.norm_clip(end)) if end else None
-        cues, how = watch.clip_times(tr.cues, s0, e0)
-        if how == "ambíguo":
-            _err(f"aviso: tempos do trecho {s0:g}-{e0 if e0 is not None else 'fim'} ambíguos (absolutos × relativos); gravados como vieram")
-        info = {**tr.info, "format": tr.format, "clip_times": how, "start": s0, "end": e0, "cues": len(cues)}
-        return cues, info
+        return tr.cues, {**tr.info, "format": tr.format, "start": s0, "end": e0, "cues": len(tr.cues)}
     finally:
         if not a.keep:
             freed = watch.cleanup(run_dir)
             _err(f"pasta da execução apagada ({freed / 1e6:.1f} MB)")
 
 
+def _warn_archived(archived: list[dict]) -> None:
+    for r in archived:
+        _err(f"aviso: a transcrição {r['id']} tinha revisão humana ({r['review_status']} por {r['reviewed_by']} em "
+             f"{r['reviewed_at']}); ela foi arquivada em ingestion_run (asr-review/archive) e a nova começa unreviewed")
+
+
 def _transcribe(db, a, run: Run, media: Path, provenance, plan: asr_profiles.AsrPlan) -> dict:
-    """Transcreve `media` com a Watch local, a menos que a mesma chave de cache já exista (sha256 + modelo + idioma
-    + trecho + perfil + device + compute type + trechos). `provenance(key)` devolve a proveniência a partir da chave
-    (inclui sha256, trecho e tamanho dos trechos): passadas de outro arquivo ou trecho nunca se substituem.
+    """Transcreve `media` com a Watch local, a menos que a mesma configuração efetiva já exista no cache (sha256 +
+    modelo + idioma forçado ou 'auto' + trecho + device + compute type + trechos + batch size + versão da Watch quando
+    conhecida; o perfil é só metadado). `provenance(key)` devolve a proveniência a partir da chave (inclui sha256,
+    trecho e tamanho dos trechos): passadas de outro arquivo ou trecho nunca se substituem.
     Grava em transcription e no meta_json da execução: perfil e origem de cada escolha, idioma pedido e
     identificado, versão do modelo (ou "não informado"), duração do processamento, duração do áudio, RTF, formato
-    lido, indicadores de qualidade que vieram; status de revisão sempre 'unreviewed'."""
+    lido, indicadores de qualidade que vieram; status de revisão sempre 'unreviewed'. Com --start ou --chunk-s, os
+    tempos são lidos como absolutos ou relativos por UMA decisão para todos os trechos; se for ambígua ou os trechos
+    discordarem, a execução falha sem gravar segmentos nem cache."""
     cfg = plan.config
     run.stage("hash")
-    key = transcribe.cache_key(media, cfg.model, plan.lang_tag, a.start, a.end, profile=plan.profile, device=cfg.device,
-                               compute_type=cfg.compute_type, chunk_s=plan.chunk_s)
+    key = transcribe.cache_key(media, cfg.model, plan.lang_tag, a.start, a.end, device=cfg.device,
+                               compute_type=cfg.compute_type, chunk_s=plan.chunk_s, batch_size=cfg.batch_size,
+                               watch_version=watch.watch_version())
     store.update_run(db, run.id, content_sha256=key.media_sha256)
     visual = a.detail != "transcript" or a.timestamps  # passada visual: quem pede quer os quadros, não o cache
     if visual and plan.chunk_s:
@@ -388,42 +395,51 @@ def _transcribe(db, a, run: Run, media: Path, provenance, plan: asr_profiles.Asr
     if hits:
         same = next((h for h in hits if h["source_id"] == a.source), None)
         if same:
-            run.skip(f"já transcrito com o perfil {plan.profile} ({cfg.model}/{plan.lang_tag}/{cfg.device}/{cfg.compute_type}; "
-                     f"{same['provenance']}, {same['created_at']}); use --force para refazer")
+            run.skip(f"já transcrito com a mesma configuração ({cfg.model}/{plan.lang_tag}/{cfg.device}/{cfg.compute_type}; "
+                     f"perfil {same['profile']}; {same['provenance']}, {same['created_at']}); use --force para refazer")
         h = hits[0]
         run.stage("reuse")
         segs = [Segment(kind=transcribe.GENERATED_KIND, text=s.text, provenance=prov, start_s=s.start_s, end_s=s.end_s, meta=s.meta)
                 for s in store.load_segments(db, h["source_id"], h["provenance"])]
         r = store.replace_segments(db, a.source, segs, provenance_prefix=prov, run_id=run.id)
-        reused = {"source": h["source_id"], "provenance": h["provenance"], "transcription_id": h["id"]}
-        store.record_transcription(db, source_id=a.source, provenance=prov, key=vars(key), engine=transcribe.ENGINE,
-                                   segments=len(segs), run_id=run.id, media_bytes=key.media_bytes,
-                                   audio_duration_s=h.get("audio_duration_s"), language_requested=plan.requested,
-                                   language_detected=h.get("language_detected"), model_version=h.get("model_version"),
-                                   tool_version=h.get("tool_version"), config={**asr_meta, "reused_from": reused},
-                                   quality=json.loads(h["quality_json"]) if h.get("quality_json") else None)
+        reused = {"source": h["source_id"], "provenance": h["provenance"], "transcription_id": h["id"], "profile": h["profile"]}
+        _, archived = store.record_transcription(
+            db, source_id=a.source, provenance=prov, key=vars(key), engine=transcribe.ENGINE, segments=len(segs), run_id=run.id,
+            media_bytes=key.media_bytes, audio_duration_s=h.get("audio_duration_s"), language_requested=plan.requested,
+            language_detected=h.get("language_detected"), model_version=h.get("model_version"), tool_version=h.get("tool_version"),
+            config={**asr_meta, "reused_from": reused}, quality=json.loads(h["quality_json"]) if h.get("quality_json") else None,
+            profile=plan.profile)
+        _warn_archived(archived)
         return run.ok({"reused_from": reused, "provenance": prov, "profile": plan.profile, **r},
                       meta={"asr": {**asr_meta, "reused_from": reused, "language_detected": h.get("language_detected"),
-                                    "model_version": h.get("model_version"), "review_status": "unreviewed"}})
+                                    "model_version": h.get("model_version"), "review_status": "unreviewed",
+                                    "archived_reviews": archived}})
     run.stage("transcribe")
     duration = transcribe.media_duration(media)
     s0 = float(key.clip_start or 0)
     e0 = float(key.clip_end) if key.clip_end else None
     passes = [(_fmt_t(s), _fmt_t(e)) for s, e in _chunks(s0, e0, duration, plan.chunk_s)] if plan.chunk_s else [(a.start, a.end)]
     t0 = time.perf_counter()
-    segs: list[Segment] = []
-    infos: list[dict] = []
-    all_cues: list = []
+    raw: list[tuple[list, dict]] = []
     for i, (ps, pe) in enumerate(passes):
         if plan.chunk_s:
             _err(f"trecho {i + 1}/{len(passes)}: {ps}-{pe} s")
-        cues, info = _run_watch_pass(a, media, plan, ps, pe)
-        infos.append(info)
+        raw.append(_run_watch_pass(a, media, plan, ps, pe))
+    wall = round(time.perf_counter() - t0, 3)
+    run.stage("parse")
+    # fim do trecho para decidir os tempos: o pedido, senão a duração do áudio (se conhecida)
+    ends = [inf["end"] if inf["end"] is not None else duration for _, inf in raw]
+    mode, each = watch.decide_clip_times([(cues, inf["start"], end) for (cues, inf), end in zip(raw, ends)])
+    segs: list[Segment] = []
+    infos: list[dict] = []
+    all_cues: list = []
+    for (cues, info), how in zip(raw, each):
+        cues = watch.apply_clip_times(cues, info["start"], mode)
+        infos.append({**info, "clip_times": how})
         all_cues += cues
         segs += watch.segments_from_cues(cues, prov, requested=plan.requested, forced=plan.language,
                                          fallback_language=info.get("language"),
                                          fallback_scope="trecho" if plan.chunk_s else "arquivo")
-    wall = round(time.perf_counter() - t0, 3)
     run.stage("store")
     if duration is not None:
         audio = max(0.0, min(e0 if e0 is not None else duration, duration) - s0)
@@ -434,7 +450,8 @@ def _transcribe(db, a, run: Run, media: Path, provenance, plan: asr_profiles.Asr
     reported = {k: v for inf in infos for k, v in inf.items() if k in watch.VERSION_KEYS or k == "model"}
     model_version = reported.get("model_version") or reported.get("model_revision") or watch.NOT_REPORTED
     quality = watch.aggregate_quality(all_cues)
-    probs = [inf["language_probability"] for inf in infos if "language_probability" in inf]
+    # probabilidade do idioma só tem sentido com detecção: com idioma forçado ela não é gravada
+    probs = [inf["language_probability"] for inf in infos if "language_probability" in inf] if plan.language is None else []
     if probs:
         quality["language_probability"] = probs if len(probs) > 1 else probs[0]
     rtf = round(wall / audio, 3) if audio else None
@@ -442,15 +459,17 @@ def _transcribe(db, a, run: Run, media: Path, provenance, plan: asr_profiles.Asr
     result_meta = {**asr_meta, "language_detected": language_detected, "model_version": model_version,
                    "reported_by_output": reported, "tool_version": watch.tool_version(), "wall_s": wall,
                    "audio_duration_s": round(audio, 3) if audio is not None else None, "rtf": rtf,
-                   "passes": passes_meta, "review_status": "unreviewed"}
+                   "clip_times": mode, "passes": passes_meta, "review_status": "unreviewed"}
     r = store.replace_segments(db, a.source, segs, provenance_prefix=prov, run_id=run.id)
     if not visual:
-        store.record_transcription(db, source_id=a.source, provenance=prov, key=vars(key), engine=transcribe.ENGINE,
-                                   segments=len(segs), run_id=run.id, media_bytes=key.media_bytes, wall_s=wall,
-                                   audio_duration_s=round(audio, 3) if audio is not None else None,
-                                   language_requested=plan.requested, language_detected=language_detected,
-                                   model_version=model_version, tool_version=watch.tool_version(),
-                                   config={**asr_meta, "passes": passes_meta}, quality=quality or None)
+        _, archived = store.record_transcription(
+            db, source_id=a.source, provenance=prov, key=vars(key), engine=transcribe.ENGINE, segments=len(segs), run_id=run.id,
+            media_bytes=key.media_bytes, wall_s=wall, audio_duration_s=round(audio, 3) if audio is not None else None,
+            language_requested=plan.requested, language_detected=language_detected, model_version=model_version,
+            tool_version=watch.tool_version(), config={**asr_meta, "clip_times": mode, "passes": passes_meta},
+            quality=quality or None, profile=plan.profile)
+        _warn_archived(archived)
+        result_meta["archived_reviews"] = archived
     return run.ok({"provenance": prov, "profile": plan.profile, "model": cfg.model, "wall_s": wall, "rtf": rtf,
                    "language_detected": language_detected, **r},
                   meta={"asr": result_meta, **({"quality": quality} if quality else {})})
@@ -479,6 +498,20 @@ def cmd_watch(a):
         return _do(run, go)
 
     _exit(_batch(a.targets, one, lambda t: Path(t).name))
+
+
+def _rss_variant(plan: asr_profiles.AsrPlan, clip: str) -> str:
+    """Variante do episódio em ingested_item = configuração efetiva (sem o perfil). Na configuração local validada
+    (cpu/int8, sem trechos, batch padrão) é o formato de antes da 0004, `asr:<modelo>:<idioma><trecho>`: o episódio
+    já transcrito com large-v3/de continua "já ingerido" para o perfil de e não é baixado de novo. Fora disso
+    ganha sufixos (`:c<N>`, `:<device>:<compute>`, `:b<batch>`)."""
+    c = plan.config
+    v = f"asr:{c.model}:{plan.lang_tag}{clip}{_chunk_suffix(plan.chunk_s)}"
+    if (c.device, c.compute_type) != ("cpu", "int8"):
+        v += f":{c.device}:{c.compute_type}"
+    if c.batch_size:
+        v += f":b{c.batch_size}"
+    return v
 
 
 def cmd_rss_episode(a):
@@ -510,9 +543,7 @@ def cmd_rss_episode(a):
         # cada episódio tem a própria proveniência: reingerir um não apaga a evidência dos outros
         ep_key = hashlib.sha1((ep.guid or ep.media_url or ep.title).encode("utf-8")).hexdigest()[:12]
         item_key = f"rss:{feed_key}:{hashlib.sha1((ep.guid or ep.media_url or ep.title).encode('utf-8')).hexdigest()}"
-        # a variante inclui a configuração inteira: mudar o perfil (ou device/compute type) transcreve de novo
-        variant_asr = (f"asr:{cfg.model}:{plan.lang_tag}{clip}{_chunk_suffix(plan.chunk_s)}:"
-                       f"{plan.profile}:{cfg.device}:{cfg.compute_type}")
+        variant_asr = _rss_variant(plan, clip)
         run = _asr_run(db, "podcast_rss", a, plan, f"{a.feed} guid={ep.guid}")
 
         def go(run: Run):

@@ -1,5 +1,6 @@
 """Perfis de transcrição (decisão do Paulo em 2026-12-02): precedência, bilíngue, metadados, cache, trechos e revisão.
 Tudo com a Watch simulada (nenhum modelo roda aqui)."""
+import hashlib
 import json
 import os
 import re
@@ -78,13 +79,23 @@ class Precedencia(unittest.TestCase):
         dev_misto = R(cli_profile="dev", cli_lang="mixed", env=NOENV)
         self.assertEqual((dev_misto.config.model, dev_misto.language), ("small", None))
 
-    def test_ficha_asr_validada_no_python(self):
+    def test_ficha_asr_aceita_o_mesmo_que_o_zod(self):
+        """Mesmos casos de tests/asr-ficha.test.ts (Vitest): os dois lados aceitam e recusam exatamente o mesmo."""
+        casos = json.loads((store.REPO / "tests" / "fixtures" / "asr-ficha-casos.json").read_text(encoding="utf-8"))
+        self.assertGreater(len(casos), 20)
+        base = source().to_content_json()
+        for c in casos:
+            d = dict(base)
+            if not c.get("ausente"):
+                d["asr"] = c["asr"]
+            try:
+                Source.from_content_json(d)
+                aceito = True
+            except ValidationError:
+                aceito = False
+            self.assertEqual(aceito, c["ok"], c["nota"])
         ok = source(asr={"profile": "en-validado", "qualityCheckedAt": "2026-12-02"}).validate()
         self.assertEqual(Source.from_content_json(ok.to_content_json()).asr["profile"], "en-validado")
-        for bad in [{"profile": "en-validado"}, {"profile": "turbo"}, {"profile": "de", "language": "en"},
-                    {"language": "fr"}, {"model": "small"}, {"profile": "dev", "qualityCheckedAt": "ontem"}]:
-            with self.assertRaises(ValidationError, msg=bad):
-                source(asr=bad).validate()
 
     def test_mesma_lista_de_perfis_no_zod(self):
         ts = (store.REPO / "src" / "content" / "schemas.ts").read_text(encoding="utf-8")
@@ -120,13 +131,27 @@ class AmbienteDaWatch(unittest.TestCase):
         with mock.patch.dict(os.environ, {"WEKODA_WATCH_CMD": "watch"}):
             self.assertEqual(watch.tool_version(), "watch (versão não informada)")
 
-    def test_tempos_de_trecho(self):
-        rel = [Cue(0, 5, "a"), Cue(5, 29, "b")]
-        cues, how = watch.clip_times(rel, 60, 90)
-        self.assertEqual((how, cues[0].start, cues[1].end), ("relativo", 60, 89))
-        self.assertEqual(watch.clip_times([Cue(60, 70, "a")], 60, 90)[1], "absoluto")
-        self.assertEqual(watch.clip_times(rel, 0, 30)[1], "absoluto")
-        self.assertEqual(watch.clip_times([Cue(10, 20, "a"), Cue(65, 70, "b")], 60, 90)[1], "ambíguo")
+    def test_tempos_de_trecho_perto_da_borda(self):
+        C = watch.classify_clip
+        # trecho 30–60, deixas relativas que encostam no fim (29,3–30): relativo, não ambíguo
+        rel = [Cue(0, 10, "a"), Cue(10, 29, "b"), Cue(29.3, 30, "c")]
+        self.assertEqual(C(rel, 30, 60), "relativo")
+        self.assertEqual([c.start for c in watch.apply_clip_times(rel, 30, "relativo")], [30, 40, 59.3])
+        # trecho 120–240: deixa absoluta em 119,5 (tolerância de 1 s) junto de outras → absoluto
+        self.assertEqual(C([Cue(119.5, 125, "a"), Cue(130, 200, "b")], 120, 240), "absoluto")
+        # deixa relativa perto do fim (119,5 de 120 s) junto de outra no começo → relativo
+        self.assertEqual(C([Cue(5, 20, "a"), Cue(119.5, 120, "b")], 120, 240), "relativo")
+        # só uma deixa em 119,5–120,5: cabe nas duas leituras → ambíguo
+        self.assertEqual(C([Cue(119.5, 120.5, "a")], 120, 240), "ambíguo")
+        self.assertEqual(C([Cue(10, 20, "a"), Cue(65, 70, "b")], 60, 90), "ambíguo")  # em nenhuma
+        self.assertEqual(C(rel, 0, 30), "neutro")
+        # decisão única para todos os trechos
+        self.assertEqual(watch.decide_clip_times([(rel, 0, 30), (rel, 30, 60)]), ("relativo", ["neutro", "relativo"]))
+        self.assertEqual(watch.decide_clip_times([(rel, 0, 30)])[0], "absoluto")
+        with self.assertRaises(watch.ClipTimesError):
+            watch.decide_clip_times([(rel, 30, 60), ([Cue(119.5, 120.5, "a")], 120, 240)])
+        with self.assertRaises(watch.ClipTimesError):  # um trecho relativo, outro absoluto: discordam
+            watch.decide_clip_times([(rel, 30, 60), ([Cue(119.5, 125, "a"), Cue(130, 200, "b")], 120, 240)])
 
     def test_juncao_nao_mistura_idiomas_e_nao_inventa(self):
         cues = [Cue(0, 2, "Hello and welcome", "en", {"avg_logprob": -0.2}), Cue(2, 4, "to the show", "en", {"avg_logprob": -0.4}),
@@ -182,30 +207,43 @@ class CliPerfis(Base):
     def watch_(self, *argv, source="fisica-teste"):
         return self.cli("watch", str(self.media), "--source", source, *argv)
 
-    def test_cache_por_perfil_device_e_compute_type(self):
+    def test_cache_pela_configuracao_efetiva(self):
         self.watch_("--lang", "en", "--profile", "dev")
         self.watch_("--lang", "en", "--profile", "dev")
-        self.assertEqual(len(self.fake.calls), 1)  # repetir o mesmo perfil: não retranscreve
-        self.watch_("--lang", "en")  # idioma en sem ficha validada → perfil en (large-v3)
-        self.assertEqual(self.fake.calls[-1][1]["WATCH_WHISPERX_MODEL"], "large-v3")
-        self.assertEqual(len(self.fake.calls), 2)
+        self.assertEqual(len(self.fake.calls), 1)  # repetir: não retranscreve
+        # outro perfil com a MESMA configuração (small/en/cpu/int8): cache, o perfil é só metadado
         store.upsert_source(self.db(), source(asr={"profile": "en-validado", "qualityCheckedAt": "2026-12-02"}))
-        self.watch_()  # mesmo small/en/cpu/int8 do dev, mas outro perfil: transcreve de novo
-        self.assertEqual(len(self.fake.calls), 3)
-        self.watch_("--compute-type", "float32")  # mesmo perfil, outro compute type: transcreve
-        self.assertEqual(len(self.fake.calls), 4)
-        _, _, err = self.watch_("--compute-type", "float32")
+        _, _, err = self.watch_()
+        self.assertIn("já transcrito com a mesma configuração", err)
+        _, _, err = self.watch_("--lang", "en", "--model", "small")  # manual com a mesma configuração: cache
         self.assertIn("já transcrito", err)
+        self.assertEqual(len(self.fake.calls), 1)
+        self.watch_("--profile", "en")  # large-v3: outra configuração
+        self.watch_("--compute-type", "float32")  # outro compute type
+        self.watch_("--batch-size", "4")  # outro batch size
         self.assertEqual(len(self.fake.calls), 4)
+        self.assertEqual(self.fake.calls[-1][1]["WATCH_WHISPERX_BATCH_SIZE"], "4")
+        # versão da Watch: conhecida e diferente transcreve; desconhecida casa com qualquer uma
+        for cmd, n in [("py C:/p/claude-video/watch/0.3.2/skills/watch/scripts/watch.py", 5),
+                       ("py C:/p/claude-video/watch/0.3.2/skills/watch/scripts/watch.py", 5),
+                       ("py C:/p/claude-video/watch/0.4.0/skills/watch/scripts/watch.py", 6), ("watch", 6)]:
+            with mock.patch.dict(os.environ, {"WEKODA_WATCH_CMD": cmd}), mock.patch.object(watch, "watch_cmd", return_value=["watch"]):
+                self.watch_("--profile", "dev", "--lang", "en")
+            self.assertEqual(len(self.fake.calls), n, cmd)
         db = self.db()
-        runs = db.execute("SELECT status, profile, model, compute_type FROM ingestion_run ORDER BY id").fetchall()
-        self.assertEqual([tuple(r) for r in runs], [("ok", "dev", "small", "int8"), ("skipped", "dev", "small", "int8"),
-                                                    ("ok", "en", "large-v3", "int8"), ("ok", "en-validado", "small", "int8"),
-                                                    ("ok", "en-validado", "small", "float32"), ("skipped", "en-validado", "small", "float32")])
-        # uma evidência ativa por (modelo, idioma, arquivo): a última de small/en; a de large-v3 convive
+        runs = db.execute("SELECT status, profile, model FROM ingestion_run ORDER BY id").fetchall()
+        self.assertEqual([r["status"] for r in runs], ["ok", "skipped", "skipped", "skipped", "ok", "ok", "ok", "ok", "skipped", "ok", "skipped"])
+        self.assertEqual((runs[2]["profile"], runs[3]["profile"]), ("en-validado", "manual"))
         provs = {r[0] for r in db.execute("SELECT DISTINCT provenance FROM segment")}
         sha = transcribe.file_sha256(self.media)[:12]
         self.assertEqual(provs, {f"watch-local:whisperx-small:en:sha-{sha}", f"watch-local:whisperx-large-v3:en:sha-{sha}"})
+
+    def test_idioma_forcado_nao_grava_probabilidade_de_idioma(self):
+        self.fake.make = lambda s, e, env: {"language": "de", "language_probability": 0.99, "segments": [
+            {"start": 0, "end": 2, "text": "Hallo.", "avg_logprob": -0.1}]}
+        self.watch_("--lang", "de", "--profile", "dev")
+        q = json.loads(self.db().execute("SELECT quality_json FROM transcription").fetchone()[0])
+        self.assertEqual(q, {"avg_logprob": -0.1})
 
     def test_metadados_preservados(self):
         cmd = "py C:/x/claude-video/watch/0.3.2/skills/watch/scripts/watch.py"
@@ -280,11 +318,42 @@ class CliPerfis(Base):
         self.assertTrue(segs[0]["provenance"].endswith(":c30"))
         t = db.execute("SELECT chunk_s, language_detected, config_json FROM transcription").fetchone()
         self.assertEqual((t["chunk_s"], t["language_detected"]), (30, "de,en"))
-        self.assertEqual([p["clip_times"] for p in json.loads(t["config_json"])["passes"]], ["absoluto", "relativo", "relativo"])
+        cfg = json.loads(t["config_json"])
+        self.assertEqual((cfg["clip_times"], [p["clip_times"] for p in cfg["passes"]]), ("relativo", ["neutro", "relativo", "relativo"]))
         self.assertEqual(list(self.runs.iterdir()), [])  # todas as pastas de trecho apagadas
         # o arquivo inteiro (sem trechos) é outra chave e não apaga a versão por trechos
         self.watch_("--lang", "mixed")
         self.assertEqual(len({r[0] for r in db.execute("SELECT DISTINCT provenance FROM segment")}), 2)
+
+    def test_trechos_com_tempos_perto_da_borda(self):
+        self.media = wav(self.dir / "aula-longa.wav", 240)
+        # tempos relativos encostando no fim de cada trecho de 120 s
+        self.fake.make = lambda s, e, env: {"segments": [{"start": 5, "end": 20, "text": f"A{s:g}."},
+                                                          {"start": 119.5, "end": 120, "text": f"B{s:g}."}]}
+        self.watch_("--lang", "de", "--profile", "dev", "--chunk-s", "120")
+        starts = [r[0] for r in self.db().execute("SELECT start_s FROM segment ORDER BY start_s")]
+        self.assertEqual(starts, [5, 119.5, 125, 239.5])
+
+    def test_trechos_ambiguos_ou_discordantes_falham_sem_gravar(self):
+        self.media = wav(self.dir / "aula-longa.wav", 240)
+        casos = {
+            # 2º trecho só com uma deixa em 119,5–120,5: cabe nas duas leituras
+            "ambíguo": lambda s, e, env: {"segments": [{"start": 119.5 if s else 3, "end": 120.5 if s else 9, "text": "x."}]},
+            # 1º trecho (0) neutro; 2º relativo; 3º absoluto → discordam
+            "discordam": lambda s, e, env: {"segments": [{"start": {0: 1, 60: 2, 120: 125, 180: 185}[s], "end": {0: 5, 60: 9, 120: 130, 180: 190}[s], "text": "y."}]},
+        }
+        for nome, make in casos.items():
+            self.fake.make = make
+            size = "120" if nome == "ambíguo" else "60"
+            with self.assertRaises(SystemExit, msg=nome):
+                self.watch_("--lang", "de", "--profile", "dev", "--chunk-s", size)
+            db = self.db()
+            self.assertEqual(db.execute("SELECT COUNT(*) FROM segment").fetchone()[0], 0, nome)
+            self.assertEqual(db.execute("SELECT COUNT(*) FROM transcription").fetchone()[0], 0, nome)
+            f = db.execute("SELECT stage, message FROM ingestion_run WHERE status='failed' ORDER BY id DESC").fetchone()
+            self.assertEqual(f["stage"], "parse", nome)
+            self.assertIn("nada foi gravado", f["message"])
+        self.assertEqual(list(self.runs.iterdir()), [])
 
     def test_trechos_sem_duracao_falham_com_mensagem(self):
         self.media = self.dir / "x.m4a"
@@ -312,9 +381,21 @@ class CliPerfis(Base):
         self.assertTrue(t["reviewed_at"])
         log = db.execute("SELECT adapter, message FROM ingestion_run WHERE adapter='asr-review'").fetchone()
         self.assertIn("unreviewed → reviewed por paulo", log["message"])
-        # transcrever de novo (--force) volta para não revisado
-        self.watch_("--lang", "de", "--profile", "dev", "--force")
+        # transcrever de novo (--force) volta para não revisado, mas a revisão anterior fica registrada e há aviso
+        _, _, err = self.watch_("--lang", "de", "--profile", "dev", "--force")
         self.assertEqual(db.execute("SELECT review_status FROM transcription").fetchone()[0], "unreviewed")
+        self.assertIn("tinha revisão humana (reviewed por paulo", err)
+        arq = db.execute("SELECT stage, message, meta_json FROM ingestion_run WHERE adapter='asr-review' AND stage='archive'").fetchone()
+        self.assertIn("revisão anterior arquivada", arq["message"])
+        self.assertEqual(json.loads(arq["meta_json"])["archived_review"]["review_note"], "conferido 0-20 s")
+
+    def test_revisao_e_registro_na_mesma_transacao(self):
+        self.watch_("--lang", "de", "--profile", "dev")
+        db = self.db()
+        tid = db.execute("SELECT id FROM transcription").fetchone()[0]
+        with mock.patch.object(store, "log_run", side_effect=RuntimeError("falha simulada no registro")), self.assertRaises(RuntimeError):
+            store.review_transcription(db, tid, "reviewed", "paulo")
+        self.assertEqual(db.execute("SELECT review_status FROM transcription").fetchone()[0], "unreviewed")  # desfeito
 
     def test_asr_profiles_mostra_o_plano_sem_transcrever(self):
         _, out, _ = self.cli("asr-profiles", "--source", "fisica-teste")
@@ -343,24 +424,106 @@ class RssPerfil(Base):
     <item><title>Ep 2</title><guid>g2</guid><enclosure url="https://example.org/2.mp3" type="audio/mpeg"/></item>
     </channel></rss>"""
 
-    def test_mudar_perfil_transcreve_o_episodio_de_novo(self):
+    def _rss(self, fake, *profiles):
         from wekoda_ingest.adapters import podcast_rss
-        fake = RichWatch(lambda s, e, env: {"segments": [{"start": 0, "end": 2, "text": "Hallo."}]})
         orig = watch.run
+        self.downloads = []
 
         def download(url, dest, name):
+            self.downloads.append(url)
             p = dest / f"{name}.mp3"
             p.write_bytes(url.encode())
             return p
 
+        outs = []
         with mock.patch.object(podcast_rss, "fetch", return_value=self.FEED), mock.patch.object(podcast_rss, "download", side_effect=download), \
                 mock.patch.object(watch, "run", side_effect=lambda *a, **kw: orig(*a, **{**kw, "executor": fake})), \
                 mock.patch.object(transcribe, "watch_dotenv_path", return_value=self.dir / "sem.env"):
-            for prof in ("dev", "dev", "de"):
-                self.cli("rss-episode", "https://example.org/feed", "--source", "fisica-teste", "--lang", "de", "--profile", prof)
+            for prof in profiles:
+                args = ["--profile", prof] if prof != "manual" else ["--model", "large-v3"]
+                outs.append(self.cli("rss-episode", "https://example.org/feed", "--source", "fisica-teste", "--lang", "de", *args))
+        return outs
+
+    def test_variante_pela_configuracao_efetiva(self):
+        fake = RichWatch(lambda s, e, env: {"segments": [{"start": 0, "end": 2, "text": "Hallo."}]})
+        outs = self._rss(fake, "dev", "dev", "de", "manual")
         self.assertEqual([c[1]["WATCH_WHISPERX_MODEL"] for c in fake.calls], ["small", "large-v3"])
+        self.assertIn("já ingerido", outs[3][2])  # --model large-v3 --lang de = perfil de
         variants = {r[0] for r in self.db().execute("SELECT variant FROM ingested_item")}
-        self.assertEqual(variants, {"asr:small:de:dev:cpu:int8", "asr:large-v3:de:de:cpu:int8"})
+        self.assertEqual(variants, {"asr:small:de", "asr:large-v3:de"})  # mesmo formato de antes da 0004
+
+
+def _legacy_db(path: Path, media_sha: str | None = None) -> dict:
+    """Banco com as migrações 0001–0003 e dados como os do PC antes da 0004: episódio do Coffee Break transcrito
+    com large-v3/de/cpu/int8 (ingested_item 'asr:large-v3:de') e, opcionalmente, um arquivo local transcrito."""
+    m = path.parent / "m3"
+    m.mkdir(exist_ok=True)
+    for f in ("0001_init.sql", "0002_pdf_transcricao.sql", "0003_ingestao_permitida.sql"):
+        shutil.copy(store.MIGRATIONS / f, m)
+    db = store.connect(path, migrations=m)
+    db.execute("""INSERT INTO source(id,url,title,platform,language,discipline,license,usage_mode,retrieved_at,rights_checked_at,ingest)
+                  VALUES ('cbg','https://example.org/feed','CBG','podcast','de','german','©','link-only','2026-12-01','2026-12-01','allowed')""")
+    feed, guid = "https://example.org/feed", "g2"
+    ep_key = hashlib.sha1(guid.encode()).hexdigest()[:12]
+    item_key = f"rss:{hashlib.sha1(feed.encode()).hexdigest()[:12]}:{hashlib.sha1(guid.encode()).hexdigest()}"
+    ep_prov = f"watch-local:whisperx-large-v3:de:ep-{ep_key}"
+    db.execute("""INSERT INTO ingestion_run(id, source_id, adapter, tool_version, status, model, device, compute_type, started_at)
+                  VALUES (1,'cbg','podcast_rss','watch','ok','large-v3','cpu','int8','2026-12-01T10:00:00Z')""")
+    db.execute("INSERT INTO segment(source_id,kind,start_s,end_s,text,provenance,run_id) VALUES ('cbg','asr',0,30,'Hallo.',?,1)", (ep_prov,))
+    db.execute("""INSERT INTO transcription(source_id, provenance, run_id, media_sha256, media_bytes, model, language, device, compute_type, engine, segments, wall_s)
+                  VALUES ('cbg', ?, 1, 'sha-do-episodio', 1000, 'large-v3', 'de', 'cpu', 'int8', 'watch-local:whisperx', 1, 900.0)""", (ep_prov,))
+    db.execute("""INSERT INTO ingested_item(item_key, variant, source_id, provenance, adapter, input_ref, run_id)
+                  VALUES (?, 'asr:large-v3:de', 'cbg', ?, 'podcast_rss+watch', 'g2', 1)""", (item_key, ep_prov))
+    if media_sha:
+        prov = f"watch-local:whisperx-large-v3:de:sha-{media_sha[:12]}"
+        db.execute("""INSERT INTO ingestion_run(id, source_id, adapter, tool_version, status, model, device, compute_type, started_at)
+                      VALUES (2,'cbg','watch','watch','ok','large-v3','cpu','int8','2026-12-01T11:00:00Z')""")
+        db.execute("INSERT INTO segment(source_id,kind,start_s,end_s,text,provenance,run_id) VALUES ('cbg','asr',0,30,'Guten Tag.',?,2)", (prov,))
+        db.execute("""INSERT INTO transcription(source_id, provenance, run_id, media_sha256, media_bytes, model, language, device, compute_type, engine, segments, wall_s)
+                      VALUES ('cbg', ?, 2, ?, 10, 'large-v3', 'de', 'cpu', 'int8', 'watch-local:whisperx', 1, 30.0)""", (prov, media_sha))
+    db.close()
+    return {"item_key": item_key, "ep_prov": ep_prov}
+
+
+class Legado(Base):
+    """Dados gravados antes da 0004 continuam valendo como cache depois de aplicá-la (o PC ainda não aplicou)."""
+
+    def setUp(self):
+        super().setUp()
+        self.media = self.dir / "aula.m4a"
+        self.media.write_bytes(b"audio-legado")
+        self.dbpath = str(self.dir / "legado.db")
+        self.legacy = _legacy_db(Path(self.dbpath), transcribe.file_sha256(self.media))
+        self.fake = RichWatch(lambda s, e, env: {"segments": [{"start": 0, "end": 2, "text": "Neu."}]})
+
+    def test_migracao_mantem_cache_e_episodio(self):
+        db = self.db()  # aplica a 0004
+        self.assertIn("0004_perfis_asr.sql", [r[0] for r in db.execute("SELECT name FROM _migration")])
+        t = db.execute("SELECT profile, batch_size, watch_version, review_status FROM transcription ORDER BY id").fetchall()
+        self.assertEqual([tuple(r) for r in t], [("legado", 0, "", "unreviewed")] * 2)
+        key = dict(media_sha256="sha-do-episodio", model="large-v3", language="de", clip_start="", clip_end="",
+                   device="cpu", compute_type="int8", chunk_s=0, batch_size=0, watch_version="0.3.2")
+        self.assertEqual(len(store.find_transcription(db, key)), 1)  # perfil de (versão conhecida) acha o legado
+        self.assertEqual(len(store.find_transcription(db, {**key, "compute_type": "float32"})), 0)
+        orig = watch.run
+        with mock.patch.object(watch, "run", side_effect=lambda *a, **kw: orig(*a, **{**kw, "executor": self.fake})), \
+                mock.patch.object(transcribe, "watch_dotenv_path", return_value=self.dir / "sem.env"):
+            for args in (["--lang", "de"], ["--profile", "de"], ["--lang", "de", "--model", "large-v3"]):
+                _, _, err = self.cli("watch", str(self.media), "--source", "cbg", *args)
+                self.assertIn("já transcrito com a mesma configuração", err, args)
+            self.assertEqual(self.fake.calls, [])
+            self.cli("watch", str(self.media), "--source", "cbg", "--profile", "dev", "--lang", "de")  # small: transcreve
+            self.assertEqual(len(self.fake.calls), 1)
+
+    def test_episodio_legado_nao_e_baixado_de_novo(self):
+        rss = RssPerfil._rss
+        outs = rss(SimpleNamespace(dir=self.dir, FEED=RssPerfil.FEED, cli=lambda *a: self.cli(*[("cbg" if x == "fisica-teste" else x) for x in a])),
+                   self.fake, "de", "manual")
+        self.assertEqual(self.fake.calls, [])
+        for _, _, err in outs:
+            self.assertIn("já ingerido (asr:large-v3:de", err)
+        runs = self.db().execute("SELECT status, profile FROM ingestion_run WHERE adapter='podcast_rss' AND id > 2").fetchall()
+        self.assertEqual([tuple(r) for r in runs], [("skipped", "de"), ("skipped", "manual")])
 
 
 class Migracao0004(unittest.TestCase):
@@ -381,8 +544,8 @@ class Migracao0004(unittest.TestCase):
             self.assertEqual(store.migrate(db), ["0004_perfis_asr.sql"])
             self.assertEqual([r[0] for r in db.execute("SELECT tool_version FROM ingestion_run ORDER BY id")],
                              ["pdftotext version 26.09.0", None, "watch"])
-            t = db.execute("SELECT profile, review_status, kind, language_requested, segments FROM transcription").fetchone()
-            self.assertEqual(tuple(t), ("legado", "unreviewed", "asr", "de", 3))
+            t = db.execute("SELECT profile, review_status, kind, language_requested, segments, batch_size, watch_version FROM transcription").fetchone()
+            self.assertEqual(tuple(t), ("legado", "unreviewed", "asr", "de", 3, 0, ""))
             self.assertEqual(db.execute("PRAGMA foreign_key_check").fetchall(), [])
             db.close()
 
