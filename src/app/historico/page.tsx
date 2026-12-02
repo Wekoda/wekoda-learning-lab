@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Fragment } from "react";
 import { catalog, conceptById, db, lessonById } from "../../lib/data";
 import { discOf } from "../../lib/coach";
 import { conceptDimensions, conceptStats, designCriteria, getSettings, history, masteryStates, reflections } from "../../db/progress";
@@ -11,6 +12,8 @@ export const metadata: Metadata = { title: "Histórico" };
 const pct = (x: number | null) => (x === null ? "—" : `${Math.round(x * 100)}%`);
 const fmt = (iso: string) => new Date(iso).toLocaleString("pt-BR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 const RATING = ["", "Ainda confuso", "Entendi com ajuda", "Entendi bem"];
+/** "em desenvolvimento · 1 de 1": quebra só entre as partes, nunca dentro de "sem evidência" ou "1 de 1". */
+const cell = (text: string) => text.split(" · ").map((part, i) => <Fragment key={i}>{i > 0 && " · "}<span className="nowrap">{part}</span></Fragment>);
 
 /** Histórico de desempenho: só tentativas, revisões e mudanças de estado. Visualizações não aparecem aqui. */
 export default function Historico() {
@@ -34,7 +37,7 @@ export default function Historico() {
       <div className="page-head">
         <div>
           <h1>Histórico</h1>
-          <p>O que os seus resultados mostram. Aqui só entra o que você respondeu e revisou; abrir uma lição não conta.</p>
+          <p>O que os seus resultados mostram: o que você respondeu e revisou. Abrir uma lição aparece como “exposto”, que nunca conta como domínio.</p>
         </div>
       </div>
 
@@ -129,8 +132,32 @@ export default function Historico() {
           Memorização: cartões lembrados na última revisão. Compreensão: itens de reconhecimento, guiados e abertos. Aplicação: itens de transferência (contexto novo).
           Em cada item vale a última resposta dada pelo menos um dia depois da anterior. Sólido: 80% ou mais com evidência suficiente.
         </p>
+        {touched.length > 0 && (
+          // telas estreitas (< 600 px): cada conceito vira um bloco com as dimensões em linhas, sem rolagem lateral
+          <ul className="concept-blocks narrow-only" aria-label="Conceitos" aria-describedby="dim-help">
+            {touched.map((c) => {
+              const s = stats.get(c.id);
+              const dm = dims[c.id];
+              return (
+                <li key={c.id}>
+                  <p className="cb-name"><strong>{c.name}</strong> <span className="muted">({c.discipline === "german" ? "Alemão" : "Física"})</span></p>
+                  <dl className="kv">
+                    <dt>Estado</dt><dd>{STATE_LABEL[(states[c.id] ?? "unseen") as MasteryState]}</dd>
+                    {DIMENSIONS.map((k) => [
+                      <dt key={`t-${k}`}>{DIMENSION_LABEL[k]}</dt>,
+                      <dd key={`d-${k}`} className="num">{cell(dm ? dimensionCell(dm[k]) : "sem evidência")}</dd>,
+                    ])}
+                    <dt>Acerto</dt><dd className="num">{s?.attempts ? `${pct(s.correct / s.attempts)} (${s.correct}/${s.attempts})` : "—"}</dd>
+                    <dt>Revisões</dt><dd className="num">{s?.reviews ?? 0}</dd>
+                    <dt>Esquecidas</dt><dd className="num">{s?.lapses ?? 0}</dd>
+                  </dl>
+                </li>
+              );
+            })}
+          </ul>
+        )}
         {touched.length ? (
-          <div className="table-wrap" tabIndex={0} role="region" aria-label="Conceitos, tabela" aria-describedby="dim-help">
+          <div className="table-wrap wide-only" tabIndex={0} role="region" aria-label="Conceitos, tabela" aria-describedby="dim-help">
             <table className="data">
               <thead><tr><th scope="col">Conceito</th><th scope="col">Estado</th>{DIMENSIONS.map((k) => <th scope="col" key={k}>{DIMENSION_LABEL[k]}</th>)}<th scope="col">Acerto</th><th scope="col">Revisões</th><th scope="col">Esquecidas</th></tr></thead>
               <tbody>
@@ -142,9 +169,9 @@ export default function Historico() {
                       <th scope="row">{c.name} <span className="muted">({c.discipline === "german" ? "Alemão" : "Física"})</span></th>
                       <td>{STATE_LABEL[(states[c.id] ?? "unseen") as MasteryState]}</td>
                       {DIMENSIONS.map((k) => (
-                        <td key={k} className="num" title={dm ? describeDimension(k, dm[k]) : undefined}>{dm ? dimensionCell(dm[k]) : "sem evidência"}</td>
+                        <td key={k} className="num" title={dm ? describeDimension(k, dm[k]) : undefined}>{cell(dm ? dimensionCell(dm[k]) : "sem evidência")}</td>
                       ))}
-                      <td className="num">{s?.attempts ? `${pct(s.correct / s.attempts)} (${s.correct}/${s.attempts})` : "—"}</td>
+                      <td className="num nowrap">{s?.attempts ? `${pct(s.correct / s.attempts)} (${s.correct}/${s.attempts})` : "—"}</td>
                       <td className="num">{s?.reviews ?? 0}</td>
                       <td className="num">{s?.lapses ?? 0}</td>
                     </tr>
