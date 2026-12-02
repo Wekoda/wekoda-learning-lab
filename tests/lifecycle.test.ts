@@ -75,7 +75,8 @@ describe("escopo de aprendizagem", () => {
     const one = { lessons: real.lessons.map((l) => (l.id === "sich-vorstellen" ? { ...l, status: "published" as const } : l)) };
     const s = learningScope(one);
     expect(s.lessons).toEqual(["sich-vorstellen"]);
-    expect(s.exercises).toContain(articleExerciseId("Tisch"));
+    expect(s.exercises).toContain(articleExerciseId("Apfel"));
+    expect(s.exercises).not.toContain(articleExerciseId("Tisch")); // já cobrado em item de memorização da prática (M4)
     expect(s.cards).toContain(wordCardId("Buch"));
     expect(s.cards).not.toContain("card-alcance-formula");
     expect(s.concepts).toContain("genero-artigo-definido");

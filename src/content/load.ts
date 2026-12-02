@@ -4,7 +4,7 @@
  */
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, resolve, relative } from "node:path";
-import { Lesson, Source, Track, type Exercise } from "./schemas";
+import { exerciseDimension, Lesson, Source, Track, type Exercise } from "./schemas";
 import { checkEquation } from "./dimensions";
 
 export const CONTENT_ROOT = resolve(/*turbopackIgnore: true*/ process.env.WEKODA_CONTENT_DIR ?? join(process.cwd(), "content"));
@@ -56,14 +56,21 @@ export function loadCatalog(root = CONTENT_ROOT): { catalog: Catalog; errors: st
   return { catalog, errors, files };
 }
 
+/** Conceito ligado às jogadas do jogo der/die/das e aos cartões de substantivo do leitor (reexportado em lifecycle.ts). */
+export const ARTICLE_CONCEPT = "genero-artigo-definido";
+
 /**
- * Substantivos do jogo der/die/das: os do vocabulário com plural, menos os que aparecem na avaliação
- * (o jogo é prática e daria a resposta antes; "nenhum item de avaliação repete a prática").
+ * Substantivos do jogo der/die/das: os do vocabulário com plural, menos
+ * - os que aparecem na avaliação (o jogo é prática e daria a resposta antes; "nenhum item de avaliação repete a prática");
+ * - os já cobrados em itens de MEMORIZAÇÃO do gênero (conceito ARTICLE_CONCEPT) da verificação rápida ou da prática da
+ *   mesma lição: o mesmo fato não conta duas ou três vezes como memorização logo depois de ver o gabarito.
  */
 export function articleGameNouns(lesson: Lesson): string[] {
-  const assessed = JSON.stringify(lesson.assessment).toLocaleLowerCase("de-DE");
+  const genderRecall = [...lesson.sections.flatMap((s) => s.quickCheck), ...lesson.practice]
+    .filter((e) => e.conceptIds.includes(ARTICLE_CONCEPT) && exerciseDimension(e) === "memorization");
+  const covered = JSON.stringify([lesson.assessment, genderRecall]).toLocaleLowerCase("de-DE");
   const word = (w: string) => new RegExp(`(^|[^\\p{L}])${w.toLocaleLowerCase("de-DE")}($|[^\\p{L}])`, "u");
-  return lesson.vocab.filter((v) => v.pos === "noun" && v.plural !== null && !word(v.lemma).test(assessed)).map((v) => v.lemma);
+  return lesson.vocab.filter((v) => v.pos === "noun" && v.plural !== null && !word(v.lemma).test(covered)).map((v) => v.lemma);
 }
 
 /** Exercícios que entram nas dimensões (verificação rápida, prática, avaliação; a ativação fica de fora). */

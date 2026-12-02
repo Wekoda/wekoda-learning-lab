@@ -10,7 +10,7 @@
  * tentativas, cartões e revisões já gravados (ver registerCatalog em src/db/progress.ts).
  */
 import type { Catalog } from "./load";
-import { articleGameNouns, allExercises } from "./load";
+import { ARTICLE_CONCEPT, articleGameNouns, allExercises } from "./load";
 import { exerciseDimension, type EvidenceDimension, type Exercise, type Lesson, type LessonStatus } from "./schemas";
 
 export const LESSON_STATUSES: readonly LessonStatus[] = ["draft", "in_review", "validated", "published", "archived"];
@@ -33,8 +33,7 @@ export const LESSON_STATUS_HELP: Record<LessonStatus, string> = {
   archived: "retirada do estudo",
 };
 
-/** Conceito ligado às jogadas do jogo der/die/das e aos cartões de substantivo do leitor. */
-export const ARTICLE_CONCEPT = "genero-artigo-definido";
+export { ARTICLE_CONCEPT } from "./load";
 
 export const isPublished = (l: Pick<Lesson, "status">) => l.status === "published";
 

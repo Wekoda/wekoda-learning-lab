@@ -1,11 +1,13 @@
 /**
- * Ajustes da revisão das dimensões (ADR-0017 §3): `evidence` obrigatório em lição validated/published (M1).
+ * Ajustes da revisão das dimensões (ADR-0017 §3): `evidence` obrigatório em lição validated/published (M1) e
+ * substantivos do jogo der/die/das sem repetir os itens de memorização de gênero da mesma lição (M4).
  */
 import { describe, expect, it } from "vitest";
 import { cpSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { loadCatalog } from "../src/content/load";
+import { articleGameNouns, loadCatalog, ARTICLE_CONCEPT } from "../src/content/load";
+import type { Exercise, Lesson } from "../src/content/schemas";
 import { computeDimensions, type DimensionAttempt } from "../src/learning/dimensions";
 
 type Item = { id: string; level: string; evidence?: string; variants?: { id: string; evidence?: string }[] };
@@ -51,6 +53,38 @@ describe("M1: evidence explícito na publicação", () => {
 
   it("o conteúdo real continua passando", () => {
     expect(loadCatalog(resolve("content")).errors).toEqual([]);
+  });
+});
+
+describe("M4: jogo der/die/das sem repetir item de memorização de gênero", () => {
+  const base = loadCatalog(resolve("tests/fixtures/content")).catalog.lessons.find((l) => l.id === "licao-teste-alemao")!;
+  const mc = (id: string, noun: string, evidence: Exercise["evidence"], conceptIds = [ARTICLE_CONCEPT]): Exercise => ({
+    type: "multiple_choice", id, conceptIds, level: "recognition", evidence, prompt: `Qual é o artigo de „${noun}“?`,
+    options: [{ id: "a", text: `der ${noun}`, correct: true, feedback: "x" }, { id: "b", text: `das ${noun}`, correct: false, feedback: "x" }],
+  });
+
+  it("sem itens de gênero: Tisch e Buch no jogo", () => {
+    expect(articleGameNouns(base)).toEqual(["Tisch", "Buch"]);
+  });
+
+  it("substantivo de item de memorização de gênero na prática ou na verificação rápida sai do jogo", () => {
+    const inPractice: Lesson = { ...base, practice: [...base.practice, mc("de-pr-tisch", "Tisch", "memorization")] };
+    expect(articleGameNouns(inPractice)).toEqual(["Buch"]);
+    const inQuick: Lesson = { ...base, sections: base.sections.map((s) => ({ ...s, quickCheck: [...s.quickCheck, mc("de-qc-buch", "Buch", "memorization")] })) };
+    expect(articleGameNouns(inQuick)).toEqual(["Tisch"]);
+  });
+
+  it("item de compreensão (artigo pelo contexto) ou de outro conceito não tira o substantivo do jogo", () => {
+    const comprehension: Lesson = { ...base, practice: [...base.practice, mc("de-pr-tisch", "Tisch", "comprehension")] };
+    expect(articleGameNouns(comprehension)).toEqual(["Tisch", "Buch"]);
+    const otherConcept: Lesson = { ...base, practice: [...base.practice, mc("de-pr-tisch", "Tisch", "memorization", ["saudacao-teste"])] };
+    expect(articleGameNouns(otherConcept)).toEqual(["Tisch", "Buch"]);
+  });
+
+  it("conteúdo real: sich-vorstellen só joga o que não está nos itens de gênero", () => {
+    const sv = loadCatalog(resolve("content")).catalog.lessons.find((l) => l.id === "sich-vorstellen")!;
+    const nouns = articleGameNouns(sv);
+    for (const n of ["Tisch", "Buch", "Lampe", "Fenster", "Uhr"]) expect(nouns).not.toContain(n);
   });
 });
 
