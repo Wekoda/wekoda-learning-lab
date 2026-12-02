@@ -1,0 +1,626 @@
+{
+  "id": "posicao-velocidade-aceleracao",
+  "discipline": "physics",
+  "trackId": "mecanica-classica",
+  "moduleId": "cinematica",
+  "order": 3,
+  "title": "Posição, velocidade e aceleração",
+  "version": 1,
+  "status": "in_review",
+  "level": "intro",
+  "estimatedMinutes": 40,
+  "whyItMatters": "Um aplicativo de corrida diz que você correu 10 km, mas terminou na porta de casa; o velocímetro marca 60 km/h, mas a viagem toda teve média de 40 km/h. Para descrever qualquer movimento sem ambiguidade, a física separa quatro ideias que no dia a dia se misturam: onde o objeto está, quanto ele se deslocou, quão depressa a posição muda e quão depressa a velocidade muda. Esta lição monta esse vocabulário, usado em todas as lições de cinemática que vêm depois.",
+  "objectives": [
+    "Calcular o deslocamento, com sinal, e distingui-lo da distância percorrida.",
+    "Calcular a velocidade média num intervalo e distingui-la da rapidez média.",
+    "Estimar a velocidade instantânea por intervalos cada vez menores e lê-la como inclinação da tangente no gráfico x×t.",
+    "Calcular a aceleração média e decidir, pelos sinais de v e de a, se o objeto ganha ou perde rapidez."
+  ],
+  "prerequisiteConceptIds": ["unidades-si"],
+  "activation": [
+    {
+      "type": "multiple_choice",
+      "id": "pva-ativ-72kmh",
+      "conceptIds": ["unidades-si"],
+      "level": "recognition",
+      "prompt": "Revisão: quanto é 72 km/h em m/s?",
+      "options": [
+        {"id": "a", "text": "20 m/s", "correct": true, "feedback": "Isso: 72 × 1000 m / 3600 s = 20 m/s (o mesmo que 72 / 3,6)."},
+        {"id": "b", "text": "259,2 m/s", "correct": false, "feedback": "Aqui o valor foi multiplicado por 3,6, que é o caminho de m/s para km/h. De km/h para m/s, divide-se: 72 / 3,6 = 20 m/s.", "misconception": "inverter o sentido do fator de conversão"},
+        {"id": "c", "text": "72 000 m/s", "correct": false, "feedback": "Foi convertido só o quilômetro; faltou converter a hora em 3600 s."}
+      ]
+    },
+    {
+      "type": "multiple_choice",
+      "id": "pva-ativ-previsao-volta",
+      "conceptIds": ["velocidade-media"],
+      "level": "recognition",
+      "prompt": "Previsão (responda antes de ler): você sai de casa, caminha 1 km até a padaria e volta pelo mesmo caminho, tudo em 30 min. Qual foi a sua velocidade média no passeio inteiro?",
+      "options": [
+        {"id": "a", "text": "Zero", "correct": true, "feedback": "Boa previsão. A velocidade média usa o deslocamento, e você terminou onde começou: deslocamento zero. A rapidez média (2 km em 0,5 h = 4 km/h) é outra grandeza; a seção 2 mostra a diferença."},
+        {"id": "b", "text": "4 km/h", "correct": false, "feedback": "4 km/h é a rapidez média: distância percorrida (2 km) dividida pelo tempo (0,5 h). A velocidade média usa o deslocamento, que aqui é zero. Guarde a dúvida: a seção 2 resolve.", "misconception": "confundir velocidade média com rapidez média"},
+        {"id": "c", "text": "2 km/h", "correct": false, "feedback": "2 km/h não vem de nenhuma das definições: 1 km dividido por 0,5 h daria 2 km/h, mas você andou 2 km e terminou a 0 km de casa. A seção 2 mostra as duas grandezas."}
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "posicao-e-deslocamento",
+      "title": "Posição e deslocamento",
+      "newConceptId": "posicao-deslocamento",
+      "body": "Para dizer onde um objeto está numa reta, escolha um **eixo**: uma **origem** (o ponto x = 0) e um **sentido positivo**. A **posição** x é o número, com sinal, que localiza o objeto nesse eixo: x = −3 m quer dizer 3 m do lado negativo da origem. A escolha do eixo é livre, mas tem de ficar a mesma do começo ao fim do problema.\n\nO **deslocamento** é a variação da posição:\n\nΔx = x_f − x_i\n\nEle tem sinal: positivo se o objeto terminou mais para o lado positivo do que começou, negativo no caso contrário. E só depende do início e do fim, não do caminho.\n\nA **distância percorrida** é outra grandeza: soma o comprimento de cada trecho do caminho, sem sinal. Ela nunca é negativa e nunca é menor que |Δx|.\n\n**Exemplo.** Uma pessoa sai de x = 2 m, anda até x = 8 m e volta até x = 5 m. Deslocamento: Δx = 5 − 2 = +3 m. Distância percorrida: 6 m na ida e 3 m na volta, 9 m ao todo.",
+      "equationIds": ["eq-pva-deslocamento"],
+      "quickCheck": [
+        {
+          "type": "multiple_choice",
+          "id": "pva-qc-deslocamento-negativo",
+          "conceptIds": ["posicao-deslocamento"],
+          "level": "guided",
+          "prompt": "Um carrinho sai de x = 7 m e para em x = −3 m. Qual é o deslocamento?",
+          "options": [
+            {"id": "a", "text": "−10 m", "correct": true, "feedback": "Isso: Δx = x_f − x_i = −3 − 7 = −10 m. O sinal negativo diz que ele se deslocou no sentido negativo do eixo."},
+            {"id": "b", "text": "+10 m", "correct": false, "feedback": "O tamanho está certo, mas o sinal não: o carrinho foi de 7 m para −3 m, no sentido negativo. Δx = −3 − 7 = −10 m.", "misconception": "ignorar o sinal do deslocamento"},
+            {"id": "c", "text": "4 m", "correct": false, "feedback": "Somar as posições (7 + (−3)) não dá o deslocamento. Deslocamento é final menos inicial: −3 − 7 = −10 m."}
+          ]
+        },
+        {
+          "type": "multiple_choice",
+          "id": "pva-qc-ida-volta",
+          "conceptIds": ["posicao-deslocamento"],
+          "level": "recognition",
+          "prompt": "Um gato sai de x = 1 m, corre até x = 4 m e volta para x = 1 m. Quais são o deslocamento e a distância percorrida?",
+          "options": [
+            {"id": "a", "text": "Deslocamento 0; distância 6 m", "correct": true, "feedback": "Isso: ele terminou onde começou (Δx = 1 − 1 = 0), mas percorreu 3 m na ida e 3 m na volta."},
+            {"id": "b", "text": "Deslocamento 6 m; distância 6 m", "correct": false, "feedback": "6 m é o caminho todo, a distância percorrida. O deslocamento só compara o fim com o início: 1 − 1 = 0.", "misconception": "confundir distância percorrida com deslocamento"},
+            {"id": "c", "text": "Deslocamento 3 m; distância 3 m", "correct": false, "feedback": "3 m é só a ida. O gato voltou: o deslocamento total é 0 e a distância é 3 + 3 = 6 m."}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "velocidade-media",
+      "title": "Velocidade média e rapidez média",
+      "newConceptId": "velocidade-media",
+      "body": "A **velocidade média** num intervalo é o deslocamento dividido pelo tempo gasto:\n\nv_m = Δx / Δt = (x_f − x_i) / (t_f − t_i)\n\nComo Δx tem sinal, v_m também tem: o sinal diz em que sentido o objeto se deslocou, em média. A unidade SI é m/s.\n\nA **rapidez média** é a distância percorrida dividida pelo tempo. Ela nunca é negativa e é o que se costuma chamar de velocidade média no dia a dia. As duas só coincidem (em módulo) quando o objeto anda sempre no mesmo sentido.\n\n**Exemplo resolvido.** A pessoa da seção anterior (de x = 2 m até 8 m e de volta até 5 m) levou 10 s.\n\n- Velocidade média: v_m = (5 − 2) / 10 = +0,3 m/s.\n- Rapidez média: 9 m / 10 s = 0,9 m/s.\n\nNo gráfico posição × tempo (x×t), a velocidade média entre dois instantes é a **inclinação da reta que liga os dois pontos** da curva (a reta secante).",
+      "equationIds": ["eq-pva-velocidade-media", "eq-pva-rapidez-media"],
+      "quickCheck": [
+        {
+          "type": "multiple_choice",
+          "id": "pva-qc-vm-ciclista",
+          "conceptIds": ["velocidade-media"],
+          "level": "guided",
+          "prompt": "Um ciclista passa por x = 100 m em t = 0 e por x = 40 m em t = 12 s. Qual é a velocidade média dele nesse intervalo?",
+          "options": [
+            {"id": "a", "text": "−5 m/s", "correct": true, "feedback": "Isso: v_m = (40 − 100) / (12 − 0) = −60 / 12 = −5 m/s. Ele andou no sentido negativo do eixo."},
+            {"id": "b", "text": "5 m/s", "correct": false, "feedback": "O módulo está certo, mas a posição diminuiu: o deslocamento é −60 m e a velocidade média é −5 m/s.", "misconception": "ignorar o sinal do deslocamento"},
+            {"id": "c", "text": "3,3 m/s", "correct": false, "feedback": "40 / 12 usa a posição final no lugar do deslocamento. A velocidade média usa a variação: (40 − 100) / 12 = −5 m/s.", "misconception": "confundir posição com deslocamento"}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "velocidade-instantanea",
+      "title": "Velocidade instantânea",
+      "newConceptId": "velocidade-instantanea",
+      "body": "O velocímetro de um carro não mostra uma média de viagem: mostra quão depressa o carro anda **naquele instante**. Para chegar a essa ideia, calcule a velocidade média em intervalos cada vez menores a partir do mesmo instante.\n\n**Exemplo.** Uma bolinha tem posição x = 2t² (x em metros, t em segundos). Velocidade média a partir de t = 1 s:\n\n- de 1 s a 2 s: (8 − 2) / 1 = 6 m/s;\n- de 1 s a 1,1 s: (2,42 − 2) / 0,1 = 4,2 m/s;\n- de 1 s a 1,01 s: (2,0402 − 2) / 0,01 = 4,02 m/s;\n- de 1 s a 1,001 s: 4,002 m/s.\n\nOs valores se aproximam de 4 m/s: essa é a **velocidade instantânea** em t = 1 s. Ela é o limite da velocidade média quando o intervalo tende a zero. Em cálculo, esse limite se chama derivada, e se escreve v = dx/dt (a trilha tem o conceito Derivada para quem quiser a matemática formal).\n\nNo gráfico x×t, encolher o intervalo transforma a reta secante na **reta tangente**. Logo, a velocidade instantânea é a **inclinação da tangente**:\n\n- curva subindo: v > 0; descendo: v < 0;\n- tangente horizontal (topo ou fundo da curva): v = 0;\n- quanto mais íngreme, maior a rapidez.\n\nO módulo da velocidade instantânea é a **rapidez instantânea**, o número que o velocímetro mostra.",
+      "equationIds": [],
+      "quickCheck": [
+        {
+          "type": "multiple_choice",
+          "id": "pva-qc-limite-tabela",
+          "conceptIds": ["velocidade-instantanea"],
+          "level": "guided",
+          "prompt": "As velocidades médias de um carrinho em intervalos que começam em t = 3 s, com duração de 1 s, 0,1 s e 0,01 s, são 5,0 m/s, 4,1 m/s e 4,01 m/s. Qual é a melhor estimativa da velocidade instantânea em t = 3 s?",
+          "options": [
+            {"id": "a", "text": "4 m/s", "correct": true, "feedback": "Isso: à medida que o intervalo encolhe, as médias se aproximam de 4 m/s. A velocidade instantânea é esse limite."},
+            {"id": "b", "text": "5,0 m/s", "correct": false, "feedback": "5,0 m/s é a média no intervalo mais longo, o que menos representa o instante t = 3 s. A estimativa melhora com intervalos menores."},
+            {"id": "c", "text": "Cerca de 4,37 m/s, a média dos três valores", "correct": false, "feedback": "Fazer a média das médias mistura intervalos longos e curtos. O que interessa é para onde os valores tendem quando o intervalo encolhe: 4 m/s."}
+          ]
+        },
+        {
+          "type": "multiple_choice",
+          "id": "pva-qc-xt-horizontal",
+          "conceptIds": ["velocidade-instantanea"],
+          "level": "recognition",
+          "prompt": "No gráfico x×t de um objeto, um trecho é uma reta horizontal. O que o objeto faz nesse trecho?",
+          "options": [
+            {"id": "a", "text": "Fica parado", "correct": true, "feedback": "Isso: a posição não muda, a inclinação é zero e a velocidade é zero."},
+            {"id": "b", "text": "Anda com velocidade constante", "correct": false, "feedback": "Essa é a leitura de uma reta horizontal no gráfico v×t. No x×t, reta horizontal quer dizer posição constante: objeto parado.", "misconception": "confundir o gráfico x×t com o gráfico v×t"},
+            {"id": "c", "text": "Anda com aceleração constante", "correct": false, "feedback": "No x×t, a velocidade é a inclinação. Reta horizontal tem inclinação zero: velocidade zero, objeto parado."}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "aceleracao",
+      "title": "Aceleração",
+      "newConceptId": "aceleracao-1d",
+      "body": "A **aceleração** mede quão depressa a velocidade muda. A **aceleração média** num intervalo é a variação da velocidade dividida pelo tempo:\n\na_m = Δv / Δt = (v_f − v_i) / (t_f − t_i)\n\nA unidade SI é (m/s)/s = m/s². Exemplo: uma moto passa de 4 m/s para 16 m/s em 3 s; a_m = 12 / 3 = 4 m/s², ou seja, em média a velocidade ganhou 4 m/s a cada segundo.\n\nA **aceleração instantânea** vem da mesma ideia de encolher o intervalo, agora aplicada à velocidade: é a inclinação da tangente no gráfico v×t (em cálculo, a = dv/dt).\n\n**Sinais.** A aceleração também tem sinal, e ele não diz sozinho se o objeto está acelerando no sentido do dia a dia. Compare com o sinal de v:\n\n- v e a com o **mesmo sinal**: a rapidez aumenta;\n- v e a com **sinais opostos**: a rapidez diminui.\n\nExemplo: um carrinho anda no sentido negativo e passa de −10 m/s para −4 m/s em 2 s. a_m = (−4 − (−10)) / 2 = +3 m/s². A aceleração é positiva, mas o carrinho está freando, porque anda no sentido negativo.\n\nPor fim, velocidade zero não quer dizer aceleração zero: uma bolinha que sobe uma rampa para por um instante e volta; nesse instante v = 0, mas a velocidade continua mudando.",
+      "equationIds": ["eq-pva-aceleracao-media"],
+      "quickCheck": [
+        {
+          "type": "multiple_choice",
+          "id": "pva-qc-am-trem",
+          "conceptIds": ["aceleracao-1d"],
+          "level": "guided",
+          "prompt": "Um trem passa de 20 m/s para 8 m/s em 6 s, andando sempre no sentido positivo. Qual é a aceleração média?",
+          "options": [
+            {"id": "a", "text": "−2 m/s²", "correct": true, "feedback": "Isso: a_m = (8 − 20) / 6 = −12 / 6 = −2 m/s². O sinal oposto ao de v indica que o trem perde rapidez."},
+            {"id": "b", "text": "2 m/s²", "correct": false, "feedback": "O módulo está certo, mas a velocidade diminuiu: Δv = 8 − 20 = −12 m/s, então a_m é negativa.", "misconception": "ignorar o sinal da aceleração"},
+            {"id": "c", "text": "4,67 m/s²", "correct": false, "feedback": "Somar as velocidades (20 + 8) não dá a variação. Δv é final menos inicial: 8 − 20 = −12 m/s; dividido por 6 s, −2 m/s²."}
+          ]
+        },
+        {
+          "type": "multiple_choice",
+          "id": "pva-qc-sinais-mesmo",
+          "conceptIds": ["aceleracao-1d"],
+          "level": "recognition",
+          "prompt": "Num instante, um objeto tem v = −6 m/s e a = −2 m/s². O que acontece com a rapidez dele?",
+          "options": [
+            {"id": "a", "text": "Aumenta", "correct": true, "feedback": "Isso: v e a têm o mesmo sinal (os dois negativos), então a rapidez aumenta. O objeto anda cada vez mais depressa no sentido negativo."},
+            {"id": "b", "text": "Diminui, porque a aceleração é negativa", "correct": false, "feedback": "Aceleração negativa não quer dizer freando. O que decide é comparar com o sinal de v: aqui são iguais, então a rapidez aumenta.", "misconception": "achar que aceleração negativa sempre significa frear"},
+            {"id": "c", "text": "Não muda, porque os sinais se cancelam", "correct": false, "feedback": "Sinais não se cancelam entre grandezas diferentes. Com a ≠ 0, a velocidade muda; com o mesmo sinal de v, a rapidez aumenta."}
+          ]
+        }
+      ]
+    }
+  ],
+  "equations": [
+    {
+      "id": "eq-pva-deslocamento",
+      "latex": "\\Delta x = x_f - x_i",
+      "lhs": "dx",
+      "rhs": "x_f - x_i",
+      "variables": [
+        {"symbol": "dx", "name": "deslocamento Δx", "unit": "m", "dimension": {"L": 1}},
+        {"symbol": "x_f", "name": "posição final", "unit": "m", "dimension": {"L": 1}},
+        {"symbol": "x_i", "name": "posição inicial", "unit": "m", "dimension": {"L": 1}}
+      ],
+      "assumptions": [
+        "movimento ao longo de uma reta, com origem e sentido positivo fixos",
+        "posições com sinal"
+      ],
+      "testCases": [
+        {"inputs": {"x_f": 5, "x_i": 2}, "expected": 3, "tolerance": 1e-9},
+        {"inputs": {"x_f": -3, "x_i": 7}, "expected": -10, "tolerance": 1e-9}
+      ]
+    },
+    {
+      "id": "eq-pva-velocidade-media",
+      "latex": "v_m = \\dfrac{x_f - x_i}{t_f - t_i}",
+      "lhs": "v_m",
+      "rhs": "(x_f - x_i)/(t_f - t_i)",
+      "variables": [
+        {"symbol": "v_m", "name": "velocidade média", "unit": "m/s", "dimension": {"L": 1, "T": -1}},
+        {"symbol": "x_f", "name": "posição final", "unit": "m", "dimension": {"L": 1}},
+        {"symbol": "x_i", "name": "posição inicial", "unit": "m", "dimension": {"L": 1}},
+        {"symbol": "t_f", "name": "instante final", "unit": "s", "dimension": {"T": 1}},
+        {"symbol": "t_i", "name": "instante inicial", "unit": "s", "dimension": {"T": 1}}
+      ],
+      "assumptions": [
+        "movimento ao longo de uma reta",
+        "vale para qualquer movimento, com ou sem aceleração"
+      ],
+      "testCases": [
+        {"inputs": {"x_f": 5, "x_i": 2, "t_f": 10, "t_i": 0}, "expected": 0.3, "tolerance": 1e-9},
+        {"inputs": {"x_f": 40, "x_i": 100, "t_f": 12, "t_i": 0}, "expected": -5, "tolerance": 1e-9}
+      ]
+    },
+    {
+      "id": "eq-pva-rapidez-media",
+      "latex": "r_m = \\dfrac{d}{t_f - t_i}",
+      "lhs": "r_m",
+      "rhs": "d/(t_f - t_i)",
+      "variables": [
+        {"symbol": "r_m", "name": "rapidez média", "unit": "m/s", "dimension": {"L": 1, "T": -1}},
+        {"symbol": "d", "name": "distância percorrida (soma dos trechos, sem sinal)", "unit": "m", "dimension": {"L": 1}},
+        {"symbol": "t_f", "name": "instante final", "unit": "s", "dimension": {"T": 1}},
+        {"symbol": "t_i", "name": "instante inicial", "unit": "s", "dimension": {"T": 1}}
+      ],
+      "assumptions": [
+        "d é a distância percorrida, nunca negativa"
+      ],
+      "testCases": [
+        {"inputs": {"d": 9, "t_f": 10, "t_i": 0}, "expected": 0.9, "tolerance": 1e-9},
+        {"inputs": {"d": 2000, "t_f": 1800, "t_i": 0}, "expected": 1.1111111111111112, "tolerance": 1e-9}
+      ]
+    },
+    {
+      "id": "eq-pva-aceleracao-media",
+      "latex": "a_m = \\dfrac{v_f - v_i}{t_f - t_i}",
+      "lhs": "a_m",
+      "rhs": "(v_f - v_i)/(t_f - t_i)",
+      "variables": [
+        {"symbol": "a_m", "name": "aceleração média", "unit": "m/s²", "dimension": {"L": 1, "T": -2}},
+        {"symbol": "v_f", "name": "velocidade final", "unit": "m/s", "dimension": {"L": 1, "T": -1}},
+        {"symbol": "v_i", "name": "velocidade inicial", "unit": "m/s", "dimension": {"L": 1, "T": -1}},
+        {"symbol": "t_f", "name": "instante final", "unit": "s", "dimension": {"T": 1}},
+        {"symbol": "t_i", "name": "instante inicial", "unit": "s", "dimension": {"T": 1}}
+      ],
+      "assumptions": [
+        "movimento ao longo de uma reta",
+        "velocidades com sinal, no mesmo eixo"
+      ],
+      "testCases": [
+        {"inputs": {"v_f": 16, "v_i": 4, "t_f": 3, "t_i": 0}, "expected": 4, "tolerance": 1e-9},
+        {"inputs": {"v_f": -4, "v_i": -10, "t_f": 2, "t_i": 0}, "expected": 3, "tolerance": 1e-9}
+      ]
+    }
+  ],
+  "practice": [
+    {
+      "type": "multiple_choice",
+      "id": "pva-pr-cachorro",
+      "conceptIds": ["velocidade-media"],
+      "level": "recognition",
+      "prompt": "Um cachorro corre 30 m até uma bola e volta 30 m até o dono, tudo em 20 s. Quais são a velocidade média e a rapidez média dele?",
+      "options": [
+        {"id": "a", "text": "Velocidade média 0; rapidez média 3 m/s", "correct": true, "feedback": "Isso: ele terminou onde começou (Δx = 0), então v_m = 0. A rapidez média usa o caminho todo: 60 m / 20 s = 3 m/s."},
+        {"id": "b", "text": "As duas valem 3 m/s", "correct": false, "feedback": "A rapidez média é 3 m/s, mas a velocidade média usa o deslocamento, que é zero.", "misconception": "confundir velocidade média com rapidez média"},
+        {"id": "c", "text": "Velocidade média 1,5 m/s; rapidez média 3 m/s", "correct": false, "feedback": "30 m / 20 s = 1,5 m/s usa só a ida. O deslocamento total, ida e volta, é zero: v_m = 0."}
+      ]
+    },
+    {
+      "type": "numeric",
+      "id": "pva-pr-distancia",
+      "conceptIds": ["posicao-deslocamento"],
+      "level": "guided",
+      "prompt": "Um entregador de bicicleta sai da loja (x = 0), vai até x = 450 m e volta até x = 150 m. Qual foi a distância percorrida? Some o comprimento de cada trecho: ida de 0 a 450 m, volta de 450 m a 150 m.",
+      "answer": 750,
+      "unit": "m",
+      "relativeTolerance": 0.02,
+      "solution": "Ida: 450 m. Volta: 450 − 150 = 300 m. Distância percorrida: 450 + 300 = 750 m. Já o deslocamento é Δx = 150 − 0 = +150 m, bem menor."
+    },
+    {
+      "type": "numeric",
+      "id": "pva-pr-sinal",
+      "conceptIds": ["velocidade-media"],
+      "level": "guided",
+      "prompt": "Um carro passa por x = 50 m em t = 0 e por x = −10 m em t = 4 s. Qual é a velocidade média, com sinal? Use v_m = (x_f − x_i) / (t_f − t_i): primeiro calcule x_f − x_i = −10 − 50.",
+      "answer": -15,
+      "unit": "m/s",
+      "relativeTolerance": 0.02,
+      "solution": "x_f − x_i = −10 − 50 = −60 m; t_f − t_i = 4 s. v_m = −60 / 4 = −15 m/s. O sinal negativo indica deslocamento no sentido negativo do eixo."
+    },
+    {
+      "type": "numeric",
+      "id": "pva-pr-limite",
+      "conceptIds": ["velocidade-instantanea"],
+      "level": "guided",
+      "prompt": "Uma bolinha tem posição x = 3t² (x em m, t em s). Estime a velocidade instantânea em t = 2 s calculando a velocidade média entre t = 2,000 s e t = 2,001 s. (x(2,000) = 12 m.)",
+      "answer": 12,
+      "unit": "m/s",
+      "relativeTolerance": 0.02,
+      "solution": "x(2,001) = 3 · 2,001² = 3 · 4,004001 = 12,012003 m. v_m = (12,012003 − 12) / 0,001 = 12,003 m/s. Com intervalos ainda menores, o valor tende a 12 m/s, a velocidade instantânea em t = 2 s."
+    },
+    {
+      "type": "numeric",
+      "id": "pva-pr-frenagem",
+      "conceptIds": ["aceleracao-1d"],
+      "level": "open",
+      "prompt": "Um carro anda a 72 km/h no sentido positivo e para em 4,0 s. Qual é a aceleração média, em m/s² e com sinal?",
+      "answer": -5,
+      "unit": "m/s²",
+      "relativeTolerance": 0.02,
+      "solution": "Primeiro a unidade: 72 km/h = 72 / 3,6 = 20 m/s. a_m = (0 − 20) / 4,0 = −5,0 m/s². Negativa, com v positiva: o carro perde rapidez. Usar 72 sem converter daria −18, com uma unidade misturada (km/h por s)."
+    },
+    {
+      "type": "multiple_choice",
+      "id": "pva-pr-calha",
+      "conceptIds": ["aceleracao-1d"],
+      "level": "transfer",
+      "prompt": "Uma bola rola numa calha no sentido negativo do eixo, e a velocidade dela passa de −3 m/s para −1 m/s. O que se pode dizer da aceleração e do movimento?",
+      "options": [
+        {"id": "a", "text": "A aceleração é positiva e a bola está perdendo rapidez", "correct": true, "feedback": "Isso: Δv = −1 − (−3) = +2 m/s, então a > 0. Como v é negativa, os sinais são opostos e a rapidez diminui (de 3 m/s para 1 m/s)."},
+        {"id": "b", "text": "A aceleração é negativa, porque a bola anda no sentido negativo", "correct": false, "feedback": "O sinal da aceleração vem da variação da velocidade, não do sentido do movimento. Δv = +2 m/s: aceleração positiva.", "misconception": "achar que a aceleração tem sempre o sentido do movimento"},
+        {"id": "c", "text": "A aceleração é positiva, então a bola está ganhando rapidez", "correct": false, "feedback": "Aceleração positiva não quer dizer ganhar rapidez. Compare com v: sinais opostos, então a rapidez diminui.", "misconception": "achar que aceleração positiva sempre significa ganhar rapidez"}
+      ]
+    }
+  ],
+  "assessment": [
+    {
+      "type": "numeric",
+      "id": "pva-av-elevador",
+      "conceptIds": ["posicao-deslocamento"],
+      "level": "guided",
+      "prompt": "Num prédio, o eixo vertical aponta para cima com origem no térreo. Um elevador sai do 5º andar (x = 15 m), desce até a garagem (x = −3 m) e sobe até o 2º andar (x = 6 m). Qual é o deslocamento total, com sinal?",
+      "answer": -9,
+      "unit": "m",
+      "relativeTolerance": 0.02,
+      "solution": "O deslocamento só compara o fim com o início: Δx = 6 − 15 = −9 m (9 m para baixo). A passagem pela garagem afeta a distância percorrida (18 + 9 = 27 m), não o deslocamento.",
+      "variants": [
+        {
+          "type": "numeric",
+          "id": "pva-av-elevador-v2",
+          "conceptIds": ["posicao-deslocamento"],
+          "level": "guided",
+          "prompt": "Num trilho reto, um trem sai do quilômetro 2 (x = 2 km), vai até o quilômetro 9 e volta até o quilômetro 5. Qual é o deslocamento total, com sinal, em km?",
+          "answer": 3,
+          "unit": "km",
+          "relativeTolerance": 0.02,
+          "solution": "Δx = x_f − x_i = 5 − 2 = +3 km. A ida até o km 9 e a volta afetam a distância percorrida (7 + 4 = 11 km), não o deslocamento."
+        }
+      ]
+    },
+    {
+      "type": "numeric",
+      "id": "pva-av-trajeto",
+      "conceptIds": ["posicao-deslocamento"],
+      "level": "open",
+      "prompt": "Um carrinho de controle remoto vai de x = 4 m até x = −6 m e depois até x = 1 m, sempre em linha reta. Qual foi a distância percorrida?",
+      "answer": 17,
+      "unit": "m",
+      "relativeTolerance": 0.02,
+      "solution": "Primeiro trecho: de 4 m a −6 m, comprimento |−6 − 4| = 10 m. Segundo: de −6 m a 1 m, comprimento 7 m. Distância: 10 + 7 = 17 m. O deslocamento seria 1 − 4 = −3 m.",
+      "variants": [
+        {
+          "type": "numeric",
+          "id": "pva-av-trajeto-v2",
+          "conceptIds": ["posicao-deslocamento"],
+          "level": "open",
+          "prompt": "Uma formiga anda numa régua de x = −2 cm até x = 5 cm e depois até x = −4 cm. Qual foi a distância percorrida?",
+          "answer": 16,
+          "unit": "cm",
+          "relativeTolerance": 0.02,
+          "solution": "Primeiro trecho: de −2 a 5 cm, 7 cm. Segundo: de 5 a −4 cm, 9 cm. Distância: 7 + 9 = 16 cm. O deslocamento seria −4 − (−2) = −2 cm."
+        }
+      ]
+    },
+    {
+      "type": "numeric",
+      "id": "pva-av-viagem",
+      "conceptIds": ["velocidade-media"],
+      "level": "open",
+      "prompt": "Numa estrada reta, um ônibus anda 30 km para leste em 20 min e depois volta 10 km para oeste em 10 min. Com leste positivo, qual é a velocidade média dele na viagem toda, em km/h?",
+      "answer": 40,
+      "unit": "km/h",
+      "relativeTolerance": 0.02,
+      "solution": "Deslocamento: +30 − 10 = +20 km. Tempo: 20 + 10 = 30 min = 0,5 h. v_m = 20 / 0,5 = 40 km/h. A rapidez média seria 40 km / 0,5 h = 80 km/h.",
+      "variants": [
+        {
+          "type": "numeric",
+          "id": "pva-av-viagem-v2",
+          "conceptIds": ["velocidade-media"],
+          "level": "open",
+          "prompt": "Numa ciclovia reta, uma ciclista pedala 12 km para o norte em 30 min e depois volta 4 km para o sul em 10 min. Com norte positivo, qual é a velocidade média dela no percurso todo, em km/h?",
+          "answer": 12,
+          "unit": "km/h",
+          "relativeTolerance": 0.02,
+          "solution": "Deslocamento: +12 − 4 = +8 km. Tempo: 30 + 10 = 40 min = 2/3 h. v_m = 8 / (2/3) = 12 km/h. A rapidez média seria 16 km / (2/3 h) = 24 km/h."
+        }
+      ]
+    },
+    {
+      "type": "multiple_choice",
+      "id": "pva-av-pista-circular",
+      "conceptIds": ["posicao-deslocamento", "velocidade-media"],
+      "level": "transfer",
+      "prompt": "Uma corredora dá uma volta completa numa pista de 400 m em 80 s e termina exatamente no ponto de largada. Quais são a rapidez média e o módulo da velocidade média dela?",
+      "options": [
+        {"id": "a", "text": "Rapidez média 5 m/s; velocidade média 0", "correct": true, "feedback": "Isso: a rapidez média usa o caminho (400 m / 80 s = 5 m/s); a velocidade média usa o deslocamento, que é zero porque ela voltou à largada."},
+        {"id": "b", "text": "As duas valem 5 m/s", "correct": false, "feedback": "Elas só coincidem quando o objeto anda sempre no mesmo sentido em linha reta. Numa volta completa, o deslocamento é zero.", "misconception": "confundir velocidade média com rapidez média"},
+        {"id": "c", "text": "Rapidez média 0; velocidade média 5 m/s", "correct": false, "feedback": "Está invertido: a rapidez média nunca é zero se houve movimento; quem zera é a velocidade média, porque o deslocamento é nulo."}
+      ],
+      "variants": [
+        {
+          "type": "multiple_choice",
+          "id": "pva-av-pista-circular-v2",
+          "conceptIds": ["posicao-deslocamento", "velocidade-media"],
+          "level": "transfer",
+          "prompt": "Um ônibus circular percorre uma linha de 12 km e volta ao terminal de partida 40 min depois. Quais são a rapidez média e o módulo da velocidade média dele?",
+          "options": [
+            {"id": "a", "text": "Rapidez média 18 km/h; velocidade média 0", "correct": true, "feedback": "Isso: 12 km em 2/3 h dão rapidez média de 18 km/h; como ele termina onde começou, o deslocamento é zero e a velocidade média também."},
+            {"id": "b", "text": "As duas valem 18 km/h", "correct": false, "feedback": "A velocidade média usa o deslocamento, e o ônibus voltou ao ponto de partida: deslocamento zero.", "misconception": "confundir velocidade média com rapidez média"},
+            {"id": "c", "text": "Rapidez média 0,3 km/min; velocidade média 0,3 km/min", "correct": false, "feedback": "0,3 km/min é a rapidez média (18 km/h) escrita em outra unidade. A velocidade média é zero, porque o deslocamento é zero.", "misconception": "confundir velocidade média com rapidez média"}
+          ]
+        }
+      ]
+    },
+    {
+      "type": "numeric",
+      "id": "pva-av-tabela",
+      "conceptIds": ["velocidade-instantanea"],
+      "level": "guided",
+      "prompt": "Uma câmera registra a posição de uma bola: x = 27,000 m em t = 3,00 s e x = 27,270901 m em t = 3,01 s. Estime a velocidade instantânea da bola em t = 3 s.",
+      "answer": 27.09,
+      "unit": "m/s",
+      "relativeTolerance": 0.02,
+      "solution": "Com um intervalo curto, a velocidade média aproxima a instantânea: v ≈ (27,270901 − 27,000) / 0,01 = 0,270901 / 0,01 ≈ 27,1 m/s. (Os dados seguem x = t³; com intervalos ainda menores, o valor tende a 27 m/s.)",
+      "variants": [
+        {
+          "type": "numeric",
+          "id": "pva-av-tabela-v2",
+          "conceptIds": ["velocidade-instantanea"],
+          "level": "guided",
+          "prompt": "Um sensor registra a posição de um carrinho: x = 50,0000 m em t = 5,00 s e x = 50,2002 m em t = 5,01 s. Estime a velocidade instantânea do carrinho em t = 5 s.",
+          "answer": 20.02,
+          "unit": "m/s",
+          "relativeTolerance": 0.02,
+          "solution": "v ≈ (50,2002 − 50,0000) / 0,01 = 0,2002 / 0,01 ≈ 20,0 m/s. (Os dados seguem x = 2t²; com intervalos ainda menores, o valor tende a 20 m/s.)"
+        }
+      ]
+    },
+    {
+      "type": "multiple_choice",
+      "id": "pva-av-topo-xt",
+      "conceptIds": ["velocidade-instantanea"],
+      "level": "transfer",
+      "prompt": "No gráfico x×t de um carrinho numa rampa, a curva sobe, atinge o ponto mais alto em t = 3 s e depois desce. Em t = 3 s, a velocidade instantânea do carrinho é:",
+      "options": [
+        {"id": "a", "text": "Zero, porque a tangente à curva é horizontal", "correct": true, "feedback": "Isso: no topo da curva x×t, a tangente é horizontal (inclinação zero). O carrinho está parando para inverter o sentido."},
+        {"id": "b", "text": "Máxima, porque a posição é máxima", "correct": false, "feedback": "A altura da curva x×t é a posição, não a velocidade. A velocidade é a inclinação, e no topo a inclinação é zero.", "misconception": "confundir posição com velocidade no gráfico x×t"},
+        {"id": "c", "text": "Negativa, porque logo depois a curva desce", "correct": false, "feedback": "Logo depois de t = 3 s a velocidade fica negativa; logo antes, era positiva. Exatamente em t = 3 s, a tangente é horizontal: v = 0."}
+      ],
+      "variants": [
+        {
+          "type": "multiple_choice",
+          "id": "pva-av-topo-xt-v2",
+          "conceptIds": ["velocidade-instantanea"],
+          "level": "transfer",
+          "prompt": "No gráfico x×t de um ciclista que larga parado, a curva sobe cada vez mais íngreme ao longo dos primeiros 10 s. O que acontece com a rapidez dele nesse intervalo?",
+          "options": [
+            {"id": "a", "text": "Aumenta, porque a inclinação da tangente aumenta", "correct": true, "feedback": "Isso: no x×t, a velocidade instantânea é a inclinação da tangente. Curva cada vez mais íngreme, rapidez cada vez maior."},
+            {"id": "b", "text": "Fica constante, porque a curva sempre sobe", "correct": false, "feedback": "Subir sempre só diz que v > 0. Para a velocidade ser constante, a inclinação teria de ser a mesma: o gráfico seria uma reta."},
+            {"id": "c", "text": "Aumenta, porque a posição aumenta", "correct": false, "feedback": "A conclusão está certa, mas a razão não: a posição também aumenta numa reta inclinada, com rapidez constante. O que conta é a inclinação ficar maior.", "misconception": "confundir posição com velocidade no gráfico x×t"}
+          ]
+        },
+        {
+          "type": "multiple_choice",
+          "id": "pva-av-topo-xt-v3",
+          "conceptIds": ["velocidade-instantanea"],
+          "level": "transfer",
+          "prompt": "Num mesmo gráfico x×t, as curvas de dois carros, A e B, se cruzam no instante t₁; nesse ponto, a curva de A é mais íngreme que a de B. O que se pode afirmar em t₁?",
+          "options": [
+            {"id": "a", "text": "Os carros estão na mesma posição, e A é mais rápido", "correct": true, "feedback": "Isso: o cruzamento mostra a mesma posição; a inclinação maior da tangente de A mostra maior rapidez."},
+            {"id": "b", "text": "Os carros têm a mesma velocidade", "correct": false, "feedback": "No x×t, o cruzamento indica a mesma posição, não a mesma velocidade. A velocidade é a inclinação, e as inclinações são diferentes.", "misconception": "confundir posição com velocidade no gráfico x×t"},
+            {"id": "c", "text": "Os carros estão na mesma posição, e B é mais rápido", "correct": false, "feedback": "A rapidez é a inclinação da tangente. A curva de A é mais íngreme, então A é mais rápido."}
+          ]
+        }
+      ]
+    },
+    {
+      "type": "numeric",
+      "id": "pva-av-quique",
+      "conceptIds": ["aceleracao-1d"],
+      "level": "transfer",
+      "prompt": "Uma bola de borracha chega ao chão a 6,0 m/s para baixo e sai a 4,0 m/s para cima. O contato com o chão dura 0,050 s. Qual é o módulo da aceleração média da bola durante o contato?",
+      "answer": 200,
+      "unit": "m/s²",
+      "relativeTolerance": 0.02,
+      "solution": "Com o eixo para cima: v_i = −6,0 m/s e v_f = +4,0 m/s. Δv = 4,0 − (−6,0) = 10,0 m/s. a_m = 10,0 / 0,050 = 200 m/s² (para cima). Esquecer o sinal da velocidade de chegada daria (4 − 6) / 0,05 = −40 m/s², como se a bola só tivesse perdido um pouco de rapidez.",
+      "variants": [
+        {
+          "type": "numeric",
+          "id": "pva-av-quique-v2",
+          "conceptIds": ["aceleracao-1d"],
+          "level": "transfer",
+          "prompt": "Uma bola de tênis bate numa parede a 20 m/s e volta, na mesma direção, a 15 m/s. O contato dura 0,050 s. Qual é o módulo da aceleração média da bola durante o contato?",
+          "answer": 700,
+          "unit": "m/s²",
+          "relativeTolerance": 0.02,
+          "solution": "Com o eixo apontando para fora da parede: v_i = −20 m/s e v_f = +15 m/s. Δv = 15 − (−20) = 35 m/s. a_m = 35 / 0,050 = 700 m/s². Sem o sinal, sairia (15 − 20) / 0,05 = −100 m/s², o que ignora a inversão de sentido."
+        },
+        {
+          "type": "numeric",
+          "id": "pva-av-quique-v3",
+          "conceptIds": ["aceleracao-1d"],
+          "level": "transfer",
+          "prompt": "Uma bola de futebol chega ao pé de um jogador a 10 m/s e é devolvida, na mesma direção e em sentido oposto, a 14 m/s. O contato dura 0,040 s. Qual é o módulo da aceleração média da bola durante o contato?",
+          "answer": 600,
+          "unit": "m/s²",
+          "relativeTolerance": 0.02,
+          "solution": "Com o eixo no sentido em que a bola é devolvida: v_i = −10 m/s e v_f = +14 m/s. Δv = 14 − (−10) = 24 m/s. a_m = 24 / 0,040 = 600 m/s². Sem o sinal, sairia (14 − 10) / 0,04 = 100 m/s², o que ignora a inversão de sentido."
+        }
+      ]
+    },
+    {
+      "type": "numeric",
+      "id": "pva-av-arrancada",
+      "conceptIds": ["aceleracao-1d"],
+      "level": "open",
+      "prompt": "Numa reta, um carro passa de 36 km/h para 90 km/h em 6,0 s. Qual é a aceleração média, em m/s²?",
+      "answer": 2.5,
+      "unit": "m/s²",
+      "relativeTolerance": 0.02,
+      "solution": "Em m/s: 36 / 3,6 = 10 m/s e 90 / 3,6 = 25 m/s. a_m = (25 − 10) / 6,0 = 2,5 m/s². Sem converter, sairia 9 (km/h)/s, uma unidade misturada.",
+      "variants": [
+        {
+          "type": "numeric",
+          "id": "pva-av-arrancada-v2",
+          "conceptIds": ["aceleracao-1d"],
+          "level": "open",
+          "prompt": "Numa reta, uma moto passa de 18 km/h para 72 km/h em 5,0 s. Qual é a aceleração média, em m/s²?",
+          "answer": 3,
+          "unit": "m/s²",
+          "relativeTolerance": 0.02,
+          "solution": "Em m/s: 18 / 3,6 = 5 m/s e 72 / 3,6 = 20 m/s. a_m = (20 − 5) / 5,0 = 3,0 m/s²."
+        }
+      ]
+    },
+    {
+      "type": "multiple_choice",
+      "id": "pva-av-sinais",
+      "conceptIds": ["aceleracao-1d"],
+      "level": "guided",
+      "prompt": "Num instante, um objeto tem v = −8 m/s e a = +2 m/s². O que ele está fazendo?",
+      "options": [
+        {"id": "a", "text": "Andando no sentido negativo e perdendo rapidez", "correct": true, "feedback": "Isso: v negativa diz o sentido do movimento; a com sinal oposto ao de v diz que a rapidez diminui."},
+        {"id": "b", "text": "Andando no sentido negativo e ganhando rapidez, porque a > 0", "correct": false, "feedback": "Aceleração positiva não quer dizer ganhar rapidez. Com v negativa, uma aceleração positiva reduz a rapidez.", "misconception": "achar que aceleração positiva sempre significa ganhar rapidez"},
+        {"id": "c", "text": "Andando no sentido positivo, porque a aceleração é positiva", "correct": false, "feedback": "O sentido do movimento é dado pelo sinal de v, não de a. Aqui v = −8 m/s: sentido negativo.", "misconception": "achar que a aceleração tem sempre o sentido do movimento"}
+      ],
+      "variants": [
+        {
+          "type": "multiple_choice",
+          "id": "pva-av-sinais-v2",
+          "conceptIds": ["aceleracao-1d"],
+          "level": "guided",
+          "prompt": "Num instante, um objeto tem v = +5 m/s e a = −3 m/s². O que ele está fazendo?",
+          "options": [
+            {"id": "a", "text": "Andando no sentido positivo e perdendo rapidez", "correct": true, "feedback": "Isso: v positiva diz o sentido; a com sinal oposto ao de v diz que a rapidez diminui."},
+            {"id": "b", "text": "Andando no sentido negativo, porque a aceleração é negativa", "correct": false, "feedback": "O sentido do movimento é o sinal de v, que é positivo. A aceleração negativa indica que a velocidade está diminuindo.", "misconception": "achar que a aceleração tem sempre o sentido do movimento"},
+            {"id": "c", "text": "Andando no sentido positivo e ganhando rapidez", "correct": false, "feedback": "Para ganhar rapidez, a teria de ter o mesmo sinal de v. Com sinais opostos, a rapidez diminui."}
+          ]
+        },
+        {
+          "type": "multiple_choice",
+          "id": "pva-av-sinais-v3",
+          "conceptIds": ["aceleracao-1d"],
+          "level": "guided",
+          "prompt": "Num instante, um objeto tem v = −4 m/s e a = −1 m/s². O que ele está fazendo?",
+          "options": [
+            {"id": "a", "text": "Andando no sentido negativo e ganhando rapidez", "correct": true, "feedback": "Isso: v e a têm o mesmo sinal, então a rapidez aumenta; v negativa diz que o movimento é no sentido negativo."},
+            {"id": "b", "text": "Andando no sentido negativo e perdendo rapidez, porque a < 0", "correct": false, "feedback": "Aceleração negativa não quer dizer frear. Com v também negativa, a rapidez aumenta.", "misconception": "achar que aceleração negativa sempre significa frear"},
+            {"id": "c", "text": "Parado, porque os dois sinais são negativos", "correct": false, "feedback": "v = −4 m/s não é zero: o objeto se move a 4 m/s no sentido negativo, cada vez mais depressa."}
+          ]
+        }
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "id": "card-pva-deslocamento-distancia",
+      "conceptIds": ["posicao-deslocamento"],
+      "front": "Qual é a diferença entre deslocamento e distância percorrida?",
+      "back": "Deslocamento = x_f − x_i, com sinal, só depende do início e do fim; distância soma todos os trechos do caminho e nunca é negativa.",
+      "context": "Um entregador sai da loja, anda 450 m pela rua e volta 300 m."
+    },
+    {
+      "id": "card-pva-velocidade-media",
+      "conceptIds": ["velocidade-media"],
+      "front": "Como se calcula a velocidade média num intervalo?",
+      "back": "v_m = Δx / Δt = (x_f − x_i) / (t_f − t_i), com o sinal do deslocamento.",
+      "context": "Um carro passa por x = 50 m em t = 0 e por x = −10 m em t = 4 s (v_m = −15 m/s)."
+    },
+    {
+      "id": "card-pva-instantanea",
+      "conceptIds": ["velocidade-instantanea"],
+      "front": "Como se obtém a velocidade instantânea a partir das posições?",
+      "back": "Calcula-se a velocidade média em intervalos cada vez menores a partir do instante; o limite é a velocidade instantânea (inclinação da tangente no x×t).",
+      "context": "Com x = 2t², as médias a partir de t = 1 s dão 6; 4,2; 4,02 m/s… e tendem a 4 m/s."
+    },
+    {
+      "id": "card-pva-aceleracao-media",
+      "conceptIds": ["aceleracao-1d"],
+      "front": "Como se calcula a aceleração média num intervalo, e em que unidade?",
+      "back": "a_m = Δv / Δt = (v_f − v_i) / (t_f − t_i), em m/s².",
+      "context": "Uma moto passa de 4 m/s para 16 m/s em 3 s (a_m = 4 m/s²)."
+    }
+  ],
+  "sourceRefs": [
+    {
+      "sourceId": "openstax-university-physics-1",
+      "locator": "Seção 3.1 Position, Displacement, and Average Velocity",
+      "summary": "Posição num eixo, deslocamento com sinal, distância percorrida, velocidade média e rapidez média (seções posicao-e-deslocamento e velocidade-media)."
+    },
+    {
+      "sourceId": "openstax-university-physics-1",
+      "locator": "Seção 3.2 Instantaneous Velocity and Speed",
+      "summary": "Velocidade instantânea como limite da velocidade média, lida como inclinação da tangente ao gráfico de posição, e rapidez instantânea (seção velocidade-instantanea)."
+    },
+    {
+      "sourceId": "openstax-university-physics-1",
+      "locator": "Seção 3.3 Average and Instantaneous Acceleration",
+      "summary": "Aceleração média e instantânea, sinais da aceleração e relação entre os sinais de v e de a (seção aceleracao)."
+    }
+  ]
+}
