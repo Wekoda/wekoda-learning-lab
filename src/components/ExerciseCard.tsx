@@ -1,9 +1,10 @@
 "use client";
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, useTransition, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { submitAttempt, type AttemptResult } from "../app/actions";
 import type { PublicExercise } from "../learning/grade";
 import { keyPerSubmission } from "../lib/idempotency";
+import { cardNotice, versionUpdate } from "./exercise-version";
 
 const CONF = ["Chutei", "Pouco", "Bastante", "Certeza"] as const;
 const STATE_TXT: Record<string, string> = { unseen: "não visto", exposed: "exposto", practicing: "em prática", mastered: "dominado", retained: "retido" };
@@ -17,7 +18,7 @@ function calibration(correct: boolean, conf: number) {
 }
 
 export function ExerciseCard({
-  lessonId, context, ex: latest, lang, conceptNames, title, lockedUntil, interleaved,
+  lessonId, context, ex: latest, lang, conceptNames, title, lockedUntil, interleaved, gone = false,
 }: {
   lessonId: string;
   context: "quick_check" | "practice" | "assessment";
@@ -29,6 +30,8 @@ export function ExerciseCard({
   lockedUntil?: string;
   /** Item da prática intercalada (/hoje): grava com contexto "interleaved". */
   interleaved?: boolean;
+  /** Item da rodada intercalada que não está mais na seleção do servidor (respondido há pouco): não muda de versão. */
+  gone?: boolean;
 }) {
   const [choice, setChoice] = useState<string>();
   const [value, setValue] = useState("");
@@ -39,16 +42,26 @@ export function ExerciseCard({
   const [pending, setPending] = useState(false);
   const [lock, setLock] = useState<string | undefined>(lockedUntil);
   const [notice, setNotice] = useState<string | null>(null);
+  /** Assinatura da versão recusada como velha ("stale"), até o próximo envio ou "Tentar de novo". */
+  const [staleSig, setStaleSig] = useState<string | null>(null);
+  const [refreshing, startRefresh] = useTransition();
   const router = useRouter();
   // Versão na tela. Enquanto o feedback de uma resposta está visível, fica a versão respondida, mesmo que o servidor
   // já mande outra (depois de gravar, a página é recalculada e um item com variantes passa a ter outra versão).
-  // Sem resultado na tela, segue a versão que o servidor manda (ex.: depois de "Tentar de novo" ou de "stale").
+  // Sem resultado na tela, segue a versão que o servidor manda (ex.: depois de "Tentar de novo" ou de "stale");
+  // resposta em andamento apagada pela troca ganha aviso (regras em exercise-version.ts).
   const [ex, setEx] = useState(latest);
   const latestSig = JSON.stringify(latest);
-  if (!result && !pending && latestSig !== JSON.stringify(ex)) {
+  const update = versionUpdate({
+    shown: JSON.stringify(ex), latest: latestSig, showingResult: !!result, pending, gone,
+    draft: { choice, value, blanks, conf }, stale: staleSig !== null,
+  });
+  if (update.switch) {
     setEx(latest);
     setChoice(undefined); setValue(""); setBlanks({}); setConf(null); setMsg(null);
+    setNotice(update.notice);
   }
+  const shownNotice = cardNotice({ staleSig, refreshing, gone, latest: latestSig, notice });
   const started = useRef<number>(Date.now());
   // uma chave por envio: duplo clique ou reenvio da mesma resposta não grava duas vezes
   const keys = useRef(keyPerSubmission()).current;
@@ -60,12 +73,12 @@ export function ExerciseCard({
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
-    if (result || inFlight.current) return;
+    if (result || inFlight.current || shownNotice.blocked) return;
     const filled = ex.type === "multiple_choice" ? !!choice : ex.type === "numeric" ? value.trim() !== "" : ex.blanks.every((b) => (blanks[b] ?? "").trim());
     if (!filled) return setMsg(ex.type === "multiple_choice" ? "Escolha uma alternativa." : "Preencha a resposta.");
     // P10: a confiança vem antes do feedback.
     if (!conf) return setMsg("Antes de conferir, diga quão confiante você está.");
-    setMsg(null);
+    setMsg(null); setNotice(null); setStaleSig(null);
     inFlight.current = true;
     setPending(true);
     try {
@@ -78,9 +91,9 @@ export function ExerciseCard({
       if (r.ok) setResult(r.result);
       else if ("stale" in r) {
         // A versão mostrada não é mais a que vale (virou o dia ou o item foi respondido em outra aba): nada foi
-        // gravado; busca a versão atual no servidor.
-        setNotice("Este item mudou de versão (virou o dia ou ele foi respondido em outra aba). Nada foi gravado. Carregamos a versão atual: responda de novo.");
-        router.refresh();
+        // gravado; busca a versão atual no servidor. O aviso depende do que o refresh trouxer (cardNotice).
+        setStaleSig(JSON.stringify(ex));
+        startRefresh(() => router.refresh());
       } else setLock(r.lockedUntil);
     } catch {
       setMsg("Não deu para salvar a resposta. Confira se o app ainda está rodando e tente de novo.");
@@ -91,11 +104,11 @@ export function ExerciseCard({
   }
 
   function retry() {
-    setResult(null); setChoice(undefined); setValue(""); setBlanks({}); setConf(null); setMsg(null); setNotice(null);
+    setResult(null); setChoice(undefined); setValue(""); setBlanks({}); setConf(null); setMsg(null); setNotice(null); setStaleSig(null);
     started.current = Date.now();
   }
 
-  const locked = !!result || pending || !!lock;
+  const locked = !!result || pending || !!lock || shownNotice.blocked;
   // Avaliação: uma resposta por item por dia; refazer depois de ver o gabarito não mede nada.
   const canRetry = context !== "assessment";
   const lockText = lock && `Você já respondeu este item. Ele pode ser refeito a partir de ${new Date(lock).toLocaleString("pt-BR", { weekday: "long", hour: "2-digit", minute: "2-digit" })}.`;
@@ -147,7 +160,7 @@ export function ExerciseCard({
       </div>
       <div className="ex-actions">
         {!result ? (
-          !lock && <button className="btn btn-lab" type="submit" disabled={pending}>{pending ? "Conferindo…" : "Conferir resposta"}</button>
+          !lock && <button className="btn btn-lab" type="submit" disabled={pending || shownNotice.blocked}>{pending ? "Conferindo…" : "Conferir resposta"}</button>
         ) : canRetry ? (
           <button className="btn btn-quiet" type="button" onClick={retry}>Tentar de novo</button>
         ) : (
@@ -156,7 +169,7 @@ export function ExerciseCard({
       </div>
       <div aria-live="polite">
         {msg && <div className="feedback bad"><strong>{msg}</strong></div>}
-        {notice && !result && <p className="ex-note">{notice}</p>}
+        {shownNotice.text && !result && <p className="ex-note">{shownNotice.text}</p>}
         {lock && !result && <p className="ex-note" suppressHydrationWarning>{lockText}</p>}
         {result && (
           <>
