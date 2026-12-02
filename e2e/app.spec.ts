@@ -211,13 +211,13 @@ test("Alemão: palavra em Aprendendo vira cartão; jogo der/die/das grava jogada
   await expect(reader.getByRole("button", { name: "Aprendendo" })).toHaveAttribute("aria-pressed", "true");
 
   const game = page.locator("#jogo-artigos");
-  await game.getByRole("button", { name: "Tisch", exact: true }).click();
+  await game.getByRole("button", { name: "Apfel", exact: true }).click();
   await game.locator(".bin-btn").filter({ hasText: /^die/ }).click();
   await expect(game.getByText("✗ Não é die.")).toBeVisible();
-  await expect(game.locator(".noun").last()).toHaveText("Tisch");
-  await game.getByRole("button", { name: "Tisch", exact: true }).click();
+  await expect(game.locator(".noun").last()).toHaveText("Apfel");
+  await game.getByRole("button", { name: "Apfel", exact: true }).click();
   await game.locator(".bin-btn").filter({ hasText: /^der/ }).click();
-  await expect(game.locator(".bin-der li")).toContainText("der Tisch");
+  await expect(game.locator(".bin-der li")).toContainText("der Apfel");
 
   await page.reload();
   await expect(page.locator(".deu-grid").nth(1).locator(".w", { hasText: /^Buch$/ })).toHaveAttribute("data-s", "learning");
@@ -426,7 +426,7 @@ test("Histórico mostra critérios, autoavaliação e eventos; Ajustes valida e 
   await expect(page.locator("#dim-help")).toContainText("limites provisórios");
   const art = page.locator("table.data tr", { has: page.locator("th", { hasText: /^der, die, das/ }) });
   await expect(art.locator("td").nth(1)).toHaveAttribute("title", /de memorização/);
-  await expect(art.locator("td").nth(2)).toHaveAttribute("title", "ainda não respondeu itens de compreensão");
+  await expect(art.locator("td").nth(2)).toHaveAttribute("title", "sem itens publicados");
 
   await page.goto("/ajustes");
   await page.getByLabel("Limite de revisões por dia").fill("5");

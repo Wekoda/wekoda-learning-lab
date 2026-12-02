@@ -21,6 +21,8 @@
  *   dominado. Ex.: `mru` (pré-requisito da MRUV) e `vetores-2d` (da oblíqua) têm lição no real, mas na cópia essas
  *   lições ficam in_review e os conceitos aparecem só como aviso ("sem medida"), sem trancar.
  *
+ * Lições publicadas na cópia recebem `evidence` pela regra do nível nos itens sem o campo (ver fillEvidence).
+ *
  * Dado de teste acrescentado (não existe em content/): DUAS variantes no item de prática VARIANT_ITEM da lição
  * VARIANT_LESSON, para o e2e da resposta recusada como versão velha ("stale"). Hoje só itens de avaliação têm
  * variantes, e a avaliação trava o item no dia (a recusa por trava vem antes da de versão). Na prática o servidor
@@ -55,6 +57,19 @@ const E2E_VARIANTS = [
 const FIXTURE_RIGHTS_DATE = "2000-01-01"; // data artificial, só para a cópia de teste passar no schema
 
 /** Estado da lição na cópia de teste (ver o cabeçalho). */
+type EvidenceItem = { level: string; evidence?: string };
+type EvidenceLesson = { sections: { quickCheck: EvidenceItem[] }[]; practice: EvidenceItem[]; assessment: EvidenceItem[] };
+
+/**
+ * Lição publicada exige `evidence` explícito (ADR-0017 §3). Na CÓPIA de teste, itens sem o campo recebem a regra pelo
+ * nível (transfer → application, senão comprehension), a mesma que o app usa para rascunhos. Não classifica conteúdo
+ * real: vale só aqui, para os testes não dependerem de quais lições reais já foram classificadas e publicadas.
+ */
+export function fillEvidence(lesson: EvidenceLesson): void {
+  for (const e of [...lesson.sections.flatMap((s) => s.quickCheck), ...lesson.practice, ...lesson.assessment])
+    e.evidence ??= e.level === "transfer" ? "application" : "comprehension";
+}
+
 export function testStatus(id: string, real: string): string {
   if ((PUBLISHED as readonly string[]).includes(id)) return "published";
   if (id === ARCHIVED) return "archived";
@@ -86,7 +101,10 @@ export function prepareContent(dest: string, src = resolve("content")) {
       item.variants = E2E_VARIANTS;
     }
     lesson.status = testStatus(lesson.id, lesson.status);
-    if (lesson.status === "published") for (const r of lesson.sourceRefs) used.add(r.sourceId);
+    if (lesson.status === "published") {
+      for (const r of lesson.sourceRefs) used.add(r.sourceId);
+      fillEvidence(lesson as unknown as EvidenceLesson);
+    }
     writeFileSync(file, JSON.stringify(lesson, null, 2));
   }
   const missing = [...PUBLISHED, KEEP_UNPUBLISHED, ARCHIVED].filter((id) => !seen.has(id));
