@@ -39,7 +39,7 @@ class FichaIngest(unittest.TestCase):
             source(feed_transcript="humana").validate()
 
     def test_fichas_reais_do_content(self):
-        """OpenStax proibido; PhET sem direitos; Coffee Break German link-only no conteúdo mas com ingestão do áudio
+        """OpenStax proibido; PhET com direitos conferidos mas ingestão proibida (só link); Coffee Break German link-only no conteúdo mas com ingestão do áudio
         do feed permitida (caso documentado em SOURCES.md); MIT OCW permitido."""
         db = store.connect(":memory:")
         self.addCleanup(db.close)
@@ -48,7 +48,7 @@ class FichaIngest(unittest.TestCase):
             store.upsert_source(db, ficha(sid))
         self.assertEqual(ficha("openstax-university-physics-1").ingest, "forbidden")
         self.assertEqual(ficha("coffee-break-german").usage_mode, "link-only")
-        for sid, msg in [("openstax-university-physics-1", "não permite ingestão"), ("phet-colorado", "sem direitos"),
+        for sid, msg in [("openstax-university-physics-1", "não permite ingestão"), ("phet-colorado", "não permite ingestão"),
                          ("dw-nicos-weg-a1", "sem direitos")]:
             with self.assertRaises(PermissionError, msg=sid) as cm:
                 store.require_ingest_allowed(db, sid)
