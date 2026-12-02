@@ -496,19 +496,34 @@
   ],
   "sourceRefs": [
     {
-      "sourceId": "openstax-university-physics-1",
-      "locator": "Seção 2.1 Scalars and Vectors",
-      "summary": "Diferença entre grandezas escalares e vetoriais, representação por setas, vetores iguais e opostos e soma pelo método da ponta com cauda (seções escalares-vetores e soma-ponta-cauda)."
+      "sourceId": "mit-ocw-8-01sc-2016",
+      "locator": "Lesson 0: Vectors, 0.1 Vectors vs. Scalars e 0.2 Vector Operators: https://ocw.mit.edu/courses/8-01sc-classical-mechanics-fall-2016/pages/review-vectors/",
+      "summary": "Escalares e vetores e operações com vetores, apoio das seções escalares-vetores e soma-ponta-cauda. Conferidos em 2026-12-02 só número, título e URL; conteúdo não verificado."
+    },
+    {
+      "sourceId": "mit-ocw-8-01sc-2016",
+      "locator": "Lesson 0: Vectors, 0.3 Coordinate Systems and Unit Vectors a 0.6 Going Between Representations (0.5 Vector Decomposition into Components: https://ocw.mit.edu/courses/8-01sc-classical-mechanics-fall-2016/pages/review-vectors/0-5-vector-decomposition-into-components/)",
+      "summary": "Vetores unitários, módulo e direção, componentes e passagem entre representações, apoio da seção componentes. Conferidos em 2026-12-02 só número, título e URL; conteúdo não verificado."
+    },
+    {
+      "sourceId": "mit-ocw-8-01sc-2016",
+      "locator": "Livro-texto (notas de 2022), cap. 3 Vectors, seções 3.1–3.3: https://ocw.mit.edu/courses/8-01sc-classical-mechanics-fall-2016/pages/online-textbook/",
+      "summary": "Texto de apoio da Lesson 0, segundo a página Readings do curso. Títulos das seções lidos por extrator automático (confiança média); conteúdo não verificado."
     },
     {
       "sourceId": "openstax-university-physics-1",
-      "locator": "Seção 2.2 Coordinate Systems and Components of a Vector",
-      "summary": "Componentes de um vetor no plano, módulo e ângulo a partir das componentes (seção componentes)."
+      "locator": "Seção 2.1 Scalars and Vectors: https://openstax.org/books/university-physics-volume-1/pages/2-1-scalars-and-vectors",
+      "summary": "Escalares e vetores. Leitura complementar, só link. Conferidos em 2026-12-02 número, título e URL da seção; o conteúdo não foi lido (o livro restringe o uso por IA) e não está verificado."
     },
     {
       "sourceId": "openstax-university-physics-1",
-      "locator": "Seção 2.3 Algebra of Vectors",
-      "summary": "Soma e subtração de vetores por componentes (seção componentes e exercícios de soma)."
+      "locator": "Seção 2.2 Coordinate Systems and Components of a Vector: https://openstax.org/books/university-physics-volume-1/pages/2-2-coordinate-systems-and-components-of-a-vector",
+      "summary": "Sistemas de coordenadas e componentes. Leitura complementar, só link. Conferidos em 2026-12-02 número, título e URL da seção; o conteúdo não foi lido (o livro restringe o uso por IA) e não está verificado."
+    },
+    {
+      "sourceId": "openstax-university-physics-1",
+      "locator": "Seção 2.3 Algebra of Vectors: https://openstax.org/books/university-physics-volume-1/pages/2-3-algebra-of-vectors",
+      "summary": "Álgebra de vetores. Leitura complementar, só link. Conferidos em 2026-12-02 número, título e URL da seção; o conteúdo não foi lido (o livro restringe o uso por IA) e não está verificado."
     }
   ]
 }

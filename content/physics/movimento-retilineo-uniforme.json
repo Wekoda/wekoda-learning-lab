@@ -501,19 +501,29 @@
   ],
   "sourceRefs": [
     {
-      "sourceId": "openstax-university-physics-1",
-      "locator": "Seção 3.1 Position, Displacement, and Average Velocity",
-      "summary": "Velocidade média e gráfico x×t, base para o caso de velocidade constante, em que a média vale em qualquer trecho (seções velocidade-constante e graficos-mru)."
+      "sourceId": "mit-ocw-8-01sc-2016",
+      "locator": "Lesson 1, 1.4 Average Velocity in 1D: https://ocw.mit.edu/courses/8-01sc-classical-mechanics-fall-2016/pages/week-1-kinematics/1-4-average-velocity-in-1d/",
+      "summary": "Velocidade média em 1D; a lição trata o caso em que ela é a mesma em qualquer intervalo (nos títulos do curso não há lição própria de velocidade constante). Conferidos em 2026-12-02 só número, título e URL; conteúdo não verificado."
+    },
+    {
+      "sourceId": "mit-ocw-8-01sc-2016",
+      "locator": "Livro-texto (notas de 2022), cap. 4, seções 4.3 Velocity e 4.5.2 Displacement: Area Under the Velocity vs. Time Graph: https://ocw.mit.edu/courses/8-01sc-classical-mechanics-fall-2016/pages/online-textbook/",
+      "summary": "Velocidade e deslocamento como área sob o gráfico v×t, apoio das seções velocidade-constante e graficos-mru. Conferidos em 2026-12-02 só número, título e URL; conteúdo não verificado. Problemas de encontro e travessia não foram conferidos em fonte: são aplicação direta de x = x₀ + v·t."
     },
     {
       "sourceId": "openstax-university-physics-1",
-      "locator": "Seção 3.2 Instantaneous Velocity and Speed",
-      "summary": "Velocidade instantânea como inclinação do gráfico x×t; no MRU ela é constante e igual à média; distinção entre velocidade e rapidez (seções velocidade-constante e graficos-mru, item da curva)."
+      "locator": "Seção 3.1 Position, Displacement, and Average Velocity: https://openstax.org/books/university-physics-volume-1/pages/3-1-position-displacement-and-average-velocity",
+      "summary": "Posição, deslocamento e velocidade média. Leitura complementar, só link. Conferidos em 2026-12-02 número, título e URL da seção; o conteúdo não foi lido (o livro restringe o uso por IA) e não está verificado."
     },
     {
       "sourceId": "openstax-university-physics-1",
-      "locator": "Seção 3.6 Finding Velocity and Displacement from Acceleration",
-      "summary": "Deslocamento como área sob o gráfico de velocidade, aqui no caso particular de velocidade constante (seção graficos-mru)."
+      "locator": "Seção 3.2 Instantaneous Velocity and Speed: https://openstax.org/books/university-physics-volume-1/pages/3-2-instantaneous-velocity-and-speed",
+      "summary": "Velocidade instantânea e rapidez. Leitura complementar, só link. Conferidos em 2026-12-02 número, título e URL da seção; o conteúdo não foi lido (o livro restringe o uso por IA) e não está verificado."
+    },
+    {
+      "sourceId": "openstax-university-physics-1",
+      "locator": "Seção 3.6 Finding Velocity and Displacement from Acceleration: https://openstax.org/books/university-physics-volume-1/pages/3-6-finding-velocity-and-displacement-from-acceleration",
+      "summary": "Velocidade e deslocamento a partir da aceleração. Leitura complementar, só link. Conferidos em 2026-12-02 número, título e URL da seção; o conteúdo não foi lido (o livro restringe o uso por IA) e não está verificado."
     }
   ]
 }

@@ -630,19 +630,44 @@
   ],
   "sourceRefs": [
     {
-      "sourceId": "openstax-university-physics-1",
-      "locator": "Seção 3.1 Position, Displacement, and Average Velocity",
-      "summary": "Posição num eixo, deslocamento com sinal, distância percorrida, velocidade média e rapidez média (seções posicao-e-deslocamento e velocidade-media)."
+      "sourceId": "mit-ocw-8-01sc-2016",
+      "locator": "Lesson 1, 1.1 a 1.3 (Coordinate Systems and Unit Vectors in 1D; Position Vector in 1D; Displacement Vector in 1D): https://ocw.mit.edu/courses/8-01sc-classical-mechanics-fall-2016/pages/week-1-kinematics/",
+      "summary": "Eixo, posição e deslocamento em 1D, apoio da seção posicao-e-deslocamento. Conferidos em 2026-12-02 só número, título e URL; conteúdo não verificado."
+    },
+    {
+      "sourceId": "mit-ocw-8-01sc-2016",
+      "locator": "Lesson 1, 1.4 Average Velocity in 1D: https://ocw.mit.edu/courses/8-01sc-classical-mechanics-fall-2016/pages/week-1-kinematics/1-4-average-velocity-in-1d/",
+      "summary": "Velocidade média em 1D, apoio da seção velocidade-media. Conferidos em 2026-12-02 só número, título e URL; conteúdo não verificado. A rapidez média não foi conferida na fonte."
+    },
+    {
+      "sourceId": "mit-ocw-8-01sc-2016",
+      "locator": "Lesson 1, 1.5 Instantaneous Velocity in 1D: https://ocw.mit.edu/courses/8-01sc-classical-mechanics-fall-2016/pages/week-1-kinematics/",
+      "summary": "Velocidade instantânea em 1D, apoio da seção velocidade-instantanea. Conferidos em 2026-12-02 só número, título e URL; conteúdo não verificado."
+    },
+    {
+      "sourceId": "mit-ocw-8-01sc-2016",
+      "locator": "Lesson 2, 2.2 Acceleration in 1D: https://ocw.mit.edu/courses/8-01sc-classical-mechanics-fall-2016/pages/week-1-kinematics/2-2-acceleration-in-1d/",
+      "summary": "Aceleração em 1D, apoio da seção aceleracao: a aceleração instantânea como derivada da função velocidade (conferido em 2026-12-02 na transcrição oficial em PDF, lida por extrator automático (confiança média; reconferir no PC antes de citar trecho)). A regra dos sinais de v e a não foi verificada na fonte; a 2.1 Introduction to Acceleration foi conferida só pelo título."
+    },
+    {
+      "sourceId": "mit-ocw-8-01sc-2016",
+      "locator": "Livro-texto (notas de 2022), cap. 4 One Dimensional Kinematics, seções 4.2 Position, Time Interval, Displacement; 4.3 Velocity; 4.4 Acceleration: https://ocw.mit.edu/courses/8-01sc-classical-mechanics-fall-2016/pages/online-textbook/",
+      "summary": "Texto de apoio que a página Readings indica para as Lessons 1 e 2. Conferidos em 2026-12-02 só número, título e URL; conteúdo não verificado."
     },
     {
       "sourceId": "openstax-university-physics-1",
-      "locator": "Seção 3.2 Instantaneous Velocity and Speed",
-      "summary": "Velocidade instantânea como limite da velocidade média, lida como inclinação da tangente ao gráfico de posição, e rapidez instantânea (seção velocidade-instantanea)."
+      "locator": "Seção 3.1 Position, Displacement, and Average Velocity: https://openstax.org/books/university-physics-volume-1/pages/3-1-position-displacement-and-average-velocity",
+      "summary": "Posição, deslocamento e velocidade média. Leitura complementar, só link. Conferidos em 2026-12-02 número, título e URL da seção; o conteúdo não foi lido (o livro restringe o uso por IA) e não está verificado."
     },
     {
       "sourceId": "openstax-university-physics-1",
-      "locator": "Seção 3.3 Average and Instantaneous Acceleration",
-      "summary": "Aceleração média e instantânea, sinais da aceleração e relação entre os sinais de v e de a (seção aceleracao)."
+      "locator": "Seção 3.2 Instantaneous Velocity and Speed: https://openstax.org/books/university-physics-volume-1/pages/3-2-instantaneous-velocity-and-speed",
+      "summary": "Velocidade instantânea e rapidez. Leitura complementar, só link. Conferidos em 2026-12-02 número, título e URL da seção; o conteúdo não foi lido (o livro restringe o uso por IA) e não está verificado."
+    },
+    {
+      "sourceId": "openstax-university-physics-1",
+      "locator": "Seção 3.3 Average and Instantaneous Acceleration: https://openstax.org/books/university-physics-volume-1/pages/3-3-average-and-instantaneous-acceleration",
+      "summary": "Aceleração média e instantânea. Leitura complementar, só link. Conferidos em 2026-12-02 número, título e URL da seção; o conteúdo não foi lido (o livro restringe o uso por IA) e não está verificado."
     }
   ]
 }

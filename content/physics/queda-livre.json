@@ -116,7 +116,7 @@
       "id": "aceleracao-da-gravidade",
       "title": "Todos caem com a mesma aceleração",
       "newConceptId": "queda-livre",
-      "body": "**Queda livre** é o movimento de um corpo sob a ação apenas da gravidade. Perto da superfície da Terra, e **desprezando a resistência do ar**, todo corpo em queda livre tem a mesma aceleração, apontando para baixo:\n\ng = 9,8 m/s²\n\nO valor medido perto da superfície é cerca de 9,81 m/s² e varia um pouco com o lugar. Aqui usamos 9,8 m/s². Isso vale para uma pedra, uma bola de tênis ou uma bigorna: a massa não entra na conta.\n\n**Prévia das leis de Newton.** O *porquê* será estudado em detalhe no módulo de dinâmica, onde aparece a relação peso = massa × g (OpenStax, University Physics Vol. 1, seção 5.4 Mass and Weight). A ideia, adiantada: um corpo mais pesado é puxado com mais força, mas também tem mais massa (mais inércia, mais resistência a mudar de velocidade), e as duas coisas crescem na mesma proporção. O efeito se cancela, e a aceleração é a mesma.\n\nUma pena cai devagar no dia a dia por causa do ar, cujo efeito é grande para um corpo tão leve e largo, e não por ser leve em si; sem ar, ela acompanharia a bigorna.\n\nComo a aceleração é constante, queda livre é um MRUV na vertical, com a = g. Para um corpo **solto do repouso**, tomando o sentido para baixo como positivo:\n\n- velocidade depois de t segundos: v = g · t;\n- distância caída: d = g · t² / 2.\n\nNão confunda: g é quanto a velocidade **ganha** por segundo (9,8 m/s a cada segundo), não a velocidade em si.\n\nVolte à sua previsão do início: sem ar, a bola de boliche e a de tênis chegam **juntas**. As duas ganham 9,8 m/s a cada segundo, partem do repouso e caem a mesma altura.",
+      "body": "**Queda livre** é o movimento de um corpo sob a ação apenas da gravidade. Perto da superfície da Terra, e **desprezando a resistência do ar**, todo corpo em queda livre tem a mesma aceleração, apontando para baixo:\n\ng = 9,8 m/s²\n\nO valor medido perto da superfície é cerca de 9,81 m/s² e varia um pouco com o lugar. Aqui usamos 9,8 m/s². Isso vale para uma pedra, uma bola de tênis ou uma bigorna: a massa não entra na conta.\n\n**Prévia das leis de Newton.** O *porquê* será estudado em detalhe no módulo de dinâmica, onde aparece a relação peso = massa × g. A ideia, adiantada: um corpo mais pesado é puxado com mais força, mas também tem mais massa (mais inércia, mais resistência a mudar de velocidade), e as duas coisas crescem na mesma proporção. O efeito se cancela, e a aceleração é a mesma (no MIT 8.01SC, Lesson 5.3, a massa do corpo também se cancela no cálculo de g).\n\nUma pena cai devagar no dia a dia por causa do ar, cujo efeito é grande para um corpo tão leve e largo, e não por ser leve em si; sem ar, ela acompanharia a bigorna.\n\nComo a aceleração é constante, queda livre é um MRUV na vertical, com a = g. Para um corpo **solto do repouso**, tomando o sentido para baixo como positivo:\n\n- velocidade depois de t segundos: v = g · t;\n- distância caída: d = g · t² / 2.\n\nNão confunda: g é quanto a velocidade **ganha** por segundo (9,8 m/s a cada segundo), não a velocidade em si.\n\nVolte à sua previsão do início: sem ar, a bola de boliche e a de tênis chegam **juntas**. As duas ganham 9,8 m/s a cada segundo, partem do repouso e caem a mesma altura.",
       "equationIds": [
         "eq-ql-velocidade-repouso",
         "eq-ql-distancia-repouso"
@@ -1633,19 +1633,34 @@
   ],
   "sourceRefs": [
     {
-      "sourceId": "openstax-university-physics-1",
-      "locator": "Seção 3.5 Free Fall",
-      "summary": "Queda livre como movimento com aceleração constante g dirigida para baixo, independente da massa quando a resistência do ar é desprezível; equações para corpos soltos e lançados verticalmente."
+      "sourceId": "mit-ocw-8-01sc-2016",
+      "locator": "Lesson 5, 5.3 Gravity at the surface of the Earth: The value of g.: https://ocw.mit.edu/courses/8-01sc-classical-mechanics-fall-2016/pages/week-2-newtons-laws/5-3-gravity-at-the-surface-of-the-earth-the-value-of-g/",
+      "summary": "Valor de g perto da superfície da Terra: a massa do corpo se cancela e g ≈ 9,81 m/s² (conferido em 2026-12-02 na transcrição oficial em PDF, lida por extrator automático (confiança média; reconferir no PC antes de citar trecho)). Apoia a seção aceleracao-da-gravidade e a prévia de que a aceleração de queda não depende da massa."
+    },
+    {
+      "sourceId": "mit-ocw-8-01sc-2016",
+      "locator": "Lesson 3, 3.4 Projectile Motion: https://ocw.mit.edu/courses/8-01sc-classical-mechanics-fall-2016/pages/week-1-kinematics/3-4-projectile-motion/",
+      "summary": "Movimento vertical com aceleração −g no eixo y para cima, tratado em equação separada do horizontal (conferido em 2026-12-02 na transcrição oficial em PDF, lida por extrator automático (confiança média; reconferir no PC antes de citar trecho)). Apoia o sinal de a = −g na seção lancamento-vertical."
+    },
+    {
+      "sourceId": "mit-ocw-8-01sc-2016",
+      "locator": "Livro-texto (notas de 2022), cap. 4, seção 4.5 Constant Acceleration: https://ocw.mit.edu/courses/8-01sc-classical-mechanics-fall-2016/pages/online-textbook/",
+      "summary": "Equações de aceleração constante que a lição aplica ao eixo vertical. Conferidos em 2026-12-02 só número, título e URL; conteúdo não verificado. O extrator não encontrou queda livre no cap. 4."
     },
     {
       "sourceId": "openstax-university-physics-1",
-      "locator": "Seção 3.4 Motion with Constant Acceleration",
-      "summary": "Equações do movimento com aceleração constante aplicadas aqui ao eixo vertical, inclusive a relação entre velocidades e deslocamento sem o tempo."
+      "locator": "Seção 3.5 Free Fall: https://openstax.org/books/university-physics-volume-1/pages/3-5-free-fall",
+      "summary": "Queda livre. Leitura complementar, só link. Conferidos em 2026-12-02 número, título e URL da seção; o conteúdo não foi lido (o livro restringe o uso por IA) e não está verificado."
     },
     {
       "sourceId": "openstax-university-physics-1",
-      "locator": "Seção 5.4 Mass and Weight",
-      "summary": "Peso w = mg (eqs. 5.8 e 5.9). O livro parte do resultado experimental de Galileu (todo corpo em queda livre tem a = g) e, pela segunda lei, obtém w = mg; a leitura inversa usada na lição (peso proporcional à massa, logo a = g) é síntese do projeto."
+      "locator": "Seção 3.4 Motion with Constant Acceleration: https://openstax.org/books/university-physics-volume-1/pages/3-4-motion-with-constant-acceleration",
+      "summary": "Movimento com aceleração constante. Leitura complementar, só link. Conferidos em 2026-12-02 número, título e URL da seção; o conteúdo não foi lido (o livro restringe o uso por IA) e não está verificado."
+    },
+    {
+      "sourceId": "openstax-university-physics-1",
+      "locator": "Seção 5.4 Mass and Weight: https://openstax.org/books/university-physics-volume-1/pages/5-4-mass-and-weight",
+      "summary": "Massa e peso. Leitura complementar, só link. Conferidos em 2026-12-02 número, título e URL da seção; o conteúdo não foi lido (o livro restringe o uso por IA) e não está verificado."
     }
   ]
 }

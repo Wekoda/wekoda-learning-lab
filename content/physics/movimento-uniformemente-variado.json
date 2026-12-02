@@ -1045,19 +1045,34 @@
   ],
   "sourceRefs": [
     {
-      "sourceId": "openstax-university-physics-1",
-      "locator": "Seção 3.4 Motion with Constant Acceleration",
-      "summary": "Equações do movimento com aceleração constante (velocidade e posição em função do tempo, velocidade média como média simples, relação entre velocidades e deslocamento sem o tempo) e interpretação gráfica."
+      "sourceId": "mit-ocw-8-01sc-2016",
+      "locator": "Lesson 2, 2.4 Integration: https://ocw.mit.edu/courses/8-01sc-classical-mechanics-fall-2016/pages/week-1-kinematics/2-4-integration/",
+      "summary": "Velocidade a partir de uma aceleração constante e variação de velocidade como área sob o gráfico a×t (conferido em 2026-12-02 na transcrição oficial em PDF, lida por extrator automático (confiança média; reconferir no PC antes de citar trecho)). A posição x(t) com aceleração constante não é deduzida ali."
+    },
+    {
+      "sourceId": "mit-ocw-8-01sc-2016",
+      "locator": "Livro-texto (notas de 2022), cap. 4, seção 4.5 Constant Acceleration: https://ocw.mit.edu/courses/8-01sc-classical-mechanics-fall-2016/pages/online-textbook/",
+      "summary": "Movimento com aceleração constante e leitura das áreas sob os gráficos a×t e v×t (subseções 4.5.1 e 4.5.2), apoio das seções posicao-mruv, equacao-sem-tempo e grafico-v-t. Conferidos em 2026-12-02 só número, título e URL; conteúdo não verificado. A equação de Torricelli não foi conferida na fonte."
+    },
+    {
+      "sourceId": "mit-ocw-8-01sc-2016",
+      "locator": "Lesson 2, 2.2 Acceleration in 1D: https://ocw.mit.edu/courses/8-01sc-classical-mechanics-fall-2016/pages/week-1-kinematics/2-2-acceleration-in-1d/",
+      "summary": "Aceleração como derivada da velocidade, lida como inclinação do gráfico v×t na seção grafico-v-t (conferido em 2026-12-02 na transcrição oficial em PDF, lida por extrator automático (confiança média; reconferir no PC antes de citar trecho)). A 2.2 não trata o caso de aceleração constante."
     },
     {
       "sourceId": "openstax-university-physics-1",
-      "locator": "Seção 3.6 Finding Velocity and Displacement from Acceleration",
-      "summary": "Base para a leitura do gráfico v×t na seção grafico-v-t: deslocamento como área sob a curva de velocidade, com sinal."
+      "locator": "Seção 3.4 Motion with Constant Acceleration: https://openstax.org/books/university-physics-volume-1/pages/3-4-motion-with-constant-acceleration",
+      "summary": "Movimento com aceleração constante. Leitura complementar, só link. Conferidos em 2026-12-02 número, título e URL da seção; o conteúdo não foi lido (o livro restringe o uso por IA) e não está verificado."
     },
     {
       "sourceId": "openstax-university-physics-1",
-      "locator": "Seção 3.3 Average and Instantaneous Acceleration",
-      "summary": "Aceleração como taxa de variação da velocidade, lida como inclinação do gráfico v×t (seção grafico-v-t)."
+      "locator": "Seção 3.6 Finding Velocity and Displacement from Acceleration: https://openstax.org/books/university-physics-volume-1/pages/3-6-finding-velocity-and-displacement-from-acceleration",
+      "summary": "Velocidade e deslocamento a partir da aceleração. Leitura complementar, só link. Conferidos em 2026-12-02 número, título e URL da seção; o conteúdo não foi lido (o livro restringe o uso por IA) e não está verificado."
+    },
+    {
+      "sourceId": "openstax-university-physics-1",
+      "locator": "Seção 3.3 Average and Instantaneous Acceleration: https://openstax.org/books/university-physics-volume-1/pages/3-3-average-and-instantaneous-acceleration",
+      "summary": "Aceleração média e instantânea. Leitura complementar, só link. Conferidos em 2026-12-02 número, título e URL da seção; o conteúdo não foi lido (o livro restringe o uso por IA) e não está verificado."
     }
   ]
 }

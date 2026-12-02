@@ -521,19 +521,29 @@
   ],
   "sourceRefs": [
     {
-      "sourceId": "openstax-university-physics-1",
-      "locator": "Seção 1.2 Units and Standards",
-      "summary": "Grandezas e unidades de base do SI, unidades derivadas e prefixos métricos (base das seções grandeza-e-unidade e prefixos-e-conversoes)."
+      "sourceId": "mit-ocw-8-01sc-2016",
+      "locator": "Livro-texto (notas de 2022), cap. 2 Units, Dimensional Analysis, Problem Solving, and Estimation, seção 2.1 International System of Units: https://ocw.mit.edu/courses/8-01sc-classical-mechanics-fall-2016/pages/online-textbook/",
+      "summary": "Unidades de base do SI, apoio das seções grandeza-e-unidade e prefixos-e-conversoes. Conferidos em 2026-12-02 só número, título e URL; conteúdo não verificado. Não foi verificado se o livro trata prefixos e conversões."
+    },
+    {
+      "sourceId": "mit-ocw-8-01sc-2016",
+      "locator": "Livro-texto (notas de 2022), cap. 2, seções 2.2 Dimensions of Commonly Encountered Quantities e 2.3 Dimensional Analysis: https://ocw.mit.edu/courses/8-01sc-classical-mechanics-fall-2016/pages/online-textbook/",
+      "summary": "Dimensões das grandezas comuns e análise dimensional, apoio da seção dimensoes. Conferidos em 2026-12-02 só número, título e URL; conteúdo não verificado."
     },
     {
       "sourceId": "openstax-university-physics-1",
-      "locator": "Seção 1.3 Unit Conversion",
-      "summary": "Conversão de unidades multiplicando por fatores de conversão iguais a 1, inclusive em área, volume e velocidade (seção prefixos-e-conversoes)."
+      "locator": "Seção 1.2 Units and Standards: https://openstax.org/books/university-physics-volume-1/pages/1-2-units-and-standards",
+      "summary": "Unidades e padrões. Leitura complementar, só link. Conferidos em 2026-12-02 número, título e URL da seção; o conteúdo não foi lido (o livro restringe o uso por IA) e não está verificado."
     },
     {
       "sourceId": "openstax-university-physics-1",
-      "locator": "Seção 1.4 Dimensional Analysis",
-      "summary": "Dimensão de uma grandeza em termos das grandezas de base, consistência dimensional das equações e o fato de que constantes numéricas não são conferidas (seção dimensoes)."
+      "locator": "Seção 1.3 Unit Conversion: https://openstax.org/books/university-physics-volume-1/pages/1-3-unit-conversion",
+      "summary": "Conversão de unidades. Leitura complementar, só link. Conferidos em 2026-12-02 número, título e URL da seção; o conteúdo não foi lido (o livro restringe o uso por IA) e não está verificado."
+    },
+    {
+      "sourceId": "openstax-university-physics-1",
+      "locator": "Seção 1.4 Dimensional Analysis: https://openstax.org/books/university-physics-volume-1/pages/1-4-dimensional-analysis",
+      "summary": "Análise dimensional. Leitura complementar, só link. Conferidos em 2026-12-02 número, título e URL da seção; o conteúdo não foi lido (o livro restringe o uso por IA) e não está verificado."
     }
   ]
 }
