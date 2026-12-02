@@ -3,7 +3,7 @@
   "discipline": "german",
   "trackId": "alemao-a1",
   "moduleId": "primeiros-passos",
-  "order": 1,
+  "order": 4,
   "title": "Ich heiße Paulo",
   "version": 2,
   "status": "draft",
@@ -17,6 +17,52 @@
   ],
   "prerequisiteConceptIds": [
     "verbo-sein"
+  ],
+  "activation": [
+    {
+      "type": "multiple_choice",
+      "id": "at-sv-bin",
+      "conceptIds": [
+        "verbo-sein"
+      ],
+      "level": "recognition",
+      "prompt": "Lembre da lição de sein: „Ich ___ Paulo.“",
+      "options": [
+        {
+          "id": "bin",
+          "text": "bin",
+          "correct": true,
+          "feedback": "Isso: ich bin."
+        },
+        {
+          "id": "ist",
+          "text": "ist",
+          "correct": false,
+          "feedback": "Não: ist é a forma de er/sie/es. Com ich: bin."
+        },
+        {
+          "id": "bist",
+          "text": "bist",
+          "correct": false,
+          "feedback": "Não: bist é a forma de du. Com ich: bin."
+        }
+      ]
+    },
+    {
+      "type": "cloze",
+      "id": "at-sv-sind",
+      "conceptIds": [
+        "verbo-sein"
+      ],
+      "level": "guided",
+      "text": "Wir {{1}} aus Brasilien. (sein)",
+      "answers": {
+        "1": [
+          "sind"
+        ]
+      },
+      "explanation": "Com wir, sein vira sind (irregular)."
+    }
   ],
   "sections": [
     {
@@ -33,6 +79,7 @@
             "presente-ich-du-wir"
           ],
           "level": "guided",
+          "evidence": "comprehension",
           "text": "Ich {{1}} aus Brasilien.",
           "answers": {
             "1": [
@@ -57,6 +104,7 @@
             "genero-artigo-definido"
           ],
           "level": "recognition",
+          "evidence": "memorization",
           "prompt": "Qual é o artigo de „Lampe“?",
           "options": [
             {
@@ -90,6 +138,7 @@
         "presente-ich-du-wir"
       ],
       "level": "guided",
+      "evidence": "comprehension",
       "text": "Wir {{1}} in São Paulo. Du {{2}} Deutsch.",
       "answers": {
         "1": [
@@ -108,6 +157,7 @@
         "presente-ich-du-wir"
       ],
       "level": "guided",
+      "evidence": "comprehension",
       "text": "Wie {{1}} du?",
       "answers": {
         "1": [
@@ -124,6 +174,7 @@
         "genero-artigo-definido"
       ],
       "level": "recognition",
+      "evidence": "memorization",
       "prompt": "Qual é o artigo de „Buch“?",
       "options": [
         {
@@ -154,6 +205,7 @@
         "genero-artigo-definido"
       ],
       "level": "recognition",
+      "evidence": "memorization",
       "prompt": "Qual é o artigo de „Tisch“?",
       "options": [
         {
@@ -184,6 +236,7 @@
         "genero-artigo-definido"
       ],
       "level": "open",
+      "evidence": "memorization",
       "text": "{{1}} Tisch ist klein.",
       "answers": {
         "1": [
@@ -201,6 +254,7 @@
         "presente-ich-du-wir"
       ],
       "level": "open",
+      "evidence": "comprehension",
       "text": "Er {{1}} Lukas. (heißen)",
       "answers": {
         "1": [
@@ -234,6 +288,7 @@
         "presente-ich-du-wir"
       ],
       "level": "open",
+      "evidence": "comprehension",
       "text": "Woher {{1}} du? (kommen)",
       "answers": {
         "1": [
@@ -266,6 +321,7 @@
         "presente-ich-du-wir"
       ],
       "level": "open",
+      "evidence": "comprehension",
       "text": "Ich {{1}} in Berlin. (wohnen)",
       "answers": {
         "1": [
@@ -298,6 +354,7 @@
         "genero-artigo-definido"
       ],
       "level": "recognition",
+      "evidence": "memorization",
       "prompt": "Qual é o artigo de „Fenster“?",
       "options": [
         {
@@ -360,6 +417,7 @@
         "genero-artigo-definido"
       ],
       "level": "recognition",
+      "evidence": "memorization",
       "prompt": "Qual é o artigo de „Uhr“?",
       "options": [
         {
@@ -661,7 +719,7 @@
       "pos": "other",
       "lemma": "möchte",
       "level": "A1",
-      "translation": "gostaria de (de möchten)",
+      "translation": "gostaria de, quero (Konjunktiv II de mögen; o infinitivo „möchten“ dos livros didáticos não é forma padrão)",
       "example": "Ich möchte in Deutschland arbeiten."
     },
     {
@@ -729,7 +787,7 @@
     },
     {
       "sourceId": "de-wiktionary",
-      "locator": "Verbetes (gênero e plural) conferidos no site em 2026-12-01: Tisch, Lampe, Buch, Fenster, Apfel, Mutter, Deutsch, Stuhl, Tür, Uhr, Name, Lehrer. Verbos ainda não conferidos: arbeiten, heißen, kommen, lernen, liegen, wohnen, sein",
+      "locator": "Verbetes (gênero e plural) conferidos no site em 2026-12-01: Tisch, Lampe, Buch, Fenster, Apfel, Mutter, Deutsch, Stuhl, Tür, Uhr, Name, Lehrer. Verbos conferidos no Wiktionary em 2026-12-02 (presente, Partizip II, auxiliar do Perfekt, regular ou irregular; tabela de 24 verbos): arbeiten, heißen, kommen, lernen, wohnen, sein; möchte = Konjunktiv II de mögen. Ainda não conferido: liegen (Partizip II e auxiliar do Perfekt; fora da tabela)",
       "summary": "Referência de gênero, plural e conjugação usados na lição e nos cartões"
     }
   ]

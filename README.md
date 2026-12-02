@@ -32,7 +32,7 @@ npm test                     # unidade e integração (Vitest)
 npm run typecheck
 npm run content:check        # schemas, equações e referências do conteúdo
 npm run verify:persistence   # grava, reinicia o processo e confere numa pasta temporária
-npm run test:e2e             # ponta a ponta + acessibilidade (só na nuvem: no PC o download do Chromium falha)
+$env:PLAYWRIGHT_CHANNEL = "msedge"; npm run test:e2e   # ponta a ponta + axe; no PC usa o Edge instalado (o download do Chromium falha sem IPv6)
 cd tools\ingest; uv run python -m unittest discover -s tests -t .   # ingestão (defina WEKODA_POPPLER_BIN)
 ```
 

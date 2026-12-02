@@ -264,19 +264,19 @@ class Cache(Base):
         self.addCleanup(self.patch.stop)
 
     def test_nao_transcreve_duas_vezes_e_grava_configuracao(self):
-        self.cli("watch", str(self.media), "--source", "fisica-teste", "--lang", "de")
+        self.cli("watch", str(self.media), "--source", "fisica-teste", "--lang", "de", "--profile", "dev")
         self.assertEqual(len(self.fake.calls), 1)
         self.assertEqual(self.fake.calls[0][1]["WATCH_WHISPERX_MODEL"], "small")
         self.assertEqual(self.fake.calls[0][1]["WATCH_WHISPERX_LANGUAGE"], "de")
-        _, _, err = self.cli("watch", str(self.media), "--source", "fisica-teste", "--lang", "de")
+        _, _, err = self.cli("watch", str(self.media), "--source", "fisica-teste", "--lang", "de", "--profile", "dev")
         self.assertIn("já transcrito", err)
         self.assertEqual(len(self.fake.calls), 1)  # cache: a Watch não rodou de novo
-        self.cli("watch", str(self.media), "--source", "fisica-teste", "--lang", "de", "--force")
+        self.cli("watch", str(self.media), "--source", "fisica-teste", "--lang", "de", "--profile", "dev", "--force")
         self.assertEqual(len(self.fake.calls), 2)
         self.cli("watch", str(self.media), "--source", "fisica-teste", "--lang", "de", "--model", "large-v3")
         self.assertEqual(len(self.fake.calls), 3)  # outro modelo = outra chave
         self.assertEqual(self.fake.calls[2][1]["WATCH_WHISPERX_MODEL"], "large-v3")
-        self.cli("watch", str(self.media), "--source", "fisica-teste", "--lang", "de", "--start", "0:10")
+        self.cli("watch", str(self.media), "--source", "fisica-teste", "--lang", "de", "--profile", "dev", "--start", "0:10")
         self.assertEqual(len(self.fake.calls), 4)  # outro trecho = outra chave
         db = self.db()
         kinds = {r[0] for r in db.execute("SELECT DISTINCT kind FROM segment")}
@@ -337,7 +337,7 @@ class Cache(Base):
         self.assertEqual(list(self.runs.iterdir()), [])  # nenhuma pasta de execução sobrou
 
     def test_rastreabilidade_do_segmento(self):
-        self.cli("watch", str(self.media), "--source", "fisica-teste", "--lang", "de")
+        self.cli("watch", str(self.media), "--source", "fisica-teste", "--lang", "de", "--profile", "dev")
         sid = self.db().execute("SELECT id FROM segment LIMIT 1").fetchone()[0]
         _, out, _ = self.cli("trace", str(sid))
         t = json.loads(out)
@@ -554,7 +554,7 @@ class Migracao(unittest.TestCase):
             db = store.connect(":memory:", migrations=only1)
             db.execute("INSERT INTO source(id,url,title,platform,language,discipline,retrieved_at) VALUES ('s','https://e.org','t','podcast','de','german','x')")
             db.execute("INSERT INTO ingestion_run(source_id, adapter, status, message, started_at) VALUES ('s','watch','ok','m','2026-12-01')")
-            self.assertEqual(store.migrate(db), ["0002_pdf_transcricao.sql", "0003_ingestao_permitida.sql"])
+            self.assertEqual(store.migrate(db), ["0002_pdf_transcricao.sql", "0003_ingestao_permitida.sql", "0004_perfis_asr.sql"])
             r = db.execute("SELECT source_id, adapter, status, model FROM ingestion_run").fetchone()
             self.assertEqual(tuple(r), ("s", "watch", "ok", None))
             self.assertEqual(db.execute("PRAGMA foreign_key_check").fetchall(), [])

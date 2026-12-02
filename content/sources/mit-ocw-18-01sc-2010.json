@@ -7,10 +7,10 @@
   "language": "en",
   "discipline": "general",
   "level": "universitário introdutório (cálculo de uma variável)",
-  "license": "CC BY-NC-SA 4.0 (página do curso); termos do OCW (atualizados em 08/11/2026) permitem uso com IA com atribuição, sem fins comerciais e ShareAlike",
+  "license": "CC BY-NC-SA 4.0 (página do curso); termos do OCW conferidos em 2026-12-02 (Last Updated: 08/11/2026): cláusula de IA trata só de treinar modelos (o projeto não treina); processamento local para estudo coberto pela CC; uso não comercial; ShareAlike em material adaptado publicado; itens \"All rights reserved\" excluídos",
   "usageMode": "quote",
   "reliability": "academic",
-  "rightsCheckedAt": "2026-12-01",
+  "rightsCheckedAt": "2026-12-02",
   "ingest": "allowed",
   "validation": "in_review"
 }

@@ -26,20 +26,20 @@ describe("persistência em arquivo", () => {
     reopened.close();
     expect(checks.filter((c) => !c.ok)).toEqual([]);
     expect(checks.map((c) => c.name)).toEqual(expect.arrayContaining([
-      "tentativas", "revisões", "conclusão da lição", "autoavaliação", "palavra marcada", "domínio recalculado", "chaves de idempotência continuam valendo",
+      "tentativas", "revisões", "conclusão da lição", "autoavaliação", "palavra marcada", "domínio recalculado", "jogo de artigos conta como memorização", "chaves de idempotência continuam valendo",
     ]));
 
     // terceira abertura: depois de conferir (e de repetir as chaves), nada mudou
     const third = openProgressDb(dir);
     expect(migrate(third, "progress")).toEqual([]);
-    expect((third.prepare("SELECT COUNT(*) n FROM attempt").get() as { n: number }).n).toBe(5);
+    expect((third.prepare("SELECT COUNT(*) n FROM attempt").get() as { n: number }).n).toBe(6);
     third.close();
   });
 
   it("npm run verify:persistence passa em processos separados, numa pasta temporária", () => {
     const r = spawnSync(process.execPath, ["--import", "tsx", "scripts/verify-persistence.ts"], { encoding: "utf8", env: { ...process.env, WEKODA_DATA_DIR: "" } });
     expect(r.stderr).not.toContain("✗");
-    expect(r.stdout).toContain("RESULTADO: 15 de 15 verificações ok.");
+    expect(r.stdout).toContain("RESULTADO: 16 de 16 verificações ok.");
     expect(r.status).toBe(0);
   }, 60_000);
 });

@@ -3,10 +3,10 @@
   "discipline": "physics",
   "trackId": "mecanica-classica",
   "moduleId": "cinematica",
-  "order": 2,
+  "order": 6,
   "title": "Queda livre e lançamento vertical",
   "version": 2,
-  "status": "in_review",
+  "status": "published",
   "level": "intro",
   "estimatedMinutes": 40,
   "whyItMatters": "Uma chave que escorrega da janela, uma bola jogada para cima, uma pedra largada num poço para estimar a profundidade: todos são MRUV na vertical, com uma aceleração que você já conhece de antemão. Nesta lição você vai prever quanto tempo algo leva para cair, com que velocidade chega ao chão e até onde sobe quando é lançado para cima.",
@@ -57,6 +57,7 @@
         "mruv"
       ],
       "level": "recognition",
+      "evidence": "memorization",
       "prompt": "Partindo do repouso com aceleração constante a, que distância um objeto percorre em um tempo t?",
       "options": [
         {
@@ -115,7 +116,7 @@
       "id": "aceleracao-da-gravidade",
       "title": "Todos caem com a mesma aceleração",
       "newConceptId": "queda-livre",
-      "body": "**Queda livre** é o movimento de um corpo sob a ação apenas da gravidade. Perto da superfície da Terra, e **desprezando a resistência do ar**, todo corpo em queda livre tem a mesma aceleração, apontando para baixo:\n\ng = 9,8 m/s²\n\nO valor medido perto da superfície é cerca de 9,81 m/s² e varia um pouco com o lugar. Aqui usamos 9,8 m/s². Isso vale para uma pedra, uma bola de tênis ou uma bigorna: a massa não entra na conta.\n\n**Prévia das leis de Newton.** O *porquê* será estudado em detalhe no módulo de dinâmica, onde aparece a relação peso = massa × g (OpenStax, seção 5.4). A ideia, adiantada: um corpo mais pesado é puxado com mais força, mas também tem mais massa (mais inércia, mais resistência a mudar de velocidade), e as duas coisas crescem na mesma proporção. O efeito se cancela, e a aceleração é a mesma.\n\nUma pena cai devagar no dia a dia por causa do ar, cujo efeito é grande para um corpo tão leve e largo, e não por ser leve em si; sem ar, ela acompanharia a bigorna.\n\nComo a aceleração é constante, queda livre é um MRUV na vertical, com a = g. Para um corpo **solto do repouso**, tomando o sentido para baixo como positivo:\n\n- velocidade depois de t segundos: v = g · t;\n- distância caída: d = g · t² / 2.\n\nNão confunda: g é quanto a velocidade **ganha** por segundo (9,8 m/s a cada segundo), não a velocidade em si.\n\nVolte à sua previsão do início: sem ar, a bola de boliche e a de tênis chegam **juntas**. As duas ganham 9,8 m/s a cada segundo, partem do repouso e caem a mesma altura.",
+      "body": "**Queda livre** é o movimento de um corpo sob a ação apenas da gravidade. Perto da superfície da Terra, e **desprezando a resistência do ar**, todo corpo em queda livre tem a mesma aceleração, apontando para baixo:\n\ng = 9,8 m/s²\n\nO valor medido perto da superfície é cerca de 9,81 m/s² e varia um pouco com o lugar. Aqui usamos 9,8 m/s². Isso vale para uma pedra, uma bola de tênis ou uma bigorna: a massa não entra na conta.\n\n**Prévia das leis de Newton.** O *porquê* será estudado em detalhe no módulo de dinâmica, onde aparece a relação peso = massa × g. A ideia, adiantada: um corpo mais pesado é puxado com mais força, mas também tem mais massa (mais inércia, mais resistência a mudar de velocidade), e as duas coisas crescem na mesma proporção. O efeito se cancela, e a aceleração é a mesma (no MIT 8.01SC, Lesson 5.3, a massa do corpo também se cancela no cálculo de g).\n\nUma pena cai devagar no dia a dia por causa do ar, cujo efeito é grande para um corpo tão leve e largo, e não por ser leve em si; sem ar, ela acompanharia a bigorna.\n\nComo a aceleração é constante, queda livre é um MRUV na vertical, com a = g. Para um corpo **solto do repouso**, tomando o sentido para baixo como positivo:\n\n- velocidade depois de t segundos: v = g · t;\n- distância caída: d = g · t² / 2.\n\nNão confunda: g é quanto a velocidade **ganha** por segundo (9,8 m/s a cada segundo), não a velocidade em si.\n\nVolte à sua previsão do início: sem ar, a bola de boliche e a de tênis chegam **juntas**. As duas ganham 9,8 m/s a cada segundo, partem do repouso e caem a mesma altura.",
       "equationIds": [
         "eq-ql-velocidade-repouso",
         "eq-ql-distancia-repouso"
@@ -124,6 +125,7 @@
         {
           "type": "multiple_choice",
           "id": "ql-qc-velocidade-3s",
+          "evidence": "comprehension",
           "conceptIds": [
             "queda-livre"
           ],
@@ -154,6 +156,7 @@
         {
           "type": "multiple_choice",
           "id": "ql-qc-folha-pedra",
+          "evidence": "comprehension",
           "conceptIds": [
             "queda-livre"
           ],
@@ -197,6 +200,7 @@
         {
           "type": "multiple_choice",
           "id": "ql-qc-altura-quadruplica",
+          "evidence": "comprehension",
           "conceptIds": [
             "queda-livre"
           ],
@@ -240,6 +244,7 @@
         {
           "type": "multiple_choice",
           "id": "ql-qc-aceleracao-topo",
+          "evidence": "memorization",
           "conceptIds": [
             "queda-livre"
           ],
@@ -270,6 +275,7 @@
         {
           "type": "multiple_choice",
           "id": "ql-qc-tempo-total",
+          "evidence": "comprehension",
           "conceptIds": [
             "queda-livre"
           ],
@@ -792,6 +798,7 @@
     {
       "type": "multiple_choice",
       "id": "ql-pr-sentidos-subida",
+      "evidence": "comprehension",
       "conceptIds": [
         "queda-livre"
       ],
@@ -823,6 +830,7 @@
     {
       "type": "numeric",
       "id": "ql-pr-tempo-20m",
+      "evidence": "comprehension",
       "conceptIds": [
         "queda-livre"
       ],
@@ -836,6 +844,7 @@
     {
       "type": "numeric",
       "id": "ql-pr-velocidade-20m",
+      "evidence": "comprehension",
       "conceptIds": [
         "queda-livre"
       ],
@@ -849,6 +858,7 @@
     {
       "type": "numeric",
       "id": "ql-pr-altura-maxima-14-7",
+      "evidence": "comprehension",
       "conceptIds": [
         "queda-livre"
       ],
@@ -862,6 +872,7 @@
     {
       "type": "multiple_choice",
       "id": "ql-pr-planeta-g-metade",
+      "evidence": "application",
       "conceptIds": [
         "queda-livre"
       ],
@@ -894,11 +905,12 @@
     {
       "type": "numeric",
       "id": "ql-av-lancada-para-baixo",
+      "evidence": "comprehension",
       "conceptIds": [
         "queda-livre"
       ],
       "level": "open",
-      "prompt": "Do alto de um penhasco de 20 m, uma pedra é lançada verticalmente para baixo a 5 m/s. Com que velocidade ela chega à água? Despreze o ar e use g = 9,8 m/s².",
+      "prompt": "Do alto de um penhasco de 20 m, uma pedra é lançada verticalmente para baixo a 5 m/s. Com que velocidade ela chega à água? Despreze o ar e use g = 9,8 m/s². Responda com 3 algarismos significativos.",
       "answer": 20.421,
       "unit": "m/s",
       "relativeTolerance": 0.02,
@@ -922,6 +934,7 @@
     {
       "type": "numeric",
       "id": "ql-av-metade-final",
+      "evidence": "application",
       "conceptIds": [
         "queda-livre"
       ],
@@ -963,10 +976,11 @@
     {
       "type": "numeric",
       "id": "ql-av-altura-14ms",
+      "evidence": "comprehension",
       "conceptIds": [
         "queda-livre"
       ],
-      "level": "transfer",
+      "level": "open",
       "prompt": "Uma pedra é solta do repouso num poço e atinge a água a 14 m/s. De que altura acima da água ela caiu? Despreze o ar e use g = 9,8 m/s².",
       "answer": 10,
       "unit": "m",
@@ -979,7 +993,7 @@
           "conceptIds": [
             "queda-livre"
           ],
-          "level": "transfer",
+          "level": "open",
           "prompt": "Uma mergulhadora se deixa cair de uma plataforma, partindo do repouso, e entra na água a 11,2 m/s. A que altura acima da água estava a plataforma? Trate a mergulhadora como um ponto, despreze o ar e use g = 9,8 m/s².",
           "answer": 6.4,
           "unit": "m",
@@ -992,8 +1006,8 @@
           "conceptIds": [
             "queda-livre"
           ],
-          "level": "transfer",
-          "prompt": "Numa torre de testes da qual o ar foi retirado, uma esfera é solta do repouso e um sensor na base registra que ela chega a 21 m/s. De que altura ela caiu? Use g = 9,8 m/s².",
+          "level": "open",
+          "prompt": "Numa torre de testes da qual o ar foi retirado, uma esfera é solta do repouso e um sensor na base registra que ela chega a 21 m/s. De que altura ela caiu? Use g = 9,8 m/s². Responda com 3 algarismos significativos.",
           "answer": 22.5,
           "unit": "m",
           "relativeTolerance": 0.02,
@@ -1004,6 +1018,7 @@
     {
       "type": "numeric",
       "id": "ql-av-velocidade-para-5m",
+      "evidence": "comprehension",
       "conceptIds": [
         "queda-livre"
       ],
@@ -1032,6 +1047,7 @@
     {
       "type": "numeric",
       "id": "ql-av-altura-descendo",
+      "evidence": "comprehension",
       "conceptIds": [
         "queda-livre"
       ],
@@ -1060,11 +1076,12 @@
     {
       "type": "numeric",
       "id": "ql-av-v0-tempo-total",
+      "evidence": "comprehension",
       "conceptIds": [
         "queda-livre"
       ],
       "level": "open",
-      "prompt": "Uma bola é lançada verticalmente para cima e volta à mesma altura 3 s depois. Com que velocidade ela foi lançada? Despreze o ar e use g = 9,8 m/s².",
+      "prompt": "Uma bola é lançada verticalmente para cima e volta à mesma altura 3 s depois. Com que velocidade ela foi lançada? Despreze o ar e use g = 9,8 m/s². Responda com 3 algarismos significativos.",
       "answer": 14.7,
       "unit": "m/s",
       "relativeTolerance": 0.02,
@@ -1088,6 +1105,7 @@
     {
       "type": "multiple_choice",
       "id": "ql-av-topo-sensor",
+      "evidence": "application",
       "conceptIds": [
         "queda-livre"
       ],
@@ -1201,6 +1219,7 @@
     {
       "type": "multiple_choice",
       "id": "ql-av-grafico-vertical",
+      "evidence": "application",
       "conceptIds": [
         "queda-livre"
       ],
@@ -1309,10 +1328,11 @@
     {
       "type": "multiple_choice",
       "id": "ql-av-explicacao-massa",
+      "evidence": "comprehension",
       "conceptIds": [
         "queda-livre"
       ],
-      "level": "transfer",
+      "level": "guided",
       "prompt": "Sem ar, uma esfera de aço maciça e uma bola de madeira do mesmo tamanho caem com a mesma aceleração, embora o peso da esfera de aço seja muito maior. Qual é a explicação?",
       "options": [
         {
@@ -1342,7 +1362,7 @@
           "conceptIds": [
             "queda-livre"
           ],
-          "level": "transfer",
+          "level": "guided",
           "prompt": "Numa câmara de vácuo, uma moeda e uma pena são soltas juntas e caem lado a lado, embora o peso da moeda seja muito maior. Qual é a explicação?",
           "options": [
             {
@@ -1379,7 +1399,7 @@
           "conceptIds": [
             "queda-livre"
           ],
-          "level": "transfer",
+          "level": "guided",
           "prompt": "Um colega afirma: \"um tijolo com o dobro do peso de outro cai com o dobro da aceleração\". Sem ar, os dois tijolos, soltos juntos da mesma altura, caem lado a lado. O que está errado no raciocínio do colega?",
           "options": [
             {
@@ -1408,6 +1428,7 @@
     {
       "type": "multiple_choice",
       "id": "ql-av-volta-mao",
+      "evidence": "comprehension",
       "conceptIds": [
         "queda-livre"
       ],
@@ -1470,6 +1491,7 @@
     {
       "type": "multiple_choice",
       "id": "ql-av-ganho-por-segundo",
+      "evidence": "application",
       "conceptIds": [
         "queda-livre"
       ],
@@ -1611,19 +1633,34 @@
   ],
   "sourceRefs": [
     {
-      "sourceId": "openstax-university-physics-1",
-      "locator": "Seção 3.5 Free Fall",
-      "summary": "Queda livre como movimento com aceleração constante g dirigida para baixo, independente da massa quando a resistência do ar é desprezível; equações para corpos soltos e lançados verticalmente."
+      "sourceId": "mit-ocw-8-01sc-2016",
+      "locator": "Lesson 5, 5.3 Gravity at the surface of the Earth: The value of g.: https://ocw.mit.edu/courses/8-01sc-classical-mechanics-fall-2016/pages/week-2-newtons-laws/5-3-gravity-at-the-surface-of-the-earth-the-value-of-g/",
+      "summary": "Valor de g perto da superfície da Terra: a massa do corpo se cancela e g ≈ 9,81 m/s² (conferido em 2026-12-02 na transcrição oficial em PDF, lida por extrator automático (confiança média; reconferir no PC antes de citar trecho)). Apoia a seção aceleracao-da-gravidade e a prévia de que a aceleração de queda não depende da massa."
+    },
+    {
+      "sourceId": "mit-ocw-8-01sc-2016",
+      "locator": "Lesson 3, 3.4 Projectile Motion: https://ocw.mit.edu/courses/8-01sc-classical-mechanics-fall-2016/pages/week-1-kinematics/3-4-projectile-motion/",
+      "summary": "Movimento vertical com aceleração −g no eixo y para cima, tratado em equação separada do horizontal (conferido em 2026-12-02 na transcrição oficial em PDF, lida por extrator automático (confiança média; reconferir no PC antes de citar trecho)). Apoia o sinal de a = −g na seção lancamento-vertical."
+    },
+    {
+      "sourceId": "mit-ocw-8-01sc-2016",
+      "locator": "Livro-texto (notas de 2022), cap. 4, seção 4.5 Constant Acceleration: https://ocw.mit.edu/courses/8-01sc-classical-mechanics-fall-2016/pages/online-textbook/",
+      "summary": "Equações de aceleração constante que a lição aplica ao eixo vertical. Conferidos em 2026-12-02 só número, título e URL; conteúdo não verificado. O extrator não encontrou queda livre no cap. 4."
     },
     {
       "sourceId": "openstax-university-physics-1",
-      "locator": "Seção 3.4 Motion with Constant Acceleration",
-      "summary": "Equações do movimento com aceleração constante aplicadas aqui ao eixo vertical, inclusive a relação entre velocidades e deslocamento sem o tempo."
+      "locator": "Seção 3.5 Free Fall: https://openstax.org/books/university-physics-volume-1/pages/3-5-free-fall",
+      "summary": "Queda livre. Leitura complementar, só link. Conferidos em 2026-12-02 número, título e URL da seção; o conteúdo não foi lido (o livro restringe o uso por IA) e não está verificado."
     },
     {
       "sourceId": "openstax-university-physics-1",
-      "locator": "Seção 5.4 Mass and Weight",
-      "summary": "Peso w = mg (eqs. 5.8 e 5.9). O livro parte do resultado experimental de Galileu (todo corpo em queda livre tem a = g) e, pela segunda lei, obtém w = mg; a leitura inversa usada na lição (peso proporcional à massa, logo a = g) é síntese do projeto."
+      "locator": "Seção 3.4 Motion with Constant Acceleration: https://openstax.org/books/university-physics-volume-1/pages/3-4-motion-with-constant-acceleration",
+      "summary": "Movimento com aceleração constante. Leitura complementar, só link. Conferidos em 2026-12-02 número, título e URL da seção; o conteúdo não foi lido (o livro restringe o uso por IA) e não está verificado."
+    },
+    {
+      "sourceId": "openstax-university-physics-1",
+      "locator": "Seção 5.4 Mass and Weight: https://openstax.org/books/university-physics-volume-1/pages/5-4-mass-and-weight",
+      "summary": "Massa e peso. Leitura complementar, só link. Conferidos em 2026-12-02 número, título e URL da seção; o conteúdo não foi lido (o livro restringe o uso por IA) e não está verificado."
     }
   ]
 }

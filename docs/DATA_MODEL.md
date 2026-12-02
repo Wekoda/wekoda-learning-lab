@@ -45,7 +45,26 @@ Equações são verificadas por `src/content/dimensions.ts`: os dois lados preci
 | `segment_fts` | Índice FTS5 (sem acentos) mantido por gatilhos |
 | `curation_note` | Resumos, conceitos identificados, dúvidas, conflitos entre fontes |
 | `injection_flag` | Instruções suspeitas encontradas em conteúdo externo |
-| `ingestion_run` | Auditoria de cada execução do pipeline |
+| `ingestion_run` | Auditoria de cada execução do pipeline: adaptador, status, etapa, entrada, sha256, licença e atribuição copiadas, `model`/`device`/`compute_type`, `profile` (0004), `tool_version` (sempre preenchida desde a 0004), `meta_json` |
+| `document_page` | Estado de cada página de PDF ingerido (`text`, `needs_ocr`, `blank`), índice físico e rótulo (0002) |
+| `ingested_item` | Itens já ingeridos por chave de conteúdo (sha256 ou feed + guid) e variante, contra duplicidade (0002) |
+| `transcription` | Cache e metadados de cada transcrição gerada (0002, reconstruída na 0004); sempre `kind = 'asr'` |
+
+### `transcription` (migração `knowledge/0004`)
+
+| Coluna | Conteúdo |
+|---|---|
+| `media_sha256`, `media_bytes` | Arquivo transcrito |
+| `model`, `language`, `clip_start`, `clip_end`, `device`, `compute_type`, `chunk_s`, `batch_size`, `watch_version` | **Chave de cache** (configuração efetiva; `language` = idioma forçado ou `auto`; `chunk_s`/`batch_size` 0 = não usado; `watch_version` '' = desconhecida, casa com qualquer uma). Única por fonte |
+| `profile` | Perfil usado (`dev`, `en-validado`, `en`, `de`, `multilingue`, `manual`; `legado` antes da 0004). Só metadado |
+| `provenance`, `run_id`, `source_id` | Segmentos gravados e a execução que os gravou |
+| `wall_s`, `audio_duration_s`, `rtf` | Tempo de processamento, duração do áudio processado e razão entre os dois |
+| `language_requested`, `language_detected` | Idioma pedido (`de`/`en`/`pt`/`mixed`) e o identificado pela saída (`não identificado` se nada ou se o idioma foi forçado) |
+| `model_version`, `tool_version` | O que a saída informou (`não informado` se nada) e a versão da Watch |
+| `config_json`, `quality_json` | Perfil e origem de cada escolha, trechos e leitura dos tempos; indicadores de qualidade que vieram |
+| `review_status`, `reviewed_by`, `reviewed_at`, `review_note` | Revisão humana (`unreviewed`, `reviewed`, `rejected`); o banco exige quem e quando fora de `unreviewed` |
+
+Outras colunas novas da 0004: `source.asr_json` (bloco `asr` da ficha) e `segment.meta_json` (idioma pedido e identificado, tempos originais das deixas e qualidade da janela).
 
 ## progress.db (`db/migrations/progress/`)
 
@@ -120,7 +139,7 @@ Equações são verificadas por `src/content/dimensions.ts`: os dois lados preci
 
 **Persistência.** `openProgressDb(dataDir)` é o único caminho de abertura + migração (app, testes e `npm run verify:persistence`). O script grava num processo e confere em outro, sempre numa pasta temporária.
 
-**Dimensões (sem migração).** `src/learning/dimensions.ts` calcula por conceito, só com evidência de lições publicadas: memorização (cartões: última revisão lembrada, lembranças espaçadas, estabilidade FSRS), compreensão (itens `recognition`, `guided`, `open`; jogo der/die/das conta como `recognition`) e aplicação (itens `transfer`). Por item vale a última tentativa contável (regra da ADR-0012). Estados: sem evidência / em desenvolvimento / sólido. A tabela temporária `scope_item(id, level, assessment, concept_ids)` traz nível e papel de cada exercício publicado (`scopeItems()` em `src/content/lifecycle.ts`).
+**Dimensões (sem migração).** `src/learning/dimensions.ts` calcula por conceito, só com evidência de lições publicadas. A dimensão de cada item vem da operação cognitiva (decisão do Paulo, 2026-12-02): campo opcional `Exercise.evidence` (`memorization` | `comprehension` | `application`); sem ele, a regra pelo nível (`transfer` → aplicação; `recognition`/`guided`/`open` → compreensão), aceita só em rascunho: lição `validated`/`published` precisa do campo em todo item de verificação rápida, prática e avaliação. `content:check` recusa `application` fora de `transfer`, item `transfer` marcado como outra coisa e variante com dimensão diferente da do item base (variantes herdam). Memorização = cartões (última revisão lembrada, estabilidade FSRS) + itens de memorização, incluindo todas as jogadas do jogo der/die/das; taxa sobre o conjunto; lembranças espaçadas de cartões e de itens (acerto ≥ 1 dia depois da tentativa contada anterior). Compreensão e aplicação: itens dessas dimensões. Por item vale a última tentativa contável (regra da ADR-0012). Estados: sem evidência / em desenvolvimento / sólido, com limiares hipotéticos em `DIMENSION_THRESHOLDS`. A tabela temporária `scope_item(id, level, dimension, assessment, concept_ids)` traz nível, dimensão e papel de cada exercício publicado (`scopeItems()` em `src/content/lifecycle.ts`; jogadas: `ARTICLE_GAME_ITEM`).
 
 **Regra de domínio com aplicação.** Se a avaliação publicada do conceito tem item `transfer`, dominar exige que pelo menos um desses itens esteja certo na última tentativa contável, além de avaliação ≥ 80% e 2 revisões espaçadas (`computeMastery`, `MasteryDetail.transferItems/transferCorrect`). Para essa regra não virar cadeado, `content:check` recusa item `transfer` de avaliação que marque um conceito pré-requisito da própria lição (a lição ficaria bloqueada até o conceito ser dominado, e o conceito só se dominaria respondendo a lição).
 

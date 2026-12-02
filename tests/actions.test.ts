@@ -33,15 +33,17 @@ const attempt = (extra: object = {}) => ({
 });
 
 describe("lição não publicada, uso normal", () => {
-  it("o conteúdo real não tem lição publicada", () => {
-    expect(data.catalog().lessons.some((l) => l.status === "published")).toBe(false);
+  it("as lições usadas aqui não estão publicadas no conteúdo real", () => {
+    const st = new Map(data.catalog().lessons.map((l) => [l.id, l.status]));
+    expect(st.get("lancamento-obliquo")).not.toBe("published");
+    expect(st.get("sich-vorstellen")).not.toBe("published");
   });
   it("recusa tentativa, conclusão, palavra, jogo de artigos e autoavaliação; visualização não grava", async () => {
     await expect(actions.submitAttempt(attempt())).rejects.toThrow("Lição não publicada");
     await expect(actions.submitAttempt(attempt({ interleaved: true }))).rejects.toThrow("Lição não publicada");
     await expect(actions.finishLesson("lancamento-obliquo", k())).rejects.toThrow("Lição não publicada");
     await expect(actions.markWord("sich-vorstellen", "Buch", "learning", k())).rejects.toThrow("Lição não publicada");
-    await expect(actions.answerArticle("sich-vorstellen", "Tisch", "der", 1000, k())).rejects.toThrow("Lição não publicada");
+    await expect(actions.answerArticle("sich-vorstellen", "Apfel", "der", 1000, k())).rejects.toThrow("Lição não publicada");
     await expect(actions.addReflection({ lessonId: "lancamento-obliquo", text: "algo", selfRating: 2, key: k() })).rejects.toThrow("Lição não publicada");
     await actions.recordLessonView("lancamento-obliquo", null);
     nothingWritten();
@@ -57,7 +59,7 @@ describe("lição não publicada, WEKODA_DEV_MODE=1 (modo prévia)", () => {
     expect(wrong.ok && wrong.result.correct).toBe(false);
     // avaliação fica oculta na prévia: o servidor não corrige nem devolve gabarito (LEARNING_DESIGN §5/§8)
     await expect(actions.submitAttempt(attempt({ exerciseId: "av-topo", answer: { choice: "a" } }))).rejects.toThrow("Avaliação oculta na prévia");
-    expect(await actions.answerArticle("sich-vorstellen", "Tisch", "der", 1000, k())).toEqual({ correct: true, gender: "der", preview: true });
+    expect(await actions.answerArticle("sich-vorstellen", "Apfel", "der", 1000, k())).toEqual({ correct: true, gender: "der", preview: true });
     await actions.recordLessonView("lancamento-obliquo", "duas-direcoes");
     nothingWritten();
   });
@@ -66,7 +68,7 @@ describe("lição não publicada, WEKODA_DEV_MODE=1 (modo prévia)", () => {
     const key = k();
     await actions.submitAttempt(attempt({ key }));
     await actions.submitAttempt(attempt({ key }));
-    await actions.answerArticle("sich-vorstellen", "Tisch", "der", 1000, key);
+    await actions.answerArticle("sich-vorstellen", "Apfel", "der", 1000, key);
     expect(count("action_receipt")).toBe(0);
     nothingWritten();
   });

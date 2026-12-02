@@ -4,7 +4,7 @@
  */
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, resolve, relative } from "node:path";
-import { Lesson, Source, Track, type Exercise } from "./schemas";
+import { exerciseDimension, Lesson, Source, Track, type Exercise } from "./schemas";
 import { checkEquation } from "./dimensions";
 
 export const CONTENT_ROOT = resolve(/*turbopackIgnore: true*/ process.env.WEKODA_CONTENT_DIR ?? join(process.cwd(), "content"));
@@ -56,14 +56,26 @@ export function loadCatalog(root = CONTENT_ROOT): { catalog: Catalog; errors: st
   return { catalog, errors, files };
 }
 
+/** Conceito ligado às jogadas do jogo der/die/das e aos cartões de substantivo do leitor (reexportado em lifecycle.ts). */
+export const ARTICLE_CONCEPT = "genero-artigo-definido";
+
 /**
- * Substantivos do jogo der/die/das: os do vocabulário com plural, menos os que aparecem na avaliação
- * (o jogo é prática e daria a resposta antes; "nenhum item de avaliação repete a prática").
+ * Substantivos do jogo der/die/das: os do vocabulário com plural, menos
+ * - os que aparecem na avaliação (o jogo é prática e daria a resposta antes; "nenhum item de avaliação repete a prática");
+ * - os já cobrados em itens de MEMORIZAÇÃO do gênero (conceito ARTICLE_CONCEPT) da verificação rápida ou da prática da
+ *   mesma lição: o mesmo fato não conta duas ou três vezes como memorização logo depois de ver o gabarito.
  */
 export function articleGameNouns(lesson: Lesson): string[] {
-  const assessed = JSON.stringify(lesson.assessment).toLocaleLowerCase("de-DE");
+  const genderRecall = [...lesson.sections.flatMap((s) => s.quickCheck), ...lesson.practice]
+    .filter((e) => e.conceptIds.includes(ARTICLE_CONCEPT) && exerciseDimension(e) === "memorization");
+  const covered = JSON.stringify([lesson.assessment, genderRecall]).toLocaleLowerCase("de-DE");
   const word = (w: string) => new RegExp(`(^|[^\\p{L}])${w.toLocaleLowerCase("de-DE")}($|[^\\p{L}])`, "u");
-  return lesson.vocab.filter((v) => v.pos === "noun" && v.plural !== null && !word(v.lemma).test(assessed)).map((v) => v.lemma);
+  return lesson.vocab.filter((v) => v.pos === "noun" && v.plural !== null && !word(v.lemma).test(covered)).map((v) => v.lemma);
+}
+
+/** Exercícios que entram nas dimensões (verificação rápida, prática, avaliação; a ativação fica de fora). */
+export function dimensionExercises(lesson: Lesson): Exercise[] {
+  return [...lesson.sections.flatMap((s) => s.quickCheck), ...lesson.practice, ...lesson.assessment];
 }
 
 export function allExercises(lesson: Lesson): Exercise[] {
@@ -95,6 +107,8 @@ function crossCheck(c: Catalog): string[] {
     for (const e of allExercises(l)) {
       for (const id of [e.id, ...(e.variants ?? []).map((v) => v.id)]) {
         if (exerciseIds.has(id)) errors.push(`${l.id}: exercício repetido ${id}`);
+        // `artigo-*` é reservado às jogadas do jogo der/die/das (as recomendações separam jogo de item por esse prefixo)
+        if (id.startsWith("artigo-")) errors.push(`${l.id}: id de exercício ${id} usa o prefixo reservado artigo-`);
         exerciseIds.add(id);
       }
     }
@@ -114,6 +128,10 @@ function crossCheck(c: Catalog): string[] {
       // publicada exige o mesmo que validada: fontes da lição validated (o schema de Source exige rightsCheckedAt)
       const bad = [...new Set(l.sourceRefs.map((r) => r.sourceId))].filter((id) => c.sources.find((s) => s.id === id)?.validation !== "validated");
       if (bad.length) errors.push(`${l.id}: lição ${l.status} usa fonte não validada (${bad.join(", ")})`);
+      // dimensão explícita (ADR-0017 §3): na publicação, cada item que conta precisa dizer a operação cognitiva
+      // (a regra pelo nível é só a transição para rascunhos). Variantes herdam do item base; ativação não conta.
+      for (const e of dimensionExercises(l))
+        if (e.evidence === undefined) errors.push(`${l.id}: lição ${l.status} tem exercício sem evidence: ${e.id} (memorization, comprehension ou application)`);
     }
   }
   return errors;

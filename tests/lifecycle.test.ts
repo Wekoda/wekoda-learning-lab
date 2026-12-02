@@ -32,9 +32,23 @@ describe("schema e content:check", () => {
 
   it("nenhuma lição real mudou de estado", () => {
     expect(Object.fromEntries(real.lessons.map((l) => [l.id, l.status]))).toEqual({
-      "movimento-uniformemente-variado": "in_review", "queda-livre": "in_review", "lancamento-obliquo": "draft",
+      "grandezas-e-unidades": "published", "escalares-e-vetores": "published", "posicao-velocidade-aceleracao": "published",
+      "movimento-retilineo-uniforme": "published",
+      "movimento-uniformemente-variado": "published", "queda-livre": "published", "lancamento-obliquo": "draft",
       "sich-vorstellen": "draft", "perguntas-w": "draft", "numeros-e-plural": "draft",
+      "saudacoes-e-despedidas": "in_review", "pronomes-pessoais": "in_review", "sein-und-haben": "in_review", "artigos-der-die-das": "in_review",
     });
+  });
+
+  it("campo order: único por disciplina, 1…n, na mesma ordem do primeiro conceito que cada lição ensina na trilha", () => {
+    for (const t of real.tracks) {
+      const pos = new Map(t.concepts.map((c, i) => [c.id, i]));
+      const mine = real.lessons.filter((l) => l.discipline === t.discipline);
+      const byOrder = [...mine].sort((a, b) => a.order - b.order);
+      expect(byOrder.map((l) => l.order)).toEqual(mine.map((_, i) => i + 1));
+      const first = (l: (typeof mine)[number]) => Math.min(...l.sections.map((s) => pos.get(s.newConceptId) ?? Infinity));
+      expect(byOrder.map((l) => l.id)).toEqual([...mine].sort((a, b) => first(a) - first(b)).map((l) => l.id));
+    }
   });
 
   it("published exige o mesmo que validated: fontes validadas", () => {
@@ -57,11 +71,15 @@ describe("schema e content:check", () => {
 
 describe("escopo de aprendizagem", () => {
   it("só lições publicadas entram", () => {
-    expect(learningScope(real)).toEqual({ lessons: [], exercises: [], cards: [], concepts: [] });
-    const one = { lessons: real.lessons.map((l) => (l.id === "sich-vorstellen" ? { ...l, status: "published" as const } : l)) };
+    const published = real.lessons.filter((l) => l.status === "published").map((l) => l.id);
+    expect([...learningScope(real).lessons].sort()).toEqual([...published].sort());
+    const none = real.lessons.map((l) => (l.status === "published" ? { ...l, status: "in_review" as const } : l));
+    expect(learningScope({ lessons: none })).toEqual({ lessons: [], exercises: [], cards: [], concepts: [] });
+    const one = { lessons: none.map((l) => (l.id === "sich-vorstellen" ? { ...l, status: "published" as const } : l)) };
     const s = learningScope(one);
     expect(s.lessons).toEqual(["sich-vorstellen"]);
-    expect(s.exercises).toContain(articleExerciseId("Tisch"));
+    expect(s.exercises).toContain(articleExerciseId("Apfel"));
+    expect(s.exercises).not.toContain(articleExerciseId("Tisch")); // já cobrado em item de memorização da prática (M4)
     expect(s.cards).toContain(wordCardId("Buch"));
     expect(s.cards).not.toContain("card-alcance-formula");
     expect(s.concepts).toContain("genero-artigo-definido");
@@ -87,15 +105,18 @@ describe("catálogo", () => {
     const e = curriculum(track, mine);
     const ids = e.map((x) => (x.kind === "lesson" ? `L:${x.lesson.id}` : `P:${x.concept.id}`));
     // começo da trilha: cada lição na posição do primeiro conceito que ensina, entre os planejados
-    expect(ids.slice(0, 18)).toEqual([
-      "P:unidades-si", "P:analise-dimensional", "P:vetores-2d", "P:mat-derivada", "P:mat-regras-derivacao",
-      "P:posicao-deslocamento", "P:velocidade-media", "P:mru", "P:velocidade-instantanea", "P:aceleracao-1d",
+    expect(ids.slice(0, 15)).toEqual([
+      "L:grandezas-e-unidades", "L:escalares-e-vetores", "P:mat-derivada", "P:mat-regras-derivacao",
+      "L:posicao-velocidade-aceleracao", "L:movimento-retilineo-uniforme",
       "L:movimento-uniformemente-variado", "L:queda-livre",
       "P:mat-antiderivada", "P:mat-integral-definida", "P:cinematica-por-integracao", "P:cinematica-2d",
-      "L:lancamento-obliquo", "P:primeira-lei-newton",
+      "L:lancamento-obliquo", "P:primeira-lei-newton", "P:segunda-lei-newton",
     ]);
-    // lições na ordem existente, uma vez cada; todo conceito não ensinado aparece planejado, na ordem da trilha
-    expect(ids.filter((x) => x.startsWith("L:"))).toEqual(["L:movimento-uniformemente-variado", "L:queda-livre", "L:lancamento-obliquo"]);
+    // lições na ordem da trilha, uma vez cada; todo conceito não ensinado aparece planejado, na ordem da trilha
+    expect(ids.filter((x) => x.startsWith("L:"))).toEqual([
+      "L:grandezas-e-unidades", "L:escalares-e-vetores", "L:posicao-velocidade-aceleracao", "L:movimento-retilineo-uniforme",
+      "L:movimento-uniformemente-variado", "L:queda-livre", "L:lancamento-obliquo",
+    ]);
     const taught = new Set(mine.flatMap((l) => l.sections.map((s) => s.newConceptId)));
     expect(ids.filter((x) => x.startsWith("P:"))).toEqual(track.concepts.filter((c) => !taught.has(c.id)).map((c) => `P:${c.id}`));
   });
@@ -121,7 +142,7 @@ describe("catálogo", () => {
     expect(rows[0].prerequisites).toEqual([]);
     // a lição aparece em cada conceito que ensina; o primeiro deles é a posição dela na lista de lições
     expect(rows.filter((r) => r.lessons.some((l) => l.id === "lancamento-obliquo")).map((r) => r.position)).toEqual([17, 18]);
-    expect(rows.filter((r) => r.lessons.length === 0)).toHaveLength(track.concepts.length - 4);
+    expect(rows.filter((r) => r.lessons.length === 0)).toHaveLength(track.concepts.length - 12);
   });
 
   it("lista compacta com filtro: Planejado só os sem lição ativa (com a posição da trilha); outros estados, vazia", () => {
@@ -166,9 +187,9 @@ describe("progress.db: lição não publicada não grava", () => {
     const mixed = { ...real, lessons: real.lessons.map((l) => (l.id === "lancamento-obliquo" ? { ...l, status: "published" as const } : l)) };
     registerCatalog(db, mixed);
     expect(() => recordView(db, lesson(mixed, "lancamento-obliquo"), null, t0)).not.toThrow();
-    expect(() => recordView(db, lesson(mixed, "queda-livre"), null, t0)).toThrow(NotPublishedError);
+    expect(() => recordView(db, lesson(mixed, "perguntas-w"), null, t0)).toThrow(NotPublishedError);
     // a mesma lição com status alterado no objeto não engana a checagem
-    expect(() => recordView(db, { ...lesson(mixed, "queda-livre"), status: "published" }, null, t0)).toThrow(NotPublishedError);
+    expect(() => recordView(db, { ...lesson(mixed, "perguntas-w"), status: "published" }, null, t0)).toThrow(NotPublishedError);
   });
 
   it("sem registerCatalog nada conta (falha fechada)", () => {

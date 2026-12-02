@@ -1,0 +1,529 @@
+{
+  "id": "escalares-e-vetores",
+  "discipline": "physics",
+  "trackId": "mecanica-classica",
+  "moduleId": "fundamentos",
+  "order": 2,
+  "title": "Escalares e vetores",
+  "version": 1,
+  "status": "published",
+  "level": "intro",
+  "estimatedMinutes": 40,
+  "whyItMatters": "Andar 3 m para leste e depois 4 m para norte cansa como andar 7 m, mas você termina a só 5 m de onde começou. Deslocamento, velocidade e força têm direção e sentido, além de tamanho, e somá-los como números comuns dá resultados errados. Vetores são a linguagem que a física usa para isso, e voltam em toda a mecânica: lançamentos, forças, movimento circular.",
+  "objectives": [
+    "Classificar grandezas físicas como escalares ou vetoriais.",
+    "Somar vetores pelo método da ponta com cauda e dizer entre que valores fica o módulo da soma.",
+    "Decompor um vetor em componentes x e y e obter módulo e ângulo a partir das componentes.",
+    "Somar vetores por componentes em problemas de deslocamento e de velocidade."
+  ],
+  "prerequisiteConceptIds": ["unidades-si"],
+  "activation": [
+    {
+      "type": "multiple_choice",
+      "id": "vet-ativ-unidade-velocidade",
+      "conceptIds": ["unidades-si"],
+      "level": "recognition",
+      "prompt": "Revisão: qual é a unidade SI de velocidade?",
+      "options": [
+        {"id": "a", "text": "m/s", "correct": true, "feedback": "Isso: velocidade é distância por tempo, metro por segundo."},
+        {"id": "b", "text": "km/h", "correct": false, "feedback": "km/h mede velocidade, mas não é a unidade do SI (a hora não é unidade do SI). A unidade SI é m/s; de km/h para m/s, divide-se por 3,6."},
+        {"id": "c", "text": "m/s²", "correct": false, "feedback": "m/s² é a unidade de aceleração (quanto a velocidade muda por segundo).", "misconception": "confundir velocidade e aceleração"}
+      ]
+    },
+    {
+      "type": "multiple_choice",
+      "id": "vet-ativ-previsao-3-4",
+      "conceptIds": ["vetores-2d"],
+      "level": "recognition",
+      "prompt": "Previsão (responda antes de ler): você anda 3 m para leste e depois 4 m para norte. A que distância, em linha reta, você fica do ponto de partida?",
+      "options": [
+        {"id": "a", "text": "5 m", "correct": true, "feedback": "Boa previsão. Os dois trechos formam os catetos de um triângulo retângulo; a distância em linha reta é a hipotenusa: √(3² + 4²) = 5 m. A seção 2 mostra por quê."},
+        {"id": "b", "text": "7 m", "correct": false, "feedback": "7 m é o caminho que você andou (uma grandeza escalar). Como os trechos têm direções diferentes, você não termina a 7 m do início: a seção 2 mostra que são 5 m.", "misconception": "somar módulos de vetores com direções diferentes"},
+        {"id": "c", "text": "1 m", "correct": false, "feedback": "Subtrair os módulos só vale quando os vetores apontam em sentidos opostos. Aqui eles são perpendiculares, e a resposta fica entre 1 m e 7 m: são 5 m."}
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "escalares-vetores",
+      "title": "Escalares e vetores",
+      "newConceptId": "vetores-2d",
+      "body": "Uma grandeza **escalar** fica completa com um número e uma unidade: massa (2 kg), tempo (30 s), temperatura (25 °C), distância percorrida (7 m). Uma grandeza **vetorial** precisa também de **direção e sentido**: deslocamento (5 m para nordeste), velocidade (20 m/s para o sul), força.\n\nUm vetor é desenhado como uma seta: o comprimento representa o **módulo** (o tamanho, nunca negativo) e a ponta indica direção e sentido. Escrevemos o vetor com uma seta em cima, A⃗, e o módulo como |A⃗| ou simplesmente A.\n\nEm português se separam duas ideias: a **direção** é a reta (horizontal, vertical, norte-sul) e o **sentido** diz para qual lado dessa reta a seta aponta (para norte ou para sul).\n\n- Dois vetores são iguais quando têm o mesmo módulo, a mesma direção e o mesmo sentido, não importa onde a seta foi desenhada.\n- O vetor −A⃗ tem o mesmo módulo e a mesma direção de A⃗, com sentido oposto.\n- Multiplicar por um número positivo muda só o módulo: 2A⃗ tem o dobro do tamanho e o mesmo sentido.",
+      "equationIds": [],
+      "quickCheck": [
+        {
+          "type": "multiple_choice",
+          "id": "vet-qc-qual-vetorial",
+          "evidence": "memorization",
+          "conceptIds": ["vetores-2d"],
+          "level": "recognition",
+          "prompt": "Qual destas grandezas é vetorial?",
+          "options": [
+            {"id": "a", "text": "Uma velocidade de 15 m/s para leste", "correct": true, "feedback": "Isso: a velocidade tem módulo (15 m/s), direção (leste-oeste) e sentido (para leste)."},
+            {"id": "b", "text": "Uma massa de 70 kg", "correct": false, "feedback": "Massa fica completa com número e unidade; não aponta para lado nenhum. É escalar."},
+            {"id": "c", "text": "Um intervalo de tempo de 2 h", "correct": false, "feedback": "Tempo é escalar: não tem direção nem sentido no espaço."},
+            {"id": "d", "text": "Uma temperatura de 25 °C", "correct": false, "feedback": "Temperatura é escalar. O sinal de uma temperatura (−5 °C) indica abaixo de zero, não um sentido no espaço.", "misconception": "achar que todo número com sinal é vetor"}
+          ]
+        },
+        {
+          "type": "multiple_choice",
+          "id": "vet-qc-oposto",
+          "evidence": "comprehension",
+          "conceptIds": ["vetores-2d"],
+          "level": "recognition",
+          "prompt": "O deslocamento A⃗ vale 5 m para o norte. Como é o vetor −A⃗?",
+          "options": [
+            {"id": "a", "text": "5 m para o sul", "correct": true, "feedback": "Isso: o sinal de menos inverte o sentido e mantém módulo e direção."},
+            {"id": "b", "text": "−5 m para o norte", "correct": false, "feedback": "O módulo de um vetor nunca é negativo. O sinal de menos aparece no sentido: 5 m para o sul.", "misconception": "achar que o módulo de um vetor pode ser negativo"},
+            {"id": "c", "text": "5 m para o leste", "correct": false, "feedback": "Leste é outra direção (perpendicular). −A⃗ fica na mesma reta norte-sul, apontando para o sul."}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "soma-ponta-cauda",
+      "title": "Somando vetores: ponta com cauda",
+      "newConceptId": "vetores-2d",
+      "body": "Para somar A⃗ + B⃗, desenhe A⃗ e, a partir da **ponta** de A⃗, desenhe B⃗ (a cauda de B⃗ encostada na ponta de A⃗). A **resultante** R⃗ = A⃗ + B⃗ vai da cauda de A⃗ até a ponta de B⃗. A ordem não importa: A⃗ + B⃗ = B⃗ + A⃗.\n\nO módulo da soma depende do ângulo entre os vetores:\n\n- mesmo sentido: os módulos se somam (3 m + 4 m = 7 m);\n- sentidos opostos: os módulos se subtraem (4 m − 3 m = 1 m);\n- perpendiculares: vale Pitágoras, R = √(3² + 4²) = 5 m;\n- em qualquer outro ângulo, R fica entre esses extremos: |A − B| ≤ R ≤ A + B.\n\nPara **subtrair**, some o oposto: A⃗ − B⃗ = A⃗ + (−B⃗).\n\nO desenho dá a ideia e serve para conferir sinais, mas medir setas com régua é impreciso. A seção 3 mostra o método que dá números exatos.",
+      "equationIds": [],
+      "quickCheck": [
+        {
+          "type": "multiple_choice",
+          "id": "vet-qc-faixa",
+          "evidence": "comprehension",
+          "conceptIds": ["vetores-2d"],
+          "level": "guided",
+          "prompt": "Dois deslocamentos têm módulos 6 m e 8 m, em direções que você não conhece. Qual valor NÃO pode ser o módulo da soma?",
+          "options": [
+            {"id": "a", "text": "15 m", "correct": true, "feedback": "Isso: o maior valor possível é 6 + 8 = 14 m, quando os dois apontam no mesmo sentido. 15 m é impossível."},
+            {"id": "b", "text": "2 m", "correct": false, "feedback": "2 m é possível: é o menor valor, quando os deslocamentos têm sentidos opostos (8 − 6 = 2 m)."},
+            {"id": "c", "text": "10 m", "correct": false, "feedback": "10 m é possível: é o caso perpendicular, √(6² + 8²) = 10 m."}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "componentes",
+      "title": "Componentes x e y",
+      "newConceptId": "vetores-2d",
+      "body": "O método que funciona sempre é decompor cada vetor em **componentes** ao longo de dois eixos perpendiculares, x e y. Se A⃗ tem módulo A e faz um ângulo θ com o eixo +x (medido no sentido anti-horário):\n\nA_x = A · cos θ   e   A_y = A · sen θ\n\nAs componentes têm **sinal**: são negativas quando o vetor aponta para −x ou para −y.\n\nO caminho de volta é Pitágoras e a tangente:\n\nA = √(A_x² + A_y²)   e   tg θ = A_y / A_x\n\nCuidado com a calculadora: tg⁻¹ devolve ângulos entre −90° e 90°. Se A_x for negativa, some 180° ao resultado.\n\n**Somar por componentes** é somar números: R_x = A_x + B_x e R_y = A_y + B_y. Depois, se precisar, volte ao módulo e ao ângulo.\n\n**Exemplo resolvido.** Um drone voa 10 m numa direção 30° acima do eixo +x (leste) e depois 6 m no sentido +y (norte).\n\n- A_x = 10 · cos 30° ≈ 8,66 m; A_y = 10 · sen 30° = 5,00 m.\n- B_x = 0; B_y = 6,00 m.\n- R_x = 8,66 m; R_y = 5,00 + 6,00 = 11,00 m.\n- R = √(8,66² + 11,00²) = √(75 + 121) = 14,0 m; θ = tg⁻¹(11,00 / 8,66) ≈ 51,8° acima do leste.\n\nConferência pela seção 2: R = 14,0 m fica entre |10 − 6| = 4 m e 10 + 6 = 16 m.",
+      "equationIds": ["eq-vet-componente-x", "eq-vet-componente-y", "eq-vet-modulo"],
+      "quickCheck": [
+        {
+          "type": "multiple_choice",
+          "id": "vet-qc-componente",
+          "evidence": "comprehension",
+          "conceptIds": ["vetores-2d"],
+          "level": "guided",
+          "prompt": "Um vetor de módulo 20 m faz 60° com o eixo +x. Qual é a componente x?",
+          "options": [
+            {"id": "a", "text": "10 m", "correct": true, "feedback": "Isso: A_x = 20 · cos 60° = 20 · 0,5 = 10 m."},
+            {"id": "b", "text": "17,3 m", "correct": false, "feedback": "Esse é 20 · sen 60°, a componente y. Com o ângulo medido a partir do eixo x, a componente x usa o cosseno.", "misconception": "trocar seno e cosseno na decomposição"},
+            {"id": "c", "text": "20 m", "correct": false, "feedback": "A componente só é igual ao módulo quando o vetor está sobre o eixo (θ = 0°). Inclinado, ele tem uma parte em x e outra em y."}
+          ]
+        },
+        {
+          "type": "multiple_choice",
+          "id": "vet-qc-modulo",
+          "evidence": "comprehension",
+          "conceptIds": ["vetores-2d"],
+          "level": "guided",
+          "prompt": "Um vetor tem componentes A_x = −6 m e A_y = 8 m. Qual é o módulo?",
+          "options": [
+            {"id": "a", "text": "10 m", "correct": true, "feedback": "Isso: A = √((−6)² + 8²) = √(36 + 64) = 10 m. O sinal some ao elevar ao quadrado."},
+            {"id": "b", "text": "2 m", "correct": false, "feedback": "Somar as componentes com sinal (−6 + 8) não dá o módulo. Use Pitágoras: √(36 + 64) = 10 m.", "misconception": "somar componentes em vez de usar Pitágoras"},
+            {"id": "c", "text": "14 m", "correct": false, "feedback": "Somar os valores absolutos (6 + 8) também não dá o módulo; as componentes são perpendiculares. √(36 + 64) = 10 m.", "misconception": "somar módulos de vetores com direções diferentes"}
+          ]
+        }
+      ]
+    }
+  ],
+  "equations": [
+    {
+      "id": "eq-vet-componente-x",
+      "latex": "A_x = A\\cos\\theta",
+      "lhs": "A_x",
+      "rhs": "A*cos(theta)",
+      "variables": [
+        {"symbol": "A_x", "name": "componente x do vetor", "unit": "m", "dimension": {"L": 1}},
+        {"symbol": "A", "name": "módulo do vetor (aqui, um deslocamento)", "unit": "m", "dimension": {"L": 1}},
+        {"symbol": "theta", "name": "ângulo entre o vetor e o eixo +x", "unit": "rad", "dimension": {}}
+      ],
+      "assumptions": [
+        "eixos x e y perpendiculares",
+        "θ medido a partir do eixo +x, no sentido anti-horário",
+        "a mesma relação vale para qualquer vetor, com a unidade dele (velocidade em m/s, força em N)"
+      ],
+      "testCases": [
+        {"inputs": {"A": 10, "theta": 0.5235987755982988}, "expected": 8.660254037844387, "tolerance": 1e-9},
+        {"inputs": {"A": 20, "theta": 1.0471975511965976}, "expected": 10, "tolerance": 1e-9},
+        {"inputs": {"A": 10, "theta": 2.356194490192345}, "expected": -7.0710678118654755, "tolerance": 1e-9}
+      ]
+    },
+    {
+      "id": "eq-vet-componente-y",
+      "latex": "A_y = A\\,\\operatorname{sen}\\theta",
+      "lhs": "A_y",
+      "rhs": "A*sin(theta)",
+      "variables": [
+        {"symbol": "A_y", "name": "componente y do vetor", "unit": "m", "dimension": {"L": 1}},
+        {"symbol": "A", "name": "módulo do vetor (aqui, um deslocamento)", "unit": "m", "dimension": {"L": 1}},
+        {"symbol": "theta", "name": "ângulo entre o vetor e o eixo +x", "unit": "rad", "dimension": {}}
+      ],
+      "assumptions": [
+        "eixos x e y perpendiculares",
+        "θ medido a partir do eixo +x, no sentido anti-horário"
+      ],
+      "testCases": [
+        {"inputs": {"A": 10, "theta": 0.5235987755982988}, "expected": 5, "tolerance": 1e-9},
+        {"inputs": {"A": 8, "theta": 0.5235987755982988}, "expected": 4, "tolerance": 1e-9}
+      ]
+    },
+    {
+      "id": "eq-vet-modulo",
+      "latex": "A = \\sqrt{A_x^{2} + A_y^{2}}",
+      "lhs": "A",
+      "rhs": "sqrt(A_x^2 + A_y^2)",
+      "variables": [
+        {"symbol": "A", "name": "módulo do vetor", "unit": "m", "dimension": {"L": 1}},
+        {"symbol": "A_x", "name": "componente x", "unit": "m", "dimension": {"L": 1}},
+        {"symbol": "A_y", "name": "componente y", "unit": "m", "dimension": {"L": 1}}
+      ],
+      "assumptions": [
+        "componentes em eixos perpendiculares (teorema de Pitágoras)"
+      ],
+      "testCases": [
+        {"inputs": {"A_x": 3, "A_y": 4}, "expected": 5, "tolerance": 1e-9},
+        {"inputs": {"A_x": -6, "A_y": 8}, "expected": 10, "tolerance": 1e-9}
+      ]
+    }
+  ],
+  "practice": [
+    {
+      "type": "multiple_choice",
+      "id": "vet-pr-classificar",
+      "evidence": "memorization",
+      "conceptIds": ["vetores-2d"],
+      "level": "recognition",
+      "prompt": "Qual lista contém só grandezas vetoriais?",
+      "options": [
+        {"id": "a", "text": "deslocamento, velocidade, força", "correct": true, "feedback": "Isso: as três precisam de direção e sentido para ficar completas."},
+        {"id": "b", "text": "massa, tempo, deslocamento", "correct": false, "feedback": "Só o deslocamento é vetorial; massa e tempo são escalares."},
+        {"id": "c", "text": "distância percorrida, temperatura, velocidade", "correct": false, "feedback": "Só a velocidade é vetorial. A distância percorrida soma o caminho sem olhar a direção: é escalar.", "misconception": "confundir distância percorrida com deslocamento"}
+      ]
+    },
+    {
+      "type": "numeric",
+      "id": "vet-pr-componente-x",
+      "evidence": "comprehension",
+      "conceptIds": ["vetores-2d"],
+      "level": "guided",
+      "prompt": "Uma pessoa caminha 50 m numa direção 37° ao norte do leste (eixo +x para leste). Quanto ela avança para leste? Use A_x = A · cos θ com A = 50 m e θ = 37°.",
+      "answer": 39.93,
+      "unit": "m",
+      "relativeTolerance": 0.02,
+      "solution": "A_x = 50 · cos 37° ≈ 50 · 0,7986 ≈ 39,9 m. Conferência: A_y = 50 · sen 37° ≈ 30,1 m, e √(39,9² + 30,1²) ≈ 50 m."
+    },
+    {
+      "type": "numeric",
+      "id": "vet-pr-modulo",
+      "evidence": "comprehension",
+      "conceptIds": ["vetores-2d"],
+      "level": "guided",
+      "prompt": "Um deslocamento tem componentes R_x = 12 m e R_y = −5 m. Qual é o módulo dele? Use R = √(R_x² + R_y²).",
+      "answer": 13,
+      "unit": "m",
+      "relativeTolerance": 0.02,
+      "solution": "R = √(12² + (−5)²) = √(144 + 25) = √169 = 13 m. O sinal negativo indica que o vetor aponta para −y; ao quadrado ele some."
+    },
+    {
+      "type": "numeric",
+      "id": "vet-pr-soma-componentes",
+      "evidence": "comprehension",
+      "conceptIds": ["vetores-2d"],
+      "level": "open",
+      "prompt": "Um barco a vela percorre 4,0 km para leste e depois 6,0 km numa direção 60° ao norte do leste. Qual é o módulo do deslocamento total?",
+      "answer": 8.72,
+      "unit": "km",
+      "relativeTolerance": 0.02,
+      "solution": "Leste = +x, norte = +y. Primeiro trecho: (4,0; 0). Segundo: (6,0 · cos 60°; 6,0 · sen 60°) = (3,0; 5,20). Soma: R_x = 7,0 km, R_y = 5,20 km. R = √(7,0² + 5,20²) = √(49 + 27) = √76 ≈ 8,72 km. Conferência: fica entre |6 − 4| = 2 km e 6 + 4 = 10 km."
+    },
+    {
+      "type": "multiple_choice",
+      "id": "vet-pr-rio",
+      "evidence": "application",
+      "conceptIds": ["vetores-2d"],
+      "level": "transfer",
+      "prompt": "Um nadador nada a 1,5 m/s em relação à água, perpendicular à margem. A correnteza leva a água a 2,0 m/s ao longo da margem. Qual é a rapidez do nadador em relação à margem?",
+      "options": [
+        {"id": "a", "text": "2,5 m/s", "correct": true, "feedback": "Isso: as duas velocidades são perpendiculares e se somam como vetores: √(1,5² + 2,0²) = √6,25 = 2,5 m/s."},
+        {"id": "b", "text": "3,5 m/s", "correct": false, "feedback": "Somar os módulos só vale para velocidades no mesmo sentido. Aqui elas são perpendiculares: √(1,5² + 2,0²) = 2,5 m/s.", "misconception": "somar módulos de vetores com direções diferentes"},
+        {"id": "c", "text": "1,5 m/s, porque a correnteza não muda a rapidez do nadador", "correct": false, "feedback": "Em relação à água, ele nada a 1,5 m/s; em relação à margem, a água também o carrega. As duas velocidades se somam como vetores."}
+      ]
+    }
+  ],
+  "assessment": [
+    {
+      "type": "multiple_choice",
+      "id": "vet-av-escalar",
+      "evidence": "comprehension",
+      "conceptIds": ["vetores-2d"],
+      "level": "recognition",
+      "prompt": "Ao fim de uma corrida, um aplicativo mostra: tempo de 25 min, distância de 5 km, ritmo de 5 min/km e a mensagem \"você terminou 1,2 km a noroeste do início\". Qual dessas informações é uma grandeza vetorial?",
+      "options": [
+        {"id": "a", "text": "1,2 km a noroeste do início", "correct": true, "feedback": "Isso: é o deslocamento, com módulo (1,2 km), direção e sentido (para noroeste)."},
+        {"id": "b", "text": "Distância de 5 km", "correct": false, "feedback": "A distância percorrida soma o caminho todo sem olhar a direção: é escalar.", "misconception": "confundir distância percorrida com deslocamento"},
+        {"id": "c", "text": "Ritmo de 5 min/km", "correct": false, "feedback": "O ritmo é um número com unidade, sem direção: é escalar."},
+        {"id": "d", "text": "Tempo de 25 min", "correct": false, "feedback": "Tempo é escalar."}
+      ],
+      "variants": [
+        {
+          "type": "multiple_choice",
+          "id": "vet-av-escalar-v2",
+          "conceptIds": ["vetores-2d"],
+          "level": "recognition",
+          "prompt": "Um boletim do tempo informa: temperatura de 28 °C, umidade de 60%, pressão de 1013 hPa e vento de 15 km/h soprando para o norte. Qual dessas informações é uma grandeza vetorial?",
+          "options": [
+            {"id": "a", "text": "Vento de 15 km/h soprando para o norte", "correct": true, "feedback": "Isso: é a velocidade do ar, com módulo (15 km/h), direção e sentido (para o norte)."},
+            {"id": "b", "text": "Temperatura de 28 °C", "correct": false, "feedback": "Temperatura é escalar: não aponta para lado nenhum."},
+            {"id": "c", "text": "Pressão de 1013 hPa", "correct": false, "feedback": "A pressão, como informada no boletim, é um número com unidade, sem direção: é escalar."},
+            {"id": "d", "text": "Umidade de 60%", "correct": false, "feedback": "Umidade é um número puro (porcentagem), sem direção: é escalar."}
+          ]
+        }
+      ]
+    },
+    {
+      "type": "numeric",
+      "id": "vet-av-componente",
+      "evidence": "comprehension",
+      "conceptIds": ["vetores-2d"],
+      "level": "guided",
+      "prompt": "Um skatista percorre 8,0 m ao longo de uma rampa reta inclinada 30° acima da horizontal. Quanto ele sobe na vertical?",
+      "answer": 4,
+      "unit": "m",
+      "relativeTolerance": 0.02,
+      "solution": "O deslocamento de 8,0 m faz 30° com a horizontal (eixo x). A subida é a componente vertical: A_y = 8,0 · sen 30° = 8,0 · 0,5 = 4,0 m. Conferência: A_x = 8,0 · cos 30° ≈ 6,93 m, e √(6,93² + 4,0²) ≈ 8,0 m.",
+      "variants": [
+        {
+          "type": "numeric",
+          "id": "vet-av-componente-v2",
+          "conceptIds": ["vetores-2d"],
+          "level": "guided",
+          "prompt": "Uma escada rolante leva uma pessoa 12 m ao longo de uma rampa reta inclinada 30° acima da horizontal. Quanto ela avança na horizontal? Responda com 3 algarismos significativos.",
+          "answer": 10.39,
+          "unit": "m",
+          "relativeTolerance": 0.02,
+          "solution": "O avanço horizontal é a componente x: A_x = 12 · cos 30° ≈ 12 · 0,866 ≈ 10,4 m. Conferência: a subida é 12 · sen 30° = 6,0 m, e √(10,39² + 6,0²) ≈ 12 m."
+        },
+        {
+          "type": "numeric",
+          "id": "vet-av-componente-v3",
+          "conceptIds": ["vetores-2d"],
+          "level": "guided",
+          "prompt": "A linha de uma pipa, esticada e reta, tem 40 m e faz 60° com a horizontal. A que altura acima da mão de quem a segura está a pipa?",
+          "answer": 34.64,
+          "unit": "m",
+          "relativeTolerance": 0.02,
+          "solution": "A altura é a componente vertical da linha: A_y = 40 · sen 60° ≈ 40 · 0,866 ≈ 34,6 m. Conferência: a parte horizontal é 40 · cos 60° = 20 m, e √(20² + 34,64²) ≈ 40 m."
+        }
+      ]
+    },
+    {
+      "type": "numeric",
+      "id": "vet-av-distancia",
+      "evidence": "comprehension",
+      "conceptIds": ["vetores-2d"],
+      "level": "open",
+      "prompt": "Um robô anda 12 m para leste e depois 5 m para sul. A que distância, em linha reta, ele fica do ponto de partida?",
+      "answer": 13,
+      "unit": "m",
+      "relativeTolerance": 0.02,
+      "solution": "Leste = +x, norte = +y: R_x = 12 m, R_y = −5 m. R = √(12² + 5²) = √169 = 13 m. Conferência: fica entre 12 − 5 = 7 m e 12 + 5 = 17 m.",
+      "variants": [
+        {
+          "type": "numeric",
+          "id": "vet-av-distancia-v2",
+          "conceptIds": ["vetores-2d"],
+          "level": "open",
+          "prompt": "Um cão farejador anda 9 m para oeste e depois 12 m para norte. A que distância, em linha reta, ele fica do ponto de partida?",
+          "answer": 15,
+          "unit": "m",
+          "relativeTolerance": 0.02,
+          "solution": "Leste = +x, norte = +y: R_x = −9 m, R_y = 12 m. R = √(81 + 144) = √225 = 15 m. Conferência: fica entre 12 − 9 = 3 m e 12 + 9 = 21 m."
+        },
+        {
+          "type": "numeric",
+          "id": "vet-av-distancia-v3",
+          "conceptIds": ["vetores-2d"],
+          "level": "open",
+          "prompt": "Uma bicicleta de entrega anda 15 km para leste e depois 8 km para norte. A que distância, em linha reta, ela fica do ponto de partida?",
+          "answer": 17,
+          "unit": "km",
+          "relativeTolerance": 0.02,
+          "solution": "R_x = 15 km, R_y = 8 km. R = √(225 + 64) = √289 = 17 km. Conferência: fica entre 15 − 8 = 7 km e 15 + 8 = 23 km."
+        }
+      ]
+    },
+    {
+      "type": "multiple_choice",
+      "id": "vet-av-quadrante",
+      "evidence": "comprehension",
+      "conceptIds": ["vetores-2d"],
+      "level": "guided",
+      "prompt": "Um vetor tem A_x = −4 m e A_y = 4 m. A calculadora dá tg⁻¹(4 / −4) = −45°. Qual é o ângulo do vetor medido a partir do eixo +x, no sentido anti-horário?",
+      "options": [
+        {"id": "a", "text": "135°", "correct": true, "feedback": "Isso: com A_x negativa e A_y positiva, o vetor aponta para cima e para a esquerda (2º quadrante). A calculadora só devolve ângulos entre −90° e 90°; somando 180°: −45° + 180° = 135°."},
+        {"id": "b", "text": "−45°", "correct": false, "feedback": "−45° aponta para baixo e para a direita (A_x > 0, A_y < 0), o contrário deste vetor. Quando A_x é negativa, some 180° ao valor da calculadora.", "misconception": "aceitar o ângulo da calculadora sem conferir o quadrante"},
+        {"id": "c", "text": "45°", "correct": false, "feedback": "45° aponta para cima e para a direita, mas aqui A_x é negativa. O vetor está no 2º quadrante: 135°."}
+      ],
+      "variants": [
+        {
+          "type": "multiple_choice",
+          "id": "vet-av-quadrante-v2",
+          "conceptIds": ["vetores-2d"],
+          "level": "guided",
+          "prompt": "Um vetor tem A_x = −3 m e A_y = −3 m. A calculadora dá tg⁻¹(−3 / −3) = 45°. Qual é o ângulo do vetor medido a partir do eixo +x, no sentido anti-horário?",
+          "options": [
+            {"id": "a", "text": "225°", "correct": true, "feedback": "Isso: as duas componentes são negativas, então o vetor aponta para baixo e para a esquerda (3º quadrante). Como A_x < 0, some 180°: 45° + 180° = 225°."},
+            {"id": "b", "text": "45°", "correct": false, "feedback": "45° aponta para cima e para a direita, o oposto deste vetor. A razão −3 / −3 = 1 é a mesma de 3 / 3, por isso a calculadora não distingue os dois casos.", "misconception": "aceitar o ângulo da calculadora sem conferir o quadrante"},
+            {"id": "c", "text": "135°", "correct": false, "feedback": "135° aponta para cima e para a esquerda (A_y > 0). Aqui A_y também é negativa: o vetor está no 3º quadrante, 225°."}
+          ]
+        }
+      ]
+    },
+    {
+      "type": "numeric",
+      "id": "vet-av-soma",
+      "evidence": "comprehension",
+      "conceptIds": ["vetores-2d"],
+      "level": "open",
+      "prompt": "Uma jogadora de futebol corre 20 m para leste e depois 20 m numa direção 60° ao norte do leste. Qual é o módulo do deslocamento total?",
+      "answer": 34.64,
+      "unit": "m",
+      "relativeTolerance": 0.02,
+      "solution": "Leste = +x, norte = +y. Primeiro trecho: (20; 0). Segundo: (20 · cos 60°; 20 · sen 60°) = (10; 17,32). Soma: R_x = 30 m, R_y = 17,32 m. R = √(900 + 300) = √1200 ≈ 34,6 m. Conferência: fica entre 0 e 40 m, e abaixo de 40 m porque os trechos não são paralelos.",
+      "variants": [
+        {
+          "type": "numeric",
+          "id": "vet-av-soma-v2",
+          "conceptIds": ["vetores-2d"],
+          "level": "open",
+          "prompt": "Um carteiro anda 300 m para leste, depois 400 m para norte e, por fim, 600 m para oeste. Qual é o módulo do deslocamento total?",
+          "answer": 500,
+          "unit": "m",
+          "relativeTolerance": 0.02,
+          "solution": "Leste = +x, norte = +y. R_x = 300 − 600 = −300 m; R_y = 400 m. R = √(300² + 400²) = √250 000 = 500 m. Somar os três trechos (1300 m) daria a distância percorrida, não o deslocamento."
+        }
+      ]
+    },
+    {
+      "type": "multiple_choice",
+      "id": "vet-av-impossivel",
+      "evidence": "comprehension",
+      "conceptIds": ["vetores-2d"],
+      "level": "guided",
+      "prompt": "Dois rebocadores puxam um navio com forças de 30 kN e 40 kN, e os comandantes podem escolher a direção de cada cabo. Qual valor NÃO pode ser o módulo da força resultante dos dois?",
+      "options": [
+        {"id": "a", "text": "80 kN", "correct": true, "feedback": "Isso: forças se somam como vetores, e o maior módulo possível é 30 + 40 = 70 kN, com os dois cabos no mesmo sentido. 80 kN é impossível."},
+        {"id": "b", "text": "10 kN", "correct": false, "feedback": "10 kN é possível: é o mínimo, com os cabos puxando em sentidos opostos (40 − 30)."},
+        {"id": "c", "text": "50 kN", "correct": false, "feedback": "50 kN é possível: é o caso dos cabos perpendiculares, √(30² + 40²) = 50 kN."},
+        {"id": "d", "text": "70 kN", "correct": false, "feedback": "70 kN é possível: é o máximo, com os dois cabos no mesmo sentido."}
+      ],
+      "variants": [
+        {
+          "type": "multiple_choice",
+          "id": "vet-av-impossivel-v2",
+          "conceptIds": ["vetores-2d"],
+          "level": "guided",
+          "prompt": "Um avião faz dois voos seguidos em linha reta: um de 500 km e outro de 1200 km, em direções que você não conhece. Qual valor NÃO pode ser a distância, em linha reta, entre o ponto de partida e o de chegada?",
+          "options": [
+            {"id": "a", "text": "1800 km", "correct": true, "feedback": "Isso: os deslocamentos se somam como vetores, e o maior módulo possível é 500 + 1200 = 1700 km. 1800 km é impossível."},
+            {"id": "b", "text": "700 km", "correct": false, "feedback": "700 km é possível: é o mínimo, com o segundo voo em sentido oposto ao primeiro (1200 − 500)."},
+            {"id": "c", "text": "1300 km", "correct": false, "feedback": "1300 km é possível: é o caso perpendicular, √(500² + 1200²) = 1300 km."},
+            {"id": "d", "text": "1700 km", "correct": false, "feedback": "1700 km é possível: é o máximo, com os dois voos no mesmo sentido."}
+          ]
+        }
+      ]
+    },
+    {
+      "type": "numeric",
+      "id": "vet-av-aviao-vento",
+      "evidence": "application",
+      "conceptIds": ["vetores-2d"],
+      "level": "transfer",
+      "prompt": "Um avião mantém o nariz apontado para o norte e voa a 240 km/h em relação ao ar. O vento sopra para nordeste (45° entre o norte e o leste) a 70 km/h. Qual é a rapidez do avião em relação ao solo? Responda com 3 algarismos significativos.",
+      "answer": 293.7,
+      "unit": "km/h",
+      "relativeTolerance": 0.02,
+      "solution": "Leste = +x, norte = +y. Avião em relação ao ar: (0; 240) km/h. Vento: (70 · cos 45°; 70 · sen 45°) ≈ (49,5; 49,5) km/h. Soma: (49,5; 289,5) km/h. Rapidez: √(49,5² + 289,5²) ≈ 294 km/h. Somar os módulos (310 km/h) só valeria com o vento soprando para o norte; Pitágoras com 240 e 70 (250 km/h) só valeria com o vento perpendicular.",
+      "variants": [
+        {
+          "type": "numeric",
+          "id": "vet-av-aviao-vento-v2",
+          "conceptIds": ["vetores-2d"],
+          "level": "transfer",
+          "prompt": "Um barco aponta para o norte e anda a 5,0 m/s em relação à água. A correnteza leva a água a 3,0 m/s para sudeste (45° entre o sul e o leste). Qual é a rapidez do barco em relação à margem? Responda com 3 algarismos significativos.",
+          "answer": 3.576,
+          "unit": "m/s",
+          "relativeTolerance": 0.02,
+          "solution": "Leste = +x, norte = +y. Barco em relação à água: (0; 5,0) m/s. Correnteza: (3,0 · cos 45°; −3,0 · sen 45°) ≈ (2,12; −2,12) m/s. Soma: (2,12; 2,88) m/s. Rapidez: √(2,12² + 2,88²) ≈ 3,58 m/s. Somar os módulos (8,0 m/s) ou usar Pitágoras com 5,0 e 3,0 (5,83 m/s) ignora o ângulo de 45°."
+        }
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "id": "card-vet-escalar-vetor",
+      "conceptIds": ["vetores-2d"],
+      "front": "O que uma grandeza vetorial tem a mais que uma escalar? Dê um exemplo de cada.",
+      "back": "Direção e sentido. Ex.: deslocamento (vetorial) e massa (escalar).",
+      "context": "Um GPS diz \"siga 300 m para o norte\"; uma balança diz \"70 kg\"."
+    },
+    {
+      "id": "card-vet-componentes",
+      "conceptIds": ["vetores-2d"],
+      "front": "Componentes de um vetor de módulo A que faz um ângulo θ com o eixo +x",
+      "back": "A_x = A · cos θ e A_y = A · sen θ (com sinal, conforme o quadrante).",
+      "context": "Para saber quanto um avião em subida avança e quanto ganha de altura, decompõe-se o deslocamento em horizontal e vertical."
+    },
+    {
+      "id": "card-vet-modulo-angulo",
+      "conceptIds": ["vetores-2d"],
+      "front": "Como obter o módulo e o ângulo de um vetor a partir de A_x e A_y?",
+      "back": "A = √(A_x² + A_y²); tg θ = A_y / A_x, somando 180° ao valor da calculadora quando A_x < 0.",
+      "context": "Um robô mediu quanto andou em x e em y e precisa saber a que distância e em que direção está da base."
+    }
+  ],
+  "sourceRefs": [
+    {
+      "sourceId": "mit-ocw-8-01sc-2016",
+      "locator": "Lesson 0: Vectors, 0.1 Vectors vs. Scalars e 0.2 Vector Operators: https://ocw.mit.edu/courses/8-01sc-classical-mechanics-fall-2016/pages/review-vectors/",
+      "summary": "Escalares e vetores e operações com vetores, apoio das seções escalares-vetores e soma-ponta-cauda. Conferidos em 2026-12-02 só número, título e URL; conteúdo não verificado."
+    },
+    {
+      "sourceId": "mit-ocw-8-01sc-2016",
+      "locator": "Lesson 0: Vectors, 0.3 Coordinate Systems and Unit Vectors a 0.6 Going Between Representations (0.5 Vector Decomposition into Components: https://ocw.mit.edu/courses/8-01sc-classical-mechanics-fall-2016/pages/review-vectors/0-5-vector-decomposition-into-components/)",
+      "summary": "Vetores unitários, módulo e direção, componentes e passagem entre representações, apoio da seção componentes. Conferidos em 2026-12-02 só número, título e URL; conteúdo não verificado."
+    },
+    {
+      "sourceId": "mit-ocw-8-01sc-2016",
+      "locator": "Livro-texto (notas de 2022), cap. 3 Vectors, seções 3.1–3.3: https://ocw.mit.edu/courses/8-01sc-classical-mechanics-fall-2016/pages/online-textbook/",
+      "summary": "Texto de apoio da Lesson 0, segundo a página Readings do curso. Títulos das seções lidos por extrator automático (confiança média); conteúdo não verificado."
+    },
+    {
+      "sourceId": "openstax-university-physics-1",
+      "locator": "Seção 2.1 Scalars and Vectors: https://openstax.org/books/university-physics-volume-1/pages/2-1-scalars-and-vectors",
+      "summary": "Escalares e vetores. Leitura complementar, só link. Conferidos em 2026-12-02 número, título e URL da seção; o conteúdo não foi lido (o livro restringe o uso por IA) e não está verificado."
+    },
+    {
+      "sourceId": "openstax-university-physics-1",
+      "locator": "Seção 2.2 Coordinate Systems and Components of a Vector: https://openstax.org/books/university-physics-volume-1/pages/2-2-coordinate-systems-and-components-of-a-vector",
+      "summary": "Sistemas de coordenadas e componentes. Leitura complementar, só link. Conferidos em 2026-12-02 número, título e URL da seção; o conteúdo não foi lido (o livro restringe o uso por IA) e não está verificado."
+    },
+    {
+      "sourceId": "openstax-university-physics-1",
+      "locator": "Seção 2.3 Algebra of Vectors: https://openstax.org/books/university-physics-volume-1/pages/2-3-algebra-of-vectors",
+      "summary": "Álgebra de vetores. Leitura complementar, só link. Conferidos em 2026-12-02 número, título e URL da seção; o conteúdo não foi lido (o livro restringe o uso por IA) e não está verificado."
+    }
+  ]
+}

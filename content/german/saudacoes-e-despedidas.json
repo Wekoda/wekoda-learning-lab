@@ -1,0 +1,705 @@
+{
+  "id": "saudacoes-e-despedidas",
+  "discipline": "german",
+  "trackId": "alemao-a1",
+  "moduleId": "primeiros-passos",
+  "order": 1,
+  "title": "Hallo! Guten Tag! Saudações e despedidas",
+  "version": 1,
+  "status": "in_review",
+  "level": "A1",
+  "estimatedMinutes": 20,
+  "whyItMatters": "Toda conversa começa com um cumprimento, e em alemão ele muda com a hora do dia e com a relação entre as pessoas. Quem cumprimenta certo começa bem; quem diz „Gute Nacht“ ao chegar a uma festa recebe olhares confusos. Com poucas fórmulas você já abre e fecha qualquer conversa.",
+  "objectives": [
+    "Cumprimentar e se despedir de acordo com a hora do dia: Guten Morgen, Guten Tag, Guten Abend e Gute Nacht (ligado ao CEFR A1, escala Conversation).",
+    "Escolher entre o registro informal (Hallo, Tschüss) e o formal (Auf Wiedersehen) conforme a pessoa.",
+    "Perguntar como alguém está e responder, devolvendo a pergunta com dir (informal) ou Ihnen (formal)."
+  ],
+  "prerequisiteConceptIds": [],
+  "activation": [
+    {
+      "type": "multiple_choice",
+      "id": "at-sd-previsao",
+      "conceptIds": [
+        "saudacoes"
+      ],
+      "level": "recognition",
+      "prompt": "Antes de ler, arrisque: o que você acha que significa „Guten Tag!“?",
+      "options": [
+        {
+          "id": "dia",
+          "text": "Um cumprimento para o dia (bom dia, boa tarde)",
+          "correct": true,
+          "feedback": "Isso: Guten Tag é o cumprimento neutro durante o dia. Tag = dia."
+        },
+        {
+          "id": "tchau",
+          "text": "Uma despedida (tchau)",
+          "correct": false,
+          "feedback": "Não: Guten Tag é cumprimento de chegada. Despedidas: Tschüss (informal) e Auf Wiedersehen (formal)."
+        },
+        {
+          "id": "noite",
+          "text": "Boa noite",
+          "correct": false,
+          "feedback": "Não: Tag é dia. À noite, ao chegar, se diz Guten Abend."
+        }
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "cumprimentar-e-despedir",
+      "title": "Guten Morgen, Hallo, Tschüss",
+      "newConceptId": "saudacoes",
+      "body": "Leia as três cenas e toque nas palavras que não conhece.\n\n> – Guten Morgen, Frau Weber!\n> – Guten Morgen, Herr Lima! Wie geht es Ihnen?\n> – Sehr gut, danke. Und Ihnen?\n> – Auch gut, danke.\n\n> – Hallo, Lena! Wie geht's?\n> – Hallo, Paulo! Gut, danke. Und dir?\n> – Es geht.\n> – Tschüss, Lena! Bis bald!\n> – Tschüss!\n\n> – Guten Abend, Frau Weber!\n> – Guten Abend, Herr Lima!\n> – Danke! Auf Wiedersehen, Frau Weber! Gute Nacht!\n> – Gute Nacht, Herr Lima!\n\n**Pela hora do dia.** São fórmulas fixas: guarde cada uma inteira (o porquê de *Guten* e *Gute* aparece mais tarde, com os casos).\n\n- **Guten Morgen!** de manhã\n- **Guten Tag!** durante o dia; é a saudação neutra, segura com quem você não conhece\n- **Guten Abend!** à noite, ao chegar ou ao encontrar alguém\n- **Gute Nacht!** só na despedida da noite ou antes de dormir\n\nCuidado com o „boa noite“ do português: ele serve para chegar e para sair. Em alemão, quem chega à noite diz **Guten Abend**; **Gute Nacht** é despedida.\n\n**Informal ou formal.** Com amigos, família, crianças e colegas próximos: **Hallo!** e **Tschüss!** Com quem você chama de Frau Weber ou Herr Lima (desconhecidos, clientes, professores, chefes): **Auf Wiedersehen!** na despedida. As fórmulas da hora do dia servem nos dois registros. *Frau* e *Herr* + sobrenome equivalem a „senhora“ e „senhor“.\n\n**Como vai?** Informal: **Wie geht's?** (forma curta de *Wie geht es dir?*). Formal: **Wie geht es Ihnen?** Respostas: *Sehr gut, danke.* · *Gut, danke.* · *Es geht.* (mais ou menos). Para devolver a pergunta: **Und dir?** (informal) ou **Und Ihnen?** (formal). *dir* e *Ihnen* são formas de *du* e *Sie*; por enquanto, guarde as fórmulas inteiras. Para se despedir até um próximo encontro: **Bis bald!** (até logo).",
+      "equationIds": [],
+      "quickCheck": [
+        {
+          "type": "multiple_choice",
+          "id": "qc-sd-gute-nacht",
+          "conceptIds": [
+            "saudacoes"
+          ],
+          "level": "recognition",
+          "evidence": "comprehension",
+          "prompt": "Quando se diz „Gute Nacht!“?",
+          "options": [
+            {
+              "id": "chegar",
+              "text": "Ao chegar a um jantar às 20h",
+              "correct": false,
+              "feedback": "Não: ao chegar à noite se diz Guten Abend. Gute Nacht é despedida; o „boa noite“ do português, que serve para chegar e para sair, engana aqui.",
+              "misconception": "boa noite do português"
+            },
+            {
+              "id": "despedida",
+              "text": "Na despedida, à noite, ou antes de dormir",
+              "correct": true,
+              "feedback": "Isso: Gute Nacht é só para a despedida da noite ou antes de dormir."
+            },
+            {
+              "id": "manha",
+              "text": "Ao encontrar alguém de manhã",
+              "correct": false,
+              "feedback": "Não: de manhã se diz Guten Morgen. Gute Nacht é despedida da noite."
+            }
+          ]
+        },
+        {
+          "type": "multiple_choice",
+          "id": "qc-sd-ihnen",
+          "conceptIds": [
+            "saudacoes"
+          ],
+          "level": "guided",
+          "evidence": "comprehension",
+          "prompt": "Complete a pergunta a Herr Lima: „Wie geht es ___, Herr Lima?“",
+          "options": [
+            {
+              "id": "ihnen",
+              "text": "Ihnen",
+              "correct": true,
+              "feedback": "Isso: Herr Lima pede o registro formal: Wie geht es Ihnen? Com um amigo: Wie geht's? ou Wie geht es dir?"
+            },
+            {
+              "id": "dir",
+              "text": "dir",
+              "correct": false,
+              "feedback": "Não: dir é informal (amigos, família). Com quem você chama de Herr Lima, formal: Wie geht es Ihnen?"
+            },
+            {
+              "id": "sie",
+              "text": "Sie",
+              "correct": false,
+              "feedback": "Não: depois de Wie geht es vem Ihnen, não Sie. Guarde a fórmula inteira: Wie geht es Ihnen?"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "practice": [
+    {
+      "type": "multiple_choice",
+      "id": "pr-sd-manha",
+      "conceptIds": [
+        "saudacoes"
+      ],
+      "level": "recognition",
+      "evidence": "comprehension",
+      "prompt": "São 8h e você entra na padaria. Como cumprimenta?",
+      "options": [
+        {
+          "id": "morgen",
+          "text": "Guten Morgen!",
+          "correct": true,
+          "feedback": "Isso: de manhã, Guten Morgen. Serve com desconhecidos e com amigos."
+        },
+        {
+          "id": "abend",
+          "text": "Guten Abend!",
+          "correct": false,
+          "feedback": "Não: Guten Abend é para a noite. De manhã: Guten Morgen."
+        },
+        {
+          "id": "nacht",
+          "text": "Gute Nacht!",
+          "correct": false,
+          "feedback": "Não: Gute Nacht é despedida da noite ou antes de dormir, nunca cumprimento de chegada.",
+          "misconception": "boa noite do português"
+        }
+      ]
+    },
+    {
+      "type": "multiple_choice",
+      "id": "pr-sd-informal",
+      "conceptIds": [
+        "saudacoes"
+      ],
+      "level": "recognition",
+      "evidence": "memorization",
+      "prompt": "Qual destas despedidas é informal (amigos, família)?",
+      "options": [
+        {
+          "id": "tschuess",
+          "text": "Tschüss!",
+          "correct": true,
+          "feedback": "Isso: Tschüss é a despedida informal."
+        },
+        {
+          "id": "wiedersehen",
+          "text": "Auf Wiedersehen!",
+          "correct": false,
+          "feedback": "Não: Auf Wiedersehen é a despedida formal, para quem você chama de Frau ou Herr + sobrenome."
+        },
+        {
+          "id": "tag",
+          "text": "Guten Tag!",
+          "correct": false,
+          "feedback": "Não: Guten Tag é cumprimento de chegada, não despedida."
+        }
+      ]
+    },
+    {
+      "type": "cloze",
+      "id": "pr-sd-und-dir",
+      "conceptIds": [
+        "saudacoes"
+      ],
+      "level": "guided",
+      "evidence": "comprehension",
+      "text": "– Hallo, Tom! Wie geht's? – Gut, danke. Und {{1}}?",
+      "answers": {
+        "1": [
+          "dir"
+        ]
+      },
+      "explanation": "Wie geht's? é informal; para devolver a pergunta a um amigo: Und dir? (no formal: Und Ihnen?)."
+    },
+    {
+      "type": "multiple_choice",
+      "id": "pr-sd-es-geht",
+      "conceptIds": [
+        "saudacoes"
+      ],
+      "level": "guided",
+      "evidence": "memorization",
+      "prompt": "Lena pergunta: „Wie geht's?“ Você está mais ou menos. O que responde?",
+      "options": [
+        {
+          "id": "es-geht",
+          "text": "Es geht.",
+          "correct": true,
+          "feedback": "Isso: Es geht = mais ou menos."
+        },
+        {
+          "id": "sehr-gut",
+          "text": "Sehr gut, danke.",
+          "correct": false,
+          "feedback": "Não: Sehr gut é „muito bem“. Para „mais ou menos“: Es geht."
+        },
+        {
+          "id": "nacht",
+          "text": "Gute Nacht.",
+          "correct": false,
+          "feedback": "Não: Gute Nacht é despedida da noite, não resposta a Wie geht's?"
+        }
+      ]
+    },
+    {
+      "type": "cloze",
+      "id": "pr-sd-guten-tag",
+      "conceptIds": [
+        "saudacoes"
+      ],
+      "level": "open",
+      "evidence": "memorization",
+      "text": "Escreva o cumprimento neutro do meio do dia, seguro com quem você não conhece: {{1}}!",
+      "answers": {
+        "1": [
+          "Guten Tag"
+        ]
+      },
+      "explanation": "Guten Tag serve durante o dia, com desconhecidos e conhecidos."
+    }
+  ],
+  "assessment": [
+    {
+      "type": "multiple_choice",
+      "id": "av-sd-chegada-noite",
+      "conceptIds": [
+        "saudacoes"
+      ],
+      "level": "transfer",
+      "evidence": "application",
+      "prompt": "Às 20h você entra numa farmácia em Munique. A farmacêutica não conhece você. O que você diz ao entrar?",
+      "options": [
+        {
+          "id": "abend",
+          "text": "Guten Abend!",
+          "correct": true,
+          "feedback": "Isso: à noite, ao chegar, Guten Abend, que serve também com desconhecidos."
+        },
+        {
+          "id": "nacht",
+          "text": "Gute Nacht!",
+          "correct": false,
+          "feedback": "Não: Gute Nacht é despedida da noite ou antes de dormir. Ao chegar à noite: Guten Abend.",
+          "misconception": "boa noite do português"
+        },
+        {
+          "id": "tschuess",
+          "text": "Tschüss!",
+          "correct": false,
+          "feedback": "Não: Tschüss é despedida, e informal. Ao chegar à noite: Guten Abend."
+        },
+        {
+          "id": "wiedersehen",
+          "text": "Auf Wiedersehen!",
+          "correct": false,
+          "feedback": "Não: Auf Wiedersehen é despedida formal; você está chegando."
+        }
+      ],
+      "variants": [
+        {
+          "type": "multiple_choice",
+          "id": "av-sd-chegada-noite-v2",
+          "conceptIds": [
+            "saudacoes"
+          ],
+          "level": "transfer",
+          "prompt": "Às 19h30 você liga para a recepção de um hotel. Qual é a sua primeira frase?",
+          "options": [
+            {
+              "id": "abend",
+              "text": "Guten Abend!",
+              "correct": true,
+              "feedback": "Isso: à noite, no começo da conversa, Guten Abend."
+            },
+            {
+              "id": "nacht",
+              "text": "Gute Nacht!",
+              "correct": false,
+              "feedback": "Não: Gute Nacht é despedida da noite ou antes de dormir. No começo da conversa: Guten Abend.",
+              "misconception": "boa noite do português"
+            },
+            {
+              "id": "tschuess",
+              "text": "Tschüss!",
+              "correct": false,
+              "feedback": "Não: Tschüss é despedida informal; a conversa está começando."
+            },
+            {
+              "id": "wiedersehen",
+              "text": "Auf Wiedersehen!",
+              "correct": false,
+              "feedback": "Não: Auf Wiedersehen é despedida formal; a conversa está começando."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "multiple_choice",
+      "id": "av-sd-devolver",
+      "conceptIds": [
+        "saudacoes"
+      ],
+      "level": "guided",
+      "evidence": "comprehension",
+      "prompt": "Seu professor, o senhor Krause, pergunta: „Wie geht es Ihnen?“ Você responde „Gut, danke.“ Como devolve a pergunta?",
+      "options": [
+        {
+          "id": "und-ihnen",
+          "text": "Und Ihnen?",
+          "correct": true,
+          "feedback": "Isso: o professor usa o registro formal (Ihnen), e você devolve no mesmo registro: Und Ihnen?"
+        },
+        {
+          "id": "und-dir",
+          "text": "Und dir?",
+          "correct": false,
+          "feedback": "Não: Und dir? é informal, para amigos e família. Com o professor: Und Ihnen?"
+        },
+        {
+          "id": "wiedersehen",
+          "text": "Auf Wiedersehen!",
+          "correct": false,
+          "feedback": "Não: Auf Wiedersehen é despedida; você quer devolver a pergunta: Und Ihnen?"
+        }
+      ],
+      "variants": [
+        {
+          "type": "multiple_choice",
+          "id": "av-sd-devolver-v2",
+          "conceptIds": [
+            "saudacoes"
+          ],
+          "level": "guided",
+          "prompt": "Sua amiga Mia pergunta: „Hallo! Wie geht's?“ Você responde „Sehr gut, danke.“ Como devolve a pergunta?",
+          "options": [
+            {
+              "id": "und-dir",
+              "text": "Und dir?",
+              "correct": true,
+              "feedback": "Isso: Wie geht's? é informal; com uma amiga, Und dir?"
+            },
+            {
+              "id": "und-ihnen",
+              "text": "Und Ihnen?",
+              "correct": false,
+              "feedback": "Não: Und Ihnen? é formal, para quem você chama de Frau ou Herr + sobrenome. Com uma amiga: Und dir?"
+            },
+            {
+              "id": "tschuess",
+              "text": "Tschüss!",
+              "correct": false,
+              "feedback": "Não: Tschüss é despedida; você quer devolver a pergunta: Und dir?"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "cloze",
+      "id": "av-sd-despedida-informal",
+      "conceptIds": [
+        "saudacoes"
+      ],
+      "level": "open",
+      "evidence": "memorization",
+      "text": "Escreva a despedida informal que você diz a um amigo no fim da aula: {{1}}, Jonas! Bis bald!",
+      "answers": {
+        "1": [
+          "Tschüss",
+          "Tschüs",
+          "Tschuess",
+          "Tschues",
+          "Ciao",
+          "Servus"
+        ]
+      },
+      "explanation": "Com amigos: Tschüss (também se escreve Tschüs; Tschuess quando não há ü no teclado). Também são aceitas Ciao, informal e coloquial, e Servus, informal e regional (sul da Alemanha e Áustria; serve também para cumprimentar). Auf Wiedersehen seria formal demais.",
+      "variants": [
+        {
+          "type": "cloze",
+          "id": "av-sd-despedida-formal",
+          "conceptIds": [
+            "saudacoes"
+          ],
+          "level": "open",
+          "text": "Escreva a despedida formal que você diz ao sair do consultório médico: Danke! {{1}}!",
+          "answers": {
+            "1": [
+              "Auf Wiedersehen",
+              "Auf Wiederschauen"
+            ]
+          },
+          "explanation": "Com quem você trata por Sie: Auf Wiedersehen. Também é aceita Auf Wiederschauen, a forma regional do sul da Alemanha e da Áustria. Tschüss seria informal."
+        }
+      ]
+    },
+    {
+      "type": "multiple_choice",
+      "id": "av-sd-erro-gute-nacht",
+      "conceptIds": [
+        "saudacoes"
+      ],
+      "level": "open",
+      "evidence": "comprehension",
+      "prompt": "Ana, brasileira, chega a uma festa às 21h e diz a todos: „Gute Nacht!“ Os alemães estranham. Por quê?",
+      "options": [
+        {
+          "id": "despedida",
+          "text": "Gute Nacht é despedida (ou antes de dormir); quem chega à noite diz Guten Abend.",
+          "correct": true,
+          "feedback": "Isso: o „boa noite“ do português serve para chegar e sair; em alemão, chegada à noite = Guten Abend, despedida = Gute Nacht."
+        },
+        {
+          "id": "forma",
+          "text": "A forma certa seria „Guten Nacht“.",
+          "correct": false,
+          "feedback": "Não: a fórmula é mesmo Gute Nacht. O problema não é a forma, é o momento: ao chegar, Guten Abend."
+        },
+        {
+          "id": "formal",
+          "text": "Gute Nacht é formal demais para uma festa.",
+          "correct": false,
+          "feedback": "Não: Gute Nacht serve nos dois registros. O problema é que é despedida, e Ana está chegando."
+        }
+      ],
+      "variants": [
+        {
+          "type": "multiple_choice",
+          "id": "av-sd-erro-tschuess",
+          "conceptIds": [
+            "saudacoes"
+          ],
+          "level": "open",
+          "prompt": "Um colega chega à reunião das 9h e diz: „Tschüss!“ Por que soa estranho?",
+          "options": [
+            {
+              "id": "despedida",
+              "text": "Tschüss é despedida; ao chegar, entre colegas, se diz Hallo.",
+              "correct": true,
+              "feedback": "Isso: Tschüss é para ir embora. Na chegada, entre colegas próximos: Hallo."
+            },
+            {
+              "id": "noite",
+              "text": "Tschüss só pode ser usado à noite.",
+              "correct": false,
+              "feedback": "Não: Tschüss serve a qualquer hora; o problema é que é despedida."
+            },
+            {
+              "id": "formal",
+              "text": "Tschüss é formal demais entre colegas.",
+              "correct": false,
+              "feedback": "Não: Tschüss é informal. O problema é que é despedida, e ele está chegando."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "id": "card-sd-wie-geht-es-ihnen",
+      "conceptIds": [
+        "saudacoes"
+      ],
+      "front": "Como perguntar a uma pessoa que você trata por Sie como ela está?",
+      "back": "Wie geht es Ihnen? (informal: Wie geht's? / Wie geht es dir?)",
+      "context": "Guten Morgen, Frau Weber! Wie geht es Ihnen?"
+    },
+    {
+      "id": "card-sd-hora-do-dia",
+      "conceptIds": [
+        "saudacoes"
+      ],
+      "front": "Cumprimento de chegada de manhã, durante o dia e à noite",
+      "back": "Guten Morgen · Guten Tag · Guten Abend (Gute Nacht é só despedida)",
+      "context": "Guten Abend, Herr Lima!"
+    }
+  ],
+  "vocab": [
+    {
+      "pos": "phrase",
+      "lemma": "hallo",
+      "level": "A1",
+      "translation": "olá, oi (informal)",
+      "example": "Hallo, Lena!"
+    },
+    {
+      "pos": "other",
+      "lemma": "guten",
+      "level": "A1",
+      "translation": "bom (nas fórmulas Guten Morgen, Guten Tag, Guten Abend)",
+      "example": "Guten Tag!"
+    },
+    {
+      "pos": "other",
+      "lemma": "gute",
+      "level": "A1",
+      "translation": "boa (na fórmula Gute Nacht)",
+      "example": "Gute Nacht, Herr Lima!"
+    },
+    {
+      "pos": "noun",
+      "lemma": "Morgen",
+      "gender": "der",
+      "plural": "Morgen",
+      "level": "A1",
+      "translation": "manhã",
+      "example": "Guten Morgen, Frau Weber!"
+    },
+    {
+      "pos": "noun",
+      "lemma": "Tag",
+      "gender": "der",
+      "plural": "Tage",
+      "level": "A1",
+      "translation": "dia",
+      "example": "Guten Tag!"
+    },
+    {
+      "pos": "noun",
+      "lemma": "Abend",
+      "gender": "der",
+      "plural": "Abende",
+      "level": "A1",
+      "translation": "noite (do fim da tarde até a hora de dormir)",
+      "example": "Guten Abend, Herr Lima!"
+    },
+    {
+      "pos": "noun",
+      "lemma": "Nacht",
+      "gender": "die",
+      "plural": "Nächte",
+      "level": "A1",
+      "translation": "noite (hora de dormir)",
+      "example": "Gute Nacht!"
+    },
+    {
+      "pos": "noun",
+      "lemma": "Frau",
+      "gender": "die",
+      "plural": "Frauen",
+      "level": "A1",
+      "translation": "senhora (com sobrenome); mulher",
+      "example": "Guten Morgen, Frau Weber!"
+    },
+    {
+      "pos": "noun",
+      "lemma": "Herr",
+      "gender": "der",
+      "plural": "Herren",
+      "level": "A1",
+      "translation": "senhor (com sobrenome)",
+      "example": "Guten Abend, Herr Lima!"
+    },
+    {
+      "pos": "noun",
+      "lemma": "Wiedersehen",
+      "gender": "das",
+      "plural": "Wiedersehen",
+      "level": "A1",
+      "translation": "reencontro; Auf Wiedersehen! = até logo (formal)",
+      "example": "Auf Wiedersehen, Frau Weber!"
+    },
+    {
+      "pos": "preposition",
+      "lemma": "auf",
+      "level": "A1",
+      "translation": "em Auf Wiedersehen: até (a vista); em outros contextos: sobre",
+      "example": "Auf Wiedersehen!"
+    },
+    {
+      "pos": "phrase",
+      "lemma": "tschüss",
+      "level": "A1",
+      "translation": "tchau (informal)",
+      "example": "Tschüss, Lena!"
+    },
+    {
+      "pos": "adverb",
+      "lemma": "wie",
+      "level": "A1",
+      "translation": "como",
+      "example": "Wie geht es Ihnen?"
+    },
+    {
+      "pos": "verb",
+      "lemma": "gehen",
+      "separable": false,
+      "irregular": true,
+      "perfektAux": "sein",
+      "partizip2": "gegangen",
+      "level": "A1",
+      "translation": "ir; em Wie geht's?: como vai?",
+      "example": "Wie geht es Ihnen?"
+    },
+    {
+      "pos": "pronoun",
+      "lemma": "es",
+      "level": "A1",
+      "translation": "ele, ela (neutro); em Wie geht es…?: sem tradução",
+      "example": "Es geht."
+    },
+    {
+      "pos": "pronoun",
+      "lemma": "Ihnen",
+      "level": "A1",
+      "translation": "ao senhor, à senhora (formal; forma de Sie)",
+      "example": "Und Ihnen?"
+    },
+    {
+      "pos": "pronoun",
+      "lemma": "dir",
+      "level": "A1",
+      "translation": "a você (informal; forma de du)",
+      "example": "Und dir?"
+    },
+    {
+      "pos": "adjective",
+      "lemma": "gut",
+      "level": "A1",
+      "translation": "bem, bom",
+      "example": "Gut, danke."
+    },
+    {
+      "pos": "adverb",
+      "lemma": "sehr",
+      "level": "A1",
+      "translation": "muito",
+      "example": "Sehr gut, danke."
+    },
+    {
+      "pos": "phrase",
+      "lemma": "danke",
+      "level": "A1",
+      "translation": "obrigado, obrigada",
+      "example": "Gut, danke."
+    },
+    {
+      "pos": "conjunction",
+      "lemma": "und",
+      "level": "A1",
+      "translation": "e",
+      "example": "Und Ihnen?"
+    },
+    {
+      "pos": "adverb",
+      "lemma": "auch",
+      "level": "A1",
+      "translation": "também",
+      "example": "Auch gut, danke."
+    },
+    {
+      "pos": "preposition",
+      "lemma": "bis",
+      "level": "A1",
+      "translation": "até",
+      "example": "Bis bald!"
+    },
+    {
+      "pos": "adverb",
+      "lemma": "bald",
+      "level": "A1",
+      "translation": "logo, em breve",
+      "example": "Tschüss, Lena! Bis bald!"
+    }
+  ],
+  "sourceRefs": [
+    {
+      "sourceId": "coe-cefr-companion-2020",
+      "locator": "Cap. 3, escala Conversation, A1. Página 74 conforme o registro de 2026-12-01 em docs/SOURCES.md, que resume o descritor como conversa simples e apresentações. Que o descritor A1 fale de cumprimentos, despedidas e de perguntar como a pessoa está: não verificado (PDF não reaberto; rm.coe.int bloqueado pelo proxy da nuvem); reconferir página e texto antes de validar. O CEFR é referência de competência, não fonte lexical: fórmulas e registro dependem do Wiktionary",
+      "summary": "Descritor can-do usado como objetivo da lição; as cenas, a explicação e os exercícios foram escritos para o projeto."
+    },
+    {
+      "sourceId": "de-wiktionary",
+      "locator": "Verbetes a conferir no wikitext bruto (não verificados na redação: de.wiktionary.org bloqueado pelo proxy da nuvem): Morgen, Abend, Nacht, Frau, Herr, Wiedersehen; uso e registro de guten Morgen, guten Tag, guten Abend, gute Nacht, auf Wiedersehen, auf Wiederschauen, tschüss/tschüs, servus, ciao, wie geht's. Tag conferido em 2026-12-01 (docs/VALIDATION.md, Fase 7b). Verbos conferidos no Wiktionary em 2026-12-02 (presente, Partizip II, auxiliar do Perfekt, regular ou irregular; tabela de 24 verbos): gehen",
+      "summary": "Referência de gênero, plural, conjugação e uso das fórmulas de cumprimento; texto próprio, sem copiar verbetes."
+    }
+  ]
+}

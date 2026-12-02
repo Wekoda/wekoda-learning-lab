@@ -3,7 +3,7 @@
   "discipline": "german",
   "trackId": "alemao-a1",
   "moduleId": "primeiros-passos",
-  "order": 3,
+  "order": 6,
   "title": "Auf dem Markt: números e plural",
   "version": 2,
   "status": "draft",
@@ -27,6 +27,7 @@
         "genero-artigo-definido"
       ],
       "level": "recognition",
+      "evidence": "memorization",
       "prompt": "Qual é o artigo de „Apfel“?",
       "options": [
         {
@@ -86,6 +87,7 @@
         "alfabeto-sons"
       ],
       "level": "recognition",
+      "evidence": "memorization",
       "prompt": "Sem a tecla ß, como se escreve „dreißig“ (30)?",
       "options": [
         {
@@ -124,6 +126,7 @@
             "numeros-0-100"
           ],
           "level": "recognition",
+          "evidence": "comprehension",
           "prompt": "No diálogo, a feirante devolve „siebenunddreißig Euro“. Quanto é?",
           "options": [
             {
@@ -154,6 +157,7 @@
             "numeros-0-100"
           ],
           "level": "guided",
+          "evidence": "comprehension",
           "text": "Das macht {{1}} Euro. (13)",
           "answers": {
             "1": [
@@ -178,6 +182,7 @@
             "plural"
           ],
           "level": "recognition",
+          "evidence": "comprehension",
           "prompt": "das Ei → Eier. Qual é o artigo definido de „Eier“ no nominativo?",
           "options": [
             {
@@ -212,6 +217,7 @@
         "numeros-0-100"
       ],
       "level": "guided",
+      "evidence": "memorization",
       "text": "30 = {{1}}",
       "answers": {
         "1": [
@@ -228,6 +234,7 @@
         "numeros-0-100"
       ],
       "level": "recognition",
+      "evidence": "comprehension",
       "prompt": "Como se escreve 21?",
       "options": [
         {
@@ -258,6 +265,7 @@
         "numeros-0-100"
       ],
       "level": "guided",
+      "evidence": "memorization",
       "text": "17 = {{1}}",
       "answers": {
         "1": [
@@ -273,6 +281,7 @@
         "numeros-0-100"
       ],
       "level": "open",
+      "evidence": "comprehension",
       "text": "Ich bin {{1}} Jahre alt. (36)",
       "answers": {
         "1": [
@@ -289,6 +298,7 @@
         "plural"
       ],
       "level": "guided",
+      "evidence": "memorization",
       "text": "die Tomate → drei {{1}}",
       "answers": {
         "1": [
@@ -304,6 +314,7 @@
         "plural"
       ],
       "level": "recognition",
+      "evidence": "memorization",
       "prompt": "Qual é o plural de „das Glas“?",
       "options": [
         {
@@ -333,6 +344,7 @@
         "plural"
       ],
       "level": "guided",
+      "evidence": "memorization",
       "text": "das Auto → zwei {{1}}",
       "answers": {
         "1": [
@@ -348,6 +360,7 @@
         "plural"
       ],
       "level": "open",
+      "evidence": "comprehension",
       "text": "{{1}} Äpfel sind rot.",
       "answers": {
         "1": [
@@ -365,6 +378,7 @@
         "numeros-0-100"
       ],
       "level": "transfer",
+      "evidence": "application",
       "prompt": "Leia a nota da feira: „Kartoffeln, zwei Kilo: vier Euro · Milch: ein Euro zwanzig · Käse: sechs Euro achtzig“. O cliente paga com zwanzig Euro. Qual é o troco?",
       "options": [
         {
@@ -455,6 +469,7 @@
         "numeros-0-100"
       ],
       "level": "open",
+      "evidence": "comprehension",
       "text": "Escreva em algarismos: „vierundfünfzig“ = {{1}}",
       "answers": {
         "1": [
@@ -487,6 +502,7 @@
         "numeros-0-100"
       ],
       "level": "open",
+      "evidence": "comprehension",
       "text": "Na etiqueta está „72 €“. Escreva o preço por extenso: {{1}} Euro",
       "answers": {
         "1": [
@@ -519,6 +535,7 @@
         "numeros-0-100"
       ],
       "level": "open",
+      "evidence": "comprehension",
       "text": "Escreva por extenso: 77 = {{1}} · 39 = {{2}}",
       "answers": {
         "1": [
@@ -559,6 +576,7 @@
         "numeros-0-100"
       ],
       "level": "open",
+      "evidence": "memorization",
       "text": "Ache o erro: numa etiqueta está „sechszig Euro“ (60 €). Escreva a forma correta: {{1}} Euro",
       "answers": {
         "1": [
@@ -574,13 +592,13 @@
             "numeros-0-100"
           ],
           "level": "open",
-          "text": "Ache o erro: no recibo está „sechsundsechszig Euro“ (66 €). Escreva a forma correta: {{1}} Euro",
+          "text": "Ache o erro: no recibo está „siebenzig Euro“ (70 €). Escreva a forma correta: {{1}} Euro",
           "answers": {
             "1": [
-              "sechsundsechzig"
+              "siebzig"
             ]
           },
-          "explanation": "Na dezena 60 o s de sechs cai (sechzig), mas a unidade 6 continua sechs: sechs + und + sechzig."
+          "explanation": "Na dezena 70, sieben perde o -en: siebzig (como em siebzehn, 17). Não existe „siebenzig“."
         }
       ]
     },
@@ -591,6 +609,7 @@
         "plural"
       ],
       "level": "transfer",
+      "evidence": "application",
       "text": "Na feira: „Ich möchte drei {{1}}, bitte.“ (die Banane)",
       "answers": {
         "1": [
@@ -638,6 +657,7 @@
         "plural"
       ],
       "level": "transfer",
+      "evidence": "application",
       "text": "„Am Bahnhof warten drei {{1}}.“ (das Taxi)",
       "answers": {
         "1": [
@@ -685,6 +705,7 @@
         "plural"
       ],
       "level": "open",
+      "evidence": "comprehension",
       "prompt": "„Die Kinder spielen.“ Qual é o singular de „Kinder“, com o artigo?",
       "options": [
         {
@@ -748,6 +769,7 @@
         "plural"
       ],
       "level": "open",
+      "evidence": "comprehension",
       "prompt": "Esta frase tem um erro: „Das Kinos sind groß.“ Qual é a correção?",
       "options": [
         {
@@ -808,6 +830,7 @@
         "plural"
       ],
       "level": "transfer",
+      "evidence": "application",
       "text": "„In der Schule arbeiten drei {{1}}.“ (der Lehrer)",
       "answers": {
         "1": [
@@ -1023,7 +1046,7 @@
       "pos": "other",
       "lemma": "möchte",
       "level": "A1",
-      "translation": "gostaria de, quero (de möchten)",
+      "translation": "gostaria de, quero (Konjunktiv II de mögen; o infinitivo „möchten“ dos livros didáticos não é forma padrão)",
       "example": "Ich möchte zwei Kilo, bitte."
     },
     {
@@ -1366,7 +1389,7 @@
     },
     {
       "sourceId": "de-wiktionary",
-      "locator": "Verbetes (gênero e plural) conferidos no site em 2026-12-01: Tomate, Ei, Zitrone, Apfel, Tag, Glas, Auto, Radio, Kind, Banane, Gurke, Birne, Schüler, Liter, Buch, Fenster, Haus, Kurs, Schule, Markt, Foto, Brötchen, Kilo, Euro, Jahr, Taxi, Sofa, Kino, Koffer, Flasche, Uhr, Lehrer, Bahnhof. Verbos ainda não conferidos: kosten, machen, haben, warten",
+      "locator": "Verbetes (gênero e plural) conferidos no site em 2026-12-01: Tomate, Ei, Zitrone, Apfel, Tag, Glas, Auto, Radio, Kind, Banane, Gurke, Birne, Schüler, Liter, Buch, Fenster, Haus, Kurs, Schule, Markt, Foto, Brötchen, Kilo, Euro, Jahr, Taxi, Sofa, Kino, Koffer, Flasche, Uhr, Lehrer, Bahnhof. Verbos conferidos no Wiktionary em 2026-12-02 (presente, Partizip II, auxiliar do Perfekt, regular ou irregular; tabela de 24 verbos): kosten, machen, haben, spielen, arbeiten, lernen; möchte = Konjunktiv II de mögen. Ainda não conferido: warten (só a forma warten, 3ª pessoa do plural, na avaliação)",
       "summary": "Referência de gênero, plural e conjugação dos itens do vocabulário"
     }
   ]

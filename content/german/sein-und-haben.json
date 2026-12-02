@@ -1,0 +1,913 @@
+{
+  "id": "sein-und-haben",
+  "discipline": "german",
+  "trackId": "alemao-a1",
+  "moduleId": "primeiros-passos",
+  "order": 3,
+  "title": "Ich bin, ich habe: sein e haben",
+  "version": 1,
+  "status": "in_review",
+  "level": "A1",
+  "estimatedMinutes": 35,
+  "whyItMatters": "sein e haben são os verbos mais usados do alemão, e os dois são irregulares: as formas precisam ser lembradas, não deduzidas. Eles também não batem um a um com o português: em alemão você „é“ cansado (Ich bin müde), „tem“ fome (Ich habe Hunger) e „é“ 30 anos (Ich bin 30 Jahre alt).",
+  "objectives": [
+    "Conjugar sein no presente com todos os pronomes (ich bin, du bist, er ist, wir sind, ihr seid, sie/Sie sind).",
+    "Conjugar haben no presente com todos os pronomes (ich habe, du hast, er hat, wir haben, ihr habt, sie/Sie haben).",
+    "Falar de si e de outras pessoas: origem, estado, idade e o que têm (CEFR A1: perguntas e respostas simples sobre si, as pessoas e as coisas que têm).",
+    "Escolher sein ou haben onde o português usa „ter“ ou „estar com“: idade com sein, fome e sede com haben."
+  ],
+  "prerequisiteConceptIds": [
+    "pronomes-pessoais"
+  ],
+  "activation": [
+    {
+      "type": "multiple_choice",
+      "id": "at-sh-ihr",
+      "conceptIds": [
+        "pronomes-pessoais"
+      ],
+      "level": "recognition",
+      "prompt": "Lembre: qual pronome você usa para falar com dois amigos (vocês)?",
+      "options": [
+        {
+          "id": "ihr",
+          "text": "ihr",
+          "correct": true,
+          "feedback": "Isso: ihr = vocês, informal."
+        },
+        {
+          "id": "Sie",
+          "text": "Sie",
+          "correct": false,
+          "feedback": "Não: Sie é formal. Com amigos: ihr."
+        },
+        {
+          "id": "du",
+          "text": "du",
+          "correct": false,
+          "feedback": "Não: du é uma pessoa só. Para dois ou mais amigos: ihr."
+        }
+      ]
+    },
+    {
+      "type": "cloze",
+      "id": "at-sh-er",
+      "conceptIds": [
+        "pronomes-pessoais"
+      ],
+      "level": "guided",
+      "text": "Das ist Herr Braun. {{1}} kommt aus Köln.",
+      "answers": {
+        "1": [
+          "Er"
+        ]
+      },
+      "explanation": "Você fala do Herr Braun: er (ele)."
+    }
+  ],
+  "sections": [
+    {
+      "id": "verbo-sein",
+      "title": "sein: ich bin, du bist…",
+      "newConceptId": "verbo-sein",
+      "body": "Leia o diálogo e toque nas palavras que não conhece.\n\n> – Hallo! Ich bin Lena. Bist du neu hier?\n> – Ja, ich bin Paulo, und das ist Ana. Wir sind aus Brasilien.\n> – Seid ihr müde?\n> – Ana ist müde. Ich bin nicht müde.\n> – Und wo ist Herr Braun?\n> – Er ist dort. Die Schule ist groß!\n\n**sein** (ser, estar) é irregular: as formas não seguem as terminações -e, -st, -t, -en dos verbos regulares. Guarde cada uma com o pronome:\n\n- ich **bin** · wir **sind**\n- du **bist** · ihr **seid**\n- er/sie/es **ist** · sie/Sie **sind**\n\nO mesmo verbo cobre o „ser“ e o „estar“ do português:\n\n- nome: Ich bin Paulo.\n- origem: Wir sind aus Brasilien. (também: Wir kommen aus Brasilien.)\n- estado ou qualidade, com adjetivo: Ana ist müde. Die Schule ist groß.\n- lugar: Er ist dort.\n- idade: Ich bin 30 Jahre alt (literalmente „sou 30 anos velho“). Em alemão a idade vai com sein, não com haben.",
+      "equationIds": [],
+      "quickCheck": [
+        {
+          "type": "cloze",
+          "id": "qc-sh-seid",
+          "conceptIds": [
+            "verbo-sein"
+          ],
+          "level": "guided",
+          "evidence": "memorization",
+          "text": "Ihr {{1}} aus Brasilien.",
+          "answers": {
+            "1": [
+              "seid"
+            ]
+          },
+          "explanation": "Com ihr, sein vira seid (irregular: não segue a terminação -t dos regulares)."
+        },
+        {
+          "type": "multiple_choice",
+          "id": "qc-sh-bist",
+          "conceptIds": [
+            "verbo-sein"
+          ],
+          "level": "recognition",
+          "evidence": "memorization",
+          "prompt": "Complete: „Du ___ neu hier.“",
+          "options": [
+            {
+              "id": "bist",
+              "text": "bist",
+              "correct": true,
+              "feedback": "Isso: du bist."
+            },
+            {
+              "id": "bin",
+              "text": "bin",
+              "correct": false,
+              "feedback": "Não: bin é a forma de ich (ich bin). Com du: bist."
+            },
+            {
+              "id": "ist",
+              "text": "ist",
+              "correct": false,
+              "feedback": "Não: ist é a forma de er/sie/es. Com du: bist."
+            },
+            {
+              "id": "seid",
+              "text": "seid",
+              "correct": false,
+              "feedback": "Não: seid é a forma de ihr. Com du: bist."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "verbo-haben",
+      "title": "haben: ich habe, du hast…",
+      "newConceptId": "verbo-haben",
+      "body": "> – Hast du Hunger, Paulo?\n> – Ja, ich habe Hunger, und Ana hat Durst.\n> – Hier, wir haben Brötchen und Äpfel.\n> – Danke! Habt ihr heute Abend Zeit?\n> – Ja, wir haben Zeit. Und Herr Braun hat ein Auto!\n\n**haben** (ter) também é irregular, mas só com du e er/sie/es, que perdem o b: du **hast**, er **hat**.\n\n- ich **habe** · wir **haben**\n- du **hast** · ihr **habt**\n- er/sie/es **hat** · sie/Sie **haben**\n\nUsos: posse (Herr Braun hat ein Auto. Wir haben Brötchen.), Zeit haben (ter tempo) e expressões em que o português diz „estar com“: **Hunger haben** (estar com fome), **Durst haben** (estar com sede).\n\n**sein ou haben?** Para dizer como você está: com adjetivo, sein (Ich bin müde: estou cansado); com os substantivos Hunger e Durst, haben (Ich habe Hunger: estou com fome; nunca „Ich bin Hunger“). E a idade, que em português é „ter“, em alemão é sein: Ich bin 30 Jahre alt, nunca „Ich habe 30 Jahre“.",
+      "equationIds": [],
+      "quickCheck": [
+        {
+          "type": "cloze",
+          "id": "qc-sh-hat",
+          "conceptIds": [
+            "verbo-haben"
+          ],
+          "level": "guided",
+          "evidence": "memorization",
+          "text": "Ana {{1}} Durst.",
+          "answers": {
+            "1": [
+              "hat"
+            ]
+          },
+          "explanation": "Ana = sie (ela): haben vira hat, sem o b."
+        },
+        {
+          "type": "multiple_choice",
+          "id": "qc-sh-hunger",
+          "conceptIds": [
+            "verbo-haben"
+          ],
+          "level": "recognition",
+          "evidence": "comprehension",
+          "prompt": "Como se diz „estou com fome“?",
+          "options": [
+            {
+              "id": "habe",
+              "text": "Ich habe Hunger.",
+              "correct": true,
+              "feedback": "Isso: fome e sede vão com haben: Ich habe Hunger."
+            },
+            {
+              "id": "bin",
+              "text": "Ich bin Hunger.",
+              "correct": false,
+              "feedback": "Não: com o substantivo Hunger o verbo é haben; „Ich bin Hunger“ soaria como „eu sou fome“.",
+              "misconception": "estar com do português"
+            },
+            {
+              "id": "hat",
+              "text": "Ich hat Hunger.",
+              "correct": false,
+              "feedback": "Não: hat é a forma de er/sie/es. Com ich: habe."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "practice": [
+    {
+      "type": "cloze",
+      "id": "pr-sh-sind",
+      "conceptIds": [
+        "verbo-sein"
+      ],
+      "level": "guided",
+      "evidence": "memorization",
+      "text": "Wir {{1}} aus Brasilien, und Mia und Tom {{2}} aus Wien.",
+      "answers": {
+        "1": [
+          "sind"
+        ],
+        "2": [
+          "sind"
+        ]
+      },
+      "explanation": "wir sind; Mia und Tom = sie (eles): sie sind."
+    },
+    {
+      "type": "multiple_choice",
+      "id": "pr-sh-ist",
+      "conceptIds": [
+        "verbo-sein"
+      ],
+      "level": "recognition",
+      "evidence": "memorization",
+      "prompt": "Complete: „Die Schule ___ groß.“",
+      "options": [
+        {
+          "id": "ist",
+          "text": "ist",
+          "correct": true,
+          "feedback": "Isso: die Schule = sie (ela): ist."
+        },
+        {
+          "id": "sind",
+          "text": "sind",
+          "correct": false,
+          "feedback": "Não: sind é para wir, sie (eles) e Sie. Uma escola só: ist."
+        },
+        {
+          "id": "bist",
+          "text": "bist",
+          "correct": false,
+          "feedback": "Não: bist é a forma de du. Die Schule = sie: ist."
+        }
+      ]
+    },
+    {
+      "type": "cloze",
+      "id": "pr-sh-hast",
+      "conceptIds": [
+        "verbo-haben"
+      ],
+      "level": "guided",
+      "evidence": "memorization",
+      "text": "{{1}} du heute Zeit?",
+      "answers": {
+        "1": [
+          "Hast"
+        ]
+      },
+      "explanation": "Com du, haben perde o b: du hast. Na pergunta de sim ou não, o verbo vem primeiro."
+    },
+    {
+      "type": "cloze",
+      "id": "pr-sh-habt",
+      "conceptIds": [
+        "verbo-haben"
+      ],
+      "level": "guided",
+      "evidence": "memorization",
+      "text": "Ihr {{1}} Brötchen und Äpfel.",
+      "answers": {
+        "1": [
+          "habt"
+        ]
+      },
+      "explanation": "Com ihr: habt (hab + t)."
+    },
+    {
+      "type": "multiple_choice",
+      "id": "pr-sh-idade",
+      "conceptIds": [
+        "verbo-sein"
+      ],
+      "level": "guided",
+      "evidence": "comprehension",
+      "prompt": "Como se diz „tenho 40 anos“?",
+      "options": [
+        {
+          "id": "bin",
+          "text": "Ich bin 40 Jahre alt.",
+          "correct": true,
+          "feedback": "Isso: a idade vai com sein: Ich bin 40 Jahre alt."
+        },
+        {
+          "id": "habe",
+          "text": "Ich habe 40 Jahre.",
+          "correct": false,
+          "feedback": "Não: em português idade é „ter“, mas em alemão é sein + Jahre alt: Ich bin 40 Jahre alt.",
+          "misconception": "ter do português"
+        },
+        {
+          "id": "habe-alt",
+          "text": "Ich habe 40 Jahre alt.",
+          "correct": false,
+          "feedback": "Não: com „Jahre alt“ o verbo é sein: Ich bin 40 Jahre alt.",
+          "misconception": "ter do português"
+        }
+      ]
+    },
+    {
+      "type": "cloze",
+      "id": "pr-sh-misto",
+      "conceptIds": [
+        "verbo-sein",
+        "verbo-haben"
+      ],
+      "level": "open",
+      "evidence": "comprehension",
+      "text": "Ich {{1}} müde, und ich {{2}} Durst.",
+      "answers": {
+        "1": [
+          "bin"
+        ],
+        "2": [
+          "habe"
+        ]
+      },
+      "explanation": "müde é adjetivo: sein (ich bin). Durst é substantivo de „estar com“: haben (ich habe)."
+    }
+  ],
+  "assessment": [
+    {
+      "type": "cloze",
+      "id": "av-sh-seid-frage",
+      "conceptIds": [
+        "verbo-sein"
+      ],
+      "level": "open",
+      "evidence": "memorization",
+      "text": "Você pergunta a dois amigos se eles estão cansados: {{1}} ihr müde?",
+      "answers": {
+        "1": [
+          "Seid"
+        ]
+      },
+      "explanation": "Com ihr, sein vira seid. Na pergunta de sim ou não, o verbo vem primeiro: Seid ihr müde?",
+      "variants": [
+        {
+          "type": "cloze",
+          "id": "av-sh-bist-frage",
+          "conceptIds": [
+            "verbo-sein"
+          ],
+          "level": "open",
+          "text": "Você pergunta a uma amiga se ela é nova na cidade: {{1}} du neu hier?",
+          "answers": {
+            "1": [
+              "Bist"
+            ]
+          },
+          "explanation": "Com du, sein vira bist. Na pergunta de sim ou não, o verbo vem primeiro: Bist du neu hier?"
+        }
+      ]
+    },
+    {
+      "type": "cloze",
+      "id": "av-sh-hat",
+      "conceptIds": [
+        "verbo-haben"
+      ],
+      "level": "guided",
+      "evidence": "memorization",
+      "text": "Lena {{1}} heute Zeit.",
+      "answers": {
+        "1": [
+          "hat"
+        ]
+      },
+      "explanation": "Lena = sie (ela): hat.",
+      "variants": [
+        {
+          "type": "cloze",
+          "id": "av-sh-hast",
+          "conceptIds": [
+            "verbo-haben"
+          ],
+          "level": "guided",
+          "text": "Du {{1}} Durst.",
+          "answers": {
+            "1": [
+              "hast"
+            ]
+          },
+          "explanation": "Com du, haben perde o b: hast."
+        }
+      ]
+    },
+    {
+      "type": "cloze",
+      "id": "av-sh-anna-und-ich",
+      "conceptIds": [
+        "verbo-sein"
+      ],
+      "level": "guided",
+      "evidence": "comprehension",
+      "text": "Anna und ich {{1}} aus Köln.",
+      "answers": {
+        "1": [
+          "sind"
+        ]
+      },
+      "explanation": "Anna e eu = wir (nós): sind.",
+      "variants": [
+        {
+          "type": "cloze",
+          "id": "av-sh-du-und-lena",
+          "conceptIds": [
+            "verbo-sein"
+          ],
+          "level": "guided",
+          "text": "Du und Lena {{1}} neu hier.",
+          "answers": {
+            "1": [
+              "seid"
+            ]
+          },
+          "explanation": "Você e Lena = ihr (vocês): seid."
+        }
+      ]
+    },
+    {
+      "type": "cloze",
+      "id": "av-sh-idade",
+      "conceptIds": [
+        "verbo-sein"
+      ],
+      "level": "transfer",
+      "evidence": "application",
+      "text": "Sua mãe tem 60 anos. Em alemão: Meine Mutter {{1}} 60 Jahre alt.",
+      "answers": {
+        "1": [
+          "ist"
+        ]
+      },
+      "explanation": "Idade vai com sein, mesmo que em português seja „ter“: Meine Mutter ist 60 Jahre alt.",
+      "variants": [
+        {
+          "type": "cloze",
+          "id": "av-sh-idade-v2",
+          "conceptIds": [
+            "verbo-sein"
+          ],
+          "level": "transfer",
+          "text": "Seu irmão tem 25 anos. Em alemão: Mein Bruder {{1}} 25 Jahre alt.",
+          "answers": {
+            "1": [
+              "ist"
+            ]
+          },
+          "explanation": "Idade vai com sein, mesmo que em português seja „ter“: Mein Bruder ist 25 Jahre alt."
+        }
+      ]
+    },
+    {
+      "type": "multiple_choice",
+      "id": "av-sh-sede",
+      "conceptIds": [
+        "verbo-haben"
+      ],
+      "level": "transfer",
+      "evidence": "application",
+      "prompt": "Depois do futebol, você quer dizer ao seu amigo que está com sede. O que diz?",
+      "options": [
+        {
+          "id": "habe",
+          "text": "Ich habe Durst.",
+          "correct": true,
+          "feedback": "Isso: sede vai com haben: Ich habe Durst."
+        },
+        {
+          "id": "bin",
+          "text": "Ich bin Durst.",
+          "correct": false,
+          "feedback": "Não: com o substantivo Durst o verbo é haben; „Ich bin Durst“ seria „eu sou sede“.",
+          "misconception": "estar com do português"
+        },
+        {
+          "id": "hat",
+          "text": "Ich hat Durst.",
+          "correct": false,
+          "feedback": "Não: hat é a forma de er/sie/es. Com ich: habe."
+        },
+        {
+          "id": "du",
+          "text": "Du hast Durst.",
+          "correct": false,
+          "feedback": "Não: isso diz que o amigo está com sede. Você fala de si: Ich habe Durst."
+        }
+      ],
+      "variants": [
+        {
+          "type": "multiple_choice",
+          "id": "av-sh-fome-wir",
+          "conceptIds": [
+            "verbo-haben"
+          ],
+          "level": "transfer",
+          "prompt": "No intervalo da aula, você e uma colega querem dizer que vocês duas estão com fome. O que dizem?",
+          "options": [
+            {
+              "id": "haben",
+              "text": "Wir haben Hunger.",
+              "correct": true,
+              "feedback": "Isso: vocês duas = wir; fome vai com haben: Wir haben Hunger."
+            },
+            {
+              "id": "sind",
+              "text": "Wir sind Hunger.",
+              "correct": false,
+              "feedback": "Não: com o substantivo Hunger o verbo é haben.",
+              "misconception": "estar com do português"
+            },
+            {
+              "id": "habt",
+              "text": "Wir habt Hunger.",
+              "correct": false,
+              "feedback": "Não: habt é a forma de ihr. Com wir: haben."
+            },
+            {
+              "id": "ihr",
+              "text": "Ihr habt Hunger.",
+              "correct": false,
+              "feedback": "Não: ihr habt = vocês estão com fome; aqui são vocês duas falando de si: wir."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "multiple_choice",
+      "id": "av-sh-corrigir",
+      "conceptIds": [
+        "verbo-sein",
+        "verbo-haben"
+      ],
+      "level": "open",
+      "evidence": "comprehension",
+      "prompt": "Um colega escreveu: „Ich habe müde, aber ich bin Zeit.“ Qual é a correção?",
+      "options": [
+        {
+          "id": "ok",
+          "text": "Ich bin müde, aber ich habe Zeit.",
+          "correct": true,
+          "feedback": "Isso: müde é adjetivo (sein); Zeit é substantivo, „ter tempo“ (haben)."
+        },
+        {
+          "id": "habe-habe",
+          "text": "Ich habe müde, aber ich habe Zeit.",
+          "correct": false,
+          "feedback": "Não: müde é adjetivo, e estado com adjetivo vai com sein: Ich bin müde."
+        },
+        {
+          "id": "bin-bin",
+          "text": "Ich bin müde, aber ich bin Zeit.",
+          "correct": false,
+          "feedback": "Não: Zeit é substantivo; ter tempo é Zeit haben: ich habe Zeit."
+        },
+        {
+          "id": "du",
+          "text": "Ich bist müde, aber ich hast Zeit.",
+          "correct": false,
+          "feedback": "Não: bist e hast são formas de du. Com ich: bin e habe."
+        }
+      ],
+      "variants": [
+        {
+          "type": "multiple_choice",
+          "id": "av-sh-corrigir-v2",
+          "conceptIds": [
+            "verbo-sein",
+            "verbo-haben"
+          ],
+          "level": "open",
+          "prompt": "Um colega escreveu: „Er hat müde, und er ist Hunger.“ Qual é a correção?",
+          "options": [
+            {
+              "id": "ok",
+              "text": "Er ist müde, und er hat Hunger.",
+              "correct": true,
+              "feedback": "Isso: müde é adjetivo (sein); Hunger é substantivo de „estar com“ (haben)."
+            },
+            {
+              "id": "hat-hat",
+              "text": "Er hat müde, und er hat Hunger.",
+              "correct": false,
+              "feedback": "Não: müde é adjetivo, e estado com adjetivo vai com sein: Er ist müde."
+            },
+            {
+              "id": "ist-ist",
+              "text": "Er ist müde, und er ist Hunger.",
+              "correct": false,
+              "feedback": "Não: estar com fome é Hunger haben: er hat Hunger."
+            },
+            {
+              "id": "plural",
+              "text": "Er sind müde, und er haben Hunger.",
+              "correct": false,
+              "feedback": "Não: sind e haben são formas de wir/sie/Sie. Com er: ist e hat."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "id": "card-sh-sein",
+      "conceptIds": [
+        "verbo-sein"
+      ],
+      "front": "Conjugue sein no presente: ich, du, er, wir, ihr, sie",
+      "back": "bin, bist, ist, sind, seid, sind (irregular: guarde com o pronome)",
+      "context": "Wir sind aus Brasilien. Ihr seid aus Wien."
+    },
+    {
+      "id": "card-sh-haben",
+      "conceptIds": [
+        "verbo-haben"
+      ],
+      "front": "Conjugue haben no presente: ich, du, er, wir, ihr, sie",
+      "back": "habe, hast, hat, haben, habt, haben (du e er perdem o b)",
+      "context": "Ich habe heute Zeit. Hast du auch Zeit?"
+    }
+  ],
+  "vocab": [
+    {
+      "pos": "verb",
+      "lemma": "sein",
+      "separable": false,
+      "irregular": true,
+      "perfektAux": "sein",
+      "partizip2": "gewesen",
+      "level": "A1",
+      "translation": "ser, estar",
+      "example": "Wir sind aus Brasilien."
+    },
+    {
+      "pos": "verb",
+      "lemma": "haben",
+      "separable": false,
+      "irregular": true,
+      "perfektAux": "haben",
+      "partizip2": "gehabt",
+      "level": "A1",
+      "translation": "ter",
+      "example": "Ich habe Hunger."
+    },
+    {
+      "pos": "noun",
+      "lemma": "Schule",
+      "gender": "die",
+      "plural": "Schulen",
+      "level": "A1",
+      "translation": "escola",
+      "example": "Die Schule ist groß!"
+    },
+    {
+      "pos": "noun",
+      "lemma": "Herr",
+      "gender": "der",
+      "plural": "Herren",
+      "level": "A1",
+      "translation": "senhor (com sobrenome)",
+      "example": "Und wo ist Herr Braun?"
+    },
+    {
+      "pos": "noun",
+      "lemma": "Hunger",
+      "gender": "der",
+      "plural": null,
+      "level": "A1",
+      "translation": "fome",
+      "example": "Hast du Hunger, Paulo?"
+    },
+    {
+      "pos": "noun",
+      "lemma": "Durst",
+      "gender": "der",
+      "plural": null,
+      "level": "A1",
+      "translation": "sede",
+      "example": "Ana hat Durst."
+    },
+    {
+      "pos": "noun",
+      "lemma": "Brötchen",
+      "gender": "das",
+      "plural": "Brötchen",
+      "level": "A1",
+      "translation": "pãozinho",
+      "example": "Wir haben Brötchen und Äpfel."
+    },
+    {
+      "pos": "noun",
+      "lemma": "Apfel",
+      "gender": "der",
+      "plural": "Äpfel",
+      "level": "A1",
+      "translation": "maçã",
+      "example": "Wir haben Brötchen und Äpfel."
+    },
+    {
+      "pos": "noun",
+      "lemma": "Abend",
+      "gender": "der",
+      "plural": "Abende",
+      "level": "A1",
+      "translation": "noite (do fim da tarde até a hora de dormir)",
+      "example": "Habt ihr heute Abend Zeit?"
+    },
+    {
+      "pos": "noun",
+      "lemma": "Zeit",
+      "gender": "die",
+      "plural": "Zeiten",
+      "level": "A1",
+      "translation": "tempo",
+      "example": "Ja, wir haben Zeit."
+    },
+    {
+      "pos": "noun",
+      "lemma": "Auto",
+      "gender": "das",
+      "plural": "Autos",
+      "level": "A1",
+      "translation": "carro",
+      "example": "Herr Braun hat ein Auto!"
+    },
+    {
+      "pos": "noun",
+      "lemma": "Jahr",
+      "gender": "das",
+      "plural": "Jahre",
+      "level": "A1",
+      "translation": "ano",
+      "example": "Ich bin 30 Jahre alt."
+    },
+    {
+      "pos": "phrase",
+      "lemma": "hallo",
+      "level": "A1",
+      "translation": "olá, oi (informal)",
+      "example": "Hallo! Ich bin Lena."
+    },
+    {
+      "pos": "pronoun",
+      "lemma": "ich",
+      "level": "A1",
+      "translation": "eu",
+      "example": "Ich bin Lena."
+    },
+    {
+      "pos": "pronoun",
+      "lemma": "du",
+      "level": "A1",
+      "translation": "você (informal)",
+      "example": "Bist du neu hier?"
+    },
+    {
+      "pos": "pronoun",
+      "lemma": "er",
+      "level": "A1",
+      "translation": "ele",
+      "example": "Er ist dort."
+    },
+    {
+      "pos": "pronoun",
+      "lemma": "wir",
+      "level": "A1",
+      "translation": "nós",
+      "example": "Wir sind aus Brasilien."
+    },
+    {
+      "pos": "pronoun",
+      "lemma": "ihr",
+      "level": "A1",
+      "translation": "vocês (informal)",
+      "example": "Seid ihr müde?"
+    },
+    {
+      "pos": "other",
+      "lemma": "das",
+      "level": "A1",
+      "translation": "isto, este, esta (em Das ist…); artigo neutro",
+      "example": "Das ist Ana."
+    },
+    {
+      "pos": "other",
+      "lemma": "die",
+      "level": "A1",
+      "translation": "a (artigo feminino)",
+      "example": "Die Schule ist groß!"
+    },
+    {
+      "pos": "other",
+      "lemma": "ein",
+      "level": "A1",
+      "translation": "um (artigo indefinido)",
+      "example": "Herr Braun hat ein Auto!"
+    },
+    {
+      "pos": "adjective",
+      "lemma": "neu",
+      "level": "A1",
+      "translation": "novo",
+      "example": "Bist du neu hier?"
+    },
+    {
+      "pos": "adjective",
+      "lemma": "müde",
+      "level": "A1",
+      "translation": "cansado",
+      "example": "Ana ist müde."
+    },
+    {
+      "pos": "adjective",
+      "lemma": "groß",
+      "level": "A1",
+      "translation": "grande",
+      "example": "Die Schule ist groß!"
+    },
+    {
+      "pos": "adjective",
+      "lemma": "alt",
+      "level": "A1",
+      "translation": "velho; com idade: … Jahre alt",
+      "example": "Ich bin 30 Jahre alt."
+    },
+    {
+      "pos": "adverb",
+      "lemma": "nicht",
+      "level": "A1",
+      "translation": "não (nega o verbo ou o adjetivo)",
+      "example": "Ich bin nicht müde."
+    },
+    {
+      "pos": "adverb",
+      "lemma": "wo",
+      "level": "A1",
+      "translation": "onde",
+      "example": "Und wo ist Herr Braun?"
+    },
+    {
+      "pos": "adverb",
+      "lemma": "hier",
+      "level": "A1",
+      "translation": "aqui",
+      "example": "Bist du neu hier?"
+    },
+    {
+      "pos": "adverb",
+      "lemma": "dort",
+      "level": "A1",
+      "translation": "ali, lá",
+      "example": "Er ist dort."
+    },
+    {
+      "pos": "adverb",
+      "lemma": "heute",
+      "level": "A1",
+      "translation": "hoje",
+      "example": "Habt ihr heute Abend Zeit?"
+    },
+    {
+      "pos": "preposition",
+      "lemma": "aus",
+      "level": "A1",
+      "translation": "de (origem)",
+      "example": "Wir sind aus Brasilien."
+    },
+    {
+      "pos": "conjunction",
+      "lemma": "und",
+      "level": "A1",
+      "translation": "e",
+      "example": "Ich habe Hunger, und Ana hat Durst."
+    },
+    {
+      "pos": "other",
+      "lemma": "ja",
+      "level": "A1",
+      "translation": "sim",
+      "example": "Ja, wir haben Zeit."
+    },
+    {
+      "pos": "phrase",
+      "lemma": "danke",
+      "level": "A1",
+      "translation": "obrigado, obrigada",
+      "example": "Danke!"
+    },
+    {
+      "pos": "other",
+      "lemma": "Brasilien",
+      "level": "A1",
+      "translation": "Brasil",
+      "example": "Wir sind aus Brasilien."
+    }
+  ],
+  "sourceRefs": [
+    {
+      "sourceId": "coe-cefr-companion-2020",
+      "locator": "Cap. 3, escalas Information exchange, A1 (p. 79: perguntas e respostas simples sobre si e outras pessoas) e Sustained monologue: describing experience, A1 (p. 63: descrever a si mesmo). Páginas conforme o registro de 2026-12-01 em docs/SOURCES.md; o PDF não foi reaberto na redação desta lição (rm.coe.int bloqueado pelo proxy da nuvem): reconferir",
+      "summary": "Descritor can-do usado como objetivo da lição; os diálogos, a explicação e os exercícios foram escritos para o projeto."
+    },
+    {
+      "sourceId": "de-wiktionary",
+      "locator": "Verbetes a conferir no wikitext bruto (não verificados na redação: de.wiktionary.org bloqueado pelo proxy da nuvem): Herr, Hunger, Durst, Zeit, Abend; exemplos de uso Hunger haben, Durst haben, Zeit haben, … Jahre alt sein. Schule, Brötchen, Apfel, Auto, Jahr, Mutter e Bruder conferidos em 2026-12-01 (docs/VALIDATION.md, Fase 7b). Verbos conferidos no Wiktionary em 2026-12-02 (presente, Partizip II, auxiliar do Perfekt, regular ou irregular; tabela de 24 verbos): sein, haben",
+      "summary": "Referência de conjugação, gênero, plural e das expressões com sein e haben; texto próprio, sem copiar verbetes."
+    }
+  ]
+}

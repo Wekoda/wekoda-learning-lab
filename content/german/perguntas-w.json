@@ -3,7 +3,7 @@
   "discipline": "german",
   "trackId": "alemao-a1",
   "moduleId": "primeiros-passos",
-  "order": 2,
+  "order": 7,
   "title": "Wer? Wo? Woher? Perguntas com W",
   "version": 2,
   "status": "draft",
@@ -144,6 +144,7 @@
         "w-fragen"
       ],
       "level": "recognition",
+      "evidence": "memorization",
       "prompt": "Você quer saber QUEM é a pessoa. Qual palavra começa a pergunta?",
       "options": [
         {

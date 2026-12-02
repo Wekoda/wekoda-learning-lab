@@ -10,8 +10,8 @@
  * tentativas, cartões e revisões já gravados (ver registerCatalog em src/db/progress.ts).
  */
 import type { Catalog } from "./load";
-import { articleGameNouns, allExercises } from "./load";
-import type { Exercise, Lesson, LessonStatus } from "./schemas";
+import { ARTICLE_CONCEPT, articleGameNouns, allExercises } from "./load";
+import { exerciseDimension, type EvidenceDimension, type Exercise, type Lesson, type LessonStatus } from "./schemas";
 
 export const LESSON_STATUSES: readonly LessonStatus[] = ["draft", "in_review", "validated", "published", "archived"];
 
@@ -33,8 +33,7 @@ export const LESSON_STATUS_HELP: Record<LessonStatus, string> = {
   archived: "retirada do estudo",
 };
 
-/** Conceito ligado às jogadas do jogo der/die/das e aos cartões de substantivo do leitor. */
-export const ARTICLE_CONCEPT = "genero-artigo-definido";
+export { ARTICLE_CONCEPT } from "./load";
 
 export const isPublished = (l: Pick<Lesson, "status">) => l.status === "published";
 
@@ -44,6 +43,8 @@ export function publishedLessons(lessons: Lesson[]): Lesson[] {
 
 /** Id do exercício gravado por uma jogada do jogo de artigos. */
 export const articleExerciseId = (lemma: string) => `artigo-${lemma.toLocaleLowerCase("de-DE")}`;
+/** Tentativa gravada por uma jogada do jogo de artigos (ids `artigo-*`; nenhum exercício de lição usa esse prefixo). */
+export const isArticleExerciseId = (id: string) => id.startsWith("artigo-");
 
 /** Id do cartão criado ao marcar uma palavra como "Aprendendo" no leitor. */
 export const wordCardId = (lemma: string) => `palavra-${lemma.toLocaleLowerCase("de-DE").replace(/[^a-z0-9äöüß]+/g, "-")}`;
@@ -82,13 +83,23 @@ export function learningScope(catalog: Pick<Catalog, "lessons">): LearningScope 
   return { lessons: [...lessons], exercises: [...exercises], cards: [...cards], concepts: [...concepts] };
 }
 
-/** Item publicado com o que as dimensões e a regra de aplicação precisam saber. */
-export type ScopeItem = { id: string; level: Exercise["level"]; assessment: boolean; conceptIds: string[] };
+/**
+ * Item publicado com o que as dimensões e a regra de aplicação precisam saber. `dimension` já resolvida
+ * (`evidence` do exercício ou a regra pelo nível; ver exerciseDimension em schemas.ts).
+ */
+export type ScopeItem = { id: string; level: Exercise["level"]; dimension: EvidenceDimension; assessment: boolean; conceptIds: string[] };
 
 /**
- * Itens (exercícios) das lições publicadas com nível e papel: base das dimensões memorização/compreensão/aplicação
- * (src/learning/dimensions.ts) e da regra "avaliação com item transfer exige acertar um transfer".
- * Ativação (previsão antes da lição) fica de fora: não liga a conceito. Jogadas do jogo der/die/das contam como recognition.
+ * Jogadas do jogo der/die/das: gênero e artigo de substantivo isolado, sem contexto a interpretar. É recuperação
+ * lexical, então contam como MEMORIZAÇÃO (decisão do Paulo, 2026-12-02), nunca como compreensão. O nível
+ * (formato) continua recognition.
+ */
+export const ARTICLE_GAME_ITEM = { level: "recognition", dimension: "memorization" } as const satisfies Pick<ScopeItem, "level" | "dimension">;
+
+/**
+ * Itens (exercícios) das lições publicadas com nível, dimensão e papel: base das dimensões memorização/compreensão/
+ * aplicação (src/learning/dimensions.ts) e da regra "avaliação com item transfer exige acertar um transfer".
+ * Ativação (previsão antes da lição) fica de fora: não liga a conceito. Jogadas do jogo der/die/das: ARTICLE_GAME_ITEM.
  */
 export function scopeItems(catalog: Pick<Catalog, "lessons">): ScopeItem[] {
   const out = new Map<string, ScopeItem>();
@@ -96,9 +107,9 @@ export function scopeItems(catalog: Pick<Catalog, "lessons">): ScopeItem[] {
     const activation = new Set(l.activation.map((e) => e.id));
     const assessed = new Set(l.assessment.map((e) => e.id));
     for (const e of allExercises(l)) {
-      if (!activation.has(e.id)) out.set(e.id, { id: e.id, level: e.level, assessment: assessed.has(e.id), conceptIds: e.conceptIds });
+      if (!activation.has(e.id)) out.set(e.id, { id: e.id, level: e.level, dimension: exerciseDimension(e), assessment: assessed.has(e.id), conceptIds: e.conceptIds });
     }
-    for (const n of articleGameNouns(l)) out.set(articleExerciseId(n), { id: articleExerciseId(n), level: "recognition", assessment: false, conceptIds: [ARTICLE_CONCEPT] });
+    for (const n of articleGameNouns(l)) out.set(articleExerciseId(n), { id: articleExerciseId(n), ...ARTICLE_GAME_ITEM, assessment: false, conceptIds: [ARTICLE_CONCEPT] });
   }
   return [...out.values()];
 }

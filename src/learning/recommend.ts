@@ -6,7 +6,9 @@
 import type { Exercise, Lesson } from "../content/schemas";
 import type { Mastery, MasteryState } from "./mastery";
 import { THRESHOLDS } from "./mastery";
-import { DIMENSION_LABEL, dimensionOfLevel, dimensionSentence, weakestDimension, type ConceptDimensions, type Dimension } from "./dimensions";
+import { DIMENSION_LABEL, dimensionOf, dimensionSentence, weakestDimension, type ConceptDimensions, type Dimension } from "./dimensions";
+import { articleGameNouns } from "../content/load";
+import { ARTICLE_CONCEPT, articleExerciseId, isArticleExerciseId } from "../content/lifecycle";
 
 export type ConceptEvidenceStat = {
   attempts: number; correct: number;
@@ -57,13 +59,14 @@ export function whereTaught(lessons: Lesson[], conceptId: string) {
 }
 
 /**
- * Onde estão os itens de uma dimensão (compreensão ou aplicação) de um conceito, nas lições recebidas (publicadas):
- * primeiro a prática, depois a verificação rápida de uma seção, por último a avaliação. null = nenhum item; a
- * recomendação fica sem link em vez de mandar para uma parte da lição sem itens daquela dimensão.
+ * Onde estão os itens de uma dimensão de um conceito (pela dimensão do item: `evidence` ou o nível), nas lições
+ * recebidas (publicadas): primeiro a prática, depois a verificação rápida de uma seção, depois (só memorização do
+ * gênero dos substantivos) o jogo der/die/das, por último a avaliação. null = nenhum item; a recomendação fica sem
+ * link em vez de mandar para uma parte da lição sem itens daquela dimensão.
  * `assessmentAnswered`: algum item desta dimensão na avaliação já foi respondido (só então faz sentido "refazer").
  */
-export function dimensionTarget(lessons: Lesson[], conceptId: string, dim: Exclude<Dimension, "memorization">, answered: ReadonlySet<string> = new Set()) {
-  const fits = (e: Exercise) => e.conceptIds.includes(conceptId) && dimensionOfLevel(e.level) === dim;
+export function dimensionTarget(lessons: Lesson[], conceptId: string, dim: Dimension, answered: ReadonlySet<string> = new Set()) {
+  const fits = (e: Exercise) => e.conceptIds.includes(conceptId) && dimensionOf(e) === dim;
   const assessmentAnswered = lessons.some((l) => l.assessment.some((e) => fits(e) && answered.has(e.id)));
   const practice = lessons.find((l) => l.practice.some(fits));
   if (practice) return { where: "practice" as const, href: `/licao/${practice.id}#pratica`, cta: "Praticar na lição", assessmentAnswered };
@@ -71,22 +74,51 @@ export function dimensionTarget(lessons: Lesson[], conceptId: string, dim: Exclu
     const s = l.sections.find((x) => x.quickCheck.some(fits));
     if (s) return { where: "quick_check" as const, href: `/licao/${l.id}#${s.id}`, cta: `Rever "${s.title}"`, assessmentAnswered };
   }
+  const game = dim === "memorization" && conceptId === ARTICLE_CONCEPT ? lessons.find((l) => l.discipline === "german" && articleGameNouns(l).length > 0) : undefined;
+  if (game) return { where: "game" as const, href: `/licao/${game.id}#jogo-artigos`, cta: "Jogar der, die, das", assessmentAnswered };
   const assessment = lessons.find((l) => l.assessment.some(fits));
   if (assessment) return { where: "assessment" as const, href: `/licao/${assessment.id}#avaliacao`, cta: "Ir para a avaliação", assessmentAnswered };
   return { where: null, href: undefined, cta: undefined, assessmentAnswered };
 }
 
+const REDO = " (cada item da avaliação pode ser refeito um dia depois da última resposta)";
+
+/**
+ * Para onde mandar quando a memorização de um conceito está fraca pelos ITENS, a partir dos itens errados (última
+ * tentativa contável): se a maioria dos erros é de jogadas do der/die/das (`artigo-*`), para o jogo da lição
+ * publicada que tem mais desses substantivos; se não, para o primeiro item errado da lição (prática, verificação
+ * rápida ou avaliação). Empate: a lição (o item fica junto da explicação). Sem erro localizável:
+ * dimensionTarget(…, "memorization").
+ */
+export function memorizationTarget(lessons: Lesson[], conceptId: string, missed: readonly string[], answered: ReadonlySet<string> = new Set()) {
+  const game = missed.filter(isArticleExerciseId);
+  const items = missed.filter((id) => !isArticleExerciseId(id));
+  if (game.length > items.length) {
+    const hits = (l: Lesson) => articleGameNouns(l).filter((n) => game.includes(articleExerciseId(n))).length;
+    const best = lessons.filter((l) => l.discipline === "german" && hits(l) > 0).sort((a, b) => hits(b) - hits(a))[0];
+    if (best) return { where: "game" as const, href: `/licao/${best.id}#jogo-artigos`, cta: "Jogar der, die, das", assessmentAnswered: false };
+  }
+  for (const id of items) {
+    for (const l of lessons) {
+      if (l.practice.some((e) => e.id === id)) return { where: "practice" as const, href: `/licao/${l.id}#pratica`, cta: "Praticar na lição", assessmentAnswered: false };
+      const s = l.sections.find((x) => x.quickCheck.some((e) => e.id === id));
+      if (s) return { where: "quick_check" as const, href: `/licao/${l.id}#${s.id}`, cta: `Rever "${s.title}"`, assessmentAnswered: false };
+      if (l.assessment.some((e) => e.id === id)) return { where: "assessment" as const, href: `/licao/${l.id}#avaliacao`, cta: "Ir para a avaliação", assessmentAnswered: true };
+    }
+  }
+  return dimensionTarget(lessons, conceptId, "memorization", answered);
+}
+
 /** O que fazer com uma dimensão fraca, sem falar em refazer a avaliação quando ela não foi feita. */
 function dimensionAdvice(dim: Exclude<Dimension, "memorization">, t: ReturnType<typeof dimensionTarget>): string {
-  const redo = " (cada item da avaliação pode ser refeito um dia depois da última resposta)";
   if (dim === "application") {
-    if (t.where === "practice" || t.where === "quick_check") return ` Pratique os itens em contexto novo da lição${t.assessmentAnswered ? ` antes de refazer a avaliação${redo}` : ""}.`;
-    if (t.where === "assessment" && t.assessmentAnswered) return ` Refaça o item de aplicação da avaliação${redo}.`;
+    if (t.where === "practice" || t.where === "quick_check") return ` Pratique os itens em contexto novo da lição${t.assessmentAnswered ? ` antes de refazer a avaliação${REDO}` : ""}.`;
+    if (t.where === "assessment" && t.assessmentAnswered) return ` Refaça o item de aplicação da avaliação${REDO}.`;
     return "";
   }
   if (t.where === "practice") return " Releia a explicação e refaça a prática.";
   if (t.where === "quick_check") return " Releia a explicação e refaça a verificação rápida.";
-  if (t.where === "assessment" && t.assessmentAnswered) return ` Releia a explicação antes de refazer a avaliação${redo}.`;
+  if (t.where === "assessment" && t.assessmentAnswered) return ` Releia a explicação antes de refazer a avaliação${REDO}.`;
   return " Releia a explicação.";
 }
 
@@ -149,6 +181,26 @@ export function recommend(i: RecommendInput): Recommendation[] {
       .slice(0, 2);
     for (const g of gaps) {
       const where = whereTaught(i.lessons, g.c);
+      const mem = g.dims.memorization;
+      const rateOf = (p?: { n: number; correct: number }) => (p && p.n ? p.correct / p.n : null);
+      // memorização fraca pelos ITENS (artigo, plural, forma; jogo der/die/das): mandar para onde estão esses itens
+      const itemsWeak = g.d === "memorization" && !!mem.items?.n && (!mem.cards?.n || (rateOf(mem.items) ?? 1) <= (rateOf(mem.cards) ?? 1));
+      if (itemsWeak) {
+        const t = memorizationTarget(i.lessons, g.c, mem.items?.missed ?? [], i.answered);
+        const advice =
+          t.where === "game" ? " Jogue de novo o der, die, das, tentando lembrar o artigo antes de escolher."
+          : t.where === "practice" || t.where === "quick_check" ? " Refaça os itens de recuperação na lição, tentando lembrar antes de conferir."
+          : t.where === "assessment" && t.assessmentAnswered ? ` Refaça os itens de memorização da avaliação${REDO}.`
+          : " Revise os cartões no dia em que vencem.";
+        out.push({
+          id: `dimensao-${g.c}`, kind: "reinforce", discipline: where?.lesson.discipline,
+          title: `Reforçar ${DIMENSION_LABEL[g.d].toLowerCase()}: ${i.conceptName(g.c)}`,
+          reason: dimensionSentence(g.dims, g.d) + advice,
+          href: t.where && (t.where !== "assessment" || t.assessmentAnswered) ? t.href : "/revisoes",
+          cta: t.where && (t.where !== "assessment" || t.assessmentAnswered) ? t.cta : "Revisar cartões",
+        });
+        continue;
+      }
       if (g.d === "memorization") {
         out.push({
           id: `dimensao-${g.c}`, kind: "reinforce", discipline: where?.lesson.discipline,

@@ -3,10 +3,10 @@
   "discipline": "physics",
   "trackId": "mecanica-classica",
   "moduleId": "cinematica",
-  "order": 1,
+  "order": 5,
   "title": "Movimento uniformemente variado (MRUV)",
   "version": 2,
-  "status": "in_review",
+  "status": "published",
   "level": "intro",
   "estimatedMinutes": 40,
   "whyItMatters": "Um carro que arranca no sinal verde, um ônibus que freia no ponto, um avião acelerando na pista: em todos eles a velocidade muda. Quando ela muda sempre no mesmo ritmo, quatro equações curtas bastam para prever onde o objeto estará, com que velocidade e quanto espaço ele precisa para parar.",
@@ -17,7 +17,8 @@
     "Distinguir velocidade de aceleração em situações de arrancada e de frenagem."
   ],
   "prerequisiteConceptIds": [
-    "mru"
+    "mru",
+    "aceleracao-1d"
   ],
   "activation": [
     {
@@ -56,6 +57,7 @@
         "mru"
       ],
       "level": "recognition",
+      "evidence": "memorization",
       "prompt": "Em um movimento retilíneo uniforme (MRU), o que acontece com a velocidade ao longo do tempo?",
       "options": [
         {
@@ -122,6 +124,7 @@
         {
           "type": "multiple_choice",
           "id": "mruv-qc-significado-a",
+          "evidence": "comprehension",
           "conceptIds": [
             "mruv"
           ],
@@ -153,6 +156,7 @@
         {
           "type": "multiple_choice",
           "id": "mruv-qc-v-apos-2s",
+          "evidence": "comprehension",
           "conceptIds": [
             "mruv"
           ],
@@ -194,6 +198,7 @@
         {
           "type": "multiple_choice",
           "id": "mruv-qc-distancia-repouso",
+          "evidence": "comprehension",
           "conceptIds": [
             "mruv"
           ],
@@ -235,6 +240,7 @@
         {
           "type": "multiple_choice",
           "id": "mruv-qc-escolher-equacao",
+          "evidence": "comprehension",
           "conceptIds": [
             "mruv"
           ],
@@ -273,6 +279,7 @@
         {
           "type": "multiple_choice",
           "id": "mruv-qc-area-triangulo",
+          "evidence": "comprehension",
           "conceptIds": [
             "mruv"
           ],
@@ -303,6 +310,7 @@
         {
           "type": "multiple_choice",
           "id": "mruv-qc-inclinacao",
+          "evidence": "comprehension",
           "conceptIds": [
             "mruv"
           ],
@@ -607,6 +615,7 @@
     {
       "type": "multiple_choice",
       "id": "mruv-pr-reta-horizontal",
+      "evidence": "comprehension",
       "conceptIds": [
         "mruv"
       ],
@@ -638,6 +647,7 @@
     {
       "type": "numeric",
       "id": "mruv-pr-onibus-velocidade",
+      "evidence": "comprehension",
       "conceptIds": [
         "mruv"
       ],
@@ -651,6 +661,7 @@
     {
       "type": "numeric",
       "id": "mruv-pr-onibus-distancia",
+      "evidence": "comprehension",
       "conceptIds": [
         "mruv"
       ],
@@ -664,6 +675,7 @@
     {
       "type": "numeric",
       "id": "mruv-pr-frenagem-20",
+      "evidence": "comprehension",
       "conceptIds": [
         "mruv"
       ],
@@ -677,6 +689,7 @@
     {
       "type": "multiple_choice",
       "id": "mruv-pr-dobro-frenagem",
+      "evidence": "application",
       "conceptIds": [
         "mruv"
       ],
@@ -708,6 +721,7 @@
     {
       "type": "numeric",
       "id": "mruv-av-inversao-sentido",
+      "evidence": "comprehension",
       "conceptIds": [
         "mruv"
       ],
@@ -736,6 +750,7 @@
     {
       "type": "numeric",
       "id": "mruv-av-aceleracao-dados",
+      "evidence": "comprehension",
       "conceptIds": [
         "mruv"
       ],
@@ -764,6 +779,7 @@
     {
       "type": "numeric",
       "id": "mruv-av-grafico-aceleracao",
+      "evidence": "comprehension",
       "conceptIds": [
         "mruv"
       ],
@@ -792,6 +808,7 @@
     {
       "type": "numeric",
       "id": "mruv-av-ultrapassagem",
+      "evidence": "application",
       "conceptIds": [
         "mruv"
       ],
@@ -833,6 +850,7 @@
     {
       "type": "numeric",
       "id": "mruv-av-pista-aviao",
+      "evidence": "comprehension",
       "conceptIds": [
         "mruv"
       ],
@@ -861,10 +879,11 @@
     {
       "type": "numeric",
       "id": "mruv-av-grafico-trapezio",
+      "evidence": "comprehension",
       "conceptIds": [
         "mruv"
       ],
-      "level": "transfer",
+      "level": "open",
       "prompt": "No gráfico v×t de um corredor, a velocidade sobe em linha reta de 4 m/s (em t = 0) até 10 m/s (em t = 6 s). Qual foi o deslocamento nesse intervalo?",
       "answer": 42,
       "unit": "m",
@@ -877,7 +896,7 @@
           "conceptIds": [
             "mruv"
           ],
-          "level": "transfer",
+          "level": "open",
           "prompt": "No gráfico v×t de um trem chegando a uma estação, a velocidade cai em linha reta de 20 m/s (em t = 0) até 8 m/s (em t = 10 s). Qual foi o deslocamento do trem nesse intervalo?",
           "answer": 140,
           "unit": "m",
@@ -890,7 +909,7 @@
           "conceptIds": [
             "mruv"
           ],
-          "level": "transfer",
+          "level": "open",
           "prompt": "Um elevador sobe ganhando velocidade. No gráfico v×t dele (para cima positivo), a velocidade sobe em linha reta de 1 m/s (em t = 0) até 3 m/s (em t = 2,5 s). Quantos metros o elevador subiu nesse intervalo?",
           "answer": 5,
           "unit": "m",
@@ -902,31 +921,32 @@
     {
       "type": "multiple_choice",
       "id": "mruv-av-sentidos-frenagem",
+      "evidence": "application",
       "conceptIds": [
         "mruv"
       ],
       "level": "transfer",
-      "prompt": "Um carro anda para frente e está freando. Como são os sentidos da velocidade e da aceleração dele?",
+      "prompt": "Um carro anda de ré e está ganhando velocidade. Como são os sentidos da velocidade e da aceleração dele?",
       "options": [
         {
           "id": "a",
-          "text": "Velocidade para frente, aceleração para trás",
+          "text": "As duas para trás",
           "correct": true,
-          "feedback": "Isso: a velocidade aponta para onde o carro vai; a aceleração aponta no sentido em que a velocidade está mudando. Como ela diminui, a aceleração é oposta ao movimento."
+          "feedback": "Isso: de ré, o carro se desloca para trás, e a velocidade aponta para onde ele se desloca. Como a velocidade está aumentando, a aceleração tem o mesmo sentido dela."
         },
         {
           "id": "b",
-          "text": "As duas para frente, porque o carro anda para frente",
+          "text": "Velocidade para trás, aceleração para frente, porque o carro está acelerando",
           "correct": false,
-          "feedback": "A aceleração não precisa apontar para onde o objeto vai. Se apontasse para frente, a velocidade aumentaria, e o carro não estaria freando.",
-          "misconception": "achar que a aceleração tem sempre o sentido do movimento"
+          "feedback": "\"Acelerar\" no sentido de ganhar velocidade não quer dizer aceleração para frente. Com a velocidade para trás, uma aceleração para frente faria a velocidade diminuir: o carro estaria freando a ré.",
+          "misconception": "achar que ganhar velocidade significa aceleração para frente (positiva)"
         },
         {
           "id": "c",
-          "text": "Velocidade para frente, aceleração zero, porque a velocidade está diminuindo",
+          "text": "As duas para frente, porque a frente do carro aponta para frente e ele está acelerando",
           "correct": false,
-          "feedback": "Velocidade diminuindo também é velocidade mudando, e qualquer mudança de velocidade é aceleração. Aceleração zero só quando a velocidade fica constante.",
-          "misconception": "achar que só existe aceleração quando a velocidade aumenta"
+          "feedback": "O sentido da velocidade é o sentido em que o carro se desloca, não para onde a frente dele aponta: de ré, ele se desloca para trás. E, como a velocidade está aumentando, a aceleração tem o mesmo sentido dela: também para trás.",
+          "misconception": "confundir a orientação do veículo com o sentido da velocidade"
         }
       ],
       "variants": [
@@ -937,27 +957,27 @@
             "mruv"
           ],
           "level": "transfer",
-          "prompt": "Um carro anda de ré e está ganhando velocidade. Como são os sentidos da velocidade e da aceleração dele?",
+          "prompt": "Uma bola foi empurrada rampa acima e ainda está subindo, cada vez mais devagar. Como são os sentidos da velocidade e da aceleração dela?",
           "options": [
             {
               "id": "a",
-              "text": "As duas para trás",
+              "text": "Velocidade rampa acima, aceleração rampa abaixo",
               "correct": true,
-              "feedback": "Isso: de ré, o carro se desloca para trás, e a velocidade aponta para onde ele se desloca. Como a velocidade está aumentando, a aceleração tem o mesmo sentido dela."
+              "feedback": "Isso: a velocidade aponta para onde a bola vai (rampa acima); a aceleração aponta no sentido em que a velocidade está mudando. Como ela diminui, a aceleração é oposta ao movimento, rampa abaixo."
             },
             {
               "id": "b",
-              "text": "Velocidade para trás, aceleração para frente, porque o carro está acelerando",
+              "text": "As duas rampa acima, porque a bola está subindo",
               "correct": false,
-              "feedback": "\"Acelerar\" no sentido de ganhar velocidade não quer dizer aceleração para frente. Com a velocidade para trás, uma aceleração para frente faria a velocidade diminuir: o carro estaria freando a ré.",
-              "misconception": "achar que ganhar velocidade significa aceleração para frente (positiva)"
+              "feedback": "A aceleração não precisa apontar para onde o objeto vai. Se apontasse rampa acima, a bola subiria cada vez mais depressa, e não cada vez mais devagar.",
+              "misconception": "achar que a aceleração tem sempre o sentido do movimento"
             },
             {
               "id": "c",
-              "text": "As duas para frente, porque a frente do carro aponta para frente e ele está acelerando",
+              "text": "Velocidade rampa acima, aceleração zero, porque a velocidade está diminuindo",
               "correct": false,
-              "feedback": "O sentido da velocidade é o sentido em que o carro se desloca, não para onde a frente dele aponta: de ré, ele se desloca para trás. E, como a velocidade está aumentando, a aceleração tem o mesmo sentido dela: também para trás.",
-              "misconception": "confundir a orientação do veículo com o sentido da velocidade"
+              "feedback": "Velocidade diminuindo também é velocidade mudando, e qualquer mudança de velocidade é aceleração. Aceleração zero só quando a velocidade fica constante.",
+              "misconception": "achar que só existe aceleração quando a velocidade aumenta"
             }
           ]
         },
@@ -1026,19 +1046,34 @@
   ],
   "sourceRefs": [
     {
-      "sourceId": "openstax-university-physics-1",
-      "locator": "Seção 3.4 Motion with Constant Acceleration",
-      "summary": "Equações do movimento com aceleração constante (velocidade e posição em função do tempo, velocidade média como média simples, relação entre velocidades e deslocamento sem o tempo) e interpretação gráfica."
+      "sourceId": "mit-ocw-8-01sc-2016",
+      "locator": "Lesson 2, 2.4 Integration: https://ocw.mit.edu/courses/8-01sc-classical-mechanics-fall-2016/pages/week-1-kinematics/2-4-integration/",
+      "summary": "Velocidade a partir de uma aceleração constante e variação de velocidade como área sob o gráfico a×t (conferido em 2026-12-02 na transcrição oficial em PDF, lida por extrator automático (confiança média; reconferir no PC antes de citar trecho)). A posição x(t) com aceleração constante não é deduzida ali."
+    },
+    {
+      "sourceId": "mit-ocw-8-01sc-2016",
+      "locator": "Livro-texto (notas de 2022), cap. 4, seção 4.5 Constant Acceleration: https://ocw.mit.edu/courses/8-01sc-classical-mechanics-fall-2016/pages/online-textbook/",
+      "summary": "Movimento com aceleração constante e leitura das áreas sob os gráficos a×t e v×t (subseções 4.5.1 e 4.5.2), apoio das seções posicao-mruv, equacao-sem-tempo e grafico-v-t. Conferidos em 2026-12-02 só número, título e URL; conteúdo não verificado. A equação de Torricelli não foi conferida na fonte."
+    },
+    {
+      "sourceId": "mit-ocw-8-01sc-2016",
+      "locator": "Lesson 2, 2.2 Acceleration in 1D: https://ocw.mit.edu/courses/8-01sc-classical-mechanics-fall-2016/pages/week-1-kinematics/2-2-acceleration-in-1d/",
+      "summary": "Aceleração como derivada da velocidade, lida como inclinação do gráfico v×t na seção grafico-v-t (conferido em 2026-12-02 na transcrição oficial em PDF, lida por extrator automático (confiança média; reconferir no PC antes de citar trecho)). A 2.2 não trata o caso de aceleração constante."
     },
     {
       "sourceId": "openstax-university-physics-1",
-      "locator": "Seção 3.6 Finding Velocity and Displacement from Acceleration",
-      "summary": "Base para a leitura do gráfico v×t na seção grafico-v-t: deslocamento como área sob a curva de velocidade, com sinal."
+      "locator": "Seção 3.4 Motion with Constant Acceleration: https://openstax.org/books/university-physics-volume-1/pages/3-4-motion-with-constant-acceleration",
+      "summary": "Movimento com aceleração constante. Leitura complementar, só link. Conferidos em 2026-12-02 número, título e URL da seção; o conteúdo não foi lido (o livro restringe o uso por IA) e não está verificado."
     },
     {
       "sourceId": "openstax-university-physics-1",
-      "locator": "Seção 3.3 Average and Instantaneous Acceleration",
-      "summary": "Aceleração como taxa de variação da velocidade, lida como inclinação do gráfico v×t (seção grafico-v-t)."
+      "locator": "Seção 3.6 Finding Velocity and Displacement from Acceleration: https://openstax.org/books/university-physics-volume-1/pages/3-6-finding-velocity-and-displacement-from-acceleration",
+      "summary": "Velocidade e deslocamento a partir da aceleração. Leitura complementar, só link. Conferidos em 2026-12-02 número, título e URL da seção; o conteúdo não foi lido (o livro restringe o uso por IA) e não está verificado."
+    },
+    {
+      "sourceId": "openstax-university-physics-1",
+      "locator": "Seção 3.3 Average and Instantaneous Acceleration: https://openstax.org/books/university-physics-volume-1/pages/3-3-average-and-instantaneous-acceleration",
+      "summary": "Aceleração média e instantânea. Leitura complementar, só link. Conferidos em 2026-12-02 número, título e URL da seção; o conteúdo não foi lido (o livro restringe o uso por IA) e não está verificado."
     }
   ]
 }

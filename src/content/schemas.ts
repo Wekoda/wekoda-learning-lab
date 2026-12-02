@@ -28,6 +28,18 @@ export const UsageMode = z.enum(["embed", "quote", "link-only"]);
  */
 export const USER_SOURCE_ID_PREFIXES = ["paulo-", "user-"] as const;
 
+/**
+ * Perfis de transcrição (decisão do Paulo em 2026-12-02; ADR-0018). Mesma lista de
+ * tools/ingest/wekoda_ingest/asr_profiles.py (um teste Python confere): dev e en-validado = small;
+ * en, de e multilingue = large-v3; todos CPU int8. multilingue não força idioma.
+ */
+export const AsrProfileId = z.enum(["dev", "en-validado", "en", "de", "multilingue"]);
+/** Idioma pedido à transcrição: "mixed" = bilíngue, sem idioma forçado. */
+export const AsrLanguage = z.enum(["de", "en", "pt", "mixed"]);
+const ASR_FIXED_LANGUAGE: Partial<Record<z.infer<typeof AsrProfileId>, z.infer<typeof AsrLanguage>>> = {
+  "en-validado": "en", en: "en", de: "de", multilingue: "mixed",
+};
+
 /** Ficha pública de uma fonte (o texto integral fica só no knowledge.db). */
 export const Source = z.object({
   id: Id,
@@ -53,6 +65,20 @@ export const Source = z.object({
   ingest: z.enum(["allowed", "forbidden"]).optional(),
   /** Transcrição publicada no feed (podcast:transcript): "official" = do autor/humana; ausente = origem não verificada (ASR). */
   feedTranscript: z.enum(["official", "unverified"]).optional(),
+  /**
+   * Transcrição local (tools/ingest): perfil e idioma desta fonte. Ausente = escolha pelo idioma
+   * (de → de; en → en, isto é, large-v3). `en-validado` (small) exige `qualityCheckedAt`: a data em que a
+   * qualidade do small foi conferida NESTA fonte. Ver docs/INGESTION.md ("Perfis de transcrição").
+   */
+  asr: z.strictObject({
+    profile: AsrProfileId.optional(),
+    language: AsrLanguage.optional(),
+    qualityCheckedAt: z.iso.date().optional(),
+  }).refine((a) => a.profile !== "en-validado" || a.qualityCheckedAt !== undefined, {
+    message: "asr.profile en-validado exige asr.qualityCheckedAt",
+  }).refine((a) => !a.profile || !a.language || !ASR_FIXED_LANGUAGE[a.profile] || ASR_FIXED_LANGUAGE[a.profile] === a.language, {
+    message: "asr.profile não combina com asr.language",
+  }).optional(),
 }).refine((s) => s.validation !== "validated" || s.rightsCheckedAt !== null, {
   message: "fonte validated precisa de rightsCheckedAt",
 }).refine((s) => s.ingest !== "allowed" || s.rightsCheckedAt !== null, {
@@ -139,11 +165,40 @@ const ChoiceOption = z.object({
 
 export const ExerciseLevel = z.enum(["recognition", "guided", "open", "transfer"]);
 
+/**
+ * Dimensão de aprendizagem que o item mede, pela OPERAÇÃO COGNITIVA exigida, não pelo formato (decisão do Paulo,
+ * 2026-12-02; ADR-0017 §3). Opcional: sem o campo vale a regra pelo nível (transfer → application;
+ * recognition/guided/open → comprehension), para o conteúdo antigo continuar igual.
+ * - memorization: recuperação lexical ou de fato isolado (artigo/gênero de substantivo solto, plural, forma
+ *   irregular, tradução de palavra, fórmula ou definição decorada);
+ * - comprehension: identificar ou explicar uma regra, interpretar o contexto para escolher a forma;
+ * - application: usar a regra numa situação inédita. Só com level "transfer" (e todo transfer é application):
+ *   a regra de domínio da ADR-0017 §4 e a dimensão "aplicação" usam o mesmo conjunto de itens.
+ * Variantes herdam a dimensão do item base e não podem mudá-la (conferido no Exercise abaixo).
+ */
+export const EvidenceDimension = z.enum(["memorization", "comprehension", "application"]);
+export type EvidenceDimension = z.infer<typeof EvidenceDimension>;
+
+/** Dimensão efetiva de um exercício: `evidence` explícito ou a regra pelo nível. */
+export function exerciseDimension(e: { level: z.infer<typeof ExerciseLevel>; evidence?: EvidenceDimension }): EvidenceDimension {
+  return e.evidence ?? (e.level === "transfer" ? "application" : "comprehension");
+}
+
+/** Combinações incoerentes de nível e dimensão (vazio = coerente). */
+function evidenceIssues(e: { id: string; level: z.infer<typeof ExerciseLevel>; evidence?: EvidenceDimension }): string[] {
+  if (e.evidence === "application" && e.level !== "transfer") return [`${e.id}: evidence "application" exige level "transfer" (é ${e.level})`];
+  if (e.level === "transfer" && e.evidence !== undefined && e.evidence !== "application") {
+    return [`${e.id}: item transfer (contexto novo) não pode ser marcado como ${e.evidence}; use "application" ou mude o nível`];
+  }
+  return [];
+}
+
 const MultipleChoiceBody = z.object({
   type: z.literal("multiple_choice"),
   id: Id,
   conceptIds: z.array(Id).min(1),
   level: ExerciseLevel,
+  evidence: EvidenceDimension.optional(),
   prompt: z.string().min(1),
   options: z
     .array(ChoiceOption)
@@ -155,6 +210,7 @@ const NumericBody = z.object({
   id: Id,
   conceptIds: z.array(Id).min(1),
   level: ExerciseLevel,
+  evidence: EvidenceDimension.optional(),
   prompt: z.string().min(1),
   answer: z.number(),
   unit: z.string().min(1),
@@ -166,6 +222,7 @@ const ClozeBody = z.object({
   id: Id,
   conceptIds: z.array(Id).min(1),
   level: ExerciseLevel,
+  evidence: EvidenceDimension.optional(),
   /** Texto com lacunas marcadas como {{1}}, {{2}}... */
   text: z.string().regex(/\{\{\d+\}\}/, "precisa ter ao menos uma lacuna {{n}}"),
   answers: z.record(z.string(), z.array(z.string().min(1)).min(1)),
@@ -175,7 +232,8 @@ const ClozeBody = z.object({
 /**
  * Versão alternativa de um exercício, para reavaliação (o mesmo item com outros dados/enunciado/alternativas).
  * Tem o próprio id (kebab-case, único no catálogo) e as mesmas regras de resposta do item base; o tipo, o nível e
- * os conceitos precisam ser os mesmos do item base (conferido no Exercise abaixo).
+ * os conceitos precisam ser os mesmos do item base (conferido no Exercise abaixo). `evidence` é herdado do item
+ * base; se a variante o declarar, precisa dar a mesma dimensão (a dimensão é do item, não da versão).
  */
 export const ExerciseVariant = z.discriminatedUnion("type", [MultipleChoiceBody, NumericBody, ClozeBody]);
 export type ExerciseVariant = z.infer<typeof ExerciseVariant>;
@@ -198,6 +256,8 @@ export const Exercise = z
   ])
   .superRefine((ex, ctx) => {
     for (const m of clozeIssues(ex)) ctx.addIssue({ code: "custom", message: m });
+    for (const m of evidenceIssues(ex)) ctx.addIssue({ code: "custom", path: ["evidence"], message: m });
+    const dimension = exerciseDimension(ex);
     const seen = new Set([ex.id]);
     const concepts = [...ex.conceptIds].sort().join();
     for (const [i, v] of (ex.variants ?? []).entries()) {
@@ -208,6 +268,9 @@ export const Exercise = z
       if (v.level !== ex.level) ctx.addIssue({ code: "custom", ...at, message: `variante ${v.id}: nível ${v.level} diferente do item base (${ex.level})` });
       if ([...v.conceptIds].sort().join() !== concepts) ctx.addIssue({ code: "custom", ...at, message: `variante ${v.id}: conceitos diferentes do item base` });
       for (const m of clozeIssues(v)) ctx.addIssue({ code: "custom", ...at, message: m });
+      if (v.evidence !== undefined && v.evidence !== dimension) {
+        ctx.addIssue({ code: "custom", ...at, message: `variante ${v.id}: evidence ${v.evidence} diferente da dimensão do item base (${dimension})` });
+      }
     }
   });
 export type Exercise = z.infer<typeof Exercise>;

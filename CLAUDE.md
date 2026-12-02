@@ -38,7 +38,7 @@ npm run typecheck     # tsc
 npm run content:check # valida content/ (schemas + equações)
 npm run db:migrate    # aplica migrações em WEKODA_DATA_DIR
 npm run build         # build de produção
-npx playwright test --trace off  # e2e + axe (só na nuvem; no PC o download do Chromium falha)
+npx playwright test --trace off  # e2e + axe; no PC: $env:PLAYWRIGHT_CHANNEL="msedge" (o download do Chromium falha sem rota IPv6)
 npm run verify:persistence       # grava, reinicia e confere numa pasta temporária
 cd tools/ingest; uv run python -m unittest discover -s tests -t .  # ingestão
 ```
@@ -51,7 +51,7 @@ Depois de uma falha, rode de novo só o que falhou.
 
 ## Watch e transcrição (curadoria apenas)
 
-Sempre `--engine local --out-dir D:\ClaudeWatch\runs`; primeira passada `--detail transcript`; `--sub-lang de|en`. Legenda oficial primeiro (o MIT 8.01SC tem SRT oficiais). Modelo configurável (`--model small|large-v3`, CPU int8; ADR-0018); só fontes com `ingest: "allowed"` na ficha podem gravar texto no `knowledge.db`. Transcrição de modelo é sempre `asr`, nunca validada. Detalhes em `docs/INGESTION.md`. Apague a pasta da execução depois de salvar a evidência no `knowledge.db`.
+Sempre `--engine local --out-dir D:\ClaudeWatch\runs`; primeira passada `--detail transcript`; `--sub-lang de|en`. Legenda oficial primeiro (o MIT 8.01SC tem SRT oficiais). Modelo por perfil (`--profile dev|en-validado|en|de|multilingue`, ou ficha/idioma: alemão, misto e inglês não validado → large-v3; `--profile dev` = small para testes; `--lang mixed` não força idioma; CPU int8; ADR-0018); só fontes com `ingest: "allowed"` na ficha podem gravar texto no `knowledge.db`. Transcrição de modelo é sempre `asr`, nunca validada. Detalhes em `docs/INGESTION.md`. Apague a pasta da execução depois de salvar a evidência no `knowledge.db`.
 
 ## Mapa
 

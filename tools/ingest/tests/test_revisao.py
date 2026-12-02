@@ -39,7 +39,7 @@ class FichaIngest(unittest.TestCase):
             source(feed_transcript="humana").validate()
 
     def test_fichas_reais_do_content(self):
-        """OpenStax proibido; PhET sem direitos; Coffee Break German link-only no conteúdo mas com ingestão do áudio
+        """OpenStax proibido; PhET com direitos conferidos mas ingestão proibida (só link); Coffee Break German link-only no conteúdo mas com ingestão do áudio
         do feed permitida (caso documentado em SOURCES.md); MIT OCW permitido."""
         db = store.connect(":memory:")
         self.addCleanup(db.close)
@@ -48,7 +48,7 @@ class FichaIngest(unittest.TestCase):
             store.upsert_source(db, ficha(sid))
         self.assertEqual(ficha("openstax-university-physics-1").ingest, "forbidden")
         self.assertEqual(ficha("coffee-break-german").usage_mode, "link-only")
-        for sid, msg in [("openstax-university-physics-1", "não permite ingestão"), ("phet-colorado", "sem direitos"),
+        for sid, msg in [("openstax-university-physics-1", "não permite ingestão"), ("phet-colorado", "não permite ingestão"),
                          ("dw-nicos-weg-a1", "sem direitos")]:
             with self.assertRaises(PermissionError, msg=sid) as cm:
                 store.require_ingest_allowed(db, sid)
@@ -231,24 +231,24 @@ class Proveniencia(Base):
         a, b = self.dir / f"{prefixo}a.m4a", self.dir / f"{prefixo}b.m4a"
         a.write_bytes(b"audio-a")
         b.write_bytes(b"audio-b")
-        self.cli("watch", str(a), str(b), "--source", "fisica-teste", "--lang", "de")
-        self.cli("watch", str(a), "--source", "fisica-teste", "--lang", "de", "--start", "0:01", "--end", "0:03")
+        self.cli("watch", str(a), str(b), "--source", "fisica-teste", "--lang", "de", "--profile", "dev")
+        self.cli("watch", str(a), "--source", "fisica-teste", "--lang", "de", "--profile", "dev", "--start", "0:01", "--end", "0:03")
         sa, sb = transcribe.file_sha256(a)[:12], transcribe.file_sha256(b)[:12]
         base = "watch-local:whisperx-small:de"
         self.assertEqual(set(self.provs()), {f"{base}:sha-{sa}", f"{base}:sha-{sb}", f"{base}:sha-{sa}:t1-3"})
         self.assertEqual(len(self.fake.calls), 3)
         # --force refaz só a mesma chave
         antes = self.provs()
-        self.cli("watch", str(a), "--source", "fisica-teste", "--lang", "de", "--force")
+        self.cli("watch", str(a), "--source", "fisica-teste", "--lang", "de", "--profile", "dev", "--force")
         self.assertEqual(self.provs(), antes)
         # passada visual tem chave própria e não apaga a de texto
-        self.cli("watch", str(a), "--source", "fisica-teste", "--lang", "de", "--timestamps", "0:02")
+        self.cli("watch", str(a), "--source", "fisica-teste", "--lang", "de", "--profile", "dev", "--timestamps", "0:02")
         self.assertIn(f"{base}:sha-{sa}:visual", self.provs())
         self.assertEqual(len(self.provs()), 4)
-        _, _, err = self.cli("watch", str(a), "--source", "fisica-teste", "--lang", "de", "--timestamps", "0:02")
+        _, _, err = self.cli("watch", str(a), "--source", "fisica-teste", "--lang", "de", "--profile", "dev", "--timestamps", "0:02")
         self.assertIn("pulado:", err)
         # rótulo explícito também ganha sha256: dois arquivos no mesmo comando não se sobrescrevem
-        self.cli("watch", str(a), str(b), "--source", "outra-fonte", "--lang", "de", "--provenance", "rotulo", "--force")
+        self.cli("watch", str(a), str(b), "--source", "outra-fonte", "--lang", "de", "--profile", "dev", "--provenance", "rotulo", "--force")
         self.assertEqual(set(self.provs("outra-fonte")), {f"rotulo:sha-{sa}", f"rotulo:sha-{sb}"})
 
 
@@ -315,7 +315,7 @@ class Migracao0003(unittest.TestCase):
             db = store.connect(":memory:", migrations=m)
             db.execute("INSERT INTO source(id,url,title,platform,language,discipline,retrieved_at,rights_checked_at) "
                        "VALUES ('s','https://e.org','t','podcast','de','german','x','2026-12-01')")
-            self.assertEqual(store.migrate(db), ["0003_ingestao_permitida.sql"])
+            self.assertEqual(store.migrate(db), ["0003_ingestao_permitida.sql", "0004_perfis_asr.sql"])
             self.assertEqual(store.source_row(db, "s")["ingest"], "forbidden")
             with self.assertRaises(PermissionError):
                 store.require_ingest_allowed(db, "s")

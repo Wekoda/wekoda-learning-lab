@@ -60,6 +60,8 @@ class Source:
     ingest: str = "forbidden"
     # Transcrição publicada no feed (podcast:transcript): "official" = do autor/humana (vira caption); senão asr.
     feed_transcript: str | None = None
+    # Perfil de transcrição da fonte (opcional): {"profile", "language", "qualityCheckedAt"}; ver asr_profiles.py.
+    asr: dict | None = None
 
     def validate(self) -> "Source":
         errs = []
@@ -98,6 +100,8 @@ class Source:
             errs.append("ingest allowed precisa de rights_checked_at")
         if self.feed_transcript is not None and self.feed_transcript not in FEED_TRANSCRIPT:
             errs.append(f"feed_transcript inválido: {self.feed_transcript}")
+        from .asr_profiles import validate_ficha_asr  # import tardio: asr_profiles importa transcribe
+        errs.extend(validate_ficha_asr(self.asr))
         if errs:
             raise ValidationError("; ".join(errs))
         return self
@@ -116,17 +120,20 @@ class Source:
             "language": self.language, "discipline": self.discipline, "level": self.level, "license": self.license,
             "usageMode": self.usage_mode, "reliability": self.reliability, "rightsCheckedAt": self.rights_checked_at,
             "validation": self.validation, "ingest": self.ingest, "feedTranscript": self.feed_transcript,
+            "asr": self.asr,
         }
         return {k: v for k, v in d.items() if v is not None or k == "rightsCheckedAt"}
 
     @classmethod
     def from_content_json(cls, d: dict) -> "Source":
+        if "asr" in d and d["asr"] is None:  # como no Zod: o bloco é opcional, mas null explícito não vale
+            raise ValidationError("asr: null não é aceito (omita o campo)")
         return cls(
             id=d["id"], url=d["url"], title=d["title"], author=d.get("author"), platform=d["platform"],
             language=d["language"], discipline=d["discipline"], level=d.get("level"), license=d["license"],
             usage_mode=d.get("usageMode", "link-only"), reliability=d.get("reliability", "unknown"),
             rights_checked_at=d.get("rightsCheckedAt"), validation=d.get("validation", "draft"),
-            ingest=d.get("ingest", "forbidden"), feed_transcript=d.get("feedTranscript"),
+            ingest=d.get("ingest", "forbidden"), feed_transcript=d.get("feedTranscript"), asr=d.get("asr"),
         ).validate()
 
 
@@ -139,6 +146,8 @@ class Segment:
     end_s: float | None = None
     page: int | None = None
     locator: str | None = field(default=None)  # vai para curation_note se precisar; não é coluna
+    # metadados por segmento (segment.meta_json): idioma pedido/identificado, tempos originais, qualidade
+    meta: dict | None = field(default=None)
 
     def validate(self) -> "Segment":
         if self.kind not in SEGMENT_KINDS:
