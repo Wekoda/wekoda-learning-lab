@@ -136,3 +136,11 @@ table.data tbody th { font-weight: 600; }
 .preview-versions a[aria-current] { font-weight: 600; }
 .dev-flag { color: var(--warn); font-weight: 600; }
 .lesson-summary { max-width: 72ch; display: flex; flex-direction: column; gap: 20px; }
+
+/* Trilho com muitos conceitos: sombra nas bordas só do lado em que há mais (TrackScroller marca data-more-*) */
+.track-scroll { position: relative; min-width: 0; }
+.track-scroll::before, .track-scroll::after { content: ""; position: absolute; top: 0; bottom: 0; width: 32px; pointer-events: none; z-index: 2; opacity: 0; }
+.track-scroll::before { left: 0; background: linear-gradient(to right, color-mix(in srgb, var(--ink) 22%, transparent), transparent 3px), linear-gradient(to right, var(--sheet) 25%, transparent); }
+.track-scroll::after { right: 0; background: linear-gradient(to left, color-mix(in srgb, var(--ink) 22%, transparent), transparent 3px), linear-gradient(to left, var(--sheet) 25%, transparent); }
+.track-scroll[data-more-start]::before, .track-scroll[data-more-end]::after { opacity: 1; }
+.track-pos { font-size: var(--step--1); color: var(--ink-2); }
