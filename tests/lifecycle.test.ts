@@ -34,6 +34,7 @@ describe("schema e content:check", () => {
     expect(Object.fromEntries(real.lessons.map((l) => [l.id, l.status]))).toEqual({
       "movimento-uniformemente-variado": "in_review", "queda-livre": "in_review", "lancamento-obliquo": "draft",
       "sich-vorstellen": "draft", "perguntas-w": "draft", "numeros-e-plural": "draft",
+      "saudacoes-e-despedidas": "in_review",
     });
   });
 
