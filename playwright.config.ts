@@ -5,7 +5,7 @@ import { defineConfig, devices } from "@playwright/test";
  * No PC: `npx playwright install chromium` uma vez, depois `npm run test:e2e`.
  *
  * Conteúdo: o app lê uma CÓPIA de teste de content/ gerada por e2e/prepare-content.ts em .e2e-data/content
- * (via WEKODA_CONTENT_DIR), com quase todas as lições marcadas como publicadas, porque só lição publicada
+ * (via WEKODA_CONTENT_DIR), com uma lista fixa de lições marcadas como publicadas (as demais em revisão), porque só lição publicada
  * grava progresso. Ver o cabeçalho daquele arquivo.
  *
  * Dois servidores do mesmo build (iniciados em sequência pelo Playwright):
