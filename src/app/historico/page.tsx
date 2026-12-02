@@ -148,7 +148,7 @@ export default function Historico() {
                     <dt>Estado</dt><dd>{STATE_LABEL[(states[c.id] ?? "unseen") as MasteryState]}</dd>
                     {DIMENSIONS.map((k) => [
                       <dt key={`t-${k}`}>{DIMENSION_LABEL[k]}</dt>,
-                      <dd key={`d-${k}`} className="num">{cell(dm ? dimensionCell(dm[k]) : "sem evidência")}</dd>,
+                      <dd key={`d-${k}`} className="num">{cell(dm ? dimensionCell(dm[k], k) : "sem evidência")}</dd>,
                     ])}
                     <dt>Acerto</dt><dd className="num">{s?.attempts ? `${pct(s.correct / s.attempts)} (${s.correct}/${s.attempts})` : "—"}</dd>
                     <dt>Revisões</dt><dd className="num">{s?.reviews ?? 0}</dd>
@@ -172,7 +172,7 @@ export default function Historico() {
                       <th scope="row">{c.name} <span className="muted">({c.discipline === "german" ? "Alemão" : "Física"})</span></th>
                       <td>{STATE_LABEL[(states[c.id] ?? "unseen") as MasteryState]}</td>
                       {DIMENSIONS.map((k) => (
-                        <td key={k} className="num" title={dm ? describeDimension(k, dm[k]) : undefined}>{cell(dm ? dimensionCell(dm[k]) : "sem evidência")}</td>
+                        <td key={k} className="num" title={dm ? describeDimension(k, dm[k]) : undefined}>{cell(dm ? dimensionCell(dm[k], k) : "sem evidência")}</td>
                       ))}
                       <td className="num nowrap">{s?.attempts ? `${pct(s.correct / s.attempts)} (${s.correct}/${s.attempts})` : "—"}</td>
                       <td className="num">{s?.reviews ?? 0}</td>

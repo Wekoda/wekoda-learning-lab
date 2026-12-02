@@ -8,7 +8,21 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { articleGameNouns, loadCatalog, ARTICLE_CONCEPT } from "../src/content/load";
 import type { Exercise, Lesson } from "../src/content/schemas";
-import { computeDimensions, type DimensionAttempt } from "../src/learning/dimensions";
+import { computeDimensions, describeDimension, dimensionCell, type DimensionAttempt } from "../src/learning/dimensions";
+
+describe("B6: dimensão sem itens publicados no conceito", () => {
+  const d = (available: { memorization: number; comprehension: number; application: number }) => computeDimensions({ attempts: [], cards: [], available });
+  it("diz 'sem itens publicados' em vez de 'ainda não respondeu'", () => {
+    const none = d({ memorization: 0, comprehension: 0, application: 0 });
+    expect(describeDimension("comprehension", none.comprehension)).toBe("sem itens publicados");
+    expect(dimensionCell(none.application, "application")).toBe("sem itens publicados");
+    const some = d({ memorization: 0, comprehension: 2, application: 1 });
+    expect(describeDimension("comprehension", some.comprehension)).toBe("ainda não respondeu itens de compreensão");
+    expect(dimensionCell(some.application, "application")).toBe("sem evidência");
+    // memorização: cartões aparecem com o uso, então continua "sem evidência"
+    expect(dimensionCell(none.memorization, "memorization")).toBe("sem evidência");
+  });
+});
 
 type Item = { id: string; level: string; evidence?: string; variants?: { id: string; evidence?: string }[] };
 type LessonJson = { status: string; activation?: Item[]; sections: { quickCheck: Item[] }[]; practice: Item[]; assessment: Item[] };

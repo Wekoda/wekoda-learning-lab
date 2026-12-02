@@ -83,9 +83,6 @@ export type DimensionEvidence = {
   available: Record<Dimension, number>;
 };
 
-/** Regra antiga, pelo nível (vale quando o item não declara `evidence`). */
-export const dimensionOfLevel = (l: ExerciseLevel): Exclude<Dimension, "memorization"> => (l === "transfer" ? "application" : "comprehension");
-
 /** Dimensão de um item: `evidence` explícito ou a regra pelo nível (exerciseDimension em src/content/schemas.ts). */
 export const dimensionOf = (e: { level: ExerciseLevel; evidence?: Dimension | null }): Dimension =>
   exerciseDimension({ level: e.level, evidence: e.evidence ?? undefined });
@@ -169,12 +166,17 @@ export function describeDimension(d: Dimension, r: DimensionResult): string {
     return parts.length ? parts.join(" e ") : "ainda não revisou cartões nem respondeu itens de memorização";
   }
   const what = d === "application" ? "de aplicação" : "de compreensão";
+  if (!r.n && !r.available) return NO_ITEMS;
   return r.n ? `acertou ${r.correct} de ${r.n} ${plural(r.n, "item", "itens")} ${what}` : `ainda não respondeu itens ${what}`;
 }
 
-/** Resumo para a tabela: "sólido · 9 de 10". */
-export function dimensionCell(r: DimensionResult): string {
-  return r.n ? `${DIMENSION_STATE_LABEL[r.state]} · ${r.correct} de ${r.n}` : DIMENSION_STATE_LABEL.none;
+/** Compreensão ou aplicação sem nenhum item publicado do conceito: não há o que responder (não é "falta responder"). */
+export const NO_ITEMS = "sem itens publicados";
+
+/** Resumo para a tabela: "sólido · 9 de 10"; "sem itens publicados" quando a dimensão não tem item no conceito. */
+export function dimensionCell(r: DimensionResult, d?: Dimension): string {
+  if (r.n) return `${DIMENSION_STATE_LABEL[r.state]} · ${r.correct} de ${r.n}`;
+  return d && d !== "memorization" && !r.available ? NO_ITEMS : DIMENSION_STATE_LABEL.none;
 }
 
 /**
