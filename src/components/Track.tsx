@@ -33,11 +33,12 @@ export function TrackLine({ track, states, current }: { track: T; states: Record
   );
 }
 
-export function Legend() {
+/** Legenda dos estados. `lab`: cor do laboratório da página; sem ele (Painel, com os dois), cor neutra. */
+export function Legend({ lab }: { lab?: "lab-phys" | "lab-deu" }) {
   return (
     <ul className="legend" aria-label="Legenda dos estados de domínio">
       {(Object.keys(STATE_LABEL) as MasteryState[]).map((k) => (
-        <li key={k} className="lab-phys"><MasteryNode state={k} />{STATE_LABEL[k]}</li>
+        <li key={k} className={lab ?? "lab-neutral"}><MasteryNode state={k} />{STATE_LABEL[k]}</li>
       ))}
     </ul>
   );

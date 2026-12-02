@@ -49,7 +49,7 @@ export function LabPage({ discipline, filter }: { discipline: "physics" | "germa
       <section className="panel lab-card track" aria-labelledby="h-trilha">
         <h2 id="h-trilha" className="h-card">Trilha de conceitos</h2>
         <TrackLine track={track} states={states} current={focusConcept(track, learn, states)} />
-        <Legend />
+        <Legend lab={lab.cls} />
       </section>
       <section aria-labelledby="h-licoes" className="lesson-list">
         <h2 id="h-licoes" className="h-card">Estrutura curricular</h2>

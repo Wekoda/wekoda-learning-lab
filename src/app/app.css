@@ -144,3 +144,4 @@ table.data tbody th { font-weight: 600; }
 .track-scroll::after { right: 0; background: linear-gradient(to left, color-mix(in srgb, var(--ink) 22%, transparent), transparent 3px), linear-gradient(to left, var(--sheet) 25%, transparent); }
 .track-scroll[data-more-start]::before, .track-scroll[data-more-end]::after { opacity: 1; }
 .track-pos { font-size: var(--step--1); color: var(--ink-2); }
+.lab-neutral { --lab: var(--ink-2); --lab-soft: var(--grid); } /* legenda do Painel, que mostra os dois laboratórios */
