@@ -13,7 +13,7 @@
   "objectives": [
     "Dizer o nome, a origem e onde mora (CEFR A1: apresentar-se).",
     "Conjugar no presente heißen, kommen, wohnen e outros verbos regulares nesse tempo, como lernen e arbeiten, com ich, du, er/sie e wir.",
-    "Reconhecer que todo substantivo tem um artigo: der, die ou das."
+    "Reconhecer que os substantivos têm gênero gramatical (der, die, das), embora nem sempre venham acompanhados de artigo."
   ],
   "prerequisiteConceptIds": [
     "verbo-sein"
@@ -69,7 +69,7 @@
       "id": "apresentar-se",
       "title": "Ich heiße…, ich komme aus…",
       "newConceptId": "presente-ich-du-wir",
-      "body": "Leia o texto e toque nas palavras que não conhece.\n\n> Hallo! Ich heiße Paulo. Ich komme aus Brasilien und wohne in São Paulo.\n> Ich lerne Deutsch, weil ich in Deutschland arbeiten möchte.\n\nNo presente, o verbo muda a terminação conforme a pessoa: **ich** → -e (ich wohne), **du** → -st (du wohnst), **er/sie** → -t (er wohnt), **wir** → igual ao infinitivo, quase sempre -en (wir wohnen). A exceção é sein: wir sind.\n\nDois ajustes de pronúncia com du e er/sie:\n\n- Radical terminado em **-t** ou **-d**: entra um -e- antes da terminação: du arbeit**est**, er arbeit**et**.\n- Radical terminado em **-s, -ß, -z** ou **-x**: o du leva só -t, e fica igual ao er: du heißt, er heißt.",
+      "body": "Leia o texto e toque nas palavras que não conhece.\n\n> Hallo! Ich heiße Paulo. Ich komme aus Brasilien und wohne in São Paulo.\n> Ich lerne Deutsch. Ich möchte in Deutschland arbeiten.\n\nNo presente, o verbo muda a terminação conforme a pessoa: **ich** → -e (ich wohne), **du** → -st (du wohnst), **er/sie** → -t (er wohnt), **wir** → igual ao infinitivo, quase sempre -en (wir wohnen). A exceção é sein: wir sind.\n\nDois ajustes de pronúncia com du e er/sie:\n\n- Radical terminado em **-t** ou **-d**: entra um -e- antes da terminação: du arbeit**est**, er arbeit**et**.\n- Radical terminado em **-s, -ß, -z** ou **-x**: o du leva só -t, e fica igual ao er: du heißt, er heißt.",
       "equationIds": [],
       "quickCheck": [
         {
@@ -693,13 +693,6 @@
       "level": "A1",
       "translation": "em",
       "example": "Ich wohne in São Paulo."
-    },
-    {
-      "pos": "conjunction",
-      "lemma": "weil",
-      "level": "A1",
-      "translation": "porque (verbo no fim)",
-      "example": "…, weil ich in Deutschland arbeiten möchte."
     },
     {
       "pos": "other",

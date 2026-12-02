@@ -242,7 +242,7 @@
           "id": "die",
           "text": "die Foto",
           "correct": false,
-          "feedback": "Não: em português „a foto“ é feminino, mas em alemão é das Foto. Guarde a palavra com o artigo.",
+          "feedback": "Não no alemão padrão: em português „a foto“ é feminino, mas na Alemanha e na Áustria é das Foto (die Foto só se ouve na Suíça). Guarde a palavra com o artigo.",
           "misconception": "gênero do português"
         },
         {
