@@ -584,13 +584,13 @@
             "numeros-0-100"
           ],
           "level": "open",
-          "text": "Ache o erro: no recibo está „sechsundsechszig Euro“ (66 €). Escreva a forma correta: {{1}} Euro",
+          "text": "Ache o erro: no recibo está „siebenzig Euro“ (70 €). Escreva a forma correta: {{1}} Euro",
           "answers": {
             "1": [
-              "sechsundsechzig"
+              "siebzig"
             ]
           },
-          "explanation": "Na dezena 60 o s de sechs cai (sechzig), mas a unidade 6 continua sechs: sechs + und + sechzig."
+          "explanation": "Na dezena 70, sieben perde o -en: siebzig (como em siebzehn, 17). Não existe „siebenzig“."
         }
       ]
     },
