@@ -265,7 +265,7 @@ test("Catálogo: rascunhos visíveis com o estado escrito, planejados na ordem d
   await expect(items.filter({ hasText: "Queda livre e lançamento vertical" })).toContainText("Em revisão");
   await expect(items.filter({ hasText: "Queda livre e lançamento vertical" }).getByRole("link", { name: "Ver resumo" })).toBeVisible();
   await expect(items.filter({ hasText: "Movimento uniformemente variado" })).toContainText("Publicada");
-  const titles = await items.locator("h3").allTextContents();
+  const titles = await items.locator("h4").allTextContents();
   expect(titles).toEqual(["Movimento uniformemente variado (MRUV)", "Queda livre e lançamento vertical", "Lançamento oblíquo"]);
   // depois, a trilha completa numerada em lista compacta; o conceito com lição traz o link da lição
   const outline = page.locator(".outline-list > li");
@@ -276,6 +276,9 @@ test("Catálogo: rascunhos visíveis com o estado escrito, planejados na ordem d
   await expect(outline.nth(10)).toContainText("MRUV");
   await expect(outline.nth(10).getByRole("link")).toHaveAttribute("href", "/licao/movimento-uniformemente-variado");
   await expect(outline.nth(7).getByRole("link")).toHaveCount(0);
+  // lição não publicada na lista compacta: com o estado, sem parecer que o conceito já conta
+  await expect(outline.nth(11)).toContainText("(em revisão, fora do estudo)");
+  await expect(outline.nth(10)).not.toContainText("fora do estudo");
   await expect(page.getByText("Conceito da trilha ainda sem lição.")).toHaveCount(0);
   // Planejado: só a lista compacta, com a posição de cada conceito na trilha
   await page.goto("/fisica?status=planned");
@@ -398,7 +401,7 @@ test("Histórico mostra critérios, autoavaliação e eventos; Ajustes valida e 
   await expect(page.getByText("Os movimentos em x e em y são independentes.")).toBeVisible();
   await expect(page.locator(".events").first()).toContainText("em prática");
   // abrir lição aparece como "exposto"; o texto não diz que abrir "não conta" (aparece, mas nunca como domínio)
-  await expect(page.locator(".page-head p")).toContainText("Abrir uma lição aparece como “exposto”, que nunca conta como domínio.");
+  await expect(page.locator(".page-head p")).toContainText("Abrir uma lição publicada aparece como “exposto”, que nunca conta como domínio.");
   // a revisão do mesmo dia não é espaçada: o gráfico diz isso, em vez de "sem revisões"
   const ret = page.locator("section:has(#h-ret) .plot");
   await expect(ret).toContainText("Sem revisões espaçadas ainda (a partir de 1 dia depois da anterior).");

@@ -37,7 +37,7 @@ export default function Historico() {
       <div className="page-head">
         <div>
           <h1>Histórico</h1>
-          <p>O que os seus resultados mostram: o que você respondeu e revisou. Abrir uma lição aparece como “exposto”, que nunca conta como domínio.</p>
+          <p>O que os seus resultados mostram: o que você respondeu e revisou. Abrir uma lição publicada aparece como “exposto”, que nunca conta como domínio.</p>
         </div>
       </div>
 
@@ -86,8 +86,8 @@ export default function Historico() {
           <RetentionChart data={h.retention} target={settings.desiredRetention} />
           <details className="as-table">
             <summary>Ver em tabela</summary>
-            <table className="data"><thead><tr><th scope="col">Semana</th><th scope="col">Retenção</th><th scope="col">Revisões</th></tr></thead>
-              <tbody>{h.retention.map((x) => <tr key={x.week}><th scope="row">{x.week}</th><td className="num">{x.rate == null ? "sem dados" : pct(x.rate)}</td><td className="num">{x.n}</td></tr>)}</tbody></table>
+            <table className="data"><thead><tr><th scope="col">Semana</th><th scope="col">Retenção</th><th scope="col">Revisões espaçadas</th></tr></thead>
+              <tbody>{h.retention.map((x) => <tr key={x.week}><th scope="row">{x.week}</th><td className="num">{x.rate == null ? "sem revisões espaçadas" : pct(x.rate)}</td><td className="num">{x.n}</td></tr>)}</tbody></table>
           </details>
         </section>
         <section id="calibracao" className="panel chart" aria-labelledby="h-cal">

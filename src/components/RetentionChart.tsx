@@ -27,7 +27,7 @@ export function RetentionChart({ data, target = 0.9 }: { data: { week: string; r
           {has.length > 1 && <polyline points={has.map((p) => p.join(",")).join(" ")} fill="none" stroke="var(--phys)" strokeWidth="2.5" style={ns} />}
           {has.map(([cx, cy], i) => <line key={i} x1={cx} x2={cx} y1={cy} y2={cy} stroke="var(--phys)" strokeWidth="9" strokeLinecap="round" style={ns} />)}
         </svg>
-        <span className="plot-note" style={{ right: 0, top: `calc(${y(goal)}% + 3px)` }}>meta {goal}%</span>
+        <span className="plot-note" style={{ left: 4, top: `calc(${y(goal)}% + 3px)` }}>meta {goal}%</span>
         {last && lastPt && (
           <span className="plot-val" style={{ left: `${lastPt[0]}%`, top: `${lastPt[1]}%`, transform: lastPt[1] < 25 ? "translate(calc(-100% - 8px), 4px)" : "translate(calc(-100% - 8px), calc(-100% - 4px))" }}>
             {Math.round((last.rate ?? 0) * 100)}%

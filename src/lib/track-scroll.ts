@@ -32,7 +32,9 @@ export function focusScroll(current: Span, practicing: Span[], viewWidth: number
  * (para o início do próximo item ainda não alinhado à esquerda). Outras teclas: null (comportamento padrão).
  */
 export function keyScrollTarget(key: string, itemStarts: number[], scrollLeft: number, max: number): number | null {
-  const m = Math.max(0, max);
+  // trilho que cabe inteiro não rola: devolve null para a tecla manter o comportamento normal (rolar a página)
+  if (max <= 0) return null;
+  const m = max;
   if (key === "Home") return 0;
   if (key === "End") return m;
   // alinha cada item onde o primeiro fica com rolagem 0 (desconta o padding inicial do contêiner)

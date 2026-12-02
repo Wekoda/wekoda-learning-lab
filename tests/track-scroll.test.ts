@@ -63,6 +63,9 @@ describe("keyScrollTarget", () => {
     expect(keyScrollTarget("Tab", starts, 0, max)).toBeNull();
     expect(keyScrollTarget("ArrowDown", starts, 0, max)).toBeNull();
   });
+  it("trilho que cabe inteiro (não rola): nenhuma tecla é capturada", () => {
+    for (const k of ["Home", "End", "ArrowLeft", "ArrowRight"]) expect(keyScrollTarget(k, starts.slice(0, 3), 0, 0)).toBeNull();
+  });
 });
 
 describe("scrollEdges", () => {

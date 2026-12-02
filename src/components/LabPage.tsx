@@ -88,7 +88,7 @@ export function LabPage({ discipline, filter }: { discipline: "physics" | "germa
               return (
                 <li key={l.id} className={`panel lesson-item${live ? "" : " unpublished"}`}>
                   <div>
-                    <h3><Link href={`/licao/${l.id}`}>{l.title}</Link></h3>
+                    {filter === "active" ? <h4><Link href={`/licao/${l.id}`}>{l.title}</Link></h4> : <h3><Link href={`/licao/${l.id}`}>{l.title}</Link></h3>}
                     <p className="item-meta">
                       <LessonStatusBadge status={l.status} />{" "}
                       <span className="muted">{l.estimatedMinutes} min · {live ? STATUS[statuses[l.id]] ?? "Não iniciada" : "fora do estudo: não grava progresso"}</span>
@@ -118,7 +118,7 @@ export function LabPage({ discipline, filter }: { discipline: "physics" | "germa
             </h3>
             <p className="muted">
               O número é a posição na trilha (ordem de pré-requisito).
-              {filter === "planned" ? " Estes conceitos ainda não têm lição." : " Cada lição entra na posição do primeiro conceito que ensina; os conceitos com lição trazem o link."}
+              {filter === "planned" ? " Estes conceitos ainda não têm lição." : " Os conceitos com lição trazem o link; lição que ainda não foi publicada aparece com o estado e não conta no progresso."}
             </p>
             <ol className="outline-list" aria-labelledby="h-outline">
               {outline.map((r) => (
@@ -126,7 +126,7 @@ export function LabPage({ discipline, filter }: { discipline: "physics" | "germa
                   <span className="o-name">{r.concept.name}</span>
                   {" "}<span className="o-pre">{r.prerequisites.length ? `· requer ${r.prerequisites.join(", ")}` : "· sem pré-requisito"}</span>
                   {r.lessons.map((l) => (
-                    <span key={l.id} className="o-lesson">{" "}· lição <Link href={`/licao/${l.id}`}>{l.title}</Link></span>
+                    <span key={l.id} className="o-lesson">{" "}· lição <Link href={`/licao/${l.id}`}>{l.title}</Link>{isPublished(l) ? "" : ` (${LESSON_STATUS_LABEL[l.status].toLowerCase()}, fora do estudo)`}</span>
                   ))}
                 </li>
               ))}

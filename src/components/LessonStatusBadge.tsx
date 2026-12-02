@@ -5,7 +5,3 @@ import type { LessonStatus } from "../content/schemas";
 export function LessonStatusBadge({ status }: { status: LessonStatus }) {
   return <span className={`status-badge status-${status}`}><span className="visually-hidden">Estado: </span>{LESSON_STATUS_LABEL[status]}</span>;
 }
-
-export function PlannedBadge() {
-  return <span className="status-badge status-planned"><span className="visually-hidden">Estado: </span>Planejado</span>;
-}
