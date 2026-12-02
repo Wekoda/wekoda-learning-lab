@@ -5,8 +5,8 @@
  *      npm run verify:persistence -- --keep  (mantém a pasta para inspeção)
  *
  * Como: um PROCESSO grava (tentativa com variante, conclusão da lição, revisões, autoavaliação, palavra) com chaves de
- * idempotência e fecha o banco; OUTRO processo reabre o mesmo arquivo com o mesmo código de abertura/migração do app
- * (openProgressDb) e confere tudo: linhas, domínio recalculado, dimensões, chaves ainda válidas, migrações sem reaplicar
+ * idempotência, mais uma jogada do jogo der/die/das, e fecha o banco; OUTRO processo reabre o mesmo arquivo com o mesmo código de abertura/migração do app
+ * (openProgressDb) e confere tudo: linhas, domínio recalculado, dimensões (inclusive a jogada como memorização), chaves ainda válidas, migrações sem reaplicar
  * e integridade do SQLite. Usa o conteúdo de TESTE em tests/fixtures/content (lições publicadas de mentira).
  * Também é usado pelo teste Vitest tests/persistence.test.ts (funções writeScenario e verifyScenario).
  */
@@ -16,6 +16,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import type { DatabaseSync } from "node:sqlite";
 import { loadCatalog, type Catalog } from "../src/content/load";
+import { ARTICLE_CONCEPT, articleExerciseId } from "../src/content/lifecycle";
 import { migrate } from "../src/db/migrate";
 import {
   completeLesson, computeStoredVsFresh, conceptDimensions, idempotent, masteryStates, openProgressDb, recordAttempt, registerCatalog,
@@ -54,6 +55,8 @@ export function writeScenario(db: DatabaseSync, catalog: Catalog) {
   attempt("t-av-sem-transfer", null, "assessment");
   attempt("t-qc", null, "quick_check");
   attempt("t-pr-transfer", null, "practice");
+  // jogada do jogo der/die/das (lição alemã de teste): conta como memorização (decisão do Paulo, 2026-12-02)
+  recordAttempt(db, { exerciseId: articleExerciseId("Tisch"), conceptIds: [ARTICLE_CONCEPT], context: "practice", answer: { article: "der" }, correct: true, confidence: null, durationMs: 1_500, contentVersion: 1 }, T0);
   idempotent(db, { key: KEYS.finish, action: "finishLesson", subject: "licao-teste" }, () => ({ added: completeLesson(db, lesson, T0) }), T0);
   for (const card of ["t-card-1", "t-card-3"]) {
     const first = () => reviewCard(db, card, 3, 5_000, at(0, 1));
@@ -79,7 +82,7 @@ export function verifyScenario(db: DatabaseSync, catalog: Catalog, appliedOnReop
 
   check("migrações idempotentes na reabertura", appliedOnReopen.length === 0, appliedOnReopen.length ? `reaplicou: ${appliedOnReopen.join(", ")}` : `nada reaplicado; ${n("SELECT COUNT(*) n FROM _migration")} migrações registradas`);
   check("integridade do SQLite", (db.prepare("PRAGMA integrity_check").get() as { integrity_check: string }).integrity_check === "ok", "PRAGMA integrity_check");
-  check("tentativas", n("SELECT COUNT(*) n FROM attempt") === 5, `${n("SELECT COUNT(*) n FROM attempt")} de 5`);
+  check("tentativas", n("SELECT COUNT(*) n FROM attempt") === 6, `${n("SELECT COUNT(*) n FROM attempt")} de 6 (5 da lição + 1 jogada der/die/das)`);
   const v = db.prepare("SELECT variant_id FROM attempt WHERE exercise_id = 't-av-aberto'").get() as { variant_id: string | null } | undefined;
   check("variante da tentativa", v?.variant_id === "t-av-aberto-v2", `variant_id = ${v?.variant_id ?? "nenhum"}`);
   check("conclusão da lição", n("SELECT COUNT(*) n FROM lesson_progress WHERE lesson_id = 'licao-teste' AND status = 'completed'") === 1, "licao-teste concluída");
@@ -103,6 +106,9 @@ export function verifyScenario(db: DatabaseSync, catalog: Catalog, appliedOnReop
   const dm = conceptDimensions(db, ["conceito-teste"])["conceito-teste"];
   check("dimensões", dm.memorization.n === 1 && dm.comprehension.n === 2 && dm.application.correct === 2,
     `memorização ${dm.memorization.correct}/${dm.memorization.n}, compreensão ${dm.comprehension.correct}/${dm.comprehension.n}, aplicação ${dm.application.correct}/${dm.application.n}`);
+  const art = conceptDimensions(db, [ARTICLE_CONCEPT])[ARTICLE_CONCEPT];
+  check("jogo de artigos conta como memorização", art.memorization.items?.n === 1 && art.memorization.items.correct === 1 && art.comprehension.n === 0,
+    `${ARTICLE_CONCEPT}: itens de memorização ${art.memorization.items?.correct ?? 0}/${art.memorization.items?.n ?? 0}, compreensão ${art.comprehension.n} itens`);
 
   const before = n("SELECT COUNT(*) n FROM attempt") + n("SELECT COUNT(*) n FROM review_log") + n("SELECT COUNT(*) n FROM reflection") + n("SELECT COUNT(*) n FROM card");
   const replays = [
@@ -146,7 +152,7 @@ function main() {
     console.error(`✗ gravação falhou:\n${w.stderr}`);
     process.exit(1);
   }
-  console.log("1. Processo 1: gravou tentativa (com variante), conclusão, 6 revisões, autoavaliação e palavra; fechou o banco.");
+  console.log("1. Processo 1: gravou tentativas (uma com variante), jogada der/die/das, conclusão, 6 revisões, autoavaliação e palavra; fechou o banco.");
   const v = run("verify");
   const line = v.stdout.trim().split("\n").at(-1) ?? "";
   if (v.status !== 0 || !line.startsWith("[")) {

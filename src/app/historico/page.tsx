@@ -3,7 +3,7 @@ import { Fragment } from "react";
 import { catalog, conceptById, db, lessonById } from "../../lib/data";
 import { discOf } from "../../lib/coach";
 import { conceptDimensions, conceptStats, designCriteria, getSettings, history, masteryStates, reflections } from "../../db/progress";
-import { DIMENSION_LABEL, DIMENSIONS, dimensionCell, describeDimension } from "../../learning/dimensions";
+import { DIMENSION_LABEL, DIMENSION_THRESHOLDS, DIMENSIONS, dimensionCell, describeDimension } from "../../learning/dimensions";
 import { STATE_LABEL, type MasteryState } from "../../learning/mastery";
 import { RetentionChart } from "../../components/RetentionChart";
 import { CalibrationBars, DayBars } from "../../components/DayBars";
@@ -129,8 +129,11 @@ export default function Historico() {
       <section className="panel" aria-labelledby="h-conc">
         <h2 id="h-conc" className="h-card">Conceitos</h2>
         <p id="dim-help" className="muted" style={{ fontSize: "var(--step--1)" }}>
-          Memorização: cartões lembrados na última revisão. Compreensão: itens de reconhecimento, guiados e abertos. Aplicação: itens de transferência (contexto novo).
-          Em cada item vale a última resposta dada pelo menos um dia depois da anterior. Sólido: 80% ou mais com evidência suficiente.
+          Cada item conta pelo que exige de você, não pelo formato. Memorização: cartões lembrados na última revisão e itens de recuperação
+          (artigo e gênero de palavra solta, plural, formas irregulares; inclui o jogo der, die, das). Compreensão: itens que pedem identificar
+          ou explicar uma regra, ou interpretar o contexto. Aplicação: itens de transferência (a regra numa situação nova).
+          Em cada item vale a última resposta dada pelo menos um dia depois da anterior. Sólido: {Math.round(DIMENSION_THRESHOLDS.solidRate * 100)}% ou mais
+          com evidência suficiente (limites provisórios, ainda sem calibração com os seus dados).
         </p>
         {touched.length > 0 && (
           // telas estreitas (< 600 px): cada conceito vira um bloco com as dimensões em linhas, sem rolagem lateral

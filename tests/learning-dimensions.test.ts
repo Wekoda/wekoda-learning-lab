@@ -19,7 +19,7 @@ const day = (n: number, h = 0) => new Date(t0.getTime() + n * 86_400_000 + h * 3
 const at = (n: number, h = 0) => day(n, h).toISOString();
 
 describe("computeDimensions (função pura)", () => {
-  const empty: DimensionEvidence = { attempts: [], cards: [], available: { comprehension: 3, application: 2 } };
+  const empty: DimensionEvidence = { attempts: [], cards: [], available: { memorization: 0, comprehension: 3, application: 2 } };
 
   it("sem evidência: as três dimensões em 'sem evidência'", () => {
     const d = computeDimensions(empty);
@@ -59,7 +59,7 @@ describe("computeDimensions (função pura)", () => {
   it("sólido exige evidência mínima: min(2, itens publicados)", () => {
     const one = computeDimensions({ ...empty, attempts: [{ exerciseId: "t", level: "transfer", correct: true, at: at(0) }] });
     expect(one.application.state).toBe("developing"); // 1 de 2 itens publicados respondido
-    const onlyOne = computeDimensions({ ...empty, available: { comprehension: 3, application: 1 }, attempts: [{ exerciseId: "t", level: "transfer", correct: true, at: at(0) }] });
+    const onlyOne = computeDimensions({ ...empty, available: { memorization: 0, comprehension: 3, application: 1 }, attempts: [{ exerciseId: "t", level: "transfer", correct: true, at: at(0) }] });
     expect(onlyOne.application.state).toBe("solid"); // só existe 1 item transfer
   });
 

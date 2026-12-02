@@ -407,6 +407,12 @@ test("Histórico mostra critérios, autoavaliação e eventos; Ajustes valida e 
   await expect(ret).toContainText("Sem revisões espaçadas ainda (a partir de 1 dia depois da anterior).");
   await expect(ret).toHaveAttribute("aria-label", /^Ainda não há revisões espaçadas registradas/);
   await expect(page.locator("#calibracao .plot-cols")).toContainText("Chutei (");
+  // dimensão pela operação cognitiva (2026-12-02): as jogadas do der/die/das (teste do alemão) contam na memorização
+  await expect(page.locator("#dim-help")).toContainText("inclui o jogo der, die, das");
+  await expect(page.locator("#dim-help")).toContainText("limites provisórios");
+  const art = page.locator("table.data tr", { has: page.locator("th", { hasText: /^der, die, das/ }) });
+  await expect(art.locator("td").nth(1)).toHaveAttribute("title", /de memorização/);
+  await expect(art.locator("td").nth(2)).toHaveAttribute("title", "ainda não respondeu itens de compreensão");
 
   await page.goto("/ajustes");
   await page.getByLabel("Limite de revisões por dia").fill("5");
