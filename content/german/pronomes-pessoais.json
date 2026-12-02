@@ -50,19 +50,33 @@
       ]
     },
     {
-      "type": "cloze",
+      "type": "multiple_choice",
       "id": "at-pp-wie-geht-es",
       "conceptIds": [
         "saudacoes"
       ],
       "level": "guided",
-      "text": "– Guten Tag, Herr Klein! Wie geht es {{1}}?",
-      "answers": {
-        "1": [
-          "Ihnen"
-        ]
-      },
-      "explanation": "Herr Klein pede o registro formal: Wie geht es Ihnen?"
+      "prompt": "Lembre da lição de saudações: „Guten Tag, Herr Klein! Wie geht es ___?“",
+      "options": [
+        {
+          "id": "ihnen",
+          "text": "Ihnen",
+          "correct": true,
+          "feedback": "Isso: Herr Klein pede o registro formal: Wie geht es Ihnen?"
+        },
+        {
+          "id": "dir",
+          "text": "dir",
+          "correct": false,
+          "feedback": "Não: dir é informal. Com Herr Klein: Wie geht es Ihnen?"
+        },
+        {
+          "id": "sie",
+          "text": "Sie",
+          "correct": false,
+          "feedback": "Não: depois de Wie geht es vem Ihnen, não Sie: Wie geht es Ihnen?"
+        }
+      ]
     }
   ],
   "sections": [

@@ -11,7 +11,7 @@
   "estimatedMinutes": 20,
   "whyItMatters": "Toda conversa começa com um cumprimento, e em alemão ele muda com a hora do dia e com a relação entre as pessoas. Quem cumprimenta certo começa bem; quem diz „Gute Nacht“ ao chegar a uma festa recebe olhares confusos. Com poucas fórmulas você já abre e fecha qualquer conversa.",
   "objectives": [
-    "Cumprimentar e se despedir de acordo com a hora do dia: Guten Morgen, Guten Tag, Guten Abend e Gute Nacht (CEFR A1: usar expressões básicas de cumprimento e despedida).",
+    "Cumprimentar e se despedir de acordo com a hora do dia: Guten Morgen, Guten Tag, Guten Abend e Gute Nacht (ligado ao CEFR A1, escala Conversation).",
     "Escolher entre o registro informal (Hallo, Tschüss) e o formal (Auf Wiedersehen) conforme a pessoa.",
     "Perguntar como alguém está e responder, devolvendo a pergunta com dir (informal) ou Ihnen (formal)."
   ],
@@ -87,20 +87,34 @@
           ]
         },
         {
-          "type": "cloze",
+          "type": "multiple_choice",
           "id": "qc-sd-ihnen",
           "conceptIds": [
             "saudacoes"
           ],
           "level": "guided",
           "evidence": "comprehension",
-          "text": "– Wie geht es {{1}}, Herr Lima? – Gut, danke.",
-          "answers": {
-            "1": [
-              "Ihnen"
-            ]
-          },
-          "explanation": "Herr Lima pede o registro formal: Wie geht es Ihnen? Com um amigo: Wie geht's? ou Wie geht es dir?"
+          "prompt": "Complete a pergunta a Herr Lima: „Wie geht es ___, Herr Lima?“",
+          "options": [
+            {
+              "id": "ihnen",
+              "text": "Ihnen",
+              "correct": true,
+              "feedback": "Isso: Herr Lima pede o registro formal: Wie geht es Ihnen? Com um amigo: Wie geht's? ou Wie geht es dir?"
+            },
+            {
+              "id": "dir",
+              "text": "dir",
+              "correct": false,
+              "feedback": "Não: dir é informal (amigos, família). Com quem você chama de Herr Lima, formal: Wie geht es Ihnen?"
+            },
+            {
+              "id": "sie",
+              "text": "Sie",
+              "correct": false,
+              "feedback": "Não: depois de Wie geht es vem Ihnen, não Sie. Guarde a fórmula inteira: Wie geht es Ihnen?"
+            }
+          ]
         }
       ]
     }
@@ -307,35 +321,63 @@
       ]
     },
     {
-      "type": "cloze",
+      "type": "multiple_choice",
       "id": "av-sd-devolver",
       "conceptIds": [
         "saudacoes"
       ],
       "level": "guided",
       "evidence": "comprehension",
-      "text": "Seu professor, o senhor Krause, pergunta: „Wie geht es Ihnen?“ Responda e devolva a pergunta: Gut, danke. Und {{1}}?",
-      "answers": {
-        "1": [
-          "Ihnen"
-        ]
-      },
-      "explanation": "O professor usa o registro formal (Ihnen), e você responde no mesmo registro: Und Ihnen? Com um amigo seria Und dir?",
+      "prompt": "Seu professor, o senhor Krause, pergunta: „Wie geht es Ihnen?“ Você responde „Gut, danke.“ Como devolve a pergunta?",
+      "options": [
+        {
+          "id": "und-ihnen",
+          "text": "Und Ihnen?",
+          "correct": true,
+          "feedback": "Isso: o professor usa o registro formal (Ihnen), e você devolve no mesmo registro: Und Ihnen?"
+        },
+        {
+          "id": "und-dir",
+          "text": "Und dir?",
+          "correct": false,
+          "feedback": "Não: Und dir? é informal, para amigos e família. Com o professor: Und Ihnen?"
+        },
+        {
+          "id": "wiedersehen",
+          "text": "Auf Wiedersehen!",
+          "correct": false,
+          "feedback": "Não: Auf Wiedersehen é despedida; você quer devolver a pergunta: Und Ihnen?"
+        }
+      ],
       "variants": [
         {
-          "type": "cloze",
+          "type": "multiple_choice",
           "id": "av-sd-devolver-v2",
           "conceptIds": [
             "saudacoes"
           ],
           "level": "guided",
-          "text": "Sua amiga Mia pergunta: „Hallo! Wie geht's?“ Responda e devolva a pergunta: Sehr gut, danke. Und {{1}}?",
-          "answers": {
-            "1": [
-              "dir"
-            ]
-          },
-          "explanation": "Wie geht's? é informal; com uma amiga: Und dir? (formal: Und Ihnen?)."
+          "prompt": "Sua amiga Mia pergunta: „Hallo! Wie geht's?“ Você responde „Sehr gut, danke.“ Como devolve a pergunta?",
+          "options": [
+            {
+              "id": "und-dir",
+              "text": "Und dir?",
+              "correct": true,
+              "feedback": "Isso: Wie geht's? é informal; com uma amiga, Und dir?"
+            },
+            {
+              "id": "und-ihnen",
+              "text": "Und Ihnen?",
+              "correct": false,
+              "feedback": "Não: Und Ihnen? é formal, para quem você chama de Frau ou Herr + sobrenome. Com uma amiga: Und dir?"
+            },
+            {
+              "id": "tschuess",
+              "text": "Tschüss!",
+              "correct": false,
+              "feedback": "Não: Tschüss é despedida; você quer devolver a pergunta: Und dir?"
+            }
+          ]
         }
       ]
     },
@@ -356,7 +398,7 @@
           "Servus"
         ]
       },
-      "explanation": "Com amigos: Tschüss (também se escreve Tschüs). Ciao e, no sul, Servus também são informais. Auf Wiedersehen seria formal demais.",
+      "explanation": "Com amigos: Tschüss (também se escreve Tschüs). Também são aceitas Ciao, informal e coloquial, e Servus, informal e regional (sul da Alemanha e Áustria; serve também para cumprimentar). Auf Wiedersehen seria formal demais.",
       "variants": [
         {
           "type": "cloze",
@@ -372,7 +414,7 @@
               "Auf Wiederschauen"
             ]
           },
-          "explanation": "Com quem você trata por Sie: Auf Wiedersehen (no sul e na Áustria também Auf Wiederschauen). Tschüss seria informal."
+          "explanation": "Com quem você trata por Sie: Auf Wiedersehen. Também é aceita Auf Wiederschauen, a forma regional do sul da Alemanha e da Áustria. Tschüss seria informal."
         }
       ]
     },
@@ -649,7 +691,7 @@
   "sourceRefs": [
     {
       "sourceId": "coe-cefr-companion-2020",
-      "locator": "Cap. 3, escala Conversation, A1 (p. 74): apresentar-se, usar expressões básicas de cumprimento e despedida e perguntar como a pessoa está (paráfrase). Página conforme o registro de 2026-12-01 em docs/SOURCES.md; o PDF não foi reaberto na redação desta lição (rm.coe.int bloqueado pelo proxy da nuvem): reconferir",
+      "locator": "Cap. 3, escala Conversation, A1. Página 74 conforme o registro de 2026-12-01 em docs/SOURCES.md, que resume o descritor como conversa simples e apresentações. Que o descritor A1 fale de cumprimentos, despedidas e de perguntar como a pessoa está: não verificado (PDF não reaberto; rm.coe.int bloqueado pelo proxy da nuvem); reconferir página e texto antes de validar. O CEFR é referência de competência, não fonte lexical: fórmulas e registro dependem do Wiktionary",
       "summary": "Descritor can-do usado como objetivo da lição; as cenas, a explicação e os exercícios foram escritos para o projeto."
     },
     {
