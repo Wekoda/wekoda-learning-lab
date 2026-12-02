@@ -7,9 +7,9 @@
   "language": "en",
   "discipline": "physics",
   "level": "variado",
-  "license": "CC BY-NC desde 30/03/2026 (blog oficial da PhET); versões anteriores a 29/03/2026 em CC BY 4.0 com atribuição obrigatória; página de licenças atual não conferida (não renderizou)",
+  "license": "CC BY-NC 4.0 para simulações HTML publicadas a partir de 29/03/2026; anteriores em CC BY 4.0 (phet.colorado.edu/en/licensing e /en/licensing/html, lidas em 2026-12-02). Atribuição: Simulation by PhET Interactive Simulations, University of Colorado Boulder, licensed under CC BY-NC 4.0 (https://phet.colorado.edu). Termos proíbem enquadrar o site; uso só por link",
   "usageMode": "link-only",
   "reliability": "institutional",
-  "rightsCheckedAt": null,
+  "rightsCheckedAt": "2026-12-02",
   "validation": "draft"
 }
