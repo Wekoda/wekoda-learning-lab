@@ -6,13 +6,13 @@
  *   npm run backup -- test <pasta>          repete o teste de restauração de um backup (pasta temporária)
  *   npm run backup -- restore <pasta> --confirm   restauração real (servidor parado; bancos atuais vão para substituido-*)
  *
- * Saída e código de retorno pensados para a Tarefa Agendada: 0 = ok; 1 = falha (o log fica em <dados>/logs).
+ * Saída e código de retorno pensados para o backup do dia do start-wekoda.mjs: 0 = ok; 1 = falha (o log fica em <dados>/logs).
  */
 import { appendFileSync, existsSync, mkdirSync, readdirSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { createBackup, mirror, prune, readManifest, restore, testRestore } from "../src/ops/backup";
 
-// --data <pasta> (usado pela tarefa agendada, que não define variáveis de ambiente) tem precedência sobre WEKODA_DATA_DIR
+// --data <pasta> (usado pelo start-wekoda.mjs, que não define variáveis de ambiente) tem precedência sobre WEKODA_DATA_DIR
 const argv = process.argv.slice(2);
 const di = argv.indexOf("--data");
 const dataArg = di >= 0 ? argv.splice(di, 2)[1] : undefined;

@@ -8,25 +8,30 @@ Instalar uma vez (PowerShell comum, sem administrador), depois de `npm ci` e `np
 
 ```powershell
 cd D:\Projetos\wekoda-learning-lab
-powershell -ExecutionPolicy Bypass -File scripts\windows\install-tasks.ps1 -DataDir D:\WekodaData
+powershell -ExecutionPolicy Bypass -File scripts\windows\install-startup.ps1 -DataDir D:\WekodaData
 ```
 
-Cria duas tarefas no Agendador do usuário:
+Cria o atalho `Wekoda.lnk` na pasta **Inicializar** do usuário (`shell:startup`). Ao fazer logon ele roda, sem janela, `conhost.exe --headless node.exe scripts\windows\start-wekoda.mjs`, que:
 
-| Tarefa | Quando | O que faz |
-|---|---|---|
-| Wekoda - Servidor | 30 s após o logon | `start-wekoda.mjs`: sobe `next start` em 127.0.0.1:3000 sem janela; espera `/api/health`; reinicia até 5 vezes se cair |
-| Wekoda - Backup | 12:30 todo dia, ao ligar se perdeu o horário, e 10 min após o logon | `scripts/backup.ts create` (mesmo que `npm run backup`) |
+- sobe `next start` em 127.0.0.1:3000, espera `/api/health` e reinicia até 5 vezes se cair;
+- faz o **backup do dia**: 10 min depois de subir e depois a cada hora, se ainda não houver um `auto-<hoje>` (mesmo que `npm run backup`).
 
-- Conferir: `Get-ScheduledTask -TaskName "Wekoda*"`; `Invoke-WebRequest http://127.0.0.1:3000/api/health`.
-- Logs: `D:\WekodaData\logs\server-AAAA-MM-DD.log` (14 dias) e `backup.log`.
-- Parar o servidor: `Stop-ScheduledTask "Wekoda - Servidor"` e encerrar o `node` do Next. Remover tudo: `install-tasks.ps1 -Remove`.
+Por que não Tarefas Agendadas: no PC do Paulo um otimizador desativa toda tarefa de terceiros minutos depois de criada (ADR-0020). O instalador remove as tarefas antigas "Wekoda - Servidor" e "Wekoda - Backup", se existirem.
+
+- Testar sem reiniciar: `Start-Process "$([Environment]::GetFolderPath('Startup'))\Wekoda.lnk"`; depois `Invoke-WebRequest http://127.0.0.1:3000/api/health`.
+- Conferir se o Windows mantém o atalho ligado: Gerenciador de Tarefas > Aplicativos de inicialização > "Wekoda" **Habilitado**.
+- Logs: `D:\WekodaData\logs\server-AAAA-MM-DD.log` (14 dias; inclui as linhas "backup do dia") e `backup.log`.
+- Parar o servidor (o iniciador e o `next`):
+  ```powershell
+  Get-CimInstance Win32_Process -Filter "Name='node.exe'" | Where-Object CommandLine -match 'wekoda-learning-lab' | ForEach-Object { Stop-Process -Id $_.ProcessId }
+  ```
+- Remover o início automático: `install-startup.ps1 -Remove`.
 
 ## Atualizar o app
 
-1. `npm run backup` (ou confiar no da manhã, se for do mesmo dia).
+1. `npm run backup` (ou confiar no do dia).
 2. Parar o servidor (acima). `git pull`; `npm ci`; `npm run db:migrate`; `npm run build`.
-3. `Start-ScheduledTask "Wekoda - Servidor"` e conferir `/api/health`.
+3. Abrir o atalho de novo (`Start-Process ...\Wekoda.lnk`, acima) e conferir `/api/health`.
 
 ## Backups
 
@@ -42,6 +47,6 @@ Cria duas tarefas no Agendador do usuário:
 2. `npm run backup -- restore D:\WekodaData\backups\auto-… --confirm`
    Recusa se o servidor estiver respondendo ou se o backup não passar no teste. Antes de trocar, faz um backup de segurança do estado atual e move os bancos atuais para `D:\WekodaData\substituido-…` (nada é apagado).
 3. Se precisar, copie `config\.env*` do backup para a pasta do projeto. O `content/` do backup serve para recuperar edições não commitadas; o oficial está no Git.
-4. `Start-ScheduledTask "Wekoda - Servidor"`. As migrações que faltarem são aplicadas na abertura.
+4. Abrir o atalho `Wekoda.lnk` (ou reiniciar). As migrações que faltarem são aplicadas na abertura.
 
 Para voltar a uma versão anterior do código, faça `git checkout` do `appCommit` do manifesto **e** restaure aquele backup (migrações só avançam).
