@@ -199,6 +199,9 @@ test("Avaliação completa cria cartões; revisão pelo teclado grava a nota", a
 
 test("Alemão: palavra em Aprendendo vira cartão; jogo der/die/das grava jogadas", async ({ page }) => {
   await page.goto("/licao/sich-vorstellen");
+  // lacuna sem instrução no texto ganha uma instrução visível, que também nomeia o formulário
+  await expect(ex(page, "pr-der-tisch-frase").locator(".ex-note").first()).toHaveText("Complete a lacuna.");
+  await expect(page.getByRole("form", { name: /^Complete a lacuna\. .*Tisch ist klein\./ })).toHaveCount(1);
   const reader = page.locator(".deu-grid").nth(1);
   await reader.locator(".w", { hasText: /^Buch$/ }).click();
   await expect(reader.locator(".lemma")).toHaveText("das Buch");
@@ -244,6 +247,14 @@ test("Hoje: recomendações com motivo e prática intercalada grava como interca
   const row = db.prepare("SELECT context FROM attempt WHERE exercise_id = ? ORDER BY id DESC LIMIT 1").get(id) as { context: string };
   db.close();
   expect(row.context).toBe("interleaved");
+});
+
+test("Lacuna cujo texto já instrui não ganha instrução duplicada", async ({ page }) => {
+  await page.goto("/licao/perguntas-w");
+  const f = ex(page, "av-wf-montar-wohin");
+  await expect(f).toContainText("Complete a pergunta");
+  await expect(f).not.toContainText("Complete a lacuna");
+  await expect(f).not.toContainText("Complete as lacunas");
 });
 
 test("Catálogo: rascunhos visíveis com o estado escrito, planejados na ordem da trilha e filtro na URL", async ({ page }) => {

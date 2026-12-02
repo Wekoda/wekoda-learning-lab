@@ -5,6 +5,7 @@ import { submitAttempt, type AttemptResult } from "../app/actions";
 import type { PublicExercise } from "../learning/grade";
 import { keyPerSubmission } from "../lib/idempotency";
 import { cardNotice, versionUpdate } from "./exercise-version";
+import { clozeInstruction } from "./cloze-instruction";
 
 const CONF = ["Chutei", "Pouco", "Bastante", "Certeza"] as const;
 const STATE_TXT: Record<string, string> = { unseen: "não visto", exposed: "exposto", practicing: "em prática", mastered: "dominado", retained: "retido" };
@@ -111,9 +112,11 @@ export function ExerciseCard({
   const locked = !!result || pending || !!lock || shownNotice.blocked;
   // Avaliação: uma resposta por item por dia; refazer depois de ver o gabarito não mede nada.
   const canRetry = context !== "assessment";
-  const lockText = lock && `Você já respondeu este item. Ele pode ser refeito a partir de ${new Date(lock).toLocaleString("pt-BR", { weekday: "long", hour: "2-digit", minute: "2-digit" })}.`;
+  // Lacuna sem instrução no texto ("{{1}} Tisch ist klein."): instrução curta visível, que também entra no nome do formulário.
+  const instruction = ex.type === "cloze" ? clozeInstruction(ex.text, ex.blanks.length) : null;
+  const lockText = lock &&`Você já respondeu este item. Ele pode ser refeito a partir de ${new Date(lock).toLocaleString("pt-BR", { weekday: "long", hour: "2-digit", minute: "2-digit" })}.`;
   return (
-    <form id={id} className="check exercise" onSubmit={onSubmit} noValidate aria-labelledby={`${id}-q`} aria-busy={pending || undefined}>
+    <form id={id} className="check exercise" onSubmit={onSubmit} noValidate aria-labelledby={instruction ? `${id}-i ${id}-q` : `${id}-q`} aria-busy={pending || undefined}>
       {title && <p className="ex-kind">{title}</p>}
       {ex.type === "multiple_choice" && (
         <fieldset disabled={locked}>
@@ -134,6 +137,7 @@ export function ExerciseCard({
           </div>
         </div>
       )}
+      {instruction && <p className="ex-note" id={`${id}-i`}>{instruction}</p>}
       {ex.type === "cloze" && (
         <p className="cloze-line" id={`${id}-q`} lang={lang}>
           {ex.text.split(/(\{\{\d+\}\})/).map((part, i) => {
