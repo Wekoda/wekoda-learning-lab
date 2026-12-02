@@ -170,6 +170,7 @@
     {
       "type": "multiple_choice",
       "id": "gu-pr-derivada",
+      "evidence": "memorization",
       "conceptIds": ["unidades-si"],
       "level": "recognition",
       "prompt": "Qual destas unidades é derivada, isto é, montada a partir das unidades de base?",
@@ -243,6 +244,7 @@
     {
       "type": "multiple_choice",
       "id": "gu-av-lista-base",
+      "evidence": "memorization",
       "conceptIds": ["unidades-si"],
       "level": "recognition",
       "prompt": "Qual lista contém só unidades de base do SI?",

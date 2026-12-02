@@ -197,6 +197,7 @@
     {
       "type": "multiple_choice",
       "id": "vet-pr-classificar",
+      "evidence": "memorization",
       "conceptIds": ["vetores-2d"],
       "level": "recognition",
       "prompt": "Qual lista contém só grandezas vetoriais?",
