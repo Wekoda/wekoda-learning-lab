@@ -38,7 +38,7 @@ npm run typecheck     # tsc
 npm run content:check # valida content/ (schemas + equações)
 npm run db:migrate    # aplica migrações em WEKODA_DATA_DIR
 npm run build         # build de produção
-npx playwright test --trace off  # e2e + axe (só na nuvem; no PC o download do Chromium falha)
+npx playwright test --trace off  # e2e + axe; no PC: $env:PLAYWRIGHT_CHANNEL="msedge" (o download do Chromium falha sem rota IPv6)
 npm run verify:persistence       # grava, reinicia e confere numa pasta temporária
 cd tools/ingest; uv run python -m unittest discover -s tests -t .  # ingestão
 ```

@@ -22,7 +22,10 @@ export default defineConfig({
   retries: 0,
   reporter: [["list"]],
   use: { baseURL: `http://127.0.0.1:${PORT}`, trace: "off" },
-  projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
+  // PLAYWRIGHT_CHANNEL (opcional, ex.: "msedge"): usa um navegador já instalado em vez do Chromium baixado pelo
+  // Playwright. No PC do Paulo o download do Chromium falha (sem rota IPv6; o downloader tenta IPv6 primeiro e aborta
+  // antes de cair para IPv4 no Node 26), então lá roda `$env:PLAYWRIGHT_CHANNEL="msedge"`. Sem a variável, nada muda.
+  projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"], ...(process.env.PLAYWRIGHT_CHANNEL ? { channel: process.env.PLAYWRIGHT_CHANNEL } : {}) } }],
   webServer: [
     {
       command: `node -e "require('fs').rmSync('.e2e-data',{recursive:true,force:true})" && tsx e2e/prepare-content.ts ${content} && next build && next start --hostname 127.0.0.1 --port ${PORT}`,
