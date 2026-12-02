@@ -502,7 +502,7 @@
               "id": "haben",
               "text": "Wir haben Hunger.",
               "correct": true,
-              "feedback": "Isso: vocês duas = wir; fome vai com haben: Wir haben Hunger."
+              "feedback": "Isso: você e sua colega, falando de si mesmas, usam wir (nós); fome vai com haben: Wir haben Hunger."
             },
             {
               "id": "sind",
@@ -609,8 +609,8 @@
       "conceptIds": [
         "verbo-sein"
       ],
-      "front": "Conjugue sein no presente: ich, du, er, wir, ihr, sie",
-      "back": "bin, bist, ist, sind, seid, sind (irregular: guarde com o pronome)",
+      "front": "Conjugue sein no presente: ich, du, er/sie/es, wir, ihr, sie (eles)/Sie (formal)",
+      "back": "bin, bist, ist, sind, seid, sind (sie ist = ela é; sie sind = eles são; irregular: guarde com o pronome)",
       "context": "Wir sind aus Brasilien. Ihr seid aus Wien."
     },
     {
@@ -618,8 +618,8 @@
       "conceptIds": [
         "verbo-haben"
       ],
-      "front": "Conjugue haben no presente: ich, du, er, wir, ihr, sie",
-      "back": "habe, hast, hat, haben, habt, haben (du e er perdem o b)",
+      "front": "Conjugue haben no presente: ich, du, er/sie/es, wir, ihr, sie (eles)/Sie (formal)",
+      "back": "habe, hast, hat, haben, habt, haben (sie hat = ela tem; sie haben = eles têm; du e er perdem o b)",
       "context": "Ich habe heute Zeit. Hast du auch Zeit?"
     }
   ],

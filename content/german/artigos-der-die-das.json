@@ -147,7 +147,7 @@
               "id": "die",
               "text": "die Schülerin",
               "correct": true,
-              "feedback": "Isso: o -in que forma o feminino de uma pessoa é sempre die."
+              "feedback": "Isso: no nominativo, o -in que forma o feminino de uma pessoa leva sempre die."
             },
             {
               "id": "der",
@@ -159,7 +159,7 @@
               "id": "das",
               "text": "das Schülerin",
               "correct": false,
-              "feedback": "Não: o -in que forma o feminino de uma pessoa é sempre die."
+              "feedback": "Não: no nominativo, o -in que forma o feminino de uma pessoa leva sempre die."
             }
           ]
         }
@@ -339,7 +339,7 @@
       ],
       "level": "guided",
       "evidence": "comprehension",
-      "text": "Das ist {{1}} Tisch. {{2}} Tisch ist klein.",
+      "text": "Apresente uma mesa pela primeira vez e depois volte a falar da mesma mesa: Das ist {{1}} Tisch. {{2}} Tisch ist klein.",
       "answers": {
         "1": [
           "ein"
@@ -481,7 +481,7 @@
           "options": [
             {
               "id": "die",
-              "text": "die: o -in que forma o feminino de profissões é sempre die.",
+              "text": "die: no nominativo, o -in que forma o feminino de profissões leva sempre die.",
               "correct": true,
               "feedback": "Isso: die Ärztin, como die Lehrerin."
             },
@@ -495,7 +495,7 @@
               "id": "das",
               "text": "das: profissões são neutras.",
               "correct": false,
-              "feedback": "Não existe essa regra. O -in do feminino é sempre die."
+              "feedback": "Não existe essa regra. No nominativo, o -in do feminino leva sempre die."
             }
           ]
         }
@@ -527,7 +527,7 @@
           "id": "die",
           "text": "die Computer",
           "correct": false,
-          "feedback": "Não: com die seria meine e sie. O texto diz mein e er: der Computer."
+          "feedback": "Não: die Computer existe, mas é o plural (os computadores). Aqui é um computador só, com mein e er: der Computer (masculino singular)."
         }
       ],
       "variants": [
@@ -662,7 +662,7 @@
         "genero-artigo-definido"
       ],
       "front": "Feminino de „der Lehrer“, com artigo e plural",
-      "back": "die Lehrerin · plural die Lehrerinnen (o -in do feminino é sempre die)",
+      "back": "die Lehrerin · plural die Lehrerinnen (no nominativo, o -in do feminino leva die)",
       "context": "Meine Mutter ist Lehrerin."
     },
     {
@@ -671,7 +671,7 @@
         "artigo-indefinido"
       ],
       "front": "ein ou eine? ___ Lampe",
-      "back": "eine Lampe (die → eine; der e das → ein)",
+      "back": "eine Lampe (no nominativo singular: die → eine; der e das → ein)",
       "context": "Das ist eine Lampe. Die Lampe ist neu."
     }
   ],
