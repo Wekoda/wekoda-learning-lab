@@ -303,6 +303,66 @@ test("Catálogo: rascunhos visíveis com o estado escrito, planejados na ordem d
   await expect(items.first()).toContainText("Auf dem Markt: números e plural");
 });
 
+test("Trilha a 360 px: abre no conceito atual sem rolar a página; Home/End e setas por item; posição no total", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/fisica");
+  const ol = page.locator("ol.track-line");
+  const inside = (sel: string) => ol.evaluate((el, s) => {
+    const box = el.getBoundingClientRect();
+    const r = el.querySelector(s)!.getBoundingClientRect();
+    return r.left >= box.left - 1 && r.right <= box.right + 1;
+  }, sel);
+  const current = ol.locator('li[aria-current="step"]');
+  await expect(current).toHaveCount(1);
+  const pos = (await ol.locator("li").evaluateAll((lis) => lis.findIndex((li) => li.getAttribute("aria-current") === "step"))) + 1;
+  expect(pos).toBeGreaterThan(4); // fora da primeira tela: só aparece porque o trilho rolou
+  await expect.poll(() => inside('li[aria-current="step"]')).toBe(true);
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
+  await expect(page.locator(".track-pos")).toHaveText(new RegExp(`^Posição ${pos} de 56 conceitos; atual: .+\\.$`));
+  await expect(ol).toHaveAttribute("aria-describedby", "trilha-pos-mecanica-classica");
+  await expect(page.locator(".track-scroll")).toHaveAttribute("data-more-start", "");
+  await expect(page.locator(".track-scroll")).toHaveAttribute("data-more-end", "");
+
+  await ol.focus();
+  await page.keyboard.press("Home");
+  await expect.poll(() => ol.evaluate((el) => el.scrollLeft)).toBe(0);
+  await expect(page.locator(".track-scroll")).not.toHaveAttribute("data-more-start");
+  const w = await ol.locator("li").first().evaluate((li) => (li as HTMLElement).offsetWidth);
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("ArrowRight");
+  await expect.poll(() => ol.evaluate((el) => el.scrollLeft)).toBeGreaterThanOrEqual(2 * w - 2);
+  expect(await ol.evaluate((el) => el.scrollLeft)).toBeLessThanOrEqual(2 * w + 4); // dois itens, não 2 × 40 px
+  await page.keyboard.press("End");
+  await expect.poll(() => inside("li:last-child")).toBe(true);
+  await expect(page.locator(".track-scroll")).not.toHaveAttribute("data-more-end");
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
+});
+
+test("Legenda com a cor do laboratório; gráficos com texto ≥ 11 px e conceitos em blocos a 360 px", async ({ page }) => {
+  await page.goto("/alemao");
+  const color = (sel: string) => page.locator(sel).first().evaluate((el) => getComputedStyle(el).stroke);
+  const deu = await page.locator(".page").evaluate((el) => getComputedStyle(el).getPropertyValue("--deu").trim());
+  expect(await color(".legend li:last-child .node circle")).toBe(await page.evaluate((hex) => {
+    const d = document.createElement("div"); d.style.color = hex; document.body.append(d);
+    const c = getComputedStyle(d).color; d.remove(); return c;
+  }, deu));
+
+  await page.setViewportSize({ width: 360, height: 800 });
+  for (const path of ["/", "/historico"]) {
+    await page.goto(path);
+    const sizes = await page.locator(".plot").evaluateAll((plots) => plots.flatMap((p) => [...p.querySelectorAll("*")]
+      .filter((el) => !el.closest("svg") && [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent!.trim()) && el.getBoundingClientRect().width > 0)
+      .map((el) => parseFloat(getComputedStyle(el).fontSize))));
+    expect(sizes.length, path).toBeGreaterThan(0);
+    expect(Math.min(...sizes), path).toBeGreaterThanOrEqual(11);
+    expect(await page.locator("svg text").count(), path).toBe(0); // nenhum texto dentro de SVG que encolhe
+  }
+  await expect(page.locator(".concept-blocks")).toBeVisible();
+  await expect(page.locator("#h-conc ~ .table-wrap")).toBeHidden();
+  await expect(page.locator(".concept-blocks li").first().locator("dt").first()).toHaveText("Estado");
+});
+
 test("Lição não publicada: abre com aviso, sem exercícios e sem gravar a visita", async ({ page }) => {
   await page.goto("/licao/queda-livre");
   await expect(page.getByText("Esta lição ainda não está publicada.")).toBeVisible();
@@ -337,6 +397,13 @@ test("Histórico mostra critérios, autoavaliação e eventos; Ajustes valida e 
   await expect(page.locator(".criteria")).toContainText("1 de 1");
   await expect(page.getByText("Os movimentos em x e em y são independentes.")).toBeVisible();
   await expect(page.locator(".events").first()).toContainText("em prática");
+  // abrir lição aparece como "exposto"; o texto não diz que abrir "não conta" (aparece, mas nunca como domínio)
+  await expect(page.locator(".page-head p")).toContainText("Abrir uma lição aparece como “exposto”, que nunca conta como domínio.");
+  // a revisão do mesmo dia não é espaçada: o gráfico diz isso, em vez de "sem revisões"
+  const ret = page.locator("section:has(#h-ret) .plot");
+  await expect(ret).toContainText("Sem revisões espaçadas ainda (a partir de 1 dia depois da anterior).");
+  await expect(ret).toHaveAttribute("aria-label", /^Ainda não há revisões espaçadas registradas/);
+  await expect(page.locator("#calibracao .plot-cols")).toContainText("Chutei (");
 
   await page.goto("/ajustes");
   await page.getByLabel("Limite de revisões por dia").fill("5");
