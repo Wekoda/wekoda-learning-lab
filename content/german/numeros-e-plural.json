@@ -27,6 +27,7 @@
         "genero-artigo-definido"
       ],
       "level": "recognition",
+      "evidence": "memorization",
       "prompt": "Qual é o artigo de „Apfel“?",
       "options": [
         {
@@ -86,6 +87,7 @@
         "alfabeto-sons"
       ],
       "level": "recognition",
+      "evidence": "memorization",
       "prompt": "Sem a tecla ß, como se escreve „dreißig“ (30)?",
       "options": [
         {
@@ -178,6 +180,7 @@
             "plural"
           ],
           "level": "recognition",
+          "evidence": "comprehension",
           "prompt": "das Ei → Eier. Qual é o artigo definido de „Eier“ no nominativo?",
           "options": [
             {
@@ -212,6 +215,7 @@
         "numeros-0-100"
       ],
       "level": "guided",
+      "evidence": "memorization",
       "text": "30 = {{1}}",
       "answers": {
         "1": [
@@ -258,6 +262,7 @@
         "numeros-0-100"
       ],
       "level": "guided",
+      "evidence": "memorization",
       "text": "17 = {{1}}",
       "answers": {
         "1": [
@@ -289,6 +294,7 @@
         "plural"
       ],
       "level": "guided",
+      "evidence": "memorization",
       "text": "die Tomate → drei {{1}}",
       "answers": {
         "1": [
@@ -304,6 +310,7 @@
         "plural"
       ],
       "level": "recognition",
+      "evidence": "memorization",
       "prompt": "Qual é o plural de „das Glas“?",
       "options": [
         {
@@ -333,6 +340,7 @@
         "plural"
       ],
       "level": "guided",
+      "evidence": "memorization",
       "text": "das Auto → zwei {{1}}",
       "answers": {
         "1": [
@@ -348,6 +356,7 @@
         "plural"
       ],
       "level": "open",
+      "evidence": "comprehension",
       "text": "{{1}} Äpfel sind rot.",
       "answers": {
         "1": [
@@ -559,6 +568,7 @@
         "numeros-0-100"
       ],
       "level": "open",
+      "evidence": "memorization",
       "text": "Ache o erro: numa etiqueta está „sechszig Euro“ (60 €). Escreva a forma correta: {{1}} Euro",
       "answers": {
         "1": [
@@ -591,6 +601,7 @@
         "plural"
       ],
       "level": "transfer",
+      "evidence": "application",
       "text": "Na feira: „Ich möchte drei {{1}}, bitte.“ (die Banane)",
       "answers": {
         "1": [
@@ -638,6 +649,7 @@
         "plural"
       ],
       "level": "transfer",
+      "evidence": "application",
       "text": "„Am Bahnhof warten drei {{1}}.“ (das Taxi)",
       "answers": {
         "1": [
@@ -685,6 +697,7 @@
         "plural"
       ],
       "level": "open",
+      "evidence": "comprehension",
       "prompt": "„Die Kinder spielen.“ Qual é o singular de „Kinder“, com o artigo?",
       "options": [
         {
@@ -748,6 +761,7 @@
         "plural"
       ],
       "level": "open",
+      "evidence": "comprehension",
       "prompt": "Esta frase tem um erro: „Das Kinos sind groß.“ Qual é a correção?",
       "options": [
         {
@@ -808,6 +822,7 @@
         "plural"
       ],
       "level": "transfer",
+      "evidence": "application",
       "text": "„In der Schule arbeiten drei {{1}}.“ (der Lehrer)",
       "answers": {
         "1": [

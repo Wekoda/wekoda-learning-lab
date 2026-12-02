@@ -56,6 +56,7 @@
         "mru"
       ],
       "level": "recognition",
+      "evidence": "memorization",
       "prompt": "Em um movimento retilíneo uniforme (MRU), o que acontece com a velocidade ao longo do tempo?",
       "options": [
         {

@@ -57,6 +57,7 @@
             "genero-artigo-definido"
           ],
           "level": "recognition",
+          "evidence": "memorization",
           "prompt": "Qual é o artigo de „Lampe“?",
           "options": [
             {
@@ -124,6 +125,7 @@
         "genero-artigo-definido"
       ],
       "level": "recognition",
+      "evidence": "memorization",
       "prompt": "Qual é o artigo de „Buch“?",
       "options": [
         {
@@ -154,6 +156,7 @@
         "genero-artigo-definido"
       ],
       "level": "recognition",
+      "evidence": "memorization",
       "prompt": "Qual é o artigo de „Tisch“?",
       "options": [
         {
@@ -184,6 +187,7 @@
         "genero-artigo-definido"
       ],
       "level": "open",
+      "evidence": "memorization",
       "text": "{{1}} Tisch ist klein.",
       "answers": {
         "1": [
@@ -298,6 +302,7 @@
         "genero-artigo-definido"
       ],
       "level": "recognition",
+      "evidence": "memorization",
       "prompt": "Qual é o artigo de „Fenster“?",
       "options": [
         {
@@ -360,6 +365,7 @@
         "genero-artigo-definido"
       ],
       "level": "recognition",
+      "evidence": "memorization",
       "prompt": "Qual é o artigo de „Uhr“?",
       "options": [
         {

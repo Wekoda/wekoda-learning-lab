@@ -144,6 +144,7 @@
         "w-fragen"
       ],
       "level": "recognition",
+      "evidence": "memorization",
       "prompt": "Você quer saber QUEM é a pessoa. Qual palavra começa a pergunta?",
       "options": [
         {

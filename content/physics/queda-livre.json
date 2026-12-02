@@ -57,6 +57,7 @@
         "mruv"
       ],
       "level": "recognition",
+      "evidence": "memorization",
       "prompt": "Partindo do repouso com aceleração constante a, que distância um objeto percorre em um tempo t?",
       "options": [
         {
