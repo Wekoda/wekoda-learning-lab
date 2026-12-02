@@ -336,7 +336,7 @@ def record_transcription(db: sqlite3.Connection, *, source_id: str, provenance: 
     Devolve (id, revisões arquivadas)."""
     k = dict(zip(TRANSCRIPTION_KEY, _key_args(key)))
     v = key.get("watch_version") or ""
-    rtf = round(wall_s / audio_duration_s, 3) if wall_s and audio_duration_s else None
+    rtf = round(wall_s / audio_duration_s, 3) if wall_s is not None and audio_duration_s else None
     dumps_ = lambda o: json.dumps(o, ensure_ascii=False, sort_keys=True) if o else None  # noqa: E731
     db.execute("BEGIN")
     try:

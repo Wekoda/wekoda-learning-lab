@@ -344,7 +344,7 @@ def run_benchmark(items: list[Item], models: list[str], *, device: str = "cpu", 
                 r.update(ex.metrics)
                 r["timestamps"] = timestamp_quality(cues, dur)
                 r["segments"] = len(cues)
-                r["rtf"] = round(r["wall_s"] / dur, 3) if dur and r.get("wall_s") else None
+                r["rtf"] = round(r["wall_s"] / dur, 3) if dur and r.get("wall_s") is not None else None
                 ref = it.ref or sidecar_ref(it.file)
                 if ref:
                     r["reference"] = str(ref)
