@@ -86,7 +86,8 @@
               "seid"
             ]
           },
-          "explanation": "Com ihr, sein vira seid (irregular: não segue a terminação -t dos regulares)."
+          "explanation": "Com ihr, sein vira seid (irregular: não segue a terminação -t dos regulares).",
+          "evidence": "memorization"
         },
         {
           "type": "multiple_choice",
@@ -121,7 +122,8 @@
               "correct": false,
               "feedback": "Não: seid é a forma de ihr. Com du: bist."
             }
-          ]
+          ],
+          "evidence": "memorization"
         }
       ]
     },
@@ -145,7 +147,8 @@
               "hat"
             ]
           },
-          "explanation": "Ana = sie (ela): haben vira hat, sem o b."
+          "explanation": "Ana = sie (ela): haben vira hat, sem o b.",
+          "evidence": "memorization"
         },
         {
           "type": "multiple_choice",
@@ -197,7 +200,8 @@
           "sind"
         ]
       },
-      "explanation": "wir sind; Mia und Tom = sie (eles): sie sind."
+      "explanation": "wir sind; Mia und Tom = sie (eles): sie sind.",
+      "evidence": "memorization"
     },
     {
       "type": "multiple_choice",
@@ -226,7 +230,8 @@
           "correct": false,
           "feedback": "Não: bist é a forma de du. Die Schule = sie: ist."
         }
-      ]
+      ],
+      "evidence": "memorization"
     },
     {
       "type": "cloze",
@@ -241,7 +246,8 @@
           "Hast"
         ]
       },
-      "explanation": "Com du, haben perde o b: du hast. Na pergunta de sim ou não, o verbo vem primeiro."
+      "explanation": "Com du, haben perde o b: du hast. Na pergunta de sim ou não, o verbo vem primeiro.",
+      "evidence": "memorization"
     },
     {
       "type": "cloze",
@@ -256,7 +262,8 @@
           "habt"
         ]
       },
-      "explanation": "Com ihr: habt (hab + t)."
+      "explanation": "Com ihr: habt (hab + t).",
+      "evidence": "memorization"
     },
     {
       "type": "multiple_choice",
@@ -340,7 +347,8 @@
           },
           "explanation": "Com du, sein vira bist. Na pergunta de sim ou não, o verbo vem primeiro: Bist du neu hier?"
         }
-      ]
+      ],
+      "evidence": "memorization"
     },
     {
       "type": "cloze",
@@ -372,7 +380,8 @@
           },
           "explanation": "Com du, haben perde o b: hast."
         }
-      ]
+      ],
+      "evidence": "memorization"
     },
     {
       "type": "cloze",

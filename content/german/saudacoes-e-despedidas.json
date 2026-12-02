@@ -161,7 +161,8 @@
           "correct": false,
           "feedback": "Não: Guten Tag é cumprimento de chegada, não despedida."
         }
-      ]
+      ],
+      "evidence": "memorization"
     },
     {
       "type": "cloze",
@@ -220,7 +221,8 @@
           "Guten Tag"
         ]
       },
-      "explanation": "Guten Tag serve durante o dia, com desconhecidos e conhecidos."
+      "explanation": "Guten Tag serve durante o dia, com desconhecidos e conhecidos.",
+      "evidence": "memorization"
     }
   ],
   "assessment": [
@@ -364,7 +366,8 @@
           },
           "explanation": "Com quem você trata por Sie: Auf Wiedersehen (no sul e na Áustria também Auf Wiederschauen). Tschüss seria informal."
         }
-      ]
+      ],
+      "evidence": "memorization"
     },
     {
       "type": "multiple_choice",

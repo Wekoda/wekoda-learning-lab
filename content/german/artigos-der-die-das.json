@@ -246,7 +246,8 @@
           "correct": false,
           "feedback": "Não: é das Foto (o pronome é es: Wo ist es?)."
         }
-      ]
+      ],
+      "evidence": "memorization"
     },
     {
       "type": "cloze",
@@ -320,7 +321,8 @@
           "correct": false,
           "feedback": "Não: die Mutter; para pessoas, o gênero costuma seguir o sexo."
         }
-      ]
+      ],
+      "evidence": "memorization"
     },
     {
       "type": "cloze",

@@ -154,7 +154,8 @@
           "correct": false,
           "feedback": "Não: eles é sie (minúsculo). wir = nós."
         }
-      ]
+      ],
+      "evidence": "memorization"
     },
     {
       "type": "cloze",
