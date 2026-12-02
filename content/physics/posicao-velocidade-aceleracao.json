@@ -16,7 +16,7 @@
     "Estimar a velocidade instantânea por intervalos cada vez menores e lê-la como inclinação da tangente no gráfico x×t.",
     "Calcular a aceleração média e decidir, pelos sinais de v e de a, se o objeto ganha ou perde rapidez."
   ],
-  "prerequisiteConceptIds": ["unidades-si"],
+  "prerequisiteConceptIds": ["unidades-si", "mat-derivada"],
   "activation": [
     {
       "type": "multiple_choice",
