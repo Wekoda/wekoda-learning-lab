@@ -6,7 +6,7 @@
   "order": 7,
   "title": "Wer? Wo? Woher? Perguntas com W",
   "version": 2,
-  "status": "draft",
+  "status": "published",
   "level": "A1",
   "estimatedMinutes": 30,
   "whyItMatters": "Para conversar não basta responder: é preciso perguntar. Com oito palavras interrogativas e uma regra de posição do verbo você pergunta nome, origem, lugar, horário e motivo.",
@@ -95,6 +95,7 @@
             "w-fragen"
           ],
           "level": "guided",
+          "evidence": "comprehension",
           "text": "{{1}} kommst du? – Ich komme aus Brasilien.",
           "answers": {
             "1": [
@@ -110,6 +111,7 @@
             "w-fragen"
           ],
           "level": "recognition",
+          "evidence": "comprehension",
           "prompt": "Qual pergunta está na ordem certa?",
           "options": [
             {
@@ -175,6 +177,7 @@
         "w-fragen"
       ],
       "level": "guided",
+      "evidence": "comprehension",
       "text": "{{1}} heißt du? – Ich heiße Ana.",
       "answers": {
         "1": [
@@ -190,6 +193,7 @@
         "w-fragen"
       ],
       "level": "guided",
+      "evidence": "comprehension",
       "text": "{{1}} machst du? – Ich lerne Deutsch.",
       "answers": {
         "1": [
@@ -205,6 +209,7 @@
         "w-fragen"
       ],
       "level": "guided",
+      "evidence": "comprehension",
       "text": "{{1}} beginnt der Kurs? – Um neun.",
       "answers": {
         "1": [
@@ -220,6 +225,7 @@
         "w-fragen"
       ],
       "level": "guided",
+      "evidence": "comprehension",
       "prompt": "A resposta é „Ich gehe nach Hause.“ Qual foi a pergunta?",
       "options": [
         {
@@ -250,6 +256,7 @@
         "w-fragen"
       ],
       "level": "open",
+      "evidence": "comprehension",
       "text": "{{1}} du in Köln? – Ja, ich wohne in Köln. (wohnen)",
       "answers": {
         "1": [
@@ -265,6 +272,7 @@
         "w-fragen"
       ],
       "level": "open",
+      "evidence": "comprehension",
       "text": "Warum {{1}} du Deutsch? (lernen)",
       "answers": {
         "1": [
@@ -282,6 +290,7 @@
         "w-fragen"
       ],
       "level": "guided",
+      "evidence": "comprehension",
       "prompt": "Ordene as palavras para formar uma pergunta: [ Gitarre · du · wann · spielst ]",
       "options": [
         {
@@ -344,6 +353,7 @@
         "w-fragen"
       ],
       "level": "open",
+      "evidence": "comprehension",
       "prompt": "Esta pergunta tem um erro: „Woher Peter kommt?“ Qual é a pergunta direta padrão correta?",
       "options": [
         {
@@ -404,6 +414,7 @@
         "w-fragen"
       ],
       "level": "guided",
+      "evidence": "comprehension",
       "text": "Wer {{1}} heute? – Mein Bruder. (kochen)",
       "answers": {
         "1": [
@@ -436,6 +447,7 @@
         "w-fragen"
       ],
       "level": "transfer",
+      "evidence": "application",
       "prompt": "Pergunta: „Wann kommt der Bus?“ Qual resposta combina?",
       "options": [
         {
@@ -526,6 +538,7 @@
         "w-fragen"
       ],
       "level": "open",
+      "evidence": "comprehension",
       "text": "Você quer saber para onde a Lena vai hoje. Complete a pergunta: {{1}} {{2}} Lena heute? (gehen)",
       "answers": {
         "1": [
@@ -600,6 +613,7 @@
         "w-fragen"
       ],
       "level": "open",
+      "evidence": "comprehension",
       "text": "Transforme em pergunta de sim/não: „Du trinkst Kaffee.“ → {{1}} du Kaffee?",
       "answers": {
         "1": [
