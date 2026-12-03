@@ -85,7 +85,7 @@
       "id": "perguntas-com-w",
       "title": "Wer, was, wo… e o verbo na 2ª posição",
       "newConceptId": "w-fragen",
-      "body": "Leia o diálogo entre Ana e Jonas e toque nas palavras que não conhece.\n\n> – Hallo! Wie heißt du?\n> – Ich heiße Ana. Und wie heißt du?\n> – Ich bin Jonas. Woher kommst du?\n> – Ich komme aus Brasilien. Wohnst du hier in Köln?\n> – Ja, ich wohne hier. Was machst du in Köln?\n> – Ich lerne Deutsch. Der Kurs ist am Montag.\n> – Wann beginnt der Kurs?\n> – Um neun. Die Schule ist dort.\n> – Und wohin gehst du jetzt?\n> – Ich gehe nach Hause. Ich wohne dort. Warum fragst du?\n> – Mein Haus ist auch dort!\n\nAs perguntas que pedem uma informação começam com uma palavra W:\n\n- **wer?** quem? (cuidado: parece o *where* do inglês, mas é pessoa)\n- **was?** o quê?\n- **wo?** onde? (lugar em que alguém ou algo está, ou em que algo acontece)\n- **woher?** de onde? (origem)\n- **wohin?** para onde? (destino)\n- **wie?** como? (Wie heißt du?)\n- **wann?** quando?\n- **warum?** por quê?\n\nNas perguntas diretas padrão, a palavra W ocupa a 1ª posição e o **verbo conjugado, a 2ª**. Posição aqui é um bloco da frase, não uma palavra: em Wie viele Sprachen sprichst du? (quantas línguas você fala?), o bloco Wie viele Sprachen é a 1ª posição e sprichst, a 2ª. Nos exemplos desta lição, o sujeito geralmente vem logo depois do verbo, quando não é a própria palavra W: **Woher kommst du?** Quando **wer** é o sujeito da pergunta, normalmente usamos a forma de er/sie: **Wer wohnt hier?** Em **Wer bist du?** o sujeito é du, por isso o verbo é bist.\n\nA resposta a **warum** costuma começar com **weil** (porque): Warum fragst du? – Weil mein Haus auch dort ist. Na estrutura padrão introduzida por weil, o verbo conjugado fica no final da oração; por enquanto, só reconheça essa forma.\n\nNa pergunta de **sim ou não** não há palavra W: o **verbo conjugado normalmente vem primeiro**, e podemos responder com ja ou nein: **Wohnst du hier in Köln?** – Ja.",
+      "body": "Leia o diálogo entre Ana e Jonas e toque nas palavras que não conhece.\n\n> – Hallo! Wie heißt du?\n> – Ich heiße Ana. Und wie heißt du?\n> – Ich bin Jonas. Woher kommst du?\n> – Ich komme aus Brasilien. Wohnst du hier in Köln?\n> – Ja, ich wohne hier. Was machst du in Köln?\n> – Ich lerne Deutsch. Der Kurs ist am Montag.\n> – Wann beginnt der Kurs?\n> – Um neun. Die Schule ist dort.\n> – Und wohin gehst du jetzt?\n> – Ich gehe nach Hause. Ich wohne in Köln. Warum fragst du?\n> – Weil ich auch in Köln wohne.\n\nAs perguntas que pedem uma informação começam com uma palavra W:\n\n- **wer?** quem? (cuidado: parece o *where* do inglês, mas é pessoa)\n- **was?** o quê?\n- **wo?** onde? (lugar em que alguém ou algo está, ou em que algo acontece)\n- **woher?** de onde? (origem)\n- **wohin?** para onde? (destino)\n- **wie?** como? (Wie heißt du?)\n- **wann?** quando?\n- **warum?** por quê?\n\nNas perguntas diretas padrão, a palavra W ocupa a 1ª posição e o **verbo conjugado, a 2ª**. Posição aqui é um bloco da frase, não uma palavra: em Wie viele Sprachen sprichst du? (quantas línguas você fala?), o bloco Wie viele Sprachen é a 1ª posição e sprichst, a 2ª. Nos exemplos desta lição, o sujeito geralmente vem logo depois do verbo, quando não é a própria palavra W: **Woher kommst du?** Quando **wer** é o sujeito da pergunta, normalmente usamos a forma de er/sie: **Wer wohnt hier?** Em **Wer bist du?** o sujeito é du, por isso o verbo é bist.\n\nA resposta a **warum** costuma começar com **weil** (porque): Warum fragst du? – Weil ich auch in Köln wohne. Na estrutura padrão introduzida por weil, o verbo conjugado fica no final da oração; por enquanto, só reconheça essa forma.\n\nNa pergunta de **sim ou não** não há palavra W: o **verbo conjugado normalmente vem primeiro**, e podemos responder com ja ou nein: **Wohnst du hier in Köln?** – Ja.",
       "equationIds": [],
       "quickCheck": [
         {
@@ -848,7 +848,7 @@
       "plural": "Häuser",
       "level": "A1",
       "translation": "casa",
-      "example": "Mein Haus ist auch dort!"
+      "example": "Mein Haus ist in Köln."
     },
     {
       "pos": "noun",
@@ -903,7 +903,7 @@
       "lemma": "mein",
       "level": "A1",
       "translation": "meu (possessivo que acompanha o substantivo: mein Haus)",
-      "example": "Mein Haus ist auch dort!"
+      "example": "Mein Haus ist in Köln."
     },
     {
       "pos": "other",
@@ -1001,7 +1001,7 @@
       "lemma": "weil",
       "level": "A1",
       "translation": "porque (verbo no fim; só reconhecimento nesta lição)",
-      "example": "Warum fragst du? – Weil mein Haus auch dort ist."
+      "example": "Warum fragst du? – Weil ich auch in Köln wohne."
     },
     {
       "pos": "adverb",
@@ -1029,7 +1029,7 @@
       "lemma": "auch",
       "level": "A1",
       "translation": "também",
-      "example": "Mein Haus ist auch dort!"
+      "example": "Ich wohne auch in Köln."
     },
     {
       "pos": "other",
