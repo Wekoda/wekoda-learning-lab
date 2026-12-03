@@ -36,8 +36,8 @@ describe("schema e content:check", () => {
     expect(Object.fromEntries(actual.lessons.map((l) => [l.id, l.status]))).toEqual({
       "grandezas-e-unidades": "published", "escalares-e-vetores": "published", "posicao-velocidade-aceleracao": "published",
       "movimento-retilineo-uniforme": "published",
-      "movimento-uniformemente-variado": "published", "queda-livre": "published", "lancamento-obliquo": "draft",
-      "sich-vorstellen": "published", "perguntas-w": "draft", "numeros-e-plural": "published",
+      "movimento-uniformemente-variado": "published", "queda-livre": "published", "lancamento-obliquo": "published",
+      "sich-vorstellen": "published", "perguntas-w": "published", "numeros-e-plural": "published",
       "saudacoes-e-despedidas": "published", "pronomes-pessoais": "published", "sein-und-haben": "published", "artigos-der-die-das": "published",
     });
   });
@@ -126,7 +126,8 @@ describe("catálogo", () => {
   });
 
   it("arquivadas ficam ocultas por padrão e aparecem pelo filtro; o conceito delas volta a ser planejado", () => {
-    const withArchived = mine.map((l) => (l.id === "queda-livre" ? { ...l, status: "archived" as const } : l));
+    // queda-livre arquivada e lancamento-obliquo em rascunho só neste teste (no real as duas estão publicadas)
+    const withArchived = mine.map((l) => (l.id === "queda-livre" ? { ...l, status: "archived" as const } : l.id === "lancamento-obliquo" ? { ...l, status: "draft" as const } : l));
     const def = curriculum(track, withArchived);
     expect(def.some((x) => x.kind === "lesson" && x.lesson.id === "queda-livre")).toBe(false);
     expect(def.some((x) => x.kind === "planned" && x.concept.id === "queda-livre")).toBe(true);
@@ -150,7 +151,8 @@ describe("catálogo", () => {
   });
 
   it("lista compacta com filtro: Planejado só os sem lição ativa (com a posição da trilha); outros estados, vazia", () => {
-    const withArchived = mine.map((l) => (l.id === "queda-livre" ? { ...l, status: "archived" as const } : l));
+    // queda-livre arquivada e lancamento-obliquo em rascunho só neste teste (no real as duas estão publicadas)
+    const withArchived = mine.map((l) => (l.id === "queda-livre" ? { ...l, status: "archived" as const } : l.id === "lancamento-obliquo" ? { ...l, status: "draft" as const } : l));
     const planned = trackOutline(track, withArchived, "planned");
     expect(planned.every((r) => r.lessons.length === 0)).toBe(true);
     expect(planned.find((r) => r.concept.id === "queda-livre")?.position).toBe(12); // arquivada não conta como lição

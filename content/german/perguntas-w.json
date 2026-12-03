@@ -6,7 +6,7 @@
   "order": 7,
   "title": "Wer? Wo? Woher? Perguntas com W",
   "version": 2,
-  "status": "draft",
+  "status": "published",
   "level": "A1",
   "estimatedMinutes": 30,
   "whyItMatters": "Para conversar não basta responder: é preciso perguntar. Com oito palavras interrogativas e uma regra de posição do verbo você pergunta nome, origem, lugar, horário e motivo.",
@@ -32,7 +32,7 @@
           "wohnen"
         ]
       },
-      "explanation": "Com wir o verbo fica igual ao infinitivo: wir wohnen."
+      "explanation": "Neste verbo, a forma de wir coincide com o infinitivo: wir wohnen."
     },
     {
       "type": "cloze",
@@ -47,7 +47,7 @@
           "kommst"
         ]
       },
-      "explanation": "Com du: radical + -st, komm + st = kommst. Você vai precisar dessa forma nas perguntas."
+      "explanation": "Para kommen, acrescentamos -st ao radical: komm + st = kommst. Você vai precisar dessa forma nas perguntas."
     },
     {
       "type": "multiple_choice",
@@ -68,14 +68,14 @@
           "id": "b",
           "text": "Woher du kommst?",
           "correct": false,
-          "feedback": "Não como pergunta: depois da palavra W vem o verbo, não o sujeito. Você vai ver a regra logo abaixo.",
+          "feedback": "Não como pergunta direta padrão: depois da palavra W vem o verbo, não o sujeito. Você vai ver a regra logo abaixo.",
           "misconception": "ordem do português"
         },
         {
           "id": "c",
           "text": "Du kommst woher?",
           "correct": false,
-          "feedback": "Só aparece como pergunta de surpresa ou de eco, na fala. A forma padrão é Woher kommst du?"
+          "feedback": "Pode aparecer na fala como pergunta de eco ou de confirmação. A pergunta neutra padrão é Woher kommst du?"
         }
       ]
     }
@@ -85,7 +85,7 @@
       "id": "perguntas-com-w",
       "title": "Wer, was, wo… e o verbo na 2ª posição",
       "newConceptId": "w-fragen",
-      "body": "Leia o diálogo entre Ana e Jonas e toque nas palavras que não conhece.\n\n> – Hallo! Wie heißt du?\n> – Ich heiße Ana. Und wie heißt du?\n> – Ich bin Jonas. Woher kommst du?\n> – Ich komme aus Brasilien. Wohnst du hier in Köln?\n> – Ja, ich wohne hier. Was machst du in Köln?\n> – Ich lerne Deutsch. Der Kurs ist am Montag.\n> – Wann beginnt der Kurs?\n> – Um neun. Die Schule ist dort.\n> – Und wohin gehst du jetzt?\n> – Ich gehe nach Hause. Warum fragst du?\n> – Mein Haus ist auch dort!\n\nAs perguntas que pedem uma informação começam com uma palavra W:\n\n- **wer?** quem? (cuidado: parece o *where* do inglês, mas é pessoa)\n- **was?** o quê?\n- **wo?** onde? (lugar onde algo está)\n- **woher?** de onde? (origem)\n- **wohin?** para onde? (destino)\n- **wie?** como? (Wie heißt du?)\n- **wann?** quando?\n- **warum?** por quê?\n\nA palavra W fica na 1ª posição, o **verbo conjugado na 2ª** e o sujeito logo depois (se o sujeito não for a própria palavra W): **Woher kommst du?** Com **wer**, o verbo vai na forma de er/sie: **Wer wohnt hier?**\n\nA resposta a **warum** costuma começar com **weil** (porque): Warum fragst du? – Weil mein Haus auch dort ist. Depois de weil o verbo vai para o fim da frase; por enquanto, só reconheça essa forma.\n\nNa pergunta de **sim ou não** não há palavra W: o **verbo vai para a 1ª posição** e a resposta começa com ja ou nein: **Wohnst du hier in Köln?** – Ja.",
+      "body": "Leia o diálogo entre Ana e Jonas e toque nas palavras que não conhece.\n\n> – Hallo! Wie heißt du?\n> – Ich heiße Ana. Und wie heißt du?\n> – Ich bin Jonas. Woher kommst du?\n> – Ich komme aus Brasilien. Wohnst du hier in Köln?\n> – Ja, ich wohne hier. Was machst du in Köln?\n> – Ich lerne Deutsch. Der Kurs ist am Montag.\n> – Wann beginnt der Kurs?\n> – Um neun. Die Schule ist dort.\n> – Und wohin gehst du jetzt?\n> – Ich gehe nach Hause. Ich wohne dort. Warum fragst du?\n> – Mein Haus ist auch dort!\n\nAs perguntas que pedem uma informação começam com uma palavra W:\n\n- **wer?** quem? (cuidado: parece o *where* do inglês, mas é pessoa)\n- **was?** o quê?\n- **wo?** onde? (lugar em que alguém ou algo está, ou em que algo acontece)\n- **woher?** de onde? (origem)\n- **wohin?** para onde? (destino)\n- **wie?** como? (Wie heißt du?)\n- **wann?** quando?\n- **warum?** por quê?\n\nNas perguntas diretas padrão, a palavra W ocupa a 1ª posição e o **verbo conjugado, a 2ª**. Posição aqui é um bloco da frase, não uma palavra: em Wie viele Sprachen sprichst du? (quantas línguas você fala?), o bloco Wie viele Sprachen é a 1ª posição e sprichst, a 2ª. Nos exemplos desta lição, o sujeito geralmente vem logo depois do verbo, quando não é a própria palavra W: **Woher kommst du?** Quando **wer** é o sujeito da pergunta, normalmente usamos a forma de er/sie: **Wer wohnt hier?** Em **Wer bist du?** o sujeito é du, por isso o verbo é bist.\n\nA resposta a **warum** costuma começar com **weil** (porque): Warum fragst du? – Weil mein Haus auch dort ist. Na estrutura padrão introduzida por weil, o verbo conjugado fica no final da oração; por enquanto, só reconheça essa forma.\n\nNa pergunta de **sim ou não** não há palavra W: o **verbo conjugado normalmente vem primeiro**, e podemos responder com ja ou nein: **Wohnst du hier in Köln?** – Ja.",
       "equationIds": [],
       "quickCheck": [
         {
@@ -95,6 +95,7 @@
             "w-fragen"
           ],
           "level": "guided",
+          "evidence": "comprehension",
           "text": "{{1}} kommst du? – Ich komme aus Brasilien.",
           "answers": {
             "1": [
@@ -110,13 +111,14 @@
             "w-fragen"
           ],
           "level": "recognition",
+          "evidence": "comprehension",
           "prompt": "Qual pergunta está na ordem certa?",
           "options": [
             {
               "id": "a",
               "text": "Wo du wohnst?",
               "correct": false,
-              "feedback": "Não: depois da palavra W vem o verbo, não o sujeito. O verbo conjugado fica na 2ª posição.",
+              "feedback": "Essa ordem não é a de uma pergunta direta neutra: depois da palavra W vem o verbo, não o sujeito. A forma padrão é Wo wohnst du?",
               "misconception": "ordem do português (onde você mora?)"
             },
             {
@@ -129,7 +131,7 @@
               "id": "c",
               "text": "Wohnst wo du?",
               "correct": false,
-              "feedback": "Não: numa pergunta com W, a palavra W vem primeiro. Verbo na 1ª posição só em pergunta de sim/não."
+              "feedback": "Não: numa pergunta com W, a palavra W vem primeiro. Nas perguntas diretas padrão desta lição, o verbo na 1ª posição aparece nas perguntas de sim/não."
             }
           ]
         }
@@ -170,11 +172,28 @@
     },
     {
       "type": "cloze",
+      "id": "pr-wf-wie-heisst",
+      "conceptIds": [
+        "w-fragen"
+      ],
+      "level": "guided",
+      "evidence": "comprehension",
+      "text": "{{1}} heißt du? – Ich heiße Ana.",
+      "answers": {
+        "1": [
+          "Wie"
+        ]
+      },
+      "explanation": "A resposta traz um nome, então a pergunta é com wie: Wie heißt du? (= qual é o seu nome?)."
+    },
+    {
+      "type": "cloze",
       "id": "pr-wf-was-machst",
       "conceptIds": [
         "w-fragen"
       ],
       "level": "guided",
+      "evidence": "comprehension",
       "text": "{{1}} machst du? – Ich lerne Deutsch.",
       "answers": {
         "1": [
@@ -190,6 +209,7 @@
         "w-fragen"
       ],
       "level": "guided",
+      "evidence": "comprehension",
       "text": "{{1}} beginnt der Kurs? – Um neun.",
       "answers": {
         "1": [
@@ -205,13 +225,14 @@
         "w-fragen"
       ],
       "level": "guided",
+      "evidence": "comprehension",
       "prompt": "A resposta é „Ich gehe nach Hause.“ Qual foi a pergunta?",
       "options": [
         {
           "id": "wo",
           "text": "Wo gehst du?",
           "correct": false,
-          "feedback": "Não: wo pergunta onde algo está. Para o destino de um movimento (nach Hause) use wohin.",
+          "feedback": "Não: wo pergunta pelo lugar onde algo acontece ou alguém está. Para o destino de um movimento (nach Hause) use wohin. Um movimento também pode acontecer num lugar, mas aqui a resposta é um destino.",
           "misconception": "wo para destino, como o \"onde\" do português"
         },
         {
@@ -235,6 +256,7 @@
         "w-fragen"
       ],
       "level": "open",
+      "evidence": "comprehension",
       "text": "{{1}} du in Köln? – Ja, ich wohne in Köln. (wohnen)",
       "answers": {
         "1": [
@@ -250,6 +272,7 @@
         "w-fragen"
       ],
       "level": "open",
+      "evidence": "comprehension",
       "text": "Warum {{1}} du Deutsch? (lernen)",
       "answers": {
         "1": [
@@ -267,6 +290,7 @@
         "w-fragen"
       ],
       "level": "guided",
+      "evidence": "comprehension",
       "prompt": "Ordene as palavras para formar uma pergunta: [ Gitarre · du · wann · spielst ]",
       "options": [
         {
@@ -286,7 +310,7 @@
           "id": "c",
           "text": "Spielst wann du Gitarre?",
           "correct": false,
-          "feedback": "Não: verbo na 1ª posição é só para pergunta de sim/não, sem palavra W. Aqui a palavra W vem primeiro."
+          "feedback": "Não: nas perguntas de sim/não desta lição o verbo vem na 1ª posição, sem palavra W. Aqui há palavra W, e ela vem primeiro."
         }
       ],
       "variants": [
@@ -316,7 +340,7 @@
               "id": "c",
               "text": "Kommst wann du nach Hause?",
               "correct": false,
-              "feedback": "Não: verbo na 1ª posição é só para pergunta de sim/não, sem palavra W. Aqui a palavra W vem primeiro."
+              "feedback": "Não: nas perguntas de sim/não desta lição o verbo vem na 1ª posição, sem palavra W. Aqui há palavra W, e ela vem primeiro."
             }
           ]
         }
@@ -329,7 +353,8 @@
         "w-fragen"
       ],
       "level": "open",
-      "prompt": "Esta pergunta tem um erro: „Woher Peter kommt?“ Qual é a versão correta?",
+      "evidence": "comprehension",
+      "prompt": "Esta pergunta tem um erro: „Woher Peter kommt?“ Qual é a pergunta direta padrão correta?",
       "options": [
         {
           "id": "a",
@@ -347,7 +372,7 @@
           "id": "c",
           "text": "Kommt Peter woher?",
           "correct": false,
-          "feedback": "Não: com palavra W, ela abre a pergunta. Verbo na 1ª posição é para perguntas de sim/não."
+          "feedback": "Não: na pergunta direta padrão, woher abre a frase e o verbo conjugado vem logo depois."
         }
       ],
       "variants": [
@@ -358,7 +383,7 @@
             "w-fragen"
           ],
           "level": "open",
-          "prompt": "Esta pergunta tem um erro: „Wie Ana heißt?“ Qual é a versão correta?",
+          "prompt": "Esta pergunta tem um erro: „Wie Ana heißt?“ Qual é a pergunta direta padrão correta?",
           "options": [
             {
               "id": "a",
@@ -376,7 +401,7 @@
               "id": "c",
               "text": "Heißt Ana wie?",
               "correct": false,
-              "feedback": "Não: com palavra W, ela abre a pergunta. Verbo na 1ª posição é para perguntas de sim/não."
+              "feedback": "Não: na pergunta direta padrão, wie abre a frase e o verbo conjugado vem logo depois."
             }
           ]
         }
@@ -389,13 +414,14 @@
         "w-fragen"
       ],
       "level": "guided",
+      "evidence": "comprehension",
       "text": "Wer {{1}} heute? – Mein Bruder. (kochen)",
       "answers": {
         "1": [
           "kocht"
         ]
       },
-      "explanation": "Com wer, o verbo vai na forma de er/sie (3ª pessoa do singular): koch + t = kocht.",
+      "explanation": "Como wer funciona como sujeito nesta pergunta, usamos a 3ª pessoa do singular (forma de er/sie): koch + t = kocht.",
       "variants": [
         {
           "type": "cloze",
@@ -410,7 +436,7 @@
               "lernt"
             ]
           },
-          "explanation": "Com wer, o verbo vai na forma de er/sie (3ª pessoa do singular): lern + t = lernt."
+          "explanation": "Como wer funciona como sujeito nesta pergunta, usamos a 3ª pessoa do singular (forma de er/sie): lern + t = lernt."
         }
       ]
     },
@@ -421,6 +447,7 @@
         "w-fragen"
       ],
       "level": "transfer",
+      "evidence": "application",
       "prompt": "Pergunta: „Wann kommt der Bus?“ Qual resposta combina?",
       "options": [
         {
@@ -511,6 +538,7 @@
         "w-fragen"
       ],
       "level": "open",
+      "evidence": "comprehension",
       "text": "Você quer saber para onde a Lena vai hoje. Complete a pergunta: {{1}} {{2}} Lena heute? (gehen)",
       "answers": {
         "1": [
@@ -539,6 +567,42 @@
             ]
           },
           "explanation": "Lugar onde alguém está ou mora pede wo (onde), na 1ª posição; wohin seria destino (para onde). Depois vem o verbo na forma de er/sie: wohn + t = wohnt. Wo wohnt Lena?"
+        },
+        {
+          "type": "cloze",
+          "id": "av-wf-montar-wohin-v3",
+          "conceptIds": [
+            "w-fragen"
+          ],
+          "level": "open",
+          "text": "Você quer saber o nome da escola. Complete a pergunta: {{1}} {{2}} die Schule? – Sie heißt Goethe-Schule. (heißen)",
+          "answers": {
+            "1": [
+              "Wie"
+            ],
+            "2": [
+              "heißt"
+            ]
+          },
+          "explanation": "Para perguntar o nome, o alemão usa wie (como), na 1ª posição: Wie heißt die Schule? Depois vem o verbo na forma de er/sie: heißt."
+        },
+        {
+          "type": "cloze",
+          "id": "av-wf-montar-wohin-v4",
+          "conceptIds": [
+            "w-fragen"
+          ],
+          "level": "open",
+          "text": "Você quer saber o motivo. Complete a pergunta: {{1}} {{2}} du Deutsch? – Weil ich in Köln arbeite. (lernen)",
+          "answers": {
+            "1": [
+              "Warum"
+            ],
+            "2": [
+              "lernst"
+            ]
+          },
+          "explanation": "A resposta começa com weil (porque), então a pergunta pede o motivo: warum, na 1ª posição. Depois vem o verbo na forma de du: lern + st = lernst. Warum lernst du Deutsch?"
         }
       ]
     },
@@ -549,6 +613,7 @@
         "w-fragen"
       ],
       "level": "open",
+      "evidence": "comprehension",
       "text": "Transforme em pergunta de sim/não: „Du trinkst Kaffee.“ → {{1}} du Kaffee?",
       "answers": {
         "1": [
@@ -570,7 +635,7 @@
               "Arbeitest"
             ]
           },
-          "explanation": "Sem palavra W, o verbo conjugado vai para a 1ª posição: Arbeitest du hier? – Ja / Nein."
+          "explanation": "Sem palavra W, o verbo conjugado vai para a 1ª posição: Arbeitest du hier? – Ja / Nein. Como o radical termina em t (arbeit-), entra um e antes de -st: arbeit + e + st."
         }
       ]
     }
@@ -582,7 +647,7 @@
         "w-fragen"
       ],
       "front": "Pergunta com W: onde fica o verbo conjugado?",
-      "back": "Na 2ª posição, logo depois da palavra W: Woher kommst du?",
+      "back": "Nas perguntas diretas padrão, na 2ª posição, logo depois da palavra W: Woher kommst du?",
       "context": "Situação: num curso, você quer perguntar a um colega de onde ele vem."
     },
     {
@@ -600,7 +665,7 @@
         "w-fragen"
       ],
       "front": "wo, woher, wohin",
-      "back": "wo = onde (lugar); woher = de onde (origem); wohin = para onde (destino)",
+      "back": "wo = onde (lugar em que alguém está ou algo acontece); woher = de onde (origem); wohin = para onde (destino)",
       "context": "Und wohin gehst du jetzt? – Ich gehe nach Hause."
     }
   ],
@@ -644,7 +709,7 @@
       "pos": "adverb",
       "lemma": "wie",
       "level": "A1",
-      "translation": "como",
+      "translation": "como (Wie heißt du? = qual é o seu nome?)",
       "example": "Wie heißt du?"
     },
     {
@@ -669,7 +734,7 @@
       "perfektAux": "haben",
       "partizip2": "geheißen",
       "level": "A1",
-      "translation": "chamar-se",
+      "translation": "chamar-se (verbo forte; no presente o radical não muda: du heißt, er heißt)",
       "example": "Ich heiße Ana."
     },
     {
@@ -735,7 +800,7 @@
       "perfektAux": "sein",
       "partizip2": "gegangen",
       "level": "A1",
-      "translation": "ir (a pé)",
+      "translation": "ir, caminhar",
       "example": "Ich gehe nach Hause."
     },
     {
@@ -837,7 +902,7 @@
       "pos": "pronoun",
       "lemma": "mein",
       "level": "A1",
-      "translation": "meu",
+      "translation": "meu (possessivo que acompanha o substantivo: mein Haus)",
       "example": "Mein Haus ist auch dort!"
     },
     {
@@ -865,14 +930,14 @@
       "pos": "other",
       "lemma": "der",
       "level": "A1",
-      "translation": "o (artigo masculino)",
+      "translation": "o (artigo definido masculino no nominativo)",
       "example": "Der Kurs ist am Montag."
     },
     {
       "pos": "other",
       "lemma": "die",
       "level": "A1",
-      "translation": "a (artigo feminino; também plural)",
+      "translation": "a (artigo definido feminino singular); os/as (artigo definido plural de todos os gêneros), no nominativo e no acusativo",
       "example": "Die Schule ist dort."
     },
     {
@@ -921,7 +986,7 @@
       "pos": "other",
       "lemma": "Hause",
       "level": "A1",
-      "translation": "casa (só em nach Hause = para casa, zu Hause = em casa)",
+      "translation": "casa: forma de dativo de Haus com o -e histórico, usada hoje nas expressões nach Hause (para casa) e zu Hause (em casa)",
       "example": "Ich gehe nach Hause."
     },
     {
@@ -993,6 +1058,95 @@
       "level": "A1",
       "translation": "Colônia (cidade)",
       "example": "Was machst du in Köln?"
+    },
+    {
+      "pos": "verb",
+      "lemma": "arbeiten",
+      "separable": false,
+      "irregular": false,
+      "perfektAux": "haben",
+      "partizip2": "gearbeitet",
+      "level": "A1",
+      "translation": "trabalhar",
+      "example": "Arbeitest du hier?"
+    },
+    {
+      "pos": "verb",
+      "lemma": "kochen",
+      "separable": false,
+      "irregular": false,
+      "perfektAux": "haben",
+      "partizip2": "gekocht",
+      "level": "A1",
+      "translation": "cozinhar",
+      "example": "Wer kocht heute?"
+    },
+    {
+      "pos": "verb",
+      "lemma": "spielen",
+      "separable": false,
+      "irregular": false,
+      "perfektAux": "haben",
+      "partizip2": "gespielt",
+      "level": "A1",
+      "translation": "jogar, brincar, tocar (um instrumento)",
+      "example": "Wann spielst du Gitarre?"
+    },
+    {
+      "pos": "verb",
+      "lemma": "trinken",
+      "separable": false,
+      "irregular": true,
+      "perfektAux": "haben",
+      "partizip2": "getrunken",
+      "level": "A1",
+      "translation": "beber",
+      "example": "Trinkst du Kaffee?"
+    },
+    {
+      "pos": "noun",
+      "lemma": "Gitarre",
+      "gender": "die",
+      "plural": "Gitarren",
+      "level": "A1",
+      "translation": "violão, guitarra (termo geral; E-Gitarre = guitarra elétrica)",
+      "example": "Wann spielst du Gitarre?"
+    },
+    {
+      "pos": "noun",
+      "lemma": "Bruder",
+      "gender": "der",
+      "plural": "Brüder",
+      "level": "A1",
+      "translation": "irmão",
+      "example": "Wer kocht heute? – Mein Bruder."
+    },
+    {
+      "pos": "noun",
+      "lemma": "Vater",
+      "gender": "der",
+      "plural": "Väter",
+      "level": "A1",
+      "translation": "pai",
+      "example": "Mein Vater wohnt in Köln."
+    },
+    {
+      "pos": "noun",
+      "lemma": "Bus",
+      "gender": "der",
+      "plural": "Busse",
+      "level": "A1",
+      "translation": "ônibus",
+      "example": "Der Bus kommt um neun."
+    },
+    {
+      "pos": "noun",
+      "lemma": "Kaffee",
+      "gender": "der",
+      "plural": "Kaffees",
+      "level": "A1",
+      "translation": "café",
+      "example": "Trinkst du Kaffee?"
     }
   ],
   "sourceRefs": [
@@ -1008,7 +1162,7 @@
     },
     {
       "sourceId": "de-wiktionary",
-      "locator": "Verbetes (gênero e plural) conferidos no site em 2026-12-01: Kurs, Schule, Haus, Frage, Deutsch, Montag, Antwort, Bus, Bruder, Vater. Verbos ainda não conferidos: heißen, kommen, wohnen, lernen, machen, beginnen, gehen, fragen, arbeiten, kochen, spielen, trinken",
+      "locator": "Verbetes (gênero e plural) conferidos no site em 2026-12-01: Kurs, Schule, Haus, Frage, Deutsch, Montag, Antwort, Bus, Bruder, Vater. Conjugação de heißen, kommen, wohnen, lernen, machen, beginnen, gehen, fragen, arbeiten, kochen, spielen, trinken e gênero/plural de Gitarre e Kaffee conferidos pela revisão externa de 2026-12-03 (ChatGPT, trazida pelo Paulo), com URLs dos verbetes; não reconferidos pelo Claude",
       "summary": "Referência de gênero, plural e conjugação dos itens do vocabulário"
     }
   ]

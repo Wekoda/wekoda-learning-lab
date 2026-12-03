@@ -186,3 +186,6 @@ table.data tbody th { font-weight: 600; }
 .summary-h { display: inline; margin: 0; }
 details > summary:has(.summary-h) { cursor: pointer; min-height: 44px; display: flex; align-items: center; }
 .session-sum { margin: 4px 0 0; }
+
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+.sources li { overflow-wrap: anywhere; } /* URLs longas nas fontes não podem criar rolagem lateral no celular */

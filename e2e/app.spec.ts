@@ -149,11 +149,22 @@ test("Simulação: lançar exige previsão e só então mostra o alcance", async
   await page.goto("/licao/lancamento-obliquo#simulacao");
   await page.getByRole("button", { name: "Lançar" }).click();
   await expect(page.getByText("Marque primeiro onde acha que a bola cai.")).toBeVisible();
-  await expect(page.locator(".readout dd").first()).toHaveText("—");
+  const value = (dt: string) => page.locator(".readout dt", { hasText: dt }).locator("xpath=following-sibling::dd[1]");
+  await expect(value("Alcance (fórmula)")).toHaveText("—");
+  // decomposição vetorial visível desde a mira (20 m/s a 45°)
+  await expect(value("v₀ₓ")).toHaveText("14,14 m/s");
+  await expect(value("v₀ᵧ")).toHaveText("14,14 m/s");
+  await expect(page.locator("#tpick")).toHaveCount(0);
   await page.locator("#pred").fill("40");
   await page.getByRole("button", { name: "Lançar" }).click();
-  await expect(page.locator(".readout dd").first()).toHaveText("40,82 m");
+  await expect(value("Alcance (fórmula)")).toHaveText("40,82 m");
+  await expect(value("Altura máxima")).toHaveText("10,20 m");
+  await expect(value("Tempo de voo")).toHaveText("2,89 s");
   await expect(page.locator(".sim-score")).toContainText("1 de 1");
+  // no meio do voo (topo): vₓ igual a v₀ₓ e vᵧ = 0
+  await page.locator("#tpick").fill("0.5");
+  await expect(value("No instante: vₓ, vᵧ")).toHaveText("14,1 m/s, 0,0 m/s");
+  await expect(value("No instante: x, y")).toHaveText("20,4 m, 10,2 m");
 });
 
 test("Avaliação completa cria cartões; revisão pelo teclado grava a nota", async ({ page }) => {
@@ -174,7 +185,7 @@ test("Avaliação completa cria cartões; revisão pelo teclado grava a nota", a
   await expect(ex(page, "av-topo").getByRole("button", { name: "Conferir resposta" })).toHaveCount(0);
   await page.getByRole("button", { name: "Concluir lição e criar cartões de revisão" }).click();
   await expect(page.getByText("Avaliação: 7 de 7 (100%).")).toBeVisible();
-  await expect(page.getByText("3 de 3 cartões entraram na revisão.")).toBeVisible();
+  await expect(page.getByText("6 de 6 cartões entraram na revisão.")).toBeVisible();
   // Autoavaliação (P9)
   await page.getByRole("button", { name: "Salvar autoavaliação" }).click();
   await expect(page.getByText("Escreva algumas palavras")).toBeVisible();
@@ -184,19 +195,19 @@ test("Avaliação completa cria cartões; revisão pelo teclado grava a nota", a
   await expect(page.getByText("Autoavaliação salva.")).toBeVisible();
 
   await page.goto("/");
-  await expect(page.locator(".today .big")).toHaveText("3");
+  await expect(page.locator(".today .big")).toHaveText("6");
   await expect(page.locator(".week li.today")).toHaveClass(/on/);
 
   await page.goto("/revisoes");
-  await expect(page.getByText("Cartão 1 de 3")).toBeVisible();
+  await expect(page.getByText("Cartão 1 de 6")).toBeVisible();
   await page.locator("body").click({ position: { x: 5, y: 5 } });
   await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
   await page.keyboard.press("Space");
   await expect(page.locator(".flash .back")).toBeVisible();
   await page.keyboard.press("3");
-  await expect(page.getByText("Cartão 2 de 3")).toBeVisible();
+  await expect(page.getByText("Cartão 2 de 6")).toBeVisible();
   await page.reload();
-  await expect(page.getByText("Cartão 1 de 2")).toBeVisible();
+  await expect(page.getByText("Cartão 1 de 5")).toBeVisible();
 });
 
 test("Alemão: palavra em Aprendendo vira cartão; jogo der/die/das grava jogadas", async ({ page }) => {
@@ -222,7 +233,8 @@ test("Alemão: palavra em Aprendendo vira cartão; jogo der/die/das grava jogada
   await page.reload();
   await expect(page.locator(".deu-grid").nth(1).locator(".w", { hasText: /^Buch$/ })).toHaveAttribute("data-s", "learning");
   await page.goto("/revisoes");
-  await expect(page.getByText("Cartão 1 de 3")).toBeVisible();
+  // 5 cartões do lançamento oblíquo que ficaram do teste anterior + o cartão de "Buch"
+  await expect(page.getByText("Cartão 1 de 6")).toBeVisible();
 
   await page.goto("/");
   await expect(page.locator(".weak")).toContainText("der, die, das");
