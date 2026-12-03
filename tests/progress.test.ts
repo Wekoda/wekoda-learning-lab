@@ -59,10 +59,10 @@ describe("progress.db", () => {
     expect(Object.values(assessmentResult(db, physics).byConcept).every((c) => c.total > 0 && c.correct === c.total)).toBe(true);
     expect(Object.keys(assessmentLocks(db, physics, t0))).toHaveLength(physics.assessment.length);
     expect(assessmentLocks(db, physics, day(2))).toEqual({});
-    expect(completeLesson(db, physics, t0)).toBe(3);
+    expect(completeLesson(db, physics, t0)).toBe(physics.cards.length);
     expect(completeLesson(db, physics, t0)).toBe(0);
-    expect(dueCards(db, t0)).toHaveLength(3);
-    expect(dashboard(db, t0).due).toEqual({ total: 3, physics: 3, german: 0 });
+    expect(dueCards(db, t0)).toHaveLength(physics.cards.length);
+    expect(dashboard(db, t0).due).toEqual({ total: physics.cards.length, physics: physics.cards.length, german: 0 });
 
     const ids = ["card-alcance-formula", "card-45-graus"];
     for (const id of ids) reviewCard(db, id, 3, 10_000, t0); // mesmo dia: não conta como espaçada

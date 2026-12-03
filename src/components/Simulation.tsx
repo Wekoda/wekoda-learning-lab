@@ -170,7 +170,9 @@ export function Simulation() {
         {shown && (
           <div><label htmlFor="tpick">Instante <span className="num">{fmt(tNow, "s")}</span></label><input id="tpick" type="range" min={0} max={1} step={0.01} value={tPick} aria-valuetext={`${fmt(tNow, "segundos")}`} onChange={(e) => setTPick(+e.target.value)} /></div>
         )}
-        <dl className="readout num" aria-live="polite">
+        {/* só os resultados do lançamento são anunciados; os sliders já dizem seus valores em aria-valuetext */}
+        <p className="sr-only" aria-live="polite">{shown ? `Alcance ${fmt(R, "m")}, altura máxima ${fmt(Hm, "m")}, tempo de voo ${fmt(T, "s")}.` : ""}</p>
+        <dl className="readout num">
           <dt>v₀ₓ = v₀ cos θ</dt><dd>{fmt(v0x, "m/s")}</dd>
           <dt>v₀ᵧ = v₀ sen θ</dt><dd>{fmt(v0y, "m/s")}</dd>
           {shown && (<>

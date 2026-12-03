@@ -185,7 +185,7 @@ test("Avaliação completa cria cartões; revisão pelo teclado grava a nota", a
   await expect(ex(page, "av-topo").getByRole("button", { name: "Conferir resposta" })).toHaveCount(0);
   await page.getByRole("button", { name: "Concluir lição e criar cartões de revisão" }).click();
   await expect(page.getByText("Avaliação: 7 de 7 (100%).")).toBeVisible();
-  await expect(page.getByText("3 de 3 cartões entraram na revisão.")).toBeVisible();
+  await expect(page.getByText("6 de 6 cartões entraram na revisão.")).toBeVisible();
   // Autoavaliação (P9)
   await page.getByRole("button", { name: "Salvar autoavaliação" }).click();
   await expect(page.getByText("Escreva algumas palavras")).toBeVisible();
@@ -195,19 +195,19 @@ test("Avaliação completa cria cartões; revisão pelo teclado grava a nota", a
   await expect(page.getByText("Autoavaliação salva.")).toBeVisible();
 
   await page.goto("/");
-  await expect(page.locator(".today .big")).toHaveText("3");
+  await expect(page.locator(".today .big")).toHaveText("6");
   await expect(page.locator(".week li.today")).toHaveClass(/on/);
 
   await page.goto("/revisoes");
-  await expect(page.getByText("Cartão 1 de 3")).toBeVisible();
+  await expect(page.getByText("Cartão 1 de 6")).toBeVisible();
   await page.locator("body").click({ position: { x: 5, y: 5 } });
   await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
   await page.keyboard.press("Space");
   await expect(page.locator(".flash .back")).toBeVisible();
   await page.keyboard.press("3");
-  await expect(page.getByText("Cartão 2 de 3")).toBeVisible();
+  await expect(page.getByText("Cartão 2 de 6")).toBeVisible();
   await page.reload();
-  await expect(page.getByText("Cartão 1 de 2")).toBeVisible();
+  await expect(page.getByText("Cartão 1 de 5")).toBeVisible();
 });
 
 test("Alemão: palavra em Aprendendo vira cartão; jogo der/die/das grava jogadas", async ({ page }) => {
@@ -233,7 +233,8 @@ test("Alemão: palavra em Aprendendo vira cartão; jogo der/die/das grava jogada
   await page.reload();
   await expect(page.locator(".deu-grid").nth(1).locator(".w", { hasText: /^Buch$/ })).toHaveAttribute("data-s", "learning");
   await page.goto("/revisoes");
-  await expect(page.getByText("Cartão 1 de 3")).toBeVisible();
+  // 5 cartões do lançamento oblíquo que ficaram do teste anterior + o cartão de "Buch"
+  await expect(page.getByText("Cartão 1 de 6")).toBeVisible();
 
   await page.goto("/");
   await expect(page.locator(".weak")).toContainText("der, die, das");
