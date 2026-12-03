@@ -9,11 +9,11 @@
   "status": "draft",
   "level": "intro",
   "estimatedMinutes": 35,
-  "whyItMatters": "Uma bola chutada, um jato de água, um salto em distância: todos seguem a mesma curva quando a resistência do ar é pequena. Nesta lição você vai prever onde o objeto cai e quão alto ele sobe, só com a velocidade inicial e o ângulo.",
+  "whyItMatters": "Uma bola chutada, um jato de água, um salto em distância: quando a resistência do ar é desprezível e a gravidade é praticamente constante, todos descrevem parábolas. Nesta lição você vai prever, para um lançamento que volta à altura de saída, onde o objeto cai e quão alto ele sobe, a partir da velocidade inicial e do ângulo.",
   "objectives": [
     "Decompor a velocidade inicial em componentes horizontal e vertical.",
     "Calcular o alcance, a altura máxima e o tempo de voo de um lançamento.",
-    "Explicar por que 45° dá o maior alcance em solo plano."
+    "Explicar por que 45° dá o maior alcance para a mesma velocidade inicial, sem resistência do ar e com saída e chegada na mesma altura."
   ],
   "prerequisiteConceptIds": [
     "vetores-2d",
@@ -55,7 +55,7 @@
       "id": "duas-direcoes",
       "title": "Movimento em duas direções",
       "newConceptId": "componentes-velocidade",
-      "body": "Os movimentos horizontal e vertical são **independentes**. Decomponha a velocidade inicial:\n\n- horizontal: v₀ₓ = v₀ · cos θ, que fica constante (não há aceleração na horizontal);\n- vertical: v₀ᵧ = v₀ · sen θ, que a gravidade reduz até zero no ponto mais alto.\n\nO tempo é o mesmo nos dois eixos. É isso que liga as duas partes.",
+      "body": "Neste modelo desprezamos a resistência do ar e tomamos g constante. Com o eixo y apontando para cima, as acelerações são **aₓ = 0** e **aᵧ = −g**, e os movimentos horizontal e vertical são **independentes**. Decomponha a velocidade inicial:\n\n- horizontal: v₀ₓ = v₀ · cos θ. Como aₓ = 0, a velocidade horizontal vₓ fica igual a v₀ₓ o voo todo;\n- vertical: v₀ᵧ = v₀ · sen θ é o valor **no lançamento**. Depois a velocidade vertical muda com o tempo, vᵧ(t) = v₀ sen θ − g t, e chega a zero no ponto mais alto.\n\nO tempo é o mesmo nos dois eixos. É isso que liga as duas partes.",
       "equationIds": [
         "eq-componente-horizontal"
       ],
@@ -95,7 +95,7 @@
       "id": "alcance-altura",
       "title": "Alcance e altura máxima",
       "newConceptId": "alcance-lancamento",
-      "body": "Na vertical, a bola sobe até v_y = 0 e desce no mesmo tempo. O tempo de voo é T = 2 v₀ sen θ / g. Nesse tempo, a horizontal anda v₀ cos θ · T. Juntando e usando 2 sen θ cos θ = sen 2θ, o alcance em solo plano é R = v₀² sen 2θ / g.\n\nA altura máxima vem só da parte vertical: H = v₀² sen² θ / (2g).\n\nNesta lição usamos g = 9,8 m/s², o mesmo valor da lição de queda livre, sem resistência do ar e com saída e chegada na mesma altura.",
+      "body": "As fórmulas abaixo valem com estas hipóteses: sem resistência do ar, g = 9,8 m/s² constante (o mesmo valor da lição de queda livre) e **saída e chegada na mesma altura**.\n\nNa vertical, a bola sobe até vᵧ = 0 e, como volta à altura de saída, desce no mesmo tempo. O tempo de voo é T = 2 v₀ sen θ / g. Nesse tempo, a horizontal anda v₀ cos θ · T. Juntando e usando 2 sen θ cos θ = sen 2θ, o alcance é R = v₀² sen 2θ / g.\n\nA altura máxima vem só da parte vertical: H = v₀² sen² θ / (2g). H é medida **acima do ponto de lançamento**, não necessariamente acima do chão.",
       "equationIds": [
         "eq-alcance",
         "eq-altura-maxima",
@@ -109,13 +109,13 @@
             "alcance-lancamento"
           ],
           "level": "recognition",
-          "prompt": "Com a mesma velocidade, qual ângulo leva a bola mais longe?",
+          "prompt": "Com a mesma velocidade, sem resistência do ar e voltando à altura de saída, qual ângulo leva a bola mais longe?",
           "options": [
             {
               "id": "a",
               "text": "30°, porque a bola fica menos tempo no ar e perde menos velocidade",
               "correct": false,
-              "feedback": "Com 30° a bola vai rápido na horizontal, mas sobe pouco e cai cedo. O alcance depende do produto das duas componentes, que é máximo em 45°."
+              "feedback": "Sem resistência do ar a componente horizontal fica constante em qualquer ângulo: a bola não \"perde menos velocidade\" a 30°. Ela vai rápido na horizontal, mas sobe pouco e fica menos tempo no ar. O alcance depende do produto das duas componentes, que é máximo em 45°."
             },
             {
               "id": "b",
@@ -244,7 +244,7 @@
       "variables": [
         {
           "symbol": "H",
-          "name": "altura máxima",
+          "name": "altura máxima acima do ponto de lançamento",
           "unit": "m",
           "dimension": {
             "L": 1
@@ -277,7 +277,8 @@
       ],
       "assumptions": [
         "sem resistência do ar",
-        "g constante, g = 9,8 m/s²"
+        "g constante, g = 9,8 m/s²",
+        "medida a partir do ponto de lançamento"
       ],
       "testCases": [
         {
@@ -382,7 +383,7 @@
         "alcance-lancamento"
       ],
       "level": "open",
-      "prompt": "Um jato de água sai a 12 m/s com 60°. Qual é a altura máxima? Use g = 9,8 m/s² e despreze o ar.",
+      "prompt": "Um jato de água sai a 12 m/s com 60°. Qual é a altura máxima acima do ponto de saída da água? Use g = 9,8 m/s² e despreze o ar.",
       "answer": 5.5102,
       "unit": "m",
       "relativeTolerance": 0.02,
@@ -395,7 +396,7 @@
         "alcance-lancamento"
       ],
       "level": "transfer",
-      "prompt": "Um colega lança a 30° e você a 60°, com a mesma velocidade. Quem chega mais longe?",
+      "prompt": "Um colega lança a 30° e você a 60°, com a mesma velocidade. Os dois lançamentos voltam à altura de saída e a resistência do ar é desprezível. Quem chega mais longe?",
       "options": [
         {
           "id": "a",
@@ -508,7 +509,7 @@
             "componentes-velocidade"
           ],
           "level": "transfer",
-          "prompt": "Ao meio-dia, com os raios de sol chegando na vertical, uma bola é chutada do chão plano a 24 m/s com 30° acima da horizontal (sem resistência do ar). A sombra da bola anda pelo chão enquanto ela voa. Com que velocidade a sombra se move?",
+          "prompt": "Uma bola é chutada do chão plano a 24 m/s com 30° acima da horizontal (sem resistência do ar). Suponha que a luz chegue em raios paralelos e verticais, de modo que a sombra da bola anda pelo chão enquanto ela voa. Com que velocidade a sombra se move?",
           "answer": 20.7846,
           "unit": "m/s",
           "relativeTolerance": 0.02,
@@ -541,7 +542,7 @@
           "id": "c",
           "text": "Igual a v₀",
           "correct": false,
-          "feedback": "Parte da velocidade era vertical e foi perdida para a gravidade até o topo."
+          "feedback": "A gravidade reduz a componente vertical durante a subida até que ela seja zero. A componente horizontal permanece constante; por isso, o módulo da velocidade no topo é menor que o inicial."
         }
       ],
       "variants": [
@@ -584,11 +585,11 @@
         "alcance-lancamento"
       ],
       "level": "transfer",
-      "prompt": "Se você dobra a velocidade de lançamento e mantém o ângulo, o alcance fica:",
+      "prompt": "Sem resistência do ar e com saída e chegada na mesma altura, se você dobra a velocidade de lançamento e mantém o ângulo, o alcance fica:",
       "options": [
         {
           "id": "a",
-          "text": "4 vezes maior",
+          "text": "4 vezes o alcance original",
           "correct": true,
           "feedback": "R é proporcional a v₀²: (2v₀)² = 4v₀²."
         },
@@ -602,7 +603,7 @@
           "id": "c",
           "text": "Igual, porque o ângulo não mudou",
           "correct": false,
-          "feedback": "O ângulo define a forma da curva; a velocidade define o tamanho."
+          "feedback": "Mesmo com o ângulo constante, dobrar a velocidade inicial dobra o tempo de voo e a velocidade horizontal, e o alcance fica quatro vezes maior."
         }
       ],
       "variants": [
@@ -613,7 +614,7 @@
             "alcance-lancamento"
           ],
           "level": "transfer",
-          "prompt": "Um canhão de brinquedo lança uma bolinha a 30° e ela cai a 2 m de distância, em solo plano. Com uma mola mais forte, a bolinha sai com o triplo da velocidade, no mesmo ângulo. Desprezando o ar, qual é o novo alcance?",
+          "prompt": "Um canhão de brinquedo, no nível do chão, lança uma bolinha a 30° e ela cai a 2 m de distância, em solo plano. Com uma mola mais forte, a bolinha sai com o triplo da velocidade, no mesmo ângulo. Desprezando o ar, qual é o novo alcance?",
           "options": [
             {
               "id": "a",
@@ -639,7 +640,7 @@
               "id": "d",
               "text": "2 m, porque o ângulo não mudou",
               "correct": false,
-              "feedback": "O ângulo define a forma da curva; a velocidade define o tamanho."
+              "feedback": "Mantendo θ e g, o alcance é proporcional ao quadrado da velocidade inicial: triplicar v₀ multiplica o alcance por 9."
             }
           ]
         },
@@ -675,7 +676,7 @@
               "id": "d",
               "text": "Não é possível: com o mesmo ângulo, o alcance não muda",
               "correct": false,
-              "feedback": "O ângulo define a forma da curva; a velocidade define o tamanho. Com o mesmo ângulo, mais velocidade dá mais alcance."
+              "feedback": "Mesmo mantendo o ângulo, aumentar a velocidade inicial aumenta o alcance quadraticamente, nas condições deste exercício."
             }
           ]
         }
@@ -701,7 +702,7 @@
             "alcance-lancamento"
           ],
           "level": "open",
-          "prompt": "Num salto, um golfinho sai da água com 70° acima da horizontal e precisa subir 2,5 m acima da superfície para tocar uma bola pendurada. Com que velocidade mínima ele deve sair da água? Trate o golfinho como um ponto, use g = 9,8 m/s² e despreze o ar.",
+          "prompt": "Num salto, um golfinho sai da água com 70° acima da horizontal. Qual é a velocidade mínima de saída para que ele suba 2,5 m acima da superfície? Trate o golfinho como um ponto, use g = 9,8 m/s² e despreze o ar.",
           "answer": 7.4492,
           "unit": "m/s",
           "relativeTolerance": 0.02,
@@ -716,7 +717,7 @@
         "alcance-lancamento"
       ],
       "level": "transfer",
-      "prompt": "Uma colega afirma: \"45° dá o maior alcance porque é o ângulo em que a bola sobe mais\". Sem resistência do ar e em solo plano, qual é a explicação correta para o alcance máximo em 45°?",
+      "prompt": "Uma colega afirma: \"45° dá o maior alcance porque é o ângulo em que a bola sobe mais\". Com a mesma velocidade inicial, sem resistência do ar e com saída e chegada no nível do chão, qual é a explicação correta para o alcance máximo em 45°?",
       "options": [
         {
           "id": "a",
@@ -735,7 +736,7 @@
           "id": "c",
           "text": "Em 45° a componente horizontal da velocidade é a maior possível",
           "correct": false,
-          "feedback": "A componente horizontal v₀ cos θ é máxima em 0°, e não em 45°. Mas a 0° a bola não sobe, não fica no ar e não avança."
+          "feedback": "A componente horizontal v₀ cos θ é máxima em 0°, e não em 45°. Mas, no limite de um lançamento horizontal a partir do nível do chão, o tempo de voo e o alcance tendem a zero."
         },
         {
           "id": "d",
@@ -827,7 +828,7 @@
       "conceptIds": [
         "alcance-lancamento"
       ],
-      "front": "Alcance de um lançamento em solo plano",
+      "front": "Alcance de um lançamento com saída e chegada na mesma altura",
       "back": "R = v₀² sen(2θ) / g",
       "context": "Bola chutada a 20 m/s com 45° cai a cerca de 40,8 m (g = 9,8 m/s², sem ar)."
     },
@@ -836,7 +837,7 @@
       "conceptIds": [
         "alcance-lancamento"
       ],
-      "front": "Qual ângulo dá o maior alcance, sem resistência do ar?",
+      "front": "Qual ângulo maximiza o alcance para velocidade inicial fixa, sem resistência do ar e com saída e chegada na mesma altura?",
       "back": "45°, porque sen(2θ) = 1",
       "context": "30° e 60° dão o mesmo alcance (ângulos complementares)."
     },
@@ -845,7 +846,7 @@
       "conceptIds": [
         "componentes-velocidade"
       ],
-      "front": "Com que velocidade (valor e direção) uma bola lançada a 20 m/s com 60° acima da horizontal passa pelo ponto mais alto?",
+      "front": "Desprezando a resistência do ar, com que velocidade (valor e direção) uma bola lançada a 20 m/s com 60° acima da horizontal passa pelo ponto mais alto?",
       "back": "10 m/s, na horizontal.",
       "context": "Um fotógrafo quer saber quão rápido a bola de um chute se move no instante em que ela atinge a altura máxima."
     }
@@ -854,7 +855,7 @@
     {
       "sourceId": "mit-ocw-8-01sc-2016",
       "locator": "Lesson 3, 3.4 Projectile Motion: https://ocw.mit.edu/courses/8-01sc-classical-mechanics-fall-2016/pages/week-1-kinematics/3-4-projectile-motion/",
-      "summary": "Espinha dorsal da lição (ADR-0019): lançamento tratado como dois movimentos independentes, horizontal com velocidade constante e vertical com aceleração −g. Conferidos em 2026-12-02 título, URL e a existência da transcrição oficial em PDF; o conteúdo do vídeo ainda não foi conferido trecho a trecho (fica para a conferência da Fase 8.3)."
+      "summary": "Espinha dorsal da lição (ADR-0019): lançamento tratado como dois movimentos independentes, horizontal com aₓ = 0 e vertical com aᵧ = −g. Transcrição oficial em PDF (https://ocw.mit.edu/courses/8-01sc-classical-mechanics-fall-2016/8733a0224555eed5677ba9fa7fe4f06e_83NmtaE7fEk.pdf): pp. 1–2 fundamentam a decomposição (\"a x equals 0\"), p. 3 a trajetória parabólica. Conferido pela revisão externa de 2026-12-03 (ChatGPT, trazida pelo Paulo); o PDF não tem minutagem, então nenhum timestamp é afirmado. A Lesson 3.4 não traz todas as fórmulas de alcance, altura e tempo de voo: essas vêm do OpenStax."
     },
     {
       "sourceId": "mit-ocw-8-01sc-2016",
@@ -864,7 +865,7 @@
     {
       "sourceId": "openstax-university-physics-1",
       "locator": "Seção 4.3 Projectile Motion",
-      "summary": "Independência dos movimentos horizontal e vertical, tempo de voo, altura máxima e alcance em solo plano."
+      "summary": "Referência complementar para as deduções de tempo de voo, altura máxima, alcance e ângulo ótimo com saída e chegada na mesma altura (https://openstax.org/books/university-physics-volume-1/pages/4-3-projectile-motion). Só link e paráfrase (licença; ver SOURCES)."
     }
   ],
   "simulationId": "lancamento"
